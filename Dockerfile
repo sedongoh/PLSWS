@@ -1,6 +1,6 @@
 FROM tomcat:8
 
-RUN rm -Rf /usr/local/tomcat/webapps/ROOT
+RUN rm -Rf /usr/local/tomcat/webapps/PLUS
 
 COPY target/idrPlus-0.0.1-SNAPSHOT.war /usr/local/tomcat/webapps/PLUS.war
 
