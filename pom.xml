@@ -344,11 +344,6 @@
                 <configuration>
                     <source>1.8</source>
                 	<target>1.8</target>
-                	<!--
-                    <encoding>${project.build.sourceEncoding}</encoding>
-                    <source>${java.version}</source>
-                    <target>${java.version}</target>
-                     -->
                     <includes>
                         <include>src/main/java/co/**/*.java</include>
                         <include>src/main/java/comm/**/*.java</include>
