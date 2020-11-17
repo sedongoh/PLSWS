@@ -1,0 +1,628 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--************************************************************************************
+* Program Name : User
+* Description : User Management
+* Author : Jason PARK
+* Created Date : 2013.12.20
+* SQL 목록
+***************************************************************************************
+* SQLID                 Description
+***************************************************************************************
+* retrieveOrgDrop : Organization List Retrieve
+* retrieveUserList : User List Retrieve
+* retrieveUserListFromAddr : User List Retrieve
+* insertUser : User Insert
+* updateUser : User Update
+* deleteUser : User Delete
+*************************************************************************************-->
+<mapper namespace="apprReq">
+    <select id="retrieveChkApprReq" parameterType="map" resultType="map" >
+        <![CDATA[ /* apprReq.retrieveChkApprReq */ ]]>
+        SELECT *
+          FROM AF0101M X, AF0101A Y
+         WHERE X.APPR_NO = Y.APPR_NO
+           AND X.APPR_STS IN ('APP01', 'APP02')
+           AND X.APPR_TP = #{apprTp}
+           AND Y.DUTY_NO = #{dutyNo}
+    </select>
+
+    <insert id="saveAF0101MList" parameterType="map" >
+        <![CDATA[ /* apprReq.saveAF0101MList */ ]]>
+        INSERT INTO AF0101M ( 
+               APPR_NO
+             , TITLE
+             , APPR_TP
+             , APPR_STS
+             , DUTY_NO
+             , CMMNT
+             , APPR_YMD
+             , APPR_TIME
+             , FST_REG_DT
+             , FST_REG_USER_ID
+             , FNL_EDIT_DT
+             , FNL_EDIT_USER_ID
+        )
+        VALUES (  
+               #{apprNo}
+             , #{title}
+             , #{apprTp}
+             , #{apprSts}
+             , #{dutyNo}
+             , #{cmmnt}
+             , TO_CHAR(SYSDATE, 'YYYY-MM-DD')
+             , TO_CHAR(SYSDATE, 'HH24MI')
+             , SYSDATE
+             , #{fstRegUserId}
+             , SYSDATE
+             , #{fnlEditUserId}
+        )
+    </insert>
+
+    <insert id="saveAF0101AList" parameterType="map" >
+        <![CDATA[ /* apprReq.saveAF0101AList */ ]]>
+        INSERT INTO AF0101A ( 
+               APPR_NO
+             , DUTY_NO
+             , FST_REG_DT
+             , FST_REG_USER_ID
+             , FNL_EDIT_DT
+             , FNL_EDIT_USER_ID
+        )
+        VALUES (  
+               #{apprNo}
+             , #{dutyNo}
+             , SYSDATE
+             , #{fstRegUserId}
+             , SYSDATE
+             , #{fnlEditUserId}
+        )
+    </insert>
+
+    <insert id="saveAF0101DetailFirst" parameterType="map" >
+        <![CDATA[ /* apprReq.saveAF0101DetailFirst */ ]]>
+        INSERT INTO AF0101D ( 
+               APPR_NO
+             , APPR_FLOW_NO
+             , APPR_SEQ_NO
+             , USER_ID
+             , APPR_YMD
+             , APPR_TIME
+             , FLOW_STS
+             , FLOW_TRAN
+             , APPR_USER_ID
+             , FST_REG_DT
+             , FST_REG_USER_ID
+             , FNL_EDIT_DT
+             , FNL_EDIT_USER_ID
+        )
+        VALUES (  
+               #{apprNo}
+             , SQAPP_FLOW_NO.NextVal
+             , #{apprSeqNo}
+             , #{userId}
+             , TO_CHAR(SYSDATE, 'YYYY-MM-DD')
+             , TO_CHAR(SYSDATE, 'HH24MI')
+             , #{flowSts}
+             , #{flowTran}
+             , #{apprUserId}
+             , SYSDATE
+             , #{fstRegUserId}
+             , SYSDATE
+             , #{fnlEditUserId}
+        )
+    </insert>
+
+    <insert id="saveAF0101Detail" parameterType="map" >
+        <![CDATA[ /* apprReq.saveAF0101Detail */ ]]>
+        INSERT INTO AF0101D ( 
+               APPR_NO
+             , APPR_FLOW_NO
+             , APPR_SEQ_NO
+             , APPR_DIV
+             , USER_ID
+             , FLOW_STS
+             , FLOW_TRAN
+             , FST_REG_DT
+             , FST_REG_USER_ID
+             , FNL_EDIT_DT
+             , FNL_EDIT_USER_ID
+        )
+        VALUES (  
+               #{apprNo}
+             , SQAPP_FLOW_NO.NextVal
+             , #{apprSeqNo}
+             , #{apprDiv}
+             , #{userId}
+             , #{flowSts}
+             , #{flowTran}
+             , SYSDATE
+             , #{fstRegUserId}
+             , SYSDATE
+             , #{fnlEditUserId}
+        )
+    </insert>
+
+    <insert id="saveSelfAF0101Flow" parameterType="map" >
+        <![CDATA[ /* apprReq.saveSelfAF0101Flow */ ]]>
+        INSERT INTO AF0101D ( 
+               APPR_NO
+             , APPR_FLOW_NO
+             , APPR_SEQ_NO
+             , APPR_DIV
+             , USER_ID
+             , APPR_USER_ID
+             , FLOW_STS
+             , FLOW_TRAN
+             , APPR_YMD
+             , APPR_TIME
+             , FST_REG_DT
+             , FST_REG_USER_ID
+             , FNL_EDIT_DT
+             , FNL_EDIT_USER_ID
+        )
+        VALUES (  
+               #{apprNo}
+             , SQAPP_FLOW_NO.NextVal
+             , '1'
+             , 'AP'
+             , #{userId}
+             , #{apprUserId}
+             , 'C'
+             , 'C'
+             , TO_CHAR(SYSDATE, 'YYYY-MM-DD')
+             , TO_CHAR(SYSDATE, 'HH24MI')
+             , SYSDATE
+             , #{fstRegUserId}
+             , SYSDATE
+             , #{fnlEditUserId}
+        )
+    </insert>
+
+    <select id="retrieveChkApprLine" parameterType="map" resultType="map" >
+        <![CDATA[ /* apprReq."retrieveChkApprLine" */ ]]>
+        SELECT 1
+          FROM AF0101D
+         WHERE APPR_DIV <![CDATA[ <> ]]> 'NT'
+           AND APPR_SEQ_NO <![CDATA[ <> ]]> 0
+           AND APPR_NO = #{apprNo}
+           AND ROWNUM = 1
+    </select>
+    
+    <select id="retrieveFindDocNo" parameterType="map" resultType="map" >
+        <![CDATA[ /* apprReq."retrieveFindDocNo" */ ]]>
+        SELECT DUTY_NO
+          FROM AF0101A
+         WHERE APPR_NO = #{apprNo}
+    </select>
+
+
+    <update id="updateApprStatus" parameterType="map" >
+        <![CDATA[ /* apprReq.updateApprStatus */ ]]>
+        UPDATE AF0101M
+           SET 
+               APPR_STS         = #{apprSts}
+             , FNL_EDIT_DT      = SYSDATE
+             , FNL_EDIT_USER_ID = #{fnlEditUserId}
+         WHERE APPR_NO  = #{apprNo}
+        <if test='apprSts == "APP02"'>
+           AND APPR_STS IN ('APP01', 'APP02')
+        </if>
+    </update>
+
+    <update id="updateApprDocStsWor" parameterType="map" >
+        <![CDATA[ /* apprReq.updateApprDocStsWor */ ]]>
+        UPDATE WO0101M
+           SET 
+               WO_REQ_STS       = #{woReqSts}
+             , FNL_EDIT_DT      = SYSDATE
+             , FNL_EDIT_USER_ID = #{fnlEditUserId}
+         WHERE REQ_NO  = #{dutyNo}
+    </update>
+
+    <insert id="createWorkOrderWor" parameterType="map" >
+        <![CDATA[ /* apprReq.createWorkOrderWor */ ]]>
+        INSERT INTO WO0201M ( 
+               WO_NO
+             , WO_NM
+             , WO_TP
+             , WO_STS
+             , WO_GRD
+             , WO_DIV
+             , PRIOR_CD
+             , EQ_NO
+             , REQ_NO
+             , PLAN_YMD
+             , PLAN_ORG_CD
+             , PLAN_START_YMD
+             , PLAN_START_TIME
+             , PLAN_END_YMD
+             , PLAN_END_TIME
+             , NO_PLAN_YN
+             , MAINT_YN
+             , RELAY_YN
+             , ETC_YN
+             , PTW1_YN
+             , PTW2_YN
+             , PTW3_YN
+             , PTW4_YN
+             , PTW5_YN
+             , PTW6_YN
+             , PTW7_YN
+             , FST_REG_DT
+             , FST_REG_USER_ID
+             , FNL_EDIT_DT
+             , FNL_EDIT_USER_ID
+        )
+        SELECT 
+               SQWO_NO_01.NEXTVAL
+             , REQ_NM
+             , WO_TP
+             , 'BA'
+             , WO_GRD
+             , 'WO0101'
+             , PRIOR_CD
+             , EQ_NO
+             , REQ_NO
+             , TO_CHAR(SYSDATE, 'YYYY-MM-DD')
+             , PLAN_ORG_CD
+             , REQ_START_YMD
+             , '08:00'
+             , REQ_END_YMD
+             , '17:00'
+             , 'N'
+             , MAINT_YN
+             , RELAY_YN
+             , ETC_YN
+             , PTW1_YN
+             , PTW2_YN
+             , PTW3_YN
+             , PTW4_YN
+             , PTW5_YN
+             , PTW6_YN
+             , PTW7_YN
+             , SYSDATE
+             , #{fstRegUserId}
+             , SYSDATE
+             , #{fnlEditUserId}
+          FROM WO0101M X
+         WHERE X.REQ_NO = #{dutyNo}
+    </insert>
+
+    <update id="setApprWfSts" parameterType="map" >
+        <![CDATA[ /* apprReq.setApprWfSts */ ]]>
+        UPDATE AF0101D X
+           SET X.FLOW_TRAN         = 'Z'
+             , X.FNL_EDIT_DT       = SYSDATE
+             , X.FNL_EDIT_USER_ID  = #{fnlEditUserId}
+         WHERE X.APPR_NO = #{apprNo}
+           AND X.FLOW_TRAN = 'P'
+    </update>
+
+    <update id="setDropApprWfSts" parameterType="map" >
+        <![CDATA[ /* apprReq.setDropApprWfSts */ ]]>
+        UPDATE AF0101D X
+           SET X.FLOW_TRAN         = 'Z'
+             , X.FNL_EDIT_DT       = SYSDATE
+             , X.FNL_EDIT_USER_ID  = #{fnlEditUserId}
+         WHERE X.APPR_NO = #{apprNo}
+           AND X.FLOW_TRAN = 'P'
+           AND X.APPR_SEQ_NO = (SELECT A.APPR_SEQ_NO
+                                  FROM AF0101D A
+                                 WHERE A.APPR_FLOW_NO = #{apprFlowNo}
+                                )
+    </update>
+
+    <update id="setApprWfTargetSts" parameterType="map" >
+        <![CDATA[ /* apprReq.setApprWfTargetSts */ ]]>
+        UPDATE AF0101D X
+           SET X.FLOW_TRAN         = #{flowTran}
+             , X.FNL_EDIT_DT       = SYSDATE
+             , X.FNL_EDIT_USER_ID  = #{fnlEditUserId}
+         WHERE X.APPR_NO = #{apprNo}
+           AND X.APPR_SEQ_NO = #{apprSeqNo}
+    </update>
+
+    <update id="setApprFlow" parameterType="map" >
+        <![CDATA[ /* apprReq.setApprFlow */ ]]>
+        UPDATE AF0101D X
+           SET X.FLOW_TRAN         = #{flowTran}
+             , X.FLOW_STS          = #{flowSts}
+             , X.APPR_YMD          = TO_CHAR(SYSDATE, 'YYYY-MM-DD')
+             , X.APPR_TIME         = TO_CHAR(SYSDATE, 'HH24MI')
+             , X.FNL_EDIT_DT       = SYSDATE
+             , X.FNL_EDIT_USER_ID  = #{fnlEditUserId}
+         WHERE X.APPR_FLOW_NO = #{apprFlowNo}
+    </update>
+
+    <insert id="insertCancelUser" parameterType="map" >
+        <![CDATA[ /* apprReq.insertCancelUser */ ]]>
+        INSERT INTO AF0101D (
+               APPR_NO
+             , APPR_FLOW_NO
+             , APPR_SEQ_NO
+             , USER_ID
+             , APPR_USER_ID
+             , APPR_YMD
+             , APPR_TIME
+             , FLOW_STS
+             , FLOW_TRAN
+             , FST_REG_DT
+             , FST_REG_USER_ID
+             , FNL_EDIT_DT
+             , FNL_EDIT_USER_ID
+        )    
+        VALUES (   
+               #{apprNo}
+             , SQAPP_FLOW_NO.NextVal
+             , (SELECT MAX(A.APPR_SEQ_NO) + 1 FROM AF0101D A WHERE A.APPR_NO = #{apprNo})
+             , #{fnlEditUserId}
+             , #{fnlEditUserId}
+             , TO_CHAR(SYSDATE, 'YYYY-MM-DD')
+             , TO_CHAR(SYSDATE, 'HH24MI')
+             , 'E'
+             , 'C'
+             , SYSDATE
+             , #{fstRegUserId}
+             , SYSDATE
+             , #{fnlEditUserId}
+        )
+    </insert>
+
+    <insert id="insertNotAppr" parameterType="map" >
+        <![CDATA[ /* apprReq.insertNotAppr */ ]]>
+        INSERT INTO AF0101D (
+               APPR_NO
+             , APPR_FLOW_NO
+             , APPR_SEQ_NO
+             , USER_ID
+             , APPR_DIV
+             , FLOW_STS
+             , FLOW_TRAN
+             , FST_REG_DT
+             , FST_REG_USER_ID
+             , FNL_EDIT_DT
+             , FNL_EDIT_USER_ID
+         )
+         SELECT
+               X.APPR_NO
+             , SQAPP_FLOW_NO.NextVal
+             , '999'
+             , X.USER_ID
+             , 'NT'
+             , 'Z'
+             , 'P'
+             , SYSDATE
+             , #{fstRegUserId}
+             , SYSDATE
+             , #{fnlEditUserId}
+          FROM AF0101D X
+         WHERE X.APPR_NO = #{apprNo}
+           AND X.APPR_SEQ_NO = 0
+    </insert>
+
+    <update id="setApprDocSts" parameterType="map" >
+        <![CDATA[ /* apprReq.setApprDocSts */ ]]>
+        UPDATE AF0101M X
+           SET 
+               X.APPR_STS         = 'APP05'
+             , X.FNL_EDIT_DT       = SYSDATE
+             , X.FNL_EDIT_USER_ID  = #{fnlEditUserId}
+         WHERE X.APPR_NO = #{apprNo}
+    </update>
+
+    <select id="getNextApprInfo" parameterType="map" resultType="map" >
+        <![CDATA[ /* apprReq.getNextApprInfo" */ ]]>
+        SELECT X.APPR_SEQ_NO, X.APPR_DIV
+          FROM AF0101D X
+         WHERE X.APPR_NO = #{apprNo}
+           AND X.APPR_SEQ_NO = (SELECT MIN(A.APPR_SEQ_NO)
+                                  FROM AF0101D A
+                                 WHERE A.APPR_NO = #{apprNo}
+                                   AND A.APPR_SEQ_NO > #{apprSeqNo}
+                               )
+    </select>
+
+
+    <update id="updateApprDocStsWoc" parameterType="map" >
+        <![CDATA[ /* apprReq.updateApprDocStsWoc */ ]]>
+        UPDATE WO0201M
+          SET 
+              WO_STS           = #{woSts}
+            , FNL_EDIT_DT      = SYSDATE
+            , FNL_EDIT_USER_ID = #{fnlEditUserId}
+        <if test='woSts == "YZ"'>
+            , HOLD_YN = 'N'
+        </if>
+            , CMPL_USER_ID = #{cmplUserId}
+        WHERE WO_NO  = #{dutyNo}
+    </update>
+
+    <update id="updateEqStsWoc" parameterType="map" >
+        <![CDATA[ /* apprReq.updateEqStsWoc */ ]]>
+        UPDATE EQ0101M
+          SET 
+               EQ_STS          = 'E01'
+             , FNL_EDIT_DT        = SYSDATE
+             , FNL_EDIT_USER_ID  = #{fnlEditUserId}
+         WHERE EQ_NO  = (SELECT Y.EQ_NO
+                           FROM WO0201M Y
+                          WHERE Y.WO_NO = #{dutyNo}
+                         )
+    </update>
+
+    <select id="getPmNoWoc" parameterType="map" resultType="map" >
+        <![CDATA[ /* apprReq.getPmNoWoc" */ ]]>
+        SELECT X.PM_NO, Y.PM_TP
+          FROM WO0201M X, MT0101M Y
+         WHERE X.PM_NO = Y.PM_NO(+)
+           AND X.WO_NO = #{dutyNo}
+           AND X.PM_NO IS NOT NULL
+    </select>
+
+    <update id="updateUbmWoSumWoc" parameterType="map" >
+        <![CDATA[ /* apprReq.updateUbmWoSumWoc */ ]]>
+        UPDATE MT0401M X
+           SET X.WO_SUM          = '0'
+             , X.WO_NO                = #{dutyNo}
+             , X.FNL_EDIT_DT        = SYSDATE
+             , X.FNL_EDIT_USER_ID  = #{fnlEditUserId}
+         WHERE X.PM_NO = #{pmNo}
+           AND X.USE_YMD  = (SELECT MAX(A.USE_YMD)
+                               FROM MT0401M A
+                              WHERE A.PM_NO = #{pmNo}
+                             )
+    </update>
+
+    <update id="updateLastPmDateWoc" parameterType="map" >
+        <![CDATA[ /* apprReq."updateLastPmDateWoc" */ ]]>
+        UPDATE MT0101M X
+        SET X.LAST_PM_YMD      = (SELECT MAX(A.END_YMD)
+                                    FROM WO0201M A
+                                   WHERE A.PM_NO = X.PM_NO
+                                     AND A.WO_STS = 'YZ')
+          , X.FNL_EDIT_DT      = SYSDATE
+          , X.FNL_EDIT_USER_ID = #{fnlEditUserId}
+      WHERE X.PM_NO = #{pmNo}
+    </update>
+
+    <update id="updateApprDocStsWop" parameterType="map" >
+        <![CDATA[ /* apprReq.updateApprDocStsWop */ ]]>
+        UPDATE WO0201M
+           SET WO_STS           = #{woSts}
+             , FNL_EDIT_DT      = SYSDATE
+             , FNL_EDIT_USER_ID = #{fnlEditUserId}
+         WHERE WO_NO  = #{dutyNo}
+    </update>
+
+    <insert id="insertWoResultJob" parameterType="map" >
+        <![CDATA[ /* apprReq.insertWoResultJob */ ]]>
+        INSERT INTO WO0302J (
+               WO_JOB_NO
+             , SEQ_NO
+             , WORK_DESC
+             , WO_NO
+             , CMMNT
+             , FST_REG_USER_ID
+             , FST_REG_DT
+             , FNL_EDIT_USER_ID
+             , FNL_EDIT_DT
+        )
+        SELECT 
+               SQWO_JOB_NO_01.NEXTVAL
+             , SEQ_NO
+             , WORK_DESC
+             , WO_NO
+             , CMMNT
+             , #{fstRegUserId}
+             , SYSDATE
+             , #{fnlEditUserId}
+             , SYSDATE
+         FROM WO0203J
+        WHERE WO_NO = #{dutyNo}
+    </insert>
+
+    <insert id="insertWoResultCraft" parameterType="map" >
+        <![CDATA[ /* apprReq.insertWoResultCraft */ ]]>
+        INSERT INTO WO0302C (
+               WO_OCCPT_NO
+             , SEQ_NO
+             , OCCPT_CD
+             , WORK_USER_ID
+             , WORK_HOUR
+             , WO_NO
+             , USER_COST
+             , FST_REG_USER_ID
+             , FST_REG_DT
+             , FNL_EDIT_USER_ID
+             , FNL_EDIT_DT
+        )
+         SELECT 
+               SQWO_OCCPT_NO_01.NEXTVAL
+             , SEQ_NO
+             , OCCPT_CD
+             , WORK_USER_ID
+             , WORK_HOUR
+             , WO_NO
+             , USER_COST
+             , #{fstRegUserId}
+             , SYSDATE
+             , #{fnlEditUserId}
+             , SYSDATE
+          FROM WO0203C
+         WHERE WO_NO = #{dutyNo}
+    </insert>
+
+    <insert id="insertWoResultEtc" parameterType="map" >
+        <![CDATA[ /* apprReq.insertWoResultEtc */ ]]>
+        INSERT INTO WO0302E (
+                WO_ETC_NO
+              , SEQ_NO
+              , WO_ETC_NM
+              , WO_ETC_COST
+              , WO_NO
+              , FST_REG_USER_ID
+              , FST_REG_DT
+              , FNL_EDIT_USER_ID
+              , FNL_EDIT_DT
+        )
+         SELECT 
+                SQWO_ETC_NO_01.NEXTVAL
+              , SEQ_NO
+              , PLAN_ETC_NM
+              , PLAN_ETC_COST
+              , WO_NO
+              , #{fstRegUserId}
+              , SYSDATE
+              , #{fnlEditUserId}
+              , SYSDATE
+           FROM WO0203E
+          WHERE WO_NO = #{dutyNo}
+    </insert>
+
+    <insert id="insertWoSymp" parameterType="map" >
+       <![CDATA[ /* apprReq.insertWoSymp */ ]]>
+       INSERT INTO WO0303S (
+              WO_SYMPTM_NO
+            , SYMPTM_CD
+            , WO_NO
+            , CMMNT
+            , FST_REG_USER_ID
+            , FST_REG_DT
+            , FNL_EDIT_USER_ID
+            , FNL_EDIT_DT
+       )
+       SELECT 
+              SQWO_SYMPTM_NO_01.NEXTVAL
+            , X.SYMPTM_CD
+            , Y.WO_NO
+            , X.CMMNT
+            , #{fstRegUserId}
+            , SYSDATE
+            , #{fnlEditUserId}
+            , SYSDATE
+         FROM WO0102M X, WO0201M Y
+        WHERE X.REQ_NO = Y.REQ_NO
+          AND Y.WO_NO = #{dutyNo}
+    </insert>
+
+    <update id="updateWorkJobWop" parameterType="map" >
+        <![CDATA[ /* apprReq.updateWorkJobWop */ ]]>
+        UPDATE WO0201M X
+        SET 
+            PT_COST     = X.PLAN_PT_COST
+          , ETC_COST    = (SELECT SUM(A.WO_ETC_COST)
+                             FROM WO0302E A
+                            WHERE A.WO_NO = X.WO_NO
+                          )
+          , LABOR_COST  = (SELECT SUM(A.USER_COST)
+                             FROM WO0302C A
+                            WHERE A.WO_NO = X.WO_NO
+                          )
+          , START_YMD   = PLAN_START_YMD
+          , START_TIME  = PLAN_START_TIME
+          , END_YMD     = PLAN_END_YMD
+          , END_TIME    = PLAN_END_TIME
+        WHERE WO_NO     = #{dutyNo}
+    </update>
+</mapper>

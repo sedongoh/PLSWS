@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--************************************************************************************
+* Program Name : util
+* Description :
+* Author :
+* Created Date :
+* SQL 목록
+***************************************************************************************
+* SQLID                 설명
+***************************************************************************************
+* retrieveSequence db sequence 조회
+* retrieveZpCdListPopup 우편번호 조회
+* retrieveLocaleCd locale code 조회
+*************************************************************************************-->
+<mapper namespace="util">
+
+     <!--***************************************************************
+    * 설명            : db sequence 조회
+    ****************************************************************-->
+    <select id="retrieveSequence" parameterType="map" resultType="String">
+        <![CDATA[ /* util.retrieveSequence */ ]]>
+        SELECT FN_CO_GET_SEQUENCE_NEXTVAL(#{seqNm}, #{instcCd}) AS seq_num
+          FROM DUAL
+    </select>
+
+    <!--***************************************************************
+    * 설명            : 우편번호 조회
+    ****************************************************************-->
+    <select id="retrieveZpCdListPopup" resultType="map" >
+        <![CDATA[ /* util.retrieveZpCdListPopup */ ]]>
+        SELECT zipcd
+             , zipcd_seq
+             , ADDR AS inq_addr
+             , ADDR_SI_DO || ' ' || ADDR_SI_GUN_GU || ' ' || DECODE( TRIM(ADDR_EUP_MYEON_DONG), NULL , '',  TRIM(ADDR_EUP_MYEON_DONG) || ' ' ) ||
+               DECODE( TRIM(ADDR_LI), NULL , '',  TRIM(ADDR_LI) || ' ' ) || TRIM(ADDR_BLDG_NM) AS ZIPCD_VALUE
+          FROM CO_ZIPCD
+        <where>
+          <if test="zipcd != null &amp;&amp; zipcd != ''">
+           AND ZIPCD LIKE '%'||#{zipcd}||'%'
+          </if>
+          <if test="name != null &amp;&amp; name != ''">
+           AND (ADDR_EUP_MYEON_DONG LIKE '%'||#{name}||'%' OR ADDR_LI LIKE '%'||#{name}||'%' OR ADDR LIKE '%'||#{name}||'%')
+          </if>
+        </where>
+    </select>
+
+    <!--***************************************************************
+    * 설명            : locale code 조회
+    ****************************************************************-->
+    <select id="retrieveLocaleCd" parameterType="map" resultType="map">
+        <![CDATA[ /* util.retrieveLocaleCd */ ]]>
+        SELECT DISTINCT LOCL_CD AS code
+             , LOCL_NM AS value
+          FROM CO_LOCL
+         WHERE USE_YN = 'Y'
+           AND SYS_CD = #{sysCd}
+    </select>
+       
+    <!--***************************************************************
+    * 설명            : SYSDATE 조회
+    ****************************************************************-->
+    <select id="retrieveSysDate" parameterType="map" resultType="java.lang.String">
+        <![CDATA[ /* util.retrieveSysDate */ ]]>
+        SELECT TO_CHAR(SYSDATE, 'YYYYMMDD') AS S_DATE
+        FROM DUAL
+    </select>
+
+    <!--***************************************************************
+    * 설명            : 개발자 조회
+    ****************************************************************-->
+    <select id="retrieveDevNm" parameterType="map" resultType="java.lang.String">
+        <![CDATA[ /* util.retrieveDevNm */ ]]>
+        SELECT DEV_NM
+          FROM W01S.IA950_PGM_VERF A, CO_MENU B
+         WHERE ITM_ID = MENU_CD
+           AND MENU_ID = #{menuId}
+    </select>
+
+    <!--***************************************************************
+    * 설명            : 미완료 건수 조회
+    ****************************************************************-->
+    <select id="retrieveTodoCnt" parameterType="map" resultType="java.lang.String">
+        <![CDATA[ /* util.retrieveTodoCnt */ ]]>
+        SELECT COUNT(1) AS cnt
+          FROM IA950_PGM_VERF_CHK A, IA950_PGM_VERF B, CO_MENU C
+         WHERE A.PGM_ID = B.PGM_ID
+           AND A.MDL_GB = B.MDL_GB
+           AND B.ITM_ID = C.MENU_CD
+           AND A.DEL_GB = 1
+           AND A.STATS = 'N'
+           AND C.MENU_ID = #{menuId}
+           AND A.SRI <![CDATA[ <> ]]> 'P'
+    </select>
+
+    <select id="retrievePrivUser" parameterType="map" resultType="map">
+        <![CDATA[ /* util.retrievePrivUser */ ]]>
+        SELECT A.USER_ID, FN_SC_DECRYPT_HEX(B.EMAIL) EMAIL
+          FROM SC_USER_CTG_PRIV A
+         INNER JOIN SC_USER B ON (A.USER_ID = B.USER_ID)
+         WHERE A.PRIV_CD = #{privCd}
+           AND B.USE_YN = 'Y'
+    </select>
+        
+    <select id="retrieveAllUser" parameterType="map" resultType="map">
+        <![CDATA[ /* util.retrieveAllUser */ ]]>
+        SELECT A.USER_ID, FN_SC_DECRYPT_HEX(A.EMAIL) EMAIL
+          FROM SC_USER A
+         WHERE A.USE_YN = 'Y'
+    </select>
+
+    <select id="retrieveUser" parameterType="map" resultType="map">
+       <![CDATA[ /* util.retrieveUser */ ]]>
+       SELECT A.USER_ID, FN_SC_DECRYPT_HEX(A.EMAIL) EMAIL
+         FROM SC_USER A
+        WHERE A.USE_YN = 'Y'
+          AND A.USER_ID = #{toUserId}
+    </select>
+
+    <select id="retrieveOrgUser" parameterType="map" resultType="map">
+       <![CDATA[ /* util.retrieveOrgUser */ ]]>
+       SELECT A.USER_ID, FN_SC_DECRYPT_HEX(A.EMAIL) EMAIL
+         FROM SC_USER A
+        WHERE ORG_CD IN (SELECT ORG_CD FROM SC_ORG WHERE ORG_CD = #{orgCd})
+          AND A.USE_YN = 'Y'
+    </select>
+</mapper>
+

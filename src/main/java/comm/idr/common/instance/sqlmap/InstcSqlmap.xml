@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+ <!--************************************************************************************
+* Program Name : instc
+* Description : 인스턴스 관리
+* Author :
+* Created Date :
+* SQL 목록
+***************************************************************************************
+* SQLID                 설명
+***************************************************************************************
+* retrieveInstcList 메시지 목록 조회
+*************************************************************************************-->
+<mapper namespace="instc">
+    <!-- 인스턴스 목록 조회 -->
+    <select id="retrieveInstcList" parameterType="map" resultType="map" >
+        <![CDATA[ /* instc.retrieveInstcList */ ]]>
+        SELECT 
+               A.INSTC_ID
+             , A.INSTC_NM
+             , NVL(A.SITE_CD, '100') AS SITE_CD
+             , A.LOCL_CD
+             , A.IP
+             , A.ECM_IP
+             , A.DOMAIN_ADDR AS ECM_DOMAIN_ADDR
+             , A.ECM_SVC_ID
+             , A.OGG_IP
+             , A.NETWK_BDWTH
+             , A.OPR_METH_CLS
+             , A.INCHRG_USER_ID
+             , A.USE_YN
+             , A.EXPL
+             , A.TIME_GAP
+             , A.OGG_OK_YN
+             , A.WAS_OK_YN
+             , A.ECM_OK_YN
+             , TO_CHAR(A.FST_REG_DT,'YYYY-MM-DD') AS FST_REG_DT
+             , A.FST_REG_USER_ID
+             , TO_CHAR(A.FNL_EDIT_DT, 'YYYY-MM-DD') AS FNL_EDIT_DT
+             , A.FNL_EDIT_USER_ID
+             , B.SITE_CD AS REAL_SITE_CD
+             , NVL( ( SELECT SITE_CD FROM  MWARE.CO_INSTC_CTG_SITE WHERE INSTC_ID = A.INSTC_ID AND REP_SITE_YN = 'Y'), '100')  AS REP_SITE_CD
+          FROM MWARE.CO_INSTC A
+          LEFT OUTER JOIN MWARE.CO_INSTC_CTG_SITE B
+            ON ( A.INSTC_ID = B.INSTC_ID )
+        <where>
+          <if test="instcId != null &amp;&amp; instcId != ''">
+           AND A.INSTC_ID = #{instcId}
+          </if>
+          <if test="siteCd != null &amp;&amp; siteCd != ''">
+           AND A.SITE_CD = #{siteCd}
+          </if>
+          <if test="useYn != null &amp;&amp; useYn != ''">
+           AND A.USE_YN = #{useYn}
+          </if>
+        </where>
+         ORDER BY INSTC_ID
+    </select>
+
+    <!-- 와스 목록 조회 -->
+    <select id="retrieveInstcWas" parameterType="map" resultType="map" >
+        <![CDATA[ /* instc.retrieveInstcWas */ ]]>
+        SELECT 
+               A.INSTC_ID
+             , A.INSTC_NM
+             , A.SITE_CD
+             , A.LOCL_CD
+             , A.IP
+             , A.ECM_IP
+             , A.ECM_SVC_ID
+             , A.OGG_IP
+             , A.NETWK_BDWTH
+             , A.OPR_METH_CLS
+             , A.INCHRG_USER_ID
+             , A.USE_YN
+             , A.EXPL
+             , A.TIME_GAP
+             , B.WAS_ID
+             , B.SVC_URL
+             , A.OGG_OK_YN
+             , A.WAS_OK_YN
+             , A.ECM_OK_YN
+             , TO_CHAR(A.FST_REG_DT,'YYYY-MM-DD') AS FST_REG_DT
+             , A.FST_REG_USER_ID
+             , TO_CHAR(A.FNL_EDIT_DT, 'YYYY-MM-DD') AS FNL_EDIT_DT
+             , A.FNL_EDIT_USER_ID
+          FROM MWARE.CO_INSTC A
+          LEFT OUTER JOIN MWARE.CO_WAS B
+            ON (A.INSTC_ID = B.INSTC_ID)
+        <where>
+          <if test="instcId != null &amp;&amp; instcId != ''">
+           AND A.INSTC_ID = #{instcId}
+          </if>
+          <if test="siteCd != null &amp;&amp; siteCd != ''">
+           AND A.SITE_CD = #{siteCd}
+          </if>
+          <if test="useYn != null &amp;&amp; useYn != ''">
+           AND A.USE_YN = #{useYn}
+          </if>
+        </where>
+         ORDER BY A.INSTC_ID, B.WAS_ID
+    </select>
+
+    <!-- 인스턴스 checkInstc -->
+    <select id="checkInstc" parameterType="map" resultType="map" >
+        <![CDATA[ /* instc.checkInstc */ ]]>
+        SELECT OGG_OK_YN
+             , WAS_OK_YN
+             , ECM_OK_YN
+          FROM MWARE.CO_INSTC
+        <where>
+          <if test="instcId != null &amp;&amp; instcId != ''">
+           AND INSTC_ID = #{instcId}
+          </if>
+        </where>
+    </select>
+
+    <!-- 인스턴스 WAS상태 UPDATE -->
+    <update id="updateWasOkYn" parameterType="map">
+        UPDATE CO_INSTC
+           SET 
+               WAS_OK_YN = #{bChk}
+             , OGG_TIME  = TO_TIMESTAMP(#{oggTime}, 'YYYYMMDDHH24MISSFF')
+         WHERE INSTC_ID  = #{instcId}
+    </update>
+
+    <!-- 인스턴스 OGG 상태 UPDATE -->
+    <update id="updateOggOkYn" parameterType="map">
+        UPDATE MWARE.CO_INSTC
+           SET 
+               OGG_OK_YN = #{bChk}
+             , OGG_TIME  = TO_TIMESTAMP(#{oggTime}, 'YYYYMMDDHH24MISSFF')
+         WHERE INSTC_ID = #{instcId}
+    </update>
+
+    <!-- 인스턴스 상태 UPDATE -->
+    <update id="updateInstcOkYn" parameterType="map">
+        UPDATE CO_INSTC
+           SET
+               OGG_TIME  = TO_TIMESTAMP(#{oggTime}, 'YYYYMMDDHH24MISSFF')
+        <if test="wasOkYn != null &amp;&amp; wasOkYn != ''">
+             , WAS_OK_YN = #{wasOkYn}
+        </if>
+        <if test="oggOkYn != null &amp;&amp; oggOkYn != ''">
+             , OGG_OK_YN = #{oggOkYn}
+        </if>
+        <if test="ecmOkYn != null &amp;&amp; ecmOkYn != ''">
+             , ECM_OK_YN = #{ecmOkYn}
+        </if>
+         WHERE INSTC_ID = #{instcId}
+    </update>
+
+    <!-- WAS와 DB간의 연결 상태를 check하기 위한 dummy -->
+    <select id="retriveSysdate" resultType="map">
+        SELECT SYSDATE AS CURR_DATE FROM DUAL
+    </select>
+
+    <select id="retrieveInstcSiteLst"  parameterType="map" resultType="map">
+        SELECT 
+               INSTC_ID
+             , SITE_CD
+             , REP_SITE_YN 
+          FROM CO_INSTC_CTG_SITE
+    </select>
+</mapper>

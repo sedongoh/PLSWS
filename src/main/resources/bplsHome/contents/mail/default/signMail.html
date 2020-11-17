@@ -1,0 +1,166 @@
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>IDR</title>
+
+<style>
+.bodyScroll {
+	scrollbar-face-color: #FFFFFF;
+	scrollbar-shadow-color: #e7e7e7;
+	scrollbar-highlight-color: #e7e7e7;
+	scrollbar-3dlight-color: #FFFFFF;
+	scrollbar-darkshadow-color: #FFFFFF;
+	scrollbar-track-color: #FFFFFF;
+	scrollbar-arrow-color: #d2d2d2;
+}
+td.colTitle{
+ background-color:#d4e0f0;
+ text-align:right;
+ width:100px;
+}
+</style>
+
+</head>
+<!--
+		fn_WindowOnLoad()는 DNFrameWork의 PageBase에서 공통으로 사용하는 스크립트 입니다.
+		onload 이벤트 관련 정보를 변경하거나 삭제하지 마세요.
+	-->
+<body topMargin="0" leftMargin="0" rightMargin="0" bottommargin="0"
+	style="FONT-SIZE: 9pt; FONT-FAMILY: gulim" class="bodyScroll">
+<div id="hdivBody"
+	style="width: 100%; word-break: break-all; word-wrap: break-word;">
+<html>
+<head>
+
+<style type="text/css">
+body {
+	background-color: #f0f0f0;
+	font-size: 12px;
+}
+</style>
+</head>
+<body leftmargin="0" topmargin="0" marginwidth="0" marginheight="0"
+	link="#003366" vlink="#003366" alink="#660000">
+
+<table cellpadding="0" cellspacing="0" border="0" width="100%">
+	<tr>
+		<td width="100%" bgcolor="#f0f0f0" valign="top">
+
+		<table cellpadding="0" cellspacing="0" border="1" width="100%">
+			<tr>
+				<td>
+				<table cellpadding="3" cellspacing="0" style="border: 0; width: 100%;">
+					<tr>
+						<td bgcolor="#ffffff" valign="top">
+						<table width="100%" cellpadding="10" cellspacing="0" border="0">
+							<tr>
+								<td>
+								<table cellpadding="1" cellspacing="0" border="0" bgcolor="#bbbbbb" width="100%" align="center">
+									<tr>
+										<td>
+										<table cellpadding="4" cellspacing="0" style="background-color: #fff; border: 0; width: 100%;">
+											<tr>
+												<td style="background-color: #f0f0f0; width: 100%; vertical-align: top;">
+												<b><font size="4" color="#003366"><!-- 에러 발생 -->
+													${mailSubject}
+													</font>
+												</b>&nbsp;
+												<br />
+												<font size="1"> 생성일: <font color="#336699">${createDate}</font> &nbsp; </font>	<!-- 2012/01/13(금) 11:30 -->
+												</td>
+											</tr>
+										</table>
+										</td>
+									</tr>
+								</table>
+								<br />
+								<table cellpadding="2" cellspacing="0" border="0" width="100%" align="center">
+									<tr>
+										<td style="color: #fff; background-color: #bbb; width: 1%; white-space: nowrap; text-align: center; font-weight: bold;">
+										&nbsp;결재문서정보&nbsp;</td>
+										<td>&nbsp;</td>
+									</tr>
+								</table>
+
+								<table cellpadding="0" cellspacing="1" border="0" width="100%" bgcolor="#bbbbbb" align="center">
+									<tr>
+										<td>
+										<table cellpadding="2" cellspacing="0" border="0" width="100%">
+											<tr>
+												<td bgcolor="#ffffff" valign="top">	<!-- 에러 메시지 -->
+												<br />
+												<table cellpadding="0" cellspacing="0" border="0" width="100%" align="center">
+													<tr>
+														<td style="background-color: #f0f0f0; width: 100px; text-align: right; border-left:1px solid #bbbbbb; border-top:1px solid #bbbbbb;">문서번호</td>
+														<td style="border-left:1px solid #bbbbbb; border-top:1px solid #bbbbbb;">${signId}</td>
+														<td style="background-color: #f0f0f0; width: 100px; text-align: right; border-left:1px solid #bbbbbb; border-top:1px solid #bbbbbb;">시스템코드</td>
+														<td style="border-left:1px solid #bbbbbb; border-top:1px solid #bbbbbb;">${dutySysNm}</td>
+														<td style="background-color: #f0f0f0; width: 100px; text-align: right; border-left:1px solid #bbbbbb; border-top:1px solid #bbbbbb;">양식유형</td>
+														<td style="border-left:1px solid #bbbbbb; border-top:1px solid #bbbbbb;  border-right:1px solid #bbbbbb;">${signFormNm}</td>
+													</tr>
+													<tr>
+														<td style="background-color: #f0f0f0; width: 100px; text-align: right; border-left:1px solid #bbbbbb; border-top:1px solid #bbbbbb;">기안자</td>
+														<td style="border-left:1px solid #bbbbbb; border-top:1px solid #bbbbbb;">${drftUserNm}</td>
+														<td style="background-color: #f0f0f0; width: 100px; text-align: right; border-left:1px solid #bbbbbb; border-top:1px solid #bbbbbb;">기안부서</td>
+														<td style="border-left:1px solid #bbbbbb; border-top:1px solid #bbbbbb;">${drftperOrgNm}</td>
+														<td style="background-color: #f0f0f0; width: 100px; text-align: right; border-left:1px solid #bbbbbb; border-top:1px solid #bbbbbb;">기안일</td>
+														<td style="border-left:1px solid #bbbbbb; border-top:1px solid #bbbbbb;  border-right:1px solid #bbbbbb;">${drftDt}</td>
+													</tr>
+													<tr>
+														<td style="background-color: #f0f0f0; width: 100px; text-align: right; border-left:1px solid #bbbbbb; border-bottom:1px solid #bbbbbb;  border-top:1px solid #bbbbbb;">문서제목</td>
+														<td colspan="5" style="border:1px solid #bbbbbb;">${signDocTitle}</td>
+													</tr>
+												</table>
+												<br />
+												</td>
+											</tr>
+										</table>
+										</td>
+									</tr>
+								</table>
+								<br />
+								<table cellpadding="2" cellspacing="0" border="0" width="100%" align="center">
+									<tr>
+										<td style="color: #fff; background-color: #bbb; width: 1%; white-space: nowrap; text-align: center; font-weight: bold;">
+										&nbsp;링크&nbsp;</td>
+										<td>&nbsp;</td>
+									</tr>
+								</table>
+
+								<table cellpadding="0" cellspacing="1" border="0" width="100%" bgcolor="#bbbbbb" align="center">
+									<tr>
+										<td>
+										<table cellpadding="2" cellspacing="0" border="0" width="100%">
+											<tr>
+												<td bgcolor="#ffffff" valign="top">	<!-- 에러 메시지 -->
+												<br />
+													<a href="${signLink}" target="_blank">결재링크</a>
+												<br />
+												</td>
+											</tr>
+										</table>
+										</td>
+									</tr>
+								</table>
+								</td>
+							</tr>
+						</table>
+						</td>
+					</tr>
+				</table>
+				<table width="100%">
+					<tr>
+						<td align="center">
+						<font size="1" face="Verdana, Arial, Helvetica, sans-serif">
+						IDR
+						</font></td>
+					</tr>
+				</table>
+			</td>
+		</tr>
+	</table>
+	</td>
+	</tr>
+	</table>
+</body>
+</html>

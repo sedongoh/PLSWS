@@ -1,0 +1,303 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--************************************************************************************
+* Program Name : priv
+* Description :
+* Author :
+* Created Date :
+* SQL 목록
+***************************************************************************************
+* SQLID                 설명
+***************************************************************************************
+* retrieveUserList 사용자 목록 조회
+* retrievePrivList 권한 목록 조회
+* retrievePrivCdList 권한 코드 목록 조회
+* retrievecPrivMenuList 권한별 메뉴 목록 조회
+* retrievePrivMenuList 권한별 메뉴 목록 조회
+* retrieveUserMenuList 사용자별 메뉴 목록 조회
+* retrieveMenuListByPriv 권한별 메뉴목록 조회
+* retrieveTopMenuList Top 메뉴 목록 조회
+* retrieveMyPrivCd 사용자의 권한에 따른 메뉴 코드 조회
+* isPrivMenuExist 메뉴 권한 존재여부 체크
+*************************************************************************************-->
+<mapper namespace="priv">
+    <select id="retrieveUserList" parameterType="map" resultType="map" >
+        <![CDATA[ /* priv.retrieveUserList */ ]]>
+        SELECT 
+               A.USER_ID
+             , A.USER_NM
+             , FN_SC_DECRYPT_HEX(A.TELNO) TELNO
+             , FN_SC_DECRYPT_HEX(A.EMAIL) EMAIL
+             , A.USER_TP_CD
+          FROM SC_USER A
+         WHERE A.USE_YN = 'Y'
+        <if test="userId != null &amp;&amp; userId != ''">
+           AND A.USER_ID = #{userId}
+        </if>
+        <if test="usernm != null &amp;&amp; usernm != ''">
+           AND A.USER_NM LIKE #{usernm} || '%'
+        </if>
+        <if test="orgLis != null &amp;&amp; orgLis != ''">
+           AND ORG_CD IN <foreach item="item" collection="orgLis" open="(" close=")" separator=",">#{item}</foreach>
+        </if>
+    </select>
+
+    <select id="retrievePrivList" parameterType="map" resultType="map" >
+        <![CDATA[ /* priv.retrievePrivList */ ]]>
+        SELECT 
+               PRIV_CD
+             , PRIV_NM
+             , PRIV_EXPL
+             , DUTY_SYS_CD
+          FROM SC_PRIV
+        <where>
+          <if test="privCd != null &amp;&amp; privCd != ''">
+           AND PRIV_CD LIKE '%'||#{privCd}||'%'
+          </if>
+          <if test="queryPrivCd2 != null &amp;&amp; queryPrivCd2 != ''">
+           AND PRIV_CD LIKE '%'||#{queryPrivCd2}||'%'
+          </if>
+          <if test="privNm != null &amp;&amp; privNm != ''">
+           AND PRIV_NM LIKE '%'||#{privNm}||'%'
+          </if>
+          <if test="dutySysCd != null &amp;&amp; dutySysCd != ''">
+           AND (DUTY_SYS_CD = #{dutySysCd})
+          </if>
+        </where>
+    </select>
+
+    <select id="retrievePrivCdList" parameterType="map" resultType="map" >
+        <![CDATA[ /* priv.retrievePrivCdList */ ]]>
+        SELECT 
+               PRIV_CD AS CODE
+             , PRIV_NM AS VALUE
+          FROM SC_PRIV
+         ORDER BY PRIV_NM
+    </select>
+
+    <select id="retrievecPrivMenuList" parameterType="map" resultType="map" >
+        <![CDATA[ /* priv.retrievecPrivMenuList */ ]]>
+        SELECT 
+               PRIV_CD
+             , MENU_ID
+             , ADD_BTTN_ABLE_YN
+             , SCRN_QRY_ABLE_YN
+             , STO_BTTN_ABLE_YN
+             , DEL_BTTN_ABLE_YN
+             , MV_BTTN_ABLE_YN
+             , PRT_BTTN_ABLE_YN
+             , DWLD_BTTN_ABLE_YN
+             , UPLD_BTTN_ABLE_YN
+             , APPR_BTTN_ABLE_YN
+             , ETC_BTTN_1_ABLE_YN
+             , ETC_BTTN_2_ABLE_YN
+             , ETC_BTTN_3_ABLE_YN
+             , ETC_BTTN_4_ABLE_YN
+             , ETC_BTTN_5_ABLE_YN
+          FROM SC_PRIV_CTG_MENU
+         WHERE PRIV_CD IN (#{privCd})
+    </select>
+
+    <select id="retrievePrivMenuList" parameterType="map" resultType="map" >
+        <![CDATA[ /* priv.retrievePrivMenuList */ ]]>
+        SELECT 
+               B.MENU_ID
+             , B.MENU_CD
+             , B.MENU_NM MENU_NM2
+             , #{privCd} AS PRIV_CD
+             , MENU_LVL
+             , (CASE A.PRIV_CD WHEN NULL THEN 'N' ELSE SCRN_QRY_ABLE_YN END) USE_YN
+             , HGR_MENU_ID
+             , MENU_NM
+             , (CASE SCRN_QRY_ABLE_YN WHEN NULL THEN 'N' ELSE SCRN_QRY_ABLE_YN END) SCRN_QRY_ABLE_YN
+             , (CASE ADD_BTTN_ABLE_YN WHEN NULL THEN 'N' ELSE ADD_BTTN_ABLE_YN END) ADD_BTTN_ABLE_YN
+             , (CASE STO_BTTN_ABLE_YN WHEN NULL THEN 'N' ELSE STO_BTTN_ABLE_YN END) STO_BTTN_ABLE_YN
+             , (CASE DEL_BTTN_ABLE_YN WHEN NULL THEN 'N' ELSE DEL_BTTN_ABLE_YN END) DEL_BTTN_ABLE_YN
+             , (CASE PRT_BTTN_ABLE_YN WHEN NULL THEN 'N' ELSE PRT_BTTN_ABLE_YN END) PRT_BTTN_ABLE_YN
+             , (CASE MV_BTTN_ABLE_YN WHEN NULL THEN 'N' ELSE MV_BTTN_ABLE_YN END) MV_BTTN_ABLE_YN
+             , (CASE UPLD_BTTN_ABLE_YN WHEN NULL THEN 'N' ELSE UPLD_BTTN_ABLE_YN END) UPLD_BTTN_ABLE_YN
+             , (CASE DWLD_BTTN_ABLE_YN WHEN NULL THEN 'N' ELSE DWLD_BTTN_ABLE_YN END) DWLD_BTTN_ABLE_YN
+             , (CASE APPR_BTTN_ABLE_YN WHEN NULL THEN 'N' ELSE APPR_BTTN_ABLE_YN END) APPR_BTTN_ABLE_YN
+             , CASE NVL(ETC_BTTN_1_ABLE_YN, 'N') WHEN 'Y' THEN '1' ELSE '0' END ETC_BTTN_1_ABLE_YN
+             , CASE NVL(ETC_BTTN_2_ABLE_YN, 'N') WHEN 'Y' THEN '1' ELSE '0' END ETC_BTTN_2_ABLE_YN
+             , CASE NVL(ETC_BTTN_3_ABLE_YN, 'N') WHEN 'Y' THEN '1' ELSE '0' END ETC_BTTN_3_ABLE_YN
+             , CASE NVL(ETC_BTTN_4_ABLE_YN, 'N') WHEN 'Y' THEN '1' ELSE '0' END ETC_BTTN_4_ABLE_YN
+             , CASE NVL(ETC_BTTN_5_ABLE_YN, 'N') WHEN 'Y' THEN '1' ELSE '0' END ETC_BTTN_5_ABLE_YN
+          FROM SC_MENU B
+          LEFT JOIN (SELECT * FROM SC_PRIV_CTG_MENU WHERE PRIV_CD = #{privCd}) AS A ON (B.MENU_ID = A.MENU_ID)
+         WHERE MENU_LVL != 0
+           AND B.USE_YN = 'Y'
+        <if test="useYn != null &amp;&amp; useYn != ''">
+           AND (CASE A.PRIV_CD WHEN NULL THEN 'N' ELSE 'Y' END) = 'Y'
+        </if>
+        <if test="queryMenuNm != null &amp;&amp; queryMenuNm != ''">
+           AND C.MESSAGE LIKE '%'||#{queryMenuNm}||'%'
+        </if>
+        <if test="menuList == ''">
+         START WITH B.MENU_ID = #{hgrMenuId}
+       CONNECT BY  PRIOR B.MENU_ID = HGR_MENU_ID
+         ORDER SIBLINGS BY MENU_CD
+        </if>
+        <if test="menuList != null &amp;&amp; menuList != ''">
+          <foreach item="item" collection="orgLis" open="(" close=")" separator="OR">
+           AND B.MENU_ID = #{item}
+          </foreach>
+        </if>
+    </select>
+
+    <select id="retrieveUserMenuList" parameterType="map" resultType="map">
+        <![CDATA[ /* priv.retrieveUserMenuList */ ]]>
+        SELECT
+               Z.MENU_ID
+             , Z.MENU_CD
+             , Z.MENU_URL
+             , CASE CASE WHEN INSTR(Z.SCRN_QRY_ABLE_YN  , 'Y') > 0 THEN 'Y' ELSE 'N' END WHEN 'Y' THEN 'R:' ELSE ':' END ||
+               CASE CASE WHEN INSTR(Z.ADD_BTTN_ABLE_YN  , 'Y') > 0 THEN 'Y' ELSE 'N' END WHEN 'Y' THEN 'C:' ELSE ':' END ||
+               CASE CASE WHEN INSTR(Z.STO_BTTN_ABLE_YN  , 'Y') > 0 THEN 'Y' ELSE 'N' END WHEN 'Y' THEN 'U:' ELSE ':' END ||
+               CASE CASE WHEN INSTR(Z.DEL_BTTN_ABLE_YN  , 'Y') > 0 THEN 'Y' ELSE 'N' END WHEN 'Y' THEN 'D:' ELSE ':' END ||
+               CASE CASE WHEN INSTR(Z.PRT_BTTN_ABLE_YN  , 'Y') > 0 THEN 'Y' ELSE 'N' END WHEN 'Y' THEN 'P:' ELSE ':' END ||
+               CASE CASE WHEN INSTR(Z.MV_BTTN_ABLE_YN   , 'Y') > 0 THEN 'Y' ELSE 'N' END WHEN 'Y' THEN 'N:' ELSE ':' END ||
+               CASE CASE WHEN INSTR(Z.UPLD_BTTN_ABLE_YN , 'Y') > 0 THEN 'Y' ELSE 'N' END WHEN 'Y' THEN 'W:' ELSE ':' END ||
+               CASE CASE WHEN INSTR(Z.DWLD_BTTN_ABLE_YN , 'Y') > 0 THEN 'Y' ELSE 'N' END WHEN 'Y' THEN 'X:' ELSE ':' END ||
+               CASE CASE WHEN INSTR(Z.APPR_BTTN_ABLE_YN , 'Y') > 0 THEN 'Y' ELSE 'N' END WHEN 'Y' THEN 'Q:' ELSE ':' END ||
+               CASE CASE WHEN INSTR(Z.ETC_BTTN_1_ABLE_YN, 'Y') > 0 THEN 'Y' ELSE 'N' END WHEN 'Y' THEN 'E:' ELSE ':' END ||
+               CASE CASE WHEN INSTR(Z.ETC_BTTN_2_ABLE_YN, 'Y') > 0 THEN 'Y' ELSE 'N' END WHEN 'Y' THEN 'F:' ELSE ':' END ||
+               CASE CASE WHEN INSTR(Z.ETC_BTTN_3_ABLE_YN, 'Y') > 0 THEN 'Y' ELSE 'N' END WHEN 'Y' THEN 'G:' ELSE ':' END ||
+               CASE CASE WHEN INSTR(Z.ETC_BTTN_4_ABLE_YN, 'Y') > 0 THEN 'Y' ELSE 'N' END WHEN 'Y' THEN 'H:' ELSE ':' END ||
+               CASE CASE WHEN INSTR(Z.ETC_BTTN_5_ABLE_YN, 'Y') > 0 THEN 'Y' ELSE 'N' END  WHEN 'Y' THEN 'I:' ELSE ':' END  AS USER_PRIV
+             , Z.MENU_PRIV
+             , Z.PRIV_TP
+          FROM
+               (SELECT M.MENU_ID
+                     , M.MENU_CD
+                     , M.MENU_URL
+                     , LTRIM (SYS_CONNECT_BY_PATH (M.SCRN_QRY_ABLE_YN  , '+'), '+') AS SCRN_QRY_ABLE_YN
+                     , LTRIM (SYS_CONNECT_BY_PATH (M.ADD_BTTN_ABLE_YN  , '+'), '+') AS ADD_BTTN_ABLE_YN
+                     , LTRIM (SYS_CONNECT_BY_PATH (M.STO_BTTN_ABLE_YN  , '+'), '+') AS STO_BTTN_ABLE_YN
+                     , LTRIM (SYS_CONNECT_BY_PATH (M.DEL_BTTN_ABLE_YN  , '+'), '+') AS DEL_BTTN_ABLE_YN
+                     , LTRIM (SYS_CONNECT_BY_PATH (M.PRT_BTTN_ABLE_YN  , '+'), '+') AS PRT_BTTN_ABLE_YN
+                     , LTRIM (SYS_CONNECT_BY_PATH (M.MV_BTTN_ABLE_YN   , '+'), '+') AS MV_BTTN_ABLE_YN
+                     , LTRIM (SYS_CONNECT_BY_PATH (M.UPLD_BTTN_ABLE_YN , '+'), '+') AS UPLD_BTTN_ABLE_YN
+                     , LTRIM (SYS_CONNECT_BY_PATH (M.DWLD_BTTN_ABLE_YN , '+'), '+') AS DWLD_BTTN_ABLE_YN
+                     , LTRIM (SYS_CONNECT_BY_PATH (M.APPR_BTTN_ABLE_YN , '+'), '+') AS APPR_BTTN_ABLE_YN
+                     , LTRIM (SYS_CONNECT_BY_PATH (M.ETC_BTTN_1_ABLE_YN , '+'), '+') AS ETC_BTTN_1_ABLE_YN
+                     , LTRIM (SYS_CONNECT_BY_PATH (M.ETC_BTTN_2_ABLE_YN , '+'), '+') AS ETC_BTTN_2_ABLE_YN
+                     , LTRIM (SYS_CONNECT_BY_PATH (M.ETC_BTTN_3_ABLE_YN , '+'), '+') AS ETC_BTTN_3_ABLE_YN
+                     , LTRIM (SYS_CONNECT_BY_PATH (M.ETC_BTTN_4_ABLE_YN , '+'), '+') AS ETC_BTTN_4_ABLE_YN
+                     , LTRIM (SYS_CONNECT_BY_PATH (M.ETC_BTTN_5_ABLE_YN , '+'), '+') AS ETC_BTTN_5_ABLE_YN
+                    
+                     , LTRIM (SYS_CONNECT_BY_PATH (M.PRIV_CD           , '+'), '+') AS MENU_PRIV
+                     , LTRIM(SYS_CONNECT_BY_PATH(M.PRIV_TP, ' UNION ALL '), ' UNION ALL ') AS PRIV_TP
+                 FROM 
+                      (SELECT A.MENU_ID
+                            , D.MENU_CD
+                            , D.MENU_URL
+                            , MAX(A.SCRN_QRY_ABLE_YN)   AS SCRN_QRY_ABLE_YN
+                            , MAX(A.ADD_BTTN_ABLE_YN)   AS ADD_BTTN_ABLE_YN
+                            , MAX(A.STO_BTTN_ABLE_YN)   AS STO_BTTN_ABLE_YN
+                            , MAX(A.DEL_BTTN_ABLE_YN)   AS DEL_BTTN_ABLE_YN
+                            , MAX(A.PRT_BTTN_ABLE_YN)   AS PRT_BTTN_ABLE_YN
+                            , MAX(A.MV_BTTN_ABLE_YN)    AS MV_BTTN_ABLE_YN
+                            , MAX(A.UPLD_BTTN_ABLE_YN)  AS UPLD_BTTN_ABLE_YN
+                            , MAX(A.DWLD_BTTN_ABLE_YN)  AS DWLD_BTTN_ABLE_YN
+                            , MAX(A.APPR_BTTN_ABLE_YN)  AS APPR_BTTN_ABLE_YN
+                            , MAX(A.ETC_BTTN_1_ABLE_YN) AS ETC_BTTN_1_ABLE_YN
+                            , MAX(A.ETC_BTTN_2_ABLE_YN) AS ETC_BTTN_2_ABLE_YN
+                            , MAX(A.ETC_BTTN_3_ABLE_YN) AS ETC_BTTN_3_ABLE_YN
+                            , MAX(A.ETC_BTTN_4_ABLE_YN) AS ETC_BTTN_4_ABLE_YN
+                            , MAX(A.ETC_BTTN_5_ABLE_YN) AS ETC_BTTN_5_ABLE_YN
+                            , A.PRIV_CD
+                            , E.PRIV_TP
+                            , ROW_NUMBER () OVER(PARTITION BY A.MENU_ID ORDER BY A.MENU_ID) AS RN
+                            , COUNT (*) OVER(PARTITION BY A.MENU_ID) AS CNT
+                         FROM SC_PRIV_CTG_MENU A
+                        INNER JOIN SC_MENU D ON A.MENU_ID = D.MENU_ID
+                        INNER JOIN (SELECT B.PRIV_CD, A.COMM_CD_EXPL PRIV_TP
+                                      FROM SC_COMM_CD A, SC_PRIV B
+                                     WHERE B.PRIV_TP = A.COMM_CD
+                                       AND A.COMM_GRP_CD LIKE 'SM002') E ON A.PRIV_CD = E.PRIV_CD
+                        WHERE D.MENU_URL IS NOT NULL
+                          AND A.SYS_CD = #{sysCd}
+                        GROUP BY A.MENU_ID, D.MENU_CD, MENU_URL, A.PRIV_CD, E.PRIV_TP
+                       ) M
+                 WHERE RN = CNT
+                <if test="menuId != null &amp;&amp; menuId != ''">
+                   AND M.MENU_ID = #{menuId}
+                </if>
+                <if test="menuCd != null &amp;&amp; menuCd != ''">
+                   AND M.MENU_CD = #{menuCd}
+                </if>
+                 START WITH RN = 1
+               CONNECT BY PRIOR RN = RN - 1
+                      AND PRIOR MENU_ID = MENU_ID 
+                ) Z
+    </select>
+
+    <select id="retrieveMenuListByPriv" parameterType="map" resultType="map" >
+        <![CDATA[ /* priv.retrieveMenuListByPriv */ ]]>
+        SELECT 
+               A.MENU_ID
+             , A.MENU_CD
+             , A.MENU_NM
+             , A.MENU_EXPL
+             , A.MENU_LVL
+             , A.MENU_URL
+             , A.HGR_MENU_ID
+             , A.ARRAY_ORD
+             , A.USE_YN
+             , A.QRY_YN
+          FROM SC_MENU A
+         INNER JOIN SC_PRIV_CTG_MENU B ON A.MENU_ID = B.MENU_ID
+        <where>
+          <if test="privCd != null &amp;&amp; privCd != ''">
+           AND B.PRIV_CD = #{privCd}
+          </if>
+        </where>
+         ORDER BY A.MENU_LVL, A.ARRAY_ORD
+    </select>
+
+    <select id="retrieveMyPrivCd" parameterType="map" resultType="map" >
+        <![CDATA[ /* priv.retrieveMyPrivCd */ ]]>
+        SELECT 
+               B.ORG_CD
+             , D.ORG_NM
+             , A.PRIV_CD AS CODE
+             , C.PRIV_NM AS VALUE
+          FROM SC_USER_CTG_PRIV A
+         INNER JOIN SC_USER B ON A.USER_ID = B.USER_ID
+         INNER JOIN SC_PRIV C ON A.SYS_CD = C.SYS_CD AND A.PRIV_CD = C.PRIV_CD
+         INNER JOIN SC_ORG D ON B.ORG_CD = D.ORG_CD
+         WHERE A.USER_ID = #{userId}
+           AND A.SYS_CD = #{sysCd}
+           AND TO_CHAR(SYSDATE, 'YYYY-MM-DD') BETWEEN A.PRIV_ST_YMD AND A.PRIV_ED_YMD
+           AND NVL(C.USE_YN, 'N') = 'Y'
+    </select>
+
+    <!-- 메뉴 권한 존재여부 체크 -->
+    <select id="isPrivMenuExist" parameterType="map" resultType="string" >
+        <![CDATA[ /* priv.isPrivMenuExist */ ]]>
+        SELECT MENU_ID
+          FROM SC_PRIV_CTG_MENU
+         WHERE PRIV_CD = #{privCd}
+           AND MENU_ID = #{menuId}
+    </select>
+
+    <select id="retrieveMyAppt" parameterType="map" resultType="map" >
+        <![CDATA[ /* priv.retrieveMyAppt */ ]]>
+        SELECT 
+               APPT_CLS
+             , USER_ID
+             , '' CODE
+             , '' VALUE
+             , ORG_CD ORG_CD
+             , ORG_NM ORG_NM
+          FROM (
+                SELECT '01' APPT_CLS, A.USER_ID, A.ORG_CD, C.ORG_NM
+                  FROM SC_USER A
+                 INNER JOIN SC_ORG C ON A.ORG_CD = C.ORG_CD
+                 WHERE A.USER_ID = #{userId}
+                   AND A.USE_YN = 'Y'
+               )  
+         ORDER BY APPT_CLS
+    </select>
+</mapper>

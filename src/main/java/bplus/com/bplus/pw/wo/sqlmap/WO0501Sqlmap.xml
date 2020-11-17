@@ -1,0 +1,189 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--************************************************************************************
+* Program Name : WO0501
+* Description : 작업요청
+* Author :
+* Created Date :
+* SQL 목록
+***************************************************************************************
+* SQLID                 설명
+***************************************************************************************
+* retrieveWO0501List : 메뉴 목록 조회
+* insertWO0501 : 작업요청 목록 추가
+* updateWO0501 : 작업요청 목록 수정
+* deleteWO0501 : 작업요청 목록 삭제
+*************************************************************************************-->
+<mapper namespace="wo0501">
+    <select id="retrieveWO0501List" parameterType="map" resultType="map" >
+        <![CDATA[ /* wo0501.retrieveWO0501List */ ]]>
+        SELECT A.WO_NO
+             , A.WO_NM
+             , A.WO_STS
+             , A.REQ_NO
+             , A.WORK_USER
+             , A.REQ_DT
+             , A.REQ_CONFIRM
+             , A.PLAN_YMD
+             , A.PLAN_CONFIRM
+             , A.START_YMD
+             , A.CLOSE_DT
+          FROM (
+                SELECT
+                       Y.WO_NO WO_NO
+                     , Y.WO_NM WO_NM
+                     , Y.WO_STS
+                     , X.REQ_NO
+                     , FN_NAME(Y.WORK_USER_ID,'USER') WORK_USER
+                     , TO_CHAR(X.FST_REG_DT,'YYYY-MM-DD') REQ_DT
+                     , (SELECT MAX(A.APPR_YMD) FROM AF0101M A WHERE A.DUTY_NO = X.REQ_NO AND A.APPR_TP = 'WOR' AND APPR_STS NOT IN ('APP04', 'APP05')) REQ_CONFIRM
+                     , Y.PLAN_YMD
+                     , (SELECT MAX(A.APPR_YMD) FROM AF0101M A WHERE A.DUTY_NO = Y.WO_NO AND A.APPR_TP = 'WOP' AND APPR_STS NOT IN ('APP04', 'APP05')) PLAN_CONFIRM
+                     , Y.START_YMD
+                     , (SELECT MAX(A.APPR_YMD) FROM AF0101M A WHERE A.DUTY_NO = Y.WO_NO AND A.APPR_TP = 'WOC' AND APPR_STS = 'APP03') CLOSE_DT
+                  FROM WO0101M X
+                 INNER JOIN EQ0101M E ON E.EQ_NO = X.EQ_NO AND E.REV_NO = #{revNo}
+                 RIGHT OUTER JOIN WO0201M Y ON Y.REQ_NO = X.REQ_NO
+                 ORDER BY Y.WO_NO ASC
+               ) A
+         WHERE 1=1
+        <if test='sqlCondition != ""'>
+          ${sqlCondition}
+        </if>
+    </select>
+
+    <select id="retrieveSymptmList" parameterType="map" resultType="map" >
+        <![CDATA[ /* wo0501.retrieveSymptmList */ ]]>
+        SELECT X.REQ_SMPTM_NO
+             , X.SYMPTM_CD
+             , X.REQ_NO
+             , X.CMMNT
+             , FN_NAME(x.SYMPTM_CD, 'SYMPTM_CD') SYMPTM_DESC
+          FROM WO0102M X
+         WHERE 1=1
+        <if test="reqNo != null &amp;&amp; reqNo != ''">
+           AND X.REQ_NO = #{reqNo}
+        </if>
+         ORDER BY REQ_SMPTM_NO ASC
+    </select>
+
+    <!-- 설비 정보 저장  -->
+    <insert id="insertWO0501" parameterType="map" >
+        <![CDATA[ /* wo0501.insertWO0501 */ ]]>
+        INSERT INTO WO0501M (
+               REQ_NO
+             , REQ_NM
+             , WO_TP
+             , WO_REQ_STS
+             , EQ_NO
+             , WO_GRD
+             , PRIOR_CD
+             , PLAN_ORG_CD
+             , REQ_YMD
+             , REQ_ORG_CD
+             , REQ_USER_ID
+             , REQ_START_YMD
+             , REQ_END_YMD
+             , CMMNT
+             , FILE_ATCH_ID
+             , FST_REG_USER_ID
+             , FST_REG_DT
+        )
+        VALUES (
+               #{reqNo}
+             , #{reqNm}
+             , #{woTp}
+             , 'AA'
+             , #{eqNo}
+             , #{woGrd}
+             , #{priorCd}
+             , #{planOrgCd}
+             , #{reqYmd}
+             , #{reqOrgCd}
+             , #{reqUserId}
+             , #{reqStartYmd}
+             , #{reqEndYmd}
+             , #{cmmnt}
+             , #{fileAtchId}
+             , #{fstRegUserId}
+             , SYSDATE
+
+        )
+    </insert>
+
+    <!-- 해당 설비ID정보 수정 -->
+    <update id="updateWO0501" parameterType="map" >
+        <![CDATA[ /* wo0501.updateWO0501 */ ]]>
+        UPDATE WO0501M
+           SET
+               REQ_NM            = #{reqNm}
+             , EQ_NO             = #{eqNo}
+             , WO_TP             = #{woTp}
+             , WO_GRD            = #{woGrd}
+             , PRIOR_CD          = #{priorCd}
+             , PLAN_ORG_CD       = #{planOrgCd}
+             , REQ_START_YMD     = #{reqStartYmd}
+             , REQ_END_YMD       = #{reqEndYmd}
+             , FILE_ATCH_ID      = #{fileAtchId}
+             , CMMNT             = #{cmmnt}
+             , FNL_EDIT_DT       = SYSDATE
+             , FNL_EDIT_USER_ID  = #{fnlEditUserId}
+         WHERE REQ_NO = #{reqNo}
+    </update>
+
+    <!-- 해당 설비ID 삭제 -->
+    <delete id="deleteWO0501" parameterType="map" >
+        <![CDATA[ /* wo0501.deleteWO0501 */ ]]>
+        DELETE
+          FROM WO0501M
+         WHERE REQ_NO = #{reqNo}
+    </delete>
+
+    <!-- 설비문서 정보 저장  -->
+    <insert id="insertSymList" parameterType="map" >
+        <![CDATA[ /* wo0501.insertSymList */ ]]>
+        INSERT INTO WO0102M (
+               REQ_SMPTM_NO
+             , SYMPTM_CD
+             , REQ_NO
+             , CMMNT
+             , FST_REG_USER_ID
+             , FST_REG_DT
+        )
+        VALUES (
+               SQREQ_SMPTM_NO_01.NEXTVAL
+             , #{symptmCd}
+             , #{reqNo}
+             , #{cmmnt}
+             , #{fstRegUserId}
+             , SYSDATE
+        )
+    </insert>
+
+    <!-- 해당 설비문서ID 수정 -->
+    <update id="updateSymList" parameterType="map" >
+        <![CDATA[ /* wo0501.updateSymList */ ]]>
+        UPDATE WO0102M
+           SET
+               SYMPTM_CD         = #{symptmCd}
+             , CMMNT             = #{cmmnt}
+             , FNL_EDIT_DT       = SYSDATE
+             , FNL_EDIT_USER_ID  = #{fnlEditUserId}
+         WHERE REQ_SMPTM_NO      = #{reqSmptmNo}
+    </update>
+
+    <!-- 해당 설비문서ID 삭제 -->
+    <delete id="deleteSymList" parameterType="map" >
+        <![CDATA[ /* wo0501.deleteSymList */ ]]>
+        DELETE
+          FROM WO0102M
+         WHERE REQ_SMPTM_NO   = #{reqSmptmNo}
+    </delete>
+
+    <select id="retrieveEqAtchId" parameterType="map" resultType="map">
+        <![CDATA[ /* wo0501.retrieveEqAtchId */ ]]>
+        SELECT TO_CHAR(FILE_ATCH_ID) AS FILE_ATCH_ID
+          FROM EQ0501M
+         WHERE EQ_NO = #{eqNo}
+    </select>
+</mapper>

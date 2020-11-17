@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--************************************************************************************
+* Program Name : Code
+* Description : 0301업코드
+* Author :
+* Created Date :
+* SQL 목록
+***************************************************************************************
+* SQLID                 설명
+***************************************************************************************
+* retrievePT0101List : 0301업코드목록 조회
+* insertPT0101 : 0301업코드목록 추가
+* updatePT0101 : 0301업코드목록 수정
+* deletePT0101 : 0301업코드목록 삭제
+*************************************************************************************-->
+<mapper namespace="pt0101">
+     <select id="retrievePT0101MList" parameterType="map" resultType="map" >
+         <![CDATA[ /* pt0101.retrievePT0101MList */ ]]>
+         SELECT 
+                PART_CD
+              , PART_NM
+              , PT_GROUP
+              , UNIT_COST
+              , UNIT_CD
+              , PT_VNDR_CD
+              , MODEL_NO
+              , VNDR_PART_CD
+              , PART_SPEC_NM
+              , PART_LOC
+              , SUBSTT_CYCLE
+              , DLVR_HOUR
+              , CMMNT
+              , USE_YN
+              , FST_REG_DT
+              , FST_REG_USER_ID
+              , FNL_EDIT_DT
+              , FNL_EDIT_USER_ID
+           FROM PT0101M
+          WHERE 1= 1
+         <if test="partNmS != null &amp;&amp; partNmS != ''">
+            AND (UPPER(PART_NM) LIKE '%' || UPPER(#{partNmS}) || '%' OR UPPER(PART_NM) LIKE '%' || UPPER(#{partNmS}) || '%' )
+         </if>
+          ORDER BY PART_CD
+     </select>
+
+    <insert id="insertPT0101M" parameterType="map" >
+        <![CDATA[ /* pt0101.insertPT0101M */ ]]>
+        INSERT INTO PT0101M (
+               PART_NM
+             , PT_GROUP
+             , UNIT_COST
+             , UNIT_CD
+             , PT_VNDR_CD
+             , MODEL_NO
+             , VNDR_PART_CD
+             , PART_SPEC_NM
+             , PART_LOC
+             , SUBSTT_CYCLE
+             , DLVR_HOUR
+             , CMMNT
+             , USE_YN
+             , FST_REG_DT
+             , FST_REG_USER_ID
+             , FNL_EDIT_DT
+             , FNL_EDIT_USER_ID
+        )
+        VALUES (
+              #{partNm}
+             , #{ptGroup}
+             , #{unitCost}
+             , #{unitCd}
+             , #{ptVndrCd}
+             , #{modelNo}
+             , #{vndrPartCd}
+             , #{partSpecNm}
+             , #{partLoc}
+             , #{substtCycle}
+             , #{dlvrHour}
+             , #{cmmnt}
+             , #{useYn}
+             , SYSDATE
+             , #{fstRegUserId}
+             , SYSDATE
+             , #{fnlEditUserId}
+        )
+    </insert>
+
+    <update id="updatePT0101M" parameterType="map" >
+        <![CDATA[ /* pt0101.updatePT0101M */ ]]>
+        UPDATE PT0101M
+           SET 
+               PART_NM          = #{partNm}     
+             , PT_GROUP         = #{ptGroup}     
+             , UNIT_COST        = #{unitCost}     
+             , UNIT_CD          = #{unitCd}     
+             , PT_VNDR_CD       = #{ptVndrCd}     
+             , MODEL_NO         = #{modelNo}     
+             , VNDR_PART_CD     = #{vndrPartCd}     
+             , PART_SPEC_NM     = #{partSpecNm}     
+             , PART_LOC         = #{partLoc}     
+             , SUBSTT_CYCLE     = #{substtCycle}     
+             , DLVR_HOUR        = #{dlvrHour}   
+             , CMMNT            = #{cmmnt}     
+             , USE_YN           = #{useYn}
+             , FNL_EDIT_DT      = SYSDATE
+             , FNL_EDIT_USER_ID = #{fnlEditUserId}
+         WHERE PART_CD = #{partCd}
+    </update>
+
+    <delete id="deletePT0101M" parameterType="map" >
+        <![CDATA[ /* pt0101.deletePT0101M */ ]]>
+        DELETE
+          FROM PT0101M
+         WHERE PART_CD = #{partCd}
+    </delete>
+    
+    <select id="retrieveMaterialListPopup" parameterType="map" resultType="map" >
+        <![CDATA[ /* pt0101.retrieveMaterialListPopup */ ]]>
+        SELECT 
+               X.PART_CD
+             , X.PART_NM
+             , X.PT_GROUP
+             , X.UNIT_COST
+             , X.UNIT_CD
+             , X.PART_LOC
+             , Y.stock_qty
+             , Y.resv_qty
+          FROM PT0101M X, PT0201M Y
+         WHERE X.part_cd = Y.part_cd
+        <if test="partNmS != null &amp;&amp; partNmS != ''">
+          AND (UPPER(X.PART_NM) LIKE '%' || UPPER(#{partNmS}) || '%' OR UPPER(X.PART_NM) LIKE '%' || UPPER(#{partNmS}) || '%' )
+        </if>
+        ORDER BY PART_CD
+    </select>
+</mapper>

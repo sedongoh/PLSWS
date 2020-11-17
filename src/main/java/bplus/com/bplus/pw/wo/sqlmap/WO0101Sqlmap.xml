@@ -1,0 +1,453 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--************************************************************************************
+* Program Name : WO0101
+* Description : 작업요청
+* Author :
+* Created Date :
+* SQL 목록
+***************************************************************************************
+* SQLID                 설명
+***************************************************************************************
+* retrieveWO0101List : 메뉴 목록 조회
+* insertWO0101 : 작업요청 목록 추가
+* updateWO0101 : 작업요청 목록 수정
+* deleteWO0101 : 작업요청 목록 삭제
+*************************************************************************************-->
+<mapper namespace="wo0101">
+    <select id="retrieveWO0101List" parameterType="map" resultType="map" >
+        <![CDATA[ /* wo0101.retrieveWO0101List */ ]]>
+        SELECT
+               X.REQ_NO
+             , X.REQ_NM
+             , X.CMMNT
+             , X.REQ_DESC
+             , X.WO_REQ_STS
+             , FN_NAME(X.WO_REQ_STS, 'WO_REQ_STS')WO_REQ_STS_NM
+             , Y.ITEM_NO
+             , Y.EQ_NM
+             , X.REQ_YMD
+             , X.REQ_ORG_CD
+             , FN_NAME(X.REQ_ORG_CD, 'DEPT')REQ_ORG_CD_DESC
+             , X.REQ_USER_ID
+             , FN_NAME(X.REQ_USER_ID, 'USER')REQ_USER_NM
+             , X.PLAN_ORG_CD
+             , FN_NAME(X.PLAN_ORG_CD, 'DEPT')PLAN_ORG_CD_DESC
+             , X.REQ_START_YMD
+             , X.REQ_END_YMD
+             , Z.WO_NO
+             , FN_NAME(Z.WO_STS, 'WO_STS') WO_STS
+             , Z.HOLD_YN
+             , X.WO_TP
+             , X.WO_GRD
+             , X.PRIOR_CD
+             , X.EQ_NO
+             , X.FILE_ATCH_ID
+             , Y.EQ_TP
+             , FN_NAME(Y.EQ_TP, 'EQ_TP')EQ_TP_NM
+          FROM WO0101M X, EQ0101M Y, WO0201M Z
+         WHERE X.EQ_NO = Y.EQ_NO(+)
+           AND X.REQ_NO = Z.REQ_NO(+)
+           AND Y.REV_NO = #{revNo}
+        <if test="eqNo != null &amp;&amp; eqNo != ''">
+          <if test="eqClsDiv == 'EQ_TP'">
+           AND Y.EQ_TP IN (
+                SELECT CLS_CD
+                  FROM EQ0201M
+                 WHERE EQ_CLS = 'EQ_TP'
+                   AND REV_NO = #{revNo}
+                 START WITH CLS_CD IN (${eqNo})
+               CONNECT BY PRIOR CLS_CD = PRNT_CLS_CD
+                      AND PRIOR REV_NO = #{revNo}
+               )
+          </if>
+          <if test="eqClsDiv == 'EQ_LOC'">
+           AND Y.EQ_LOC IN (
+                 SELECT CLS_CD
+                   FROM EQ0201M
+                  WHERE EQ_CLS = 'EQ_LOC'
+                    AND REV_NO = #{revNo}
+                  START WITH CLS_CD IN (${eqNo})
+                CONNECT BY PRIOR CLS_CD = PRNT_CLS_CD
+                       AND PRIOR REV_NO = #{revNo}
+                )
+          </if>
+          <if test="eqClsDiv == 'EQ_PRCS'">
+           AND Y.EQ_PRCS IN (
+                  SELECT CLS_CD
+                   FROM EQ0201M
+                  WHERE EQ_CLS = 'EQ_PRCS'
+                    AND REV_NO = #{revNo}
+                  START WITH CLS_CD IN (${eqNo})
+                CONNECT BY PRIOR CLS_CD = PRNT_CLS_CD
+                       AND PRIOR REV_NO = #{revNo}
+               )
+          </if>
+          <if test="eqClsDiv == 'EQ_MY'">
+           AND Y.EQ_PRCS IN (
+                  SELECT CLS_CD
+                   FROM EQ0201M
+                  WHERE EQ_CLS = 'EQ_PRCS'
+                    AND REV_NO = #{revNo}
+                  START WITH CLS_CD IN (${eqNo})
+                CONNECT BY PRIOR CLS_CD = PRNT_CLS_CD
+                       AND PRIOR REV_NO = #{revNo}
+               )
+           AND Y.EQ_NO IN (SELECT EQ_NO FROM EQ0101P WHERE USE_YN = 'Y' AND USER_ID = #{userId})
+          </if>
+        </if>
+        <if test="fReqNo != null &amp;&amp; fReqNo != ''">
+           AND X.REQ_NO = #{fReqNo}
+        </if>
+        <if test="fReqNm != null &amp;&amp; fReqNm != ''">
+           AND UPPER(X.REQ_NM) LIKE '%'||UPPER(#{fReqNm})||'%'
+        </if>
+        <if test="fReqSts != null &amp;&amp; fReqSts != ''">
+           AND X.WO_REQ_STS IN (${fReqSts})
+        </if>
+        <if test="pwoNo != null &amp;&amp; pwoNo != ''">
+           AND Z.WO_NO IN (${pwoNo})
+        </if>
+        <if test="feqNo != null &amp;&amp; feqNo != ''">
+           AND X.EQ_NO = #{feqNo}
+        </if>
+        <if test="fPlanOrgCd != null &amp;&amp; fPlanOrgCd != ''">
+           AND X.PLAN_ORG_CD = #{fPlanOrgCd}
+        </if>
+        <if test="fReqOrgCd != null &amp;&amp; fReqOrgCd != ''">
+           AND X.REQ_ORG_CD = #{fReqOrgCd}
+        </if>
+        <if test="clsCdOne != null &amp;&amp; clsCdOne != ''">
+          <if test="eqClsDiv == 'EQ_TP'">
+           AND Y.EQ_TP IN (
+                SELECT CLS_CD
+                  FROM EQ0201M
+                 WHERE EQ_CLS = 'EQ_TP'
+                   AND REV_NO = #{revNo}
+                 START WITH PRNT_CLS_CD = #{clsCdOne}
+               CONNECT BY PRIOR CLS_CD = PRNT_CLS_CD
+                      AND PRIOR REV_NO = #{revNo}
+               )
+          </if>
+          <if test="eqClsDiv == 'EQ_LOC'">
+           AND Y.EQ_LOC IN (
+                 SELECT CLS_CD
+                   FROM EQ0201M
+                  WHERE EQ_CLS = 'EQ_LOC'
+                    AND REV_NO = #{revNo}
+                  START WITH CLS_CD = #{clsCdOne}
+                  CONNECT BY PRIOR CLS_CD = PRNT_CLS_CD
+                         AND PRIOR REV_NO = #{revNo}
+               )
+          </if>
+          <if test="eqClsDiv == 'EQ_PRCS'">
+           AND Y.EQ_PRCS IN (
+                  SELECT CLS_CD
+                    FROM EQ0201M
+                   WHERE EQ_CLS = 'EQ_PRCS'
+                     AND REV_NO = #{revNo}
+                   START WITH CLS_CD = #{clsCdOne}
+                 CONNECT BY PRIOR CLS_CD = PRNT_CLS_CD
+                        AND PRIOR REV_NO = #{revNo}
+               )
+          </if>
+          <if test="eqClsDiv == 'EQ_MY'">
+           AND Y.EQ_PRCS IN (
+                  SELECT CLS_CD
+                    FROM EQ0201M
+                   WHERE EQ_CLS = 'EQ_PRCS'
+                     AND REV_NO = #{revNo}
+                   START WITH CLS_CD = #{clsCdOne}
+                 CONNECT BY PRIOR CLS_CD = PRNT_CLS_CD
+                        AND PRIOR REV_NO = #{revNo}
+               )
+           AND Y.EQ_NO IN (SELECT EQ_NO FROM EQ0101P WHERE USE_YN = 'Y' AND USER_ID = #{userId})
+          </if>
+        </if>
+         ORDER BY REQ_NO DESC
+    </select>
+
+    <select id="retrieveSymptmList" parameterType="map" resultType="map" >
+        <![CDATA[ /* wo0101.retrieveSymptmList */ ]]>
+        SELECT
+               X.REQ_SMPTM_NO
+             , X.SYMPTM_CD
+             , X.REQ_NO
+             , X.CMMNT
+             , FN_NAME(X.SYMPTM_CD, 'SYMPTM_CD')SYMPTM_DESC
+          FROM WO0102M x
+         WHERE X.REQ_NO = #{reqNo}
+         ORDER BY REQ_SMPTM_NO ASC
+    </select>
+
+
+    <!-- 설비 정보 저장  -->
+    <insert id="insertWO0101" parameterType="map" >
+        <![CDATA[ /* wo0101.insertWO0101 */ ]]>
+        INSERT INTO WO0101M (
+               REQ_NO
+             , REQ_NM
+             , WO_TP
+             , WO_REQ_STS
+             , EQ_NO
+             , WO_GRD
+             , PRIOR_CD
+             , PLAN_ORG_CD
+             , REQ_YMD
+             , REQ_ORG_CD
+             , REQ_USER_ID
+             , REQ_START_YMD
+             , REQ_END_YMD
+             , CMMNT
+             , REQ_DESC
+             , FILE_ATCH_ID
+             , FST_REG_USER_ID
+             , FST_REG_DT
+             , FNL_EDIT_USER_ID
+             , FNL_EDIT_DT
+        )
+        VALUES (
+               #{reqNo}
+             , #{reqNm}
+             , #{woTp}
+             , #{woReqSts}
+             , #{eqNo}
+             , #{woGrd}
+             , #{priorCd}
+             , #{planOrgCd}
+             , #{reqYmd}
+             , #{reqOrgCd}
+             , #{reqUserId}
+             , #{reqStartYmd}
+             , #{reqEndYmd}
+             , #{cmmnt}
+             , #{reqDesc}
+             , #{fileAtchId}
+             , #{fstRegUserId}
+             , SYSDATE
+             , #{fnlEditUserId}
+             , SYSDATE
+
+        )
+    </insert>
+
+    <!-- 해당 설비ID정보 수정 -->
+    <update id="updateWO0101" parameterType="map" >
+        <![CDATA[ /* wo0101.updateWO0101 */ ]]>
+        UPDATE WO0101M
+           SET
+               REQ_NM            = #{reqNm}
+             , EQ_NO             = #{eqNo}
+             , WO_TP             = #{woTp}
+             , WO_GRD            = #{woGrd}
+             , PRIOR_CD          = #{priorCd}
+             , PLAN_ORG_CD       = #{planOrgCd}
+             , REQ_START_YMD     = #{reqStartYmd}
+             , REQ_END_YMD       = #{reqEndYmd}
+             , FILE_ATCH_ID      = #{fileAtchId}
+             , CMMNT             = #{cmmnt}
+             , REQ_DESC          = #{reqDesc}
+             , FNL_EDIT_DT       = SYSDATE
+             , FNL_EDIT_USER_ID  = #{fnlEditUserId}
+         WHERE REQ_NO            = #{reqNo}
+    </update>
+
+    <!-- 해당 설비ID 삭제 -->
+    <delete id="deleteWO0101" parameterType="map" >
+        <![CDATA[ /* wo0101.deleteWO0101 */ ]]>
+        DELETE
+          FROM WO0101M
+         WHERE REQ_NO = #{reqNo}
+    </delete>
+
+    <!-- 설비문서 정보 저장  -->
+    <insert id="insertSymList" parameterType="map" >
+        <![CDATA[ /* wo0101.insertSymList */ ]]>
+        INSERT INTO WO0102M (
+               REQ_SMPTM_NO
+             , SYMPTM_CD
+             , REQ_NO
+             , CMMNT
+             , FST_REG_USER_ID
+             , FST_REG_DT
+        )
+        VALUES (
+               SQREQ_SMPTM_NO_01.NEXTVAL
+             , #{symptmCd}
+             , #{reqNo}
+             , #{cmmnt}
+             , #{fstRegUserId}
+             , SYSDATE
+        )
+    </insert>
+
+    <!-- 해당 설비문서ID 수정 -->
+    <update id="updateSymList" parameterType="map" >
+        <![CDATA[ /* wo0101.updateSymList */ ]]>
+        UPDATE WO0102M
+           SET
+               SYMPTM_CD         = #{symptmCd}
+             , CMMNT             = #{cmmnt}
+             , FNL_EDIT_DT       = SYSDATE
+             , FNL_EDIT_USER_ID  = #{fnlEditUserId}
+            WHERE REQ_SMPTM_NO   = #{reqSmptmNo}
+    </update>
+
+    <!-- 해당 설비문서ID 삭제 -->
+    <delete id="deleteSymList" parameterType="map" >
+        <![CDATA[ /* wo0101.deleteSymList */ ]]>
+        DELETE
+          FROM WO0102M
+            WHERE REQ_SMPTM_NO   = #{reqSmptmNo}
+    </delete>
+
+
+    <select id="retrieveEqAtchId" parameterType="map" resultType="map">
+        <![CDATA[ /* wo0101.retrieveEqAtchId */ ]]>
+        SELECT TO_CHAR(FILE_ATCH_ID) AS FILE_ATCH_ID
+          FROM EQ0101M
+         WHERE EQ_NO = #{eqNo}
+           AND REV_NO = #{revNo}
+    </select>
+
+    <select id="retrieveWO0101Detail" parameterType="map" resultType="map" >
+       <![CDATA[ /* wo0101.retrieveWO0101Detail */ ]]>
+       SELECT
+              X.REQ_NO
+            , X.REQ_NM
+            , X.CMMNT
+            , X.REQ_DESC
+            , X.WO_REQ_STS
+            , FN_NAME(X.WO_REQ_STS, 'WO_REQ_STS')WO_REQ_STS_NM
+            , Y.ITEM_NO
+            , Y.EQ_NM
+            , X.REQ_YMD
+            , X.REQ_ORG_CD
+            , FN_NAME(X.REQ_ORG_CD, 'DEPT')REQ_ORG_CD_DESC
+            , X.REQ_USER_ID
+            , FN_NAME(X.REQ_USER_ID, 'USER')REQ_USER_NM
+            , X.PLAN_ORG_CD
+            , FN_NAME(X.PLAN_ORG_CD, 'DEPT')PLAN_ORG_CD_DESC
+            , X.REQ_START_YMD
+            , X.REQ_END_YMD
+            , Z.WO_NO
+            , FN_NAME(Z.WO_STS, 'WO_STS') WO_STATUS
+            , Z.HOLD_YN
+            , X.WO_TP
+            , FN_NAME(X.WO_TP, 'WO_TP')WO_TP_NM
+            , X.WO_GRD
+            , FN_NAME(X.WO_GRD, 'WO_GRD')WO_GRD_NM
+            , X.PRIOR_CD
+            , FN_NAME(X.PRIOR_CD, 'PRIOR_CD')PRIOR_NM
+            , X.EQ_NO
+            , X.FILE_ATCH_ID
+         FROM WO0101M X, EQ0101M Y, WO0201M Z
+        WHERE X.EQ_NO = Y.EQ_NO
+          AND X.REG_NO = Z.REG_NO(+)
+          AND Y.REV_NO = #{revNo}
+          AND X.REQ_NO = #{reqNo}
+    </select>
+
+    <!-- 요청 취소 -->
+    <update id="updateReqCancelWO0101" parameterType="map" >
+        <![CDATA[ /* wo0101.updateReqCancelWO0101 */ ]]>
+        UPDATE WO0101M
+           SET
+               WO_REQ_STS        = #{woReqSts}
+             , FNL_EDIT_DT       = SYSDATE
+             , FNL_EDIT_USER_ID  = #{fnlEditUserId}
+         WHERE REQ_NO = #{reqNo}
+    </update>
+
+    <!-- 작업결과서 저장  -->
+    <insert id="insertWO0301" parameterType="map" >
+        <![CDATA[ /* wo0101.insertWO0301 */ ]]>
+        INSERT INTO WO0201M (
+               WO_NO
+             , WO_NM
+             , REQ_NO
+             , WO_STS
+             , EQ_NO
+             , WO_TP
+             , WO_GRD
+             , WO_DIV
+             , WORK_CNDT_CD
+             , WORK_CNDT_HOUR
+             , WO_KIND
+             , PRIOR_CD
+             , PLAN_USER_ID
+             , PLAN_ORG_CD
+             , WORK_USER_ID
+             , ORG_CD
+             , START_YMD
+             , START_TIME
+             , END_YMD
+             , END_TIME
+             , CMMNT
+             , WORK_DESC
+             , FST_REG_USER_ID
+             , FST_REG_DT
+             , FNL_EDIT_USER_ID
+             , FNL_EDIT_DT
+             , FILE_ATCH_ID
+        )
+        VALUES (
+               SQWO_NO_01.NEXTVAL
+             , #{reqNm}
+             , #{reqNo}
+             , 'CA'
+             , #{eqNo}
+             , 'WT05'
+             , #{woGrd}
+             , 'WO0101'
+             , ''
+             , ''
+             , ''
+             , #{priorCd}
+             , ''
+             , ''
+             , ''
+             , 'SP2-04-01'
+             , #{reqStartYmd}
+             , '00:00'
+             , #{reqEndYmd}
+             , '00:00'
+             , #{cmmnt}
+             , #{reqDesc}
+             , #{fstRegUserId}
+             , SYSDATE
+             , #{fnlEditUserId}
+             , SYSDATE
+             , #{fileAtchId}
+        )
+    </insert>
+    
+    
+    <!-- 현상 정보 저장  -->
+    <insert id="insertSym" parameterType="map" >
+        <![CDATA[ /* wo0101.insertSym */ ]]>
+        INSERT INTO WO0303S (
+               WO_SYMPTM_NO
+             , SYMPTM_CD
+             , WO_NO
+             , CMMNT
+             , WO_DIV
+             , FST_REG_USER_ID
+             , FST_REG_DT
+             , FNL_EDIT_USER_ID
+             , FNL_EDIT_DT
+        )
+        VALUES (
+               SQWO_SYMPTM_NO_01.NEXTVAL
+             , #{symptmCd}
+             , #{woNo}
+             , #{cmmnt}
+             , #{woDiv}
+             , #{fstRegUserId}
+             , SYSDATE
+             , #{fnlEditUserId}
+             , SYSDATE
+        )
+    </insert>
+
+</mapper>

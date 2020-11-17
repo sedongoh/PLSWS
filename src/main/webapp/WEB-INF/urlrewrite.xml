@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE urlrewrite PUBLIC "-//tuckey.org//DTD UrlRewrite 3.1//EN" "http://tuckey.org/res/dtds/urlrewrite3.1.dtd">
+<urlrewrite default-match-type="wildcard">
+
+	<rule match-type="wildcard">
+		<note>Template Servlet Mapping</note>
+		<from>/pattern/*/*/*.xpl</from>
+		<to>/pattern/$1/$2/$3.pattern</to>
+	</rule>
+	<rule match-type="wildcard">
+		<note>Sys</note>
+		<from>/sys*/*/*/*.xpl</from>
+		<to>/sys$1/$2/$3/$4.sys</to>
+	</rule>
+
+	<rule match-type="wildcard">
+		<note>Common</note>
+		<from>/*/*.xpl</from>
+		<to>/$1/$2.common</to>
+	</rule>
+
+    <rule>
+        <from>/favicon.ico</from>
+        <to last="true">/favicon.ico</to>
+    </rule>
+
+	<rule>
+		<from>/common/**</from>
+		<to last="true">/common/$1</to>
+	</rule>
+
+	<rule match-type="wildcard">
+		<note>HP</note>
+		<from>/hp*/*/*.xpl</from>
+		<to>/hp$1/$2/$3.hp</to>
+	</rule>
+
+	<rule match-type="wildcard">
+		<note>WP</note>
+		<from>/wp*/*/*.xpl</from>
+		<to>/wp$1/$2/$3.wp</to>
+	</rule>
+
+	<rule match-type="wildcard">
+		<note>PW</note>
+		<from>/pw*/*/*.xpl</from>
+		<to>/pw$1/$2/$3.pw</to>
+	</rule>
+
+	<rule>
+		<from>/images/**</from>
+		<to last="true">/images/$1</to>
+	</rule>
+
+</urlrewrite>

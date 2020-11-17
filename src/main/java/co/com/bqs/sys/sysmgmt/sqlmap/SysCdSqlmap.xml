@@ -1,0 +1,183 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--************************************************************************************
+* Program Name : SysCd
+* Description : System Code/Sub system Code Management
+* Author : Jason PARK
+* Created Date : 2013.12.11
+* SQL 목록
+***************************************************************************************
+* SQLID                 Description
+***************************************************************************************
+* retrieveSysCdList : System Code Retrieve
+* retrieveSubSysCd : Sub System Code Retrieve
+* retrieveSubSysCdDrop : Sub System Code DropList
+* insertSysCd : System Code Insert
+* updateSysCd : System Code Update
+* deleteSysCd : System Code Delete
+* insertSubSysCd : Sub System Code Insert
+* updateSubSysCd : Sub System Code Update
+* deleteSubSysCd : Sub System Code Delete
+*************************************************************************************-->
+<mapper namespace="sysCd">
+    <select id="retrieveSysCdList" parameterType="map" resultType="map">
+        <![CDATA[ /* sysCd.retrieveSysCdList */ ]]>
+        SELECT SYS_CD
+             , SYS_NM
+             , SYS_NM||'(', SYS_CD, ')' AS SYS_NM2
+             , ARRAY_ORD
+             , USE_YN
+             , REM
+          FROM SC_SYS A
+         WHERE 1=1
+        <if test="sysNm != null &amp;&amp; sysNm != ''">
+           AND UPPER(SYS_NM) LIKE '%'||UPPER(#{sysNm})||'%'
+        </if>
+        <if test="sysCd != null &amp;&amp; sysCd != ''">
+           AND SYS_CD = #{sysCd}
+        </if>
+        <if test="userYn != null &amp;&amp; userYn != ''">
+           AND USE_YN = #{userYn}
+        </if>
+        <if test="sysLst != null &amp;&amp; sysLst != ''">
+           AND SYS_CD IN <foreach item="item" collection="sysCdAry" open="(" close=")" separator=" , "> #{sysCdAry[]}
+                         </foreach>
+        </if>
+         ORDER BY ARRAY_ORD
+    </select>
+
+    <insert id="insertSysCd" parameterType="map">
+        <![CDATA[ /* sysCd.insertSysCd */ ]]>
+        INSERT INTO SC_SYS (
+               SYS_CD
+             , SYS_NM
+             , ARRAY_ORD
+             , USE_YN
+             , REM
+             , FST_REG_DT
+             , FST_REG_USER_ID
+             , FNL_EDIT_DT
+             , FNL_EDIT_USER_ID
+        )
+        VALUES
+        (
+               #{sysCd}
+             , #{sysNm}
+             , #{arrayOrd}
+             , #{useYn}
+             , #{rem}
+             , SYSDATE
+             , #{fstRegUserId}
+             , SYSDATE
+             , #{fnlEditUserId}
+        )
+    </insert>
+
+    <update id="updateSysCd" parameterType="map">
+        <![CDATA[ /* sysCd.updateSysCd */ ]]>
+        UPDATE SC_SYS
+           SET SYS_NM           = #{sysNm}
+             , ARRAY_ORD        = #{arrayOrd}
+             , USE_YN           = #{useYn}
+             , REM              = #{rem}
+             , FNL_EDIT_DT      = SYSDATE
+             , FNL_EDIT_USER_ID = #{fnlEditUserId}
+         WHERE SYS_CD = #{sysCd}
+    </update>
+
+    <delete id="deleteSysCd" parameterType="map">
+        <![CDATA[ /* sysCd.deleteSysCd */ ]]>
+        DELETE 
+          FROM SC_SYS
+         WHERE SYS_CD = #{sysCd}
+    </delete>
+
+    <select id="retrieveSubSysCdList" parameterType="map" resultType="map">
+        <![CDATA[ /* sysCd.retrieveSubSysCdList */ ]]>
+        SELECT SYS_CD
+             , DUTY_SYS_CD
+             , DUTY_SYS_NM
+             , ARRAY_ORD
+             , USE_YN
+             , REM
+          FROM SC_SYS_DUTY A
+         WHERE SYS_CD = #{sysCd}
+        <if test="dutySysCd != null &amp;&amp; dutySysCd != ''">
+           AND DUTY_SYS_CD = #{dutySysCd}
+        </if>
+         ORDER BY ARRAY_ORD
+    </select>
+   
+    <select id="retrieveSubSysCdDrop" parameterType="map" resultType="map">
+        <![CDATA[ /* sysCd.retrieveSubSysCdDrop */ ]]>
+        SELECT 
+               DUTY_SYS_CD SYS_CD
+             , DUTY_SYS_NM SYS_NM
+             , DUTY_SYS_NM||'(' , DUTY_SYS_CD , ')')  AS SYS_NM2
+             , ARRAY_ORD
+             , USE_YN
+             , REM
+             , FST_REG_DT
+             , FST_REG_USER_ID
+             , FNL_EDIT_DT
+             , FNL_EDIT_USER_ID
+          FROM SC_SYS_DUTY A
+         WHERE 1 = 1
+        <if test="sysCd != null &amp;&amp; sysCd != ''">
+           AND SYS_CD = #{sysCd}
+        </if>
+         ORDER BY ARRAY_ORD
+    </select>
+   
+    <insert id="insertSubSysCd" parameterType="map">
+        <![CDATA[ /* sysCd.insertSubSysCd */ ]]>
+        INSERT INTO SC_SYS_DUTY (
+               SYS_CD
+             , DUTY_SYS_CD
+             , DUTY_SYS_NM
+             , ARRAY_ORD
+             , USE_YN
+             , REM
+             , FST_REG_DT
+             , FST_REG_USER_ID
+             , FNL_EDIT_DT
+             , FNL_EDIT_USER_ID
+        )
+        VALUES (
+               #{sysCd}
+             , #{dutySysCd}
+             , #{dutySysNm}
+             , #{arrayOrd}
+             , #{useYn}
+             , #{rem}
+             , SYSDATE
+             , #{fstRegUserId}
+             , SYSDATE
+             , #{fnlEditUserId}
+        )
+    </insert>
+   
+    <update id="updateSubSysCd" parameterType="map">
+        <![CDATA[ /* sysCd.updateSubSysCd */ ]]>
+        UPDATE SC_SYS_DUTY
+           SET 
+               DUTY_SYS_NM      = #{dutySysNm}
+             , ARRAY_ORD        = #{arrayOrd}
+             , USE_YN           = #{useYn}
+             , REM              = #{rem}
+             , FNL_EDIT_DT      = SYSDATE
+             , FNL_EDIT_USER_ID = #{fnlEditUserId}
+         WHERE SYS_CD = #{sysCd}
+           AND DUTY_SYS_CD = #{dutySysCd}
+    </update>
+
+    <delete id="deleteSubSysCd" parameterType="map">
+        <![CDATA[ /* sysCd.deleteSubSysCd */ ]]>
+        DELETE 
+          FROM SC_SYS_DUTY
+         WHERE SYS_CD = #{sysCd}
+        <if test="dutySysCd != null &amp;&amp; dutySysCd != ''">
+           AND DUTY_SYS_CD = #{dutySysCd}
+        </if>
+    </delete>
+</mapper>

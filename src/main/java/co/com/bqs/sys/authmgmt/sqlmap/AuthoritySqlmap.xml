@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--************************************************************************************
+* Program Name : Authority
+* Description : Authority Management
+* Author : Jason PARK
+* Created Date : 2013.12.18
+* SQL 목록
+***************************************************************************************
+* SQLID                 Description
+***************************************************************************************
+* retrieveAuthorityList : Authority List Retrieve
+* insertAuthority : Authority Insert
+* updateAuthority : Authority Update
+* deleteAuthority : Authority Delete
+*************************************************************************************-->
+<mapper namespace="authority">
+    <select id="retrieveAuthorityList" parameterType="map" resultType="map" >
+        <![CDATA[ /* authority.retrieveAuthorityList */ ]]>
+        SELECT 
+               SYS_CD
+             , PRIV_CD
+             , PRIV_NM
+             , DUTY_SYS_CD
+             , PRIV_TP
+             , PRIV_EXPL
+             , USE_YN
+          FROM SC_PRIV
+         WHERE SYS_CD = #{sysCdS}
+        <if test="privCd != null &amp;&amp; privCd != ''">
+           AND PRIV_CD = #{privCd}
+        </if>
+        <if test="dutySysCdS != null &amp;&amp; dutySysCdS != ''">
+           AND DUTY_SYS_CD = #{dutySysCdS}
+        </if>
+        <if test="privNmS != null &amp;&amp; privNmS != ''">
+           AND UPPER(PRIV_NM) LIKE '%'||UPPER(#{privNmS})||'%'
+        </if>
+         ORDER BY SYS_CD, DUTY_SYS_CD, PRIV_CD
+    </select>
+
+    <insert id="insertAuthority" parameterType="map" >
+        <![CDATA[ /* authority.insertAuthority */ ]]>
+        INSERT INTO SC_PRIV (
+               SYS_CD
+             , PRIV_CD
+             , DUTY_SYS_CD
+             , PRIV_NM
+             , PRIV_TP
+             , PRIV_EXPL
+             , USE_YN
+             , FST_REG_DT
+             , FST_REG_USER_ID
+             , FNL_EDIT_DT
+             , FNL_EDIT_USER_ID
+         )
+         VALUES (
+               #{sysCd}
+             , #{privCd}
+             , #{dutySysCd}
+             , #{privNm}
+             , #{privTp}
+             , #{privExpl}
+             , #{useYn}
+             , SYSDATE
+             , #{fstRegUserId}
+             , SYSDATE
+             , #{fnlEditUserId}
+         )
+    </insert>
+
+    <insert id="insertMenuTop" parameterType="map" >
+        <![CDATA[ /* authority.insertMenuTop */ ]]>
+        INSERT INTO SC_PRIV_CTG_MENU (
+               SYS_CD
+             , PRIV_CD
+             , MENU_ID
+             , ADD_BTTN_ABLE_YN
+             , SCRN_QRY_ABLE_YN
+             , STO_BTTN_ABLE_YN
+             , DEL_BTTN_ABLE_YN
+             , MV_BTTN_ABLE_YN
+             , PRT_BTTN_ABLE_YN
+             , DWLD_BTTN_ABLE_YN
+             , UPLD_BTTN_ABLE_YN
+             , APPR_BTTN_ABLE_YN
+             , USE_YN
+             , FST_REG_DT
+             , FST_REG_USER_ID
+             , FNL_EDIT_DT
+             , FNL_EDIT_USER_ID
+        )
+        VALUES (
+               #{sysCd}
+             , #{privCd}
+             , 1
+             , 'Y'
+             , 'Y'
+             , 'Y'
+             , 'Y'
+             , 'Y'
+             , 'Y'
+             , 'Y'
+             , 'Y'
+             , 'Y'
+             , 'Y'
+             , SYSDATE
+             , #{fstRegUserId}
+             , SYSDATE
+             , #{fnlEditUserId}
+        )
+    </insert>
+
+    <update id="updateAuthority" parameterType="map" >
+        <![CDATA[ /* authority.updateAuthority */ ]]>
+        UPDATE SC_PRIV
+           SET 
+               PRIV_NM          = #{privNm}
+             , DUTY_SYS_CD      = #{dutySysCd}
+             , PRIV_TP          = #{privTp}
+             , PRIV_EXPL        = #{privExpl}
+             , USE_YN           = #{useYn}
+             , FNL_EDIT_DT      = SYSDATE
+             , FNL_EDIT_USER_ID = #{fnlEditUserId}
+         WHERE SYS_CD = #{sysCd}
+           AND PRIV_CD = #{privCd}
+    </update>
+
+    <delete id="deleteAuthority" parameterType="map" >
+        <![CDATA[ /* authority.deleteAuthority */ ]]>
+        DELETE 
+          FROM SC_PRIV
+         WHERE SYS_CD = #{sysCd}
+           AND PRIV_CD = #{privCd}
+    </delete>
+</mapper>

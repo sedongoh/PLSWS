@@ -1,0 +1,326 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--************************************************************************************
+* Program Name : EQ0301
+* Description : 기술문서
+* Author :
+* Created Date :
+* SQL 목록
+***************************************************************************************
+* SQLID                 설명
+***************************************************************************************
+* retrieveEQ0301List : 메뉴 목록 조회
+* insertEQ0301 : 기술문서 목록 추가
+* updateEQ0301 : 기술문서 목록 수정
+* deleteEQ0301 : 기술문서 목록 삭제
+*************************************************************************************-->
+<mapper namespace="eq0301">
+    <select id="retrieveEQ0301TreeTemp" parameterType="map" resultType="map" >
+       <![CDATA[ /* eq0301.retrieveEQ0301TreeTemp */ ]]>
+        SELECT EQ_NO
+             , EQ_PRCS
+             , EQ_NM
+             , REPLACE(SYS_CONNECT_BY_PATH(TREE_PATH, '／'), '／／' ,'／') TREE_PATH
+          FROM (
+                 SELECT  0 EQ_NO
+                      ,  999999 EQ_PRCS
+                      , '위치' EQ_NM
+                      ,  '' TREE_PATH
+                   FROM DUAL
+                  UNION ALL
+                 SELECT EQ_NO
+                      , EQ_PRCS
+                      , EQ_NM
+                      , EQ_NM TREE_PATH
+                   FROM EQ0301M
+                )
+          START WITH EQ_NO = 999999
+         CONNECT BY PRIOR EQ_NO = EQ_PRCS
+           ORDER SIBLINGS BY EQ_PRCS, EQ_NO
+    </select>
+    <select id="retrieveEQ0301List" parameterType="map" resultType="map" >
+        <![CDATA[ /* eq0301.retrieveEQ0301List */ ]]>
+        SELECT
+                #{revNo} REV_NO
+              , X.TECH_NO
+              , X.TECH_NM
+              , X.TECH_TP
+              , ( SELECT LISTAGG(Q.FILE_NM,',') WITHIN GROUP(ORDER BY Q.FILE_ID)
+                    FROM SC_FILE Q
+                   WHERE Q.FILE_ATCH_ID = X.FILE_ATCH_ID
+              ) FILE_NM
+              , ( SELECT LISTAGG(W.EQ_NO,',') WITHIN GROUP(ORDER BY W.EQ_NO)
+                   FROM EQ0301D Q, EQ0101M W
+                  WHERE Q.EQ_NO = W.EQ_NO
+                    AND Q.TECH_NO = X.TECH_NO
+                    AND W.REV_NO = #{revNo}
+              ) EQ_NO
+              , CMMNT
+              , FILE_ATCH_ID
+           FROM EQ0301M X
+          WHERE 1 = 1
+       <if test="eqNo != null &amp;&amp; eqNo != ''">
+         <if test="eqClsDiv == 'EQ_PRCS'">
+            AND X.TECH_NO IN
+                  (SELECT Z2.TECH_NO
+                     FROM EQ0101M Z1, EQ0301D Z2
+                    WHERE Z1.EQ_NO=Z2.EQ_NO(+)
+                      AND EQ_PRCS IN (
+                           SELECT CLS_CD
+                             FROM EQ0201M
+                            WHERE EQ_CLS = 'EQ_PRCS'
+                              AND REV_NO = #{revNo}
+                            START WITH CLS_CD IN (${eqNo})
+                          CONNECT BY PRIOR CLS_CD = PRNT_CLS_CD
+                              AND PRIOR REV_NO = #{revNo}
+                              )
+                   )
+          </if>
+          <if test="eqClsDiv == 'EQ_TP'">
+            AND X.TECH_NO IN
+                 (SELECT Z2.TECH_NO
+                    FROM EQ0101M Z1, EQ0301D Z2
+                   WHERE Z1.EQ_NO=Z2.EQ_NO(+)
+                     AND EQ_TP IN (
+                        SELECT CLS_CD
+                          FROM EQ0201M
+                         WHERE EQ_CLS = 'EQ_TP'
+                         START WITH CLS_CD IN (${eqNo})
+                       CONNECT BY PRIOR CLS_CD = PRNT_CLS_CD
+                           AND PRIOR REV_NO = #{revNo}
+                           )
+                  )
+          </if>
+          <if test="eqClsDiv == 'EQ_LOC'">
+            AND X.TECH_NO IN
+                  (SELECT Z2.TECH_NO
+                     FROM EQ0101M Z1, EQ0301D Z2
+                    WHERE Z1.EQ_NO=Z2.EQ_NO(+)
+                      AND EQ_LOC IN (
+                          SELECT CLS_CD
+                            FROM EQ0201M
+                           WHERE EQ_CLS = 'EQ_LOC'
+                             AND REV_NO = #{revNo}
+                           START WITH CLS_CD IN (${eqNo})
+                         CONNECT BY PRIOR CLS_CD = PRNT_CLS_CD
+                             AND PRIOR REV_NO = #{revNo}
+                             )
+                   )
+          </if>
+          <if test="eqClsDiv == 'EQ_MY'">
+             AND X.TECH_NO IN
+                   (SELECT Z2.TECH_NO
+                      FROM EQ0101M Z1, EQ0301D Z2
+                     WHERE Z1.EQ_NO=Z2.EQ_NO(+)
+                       AND EQ_PRCS IN (
+                            SELECT CLS_CD
+                              FROM EQ0201M
+                             WHERE EQ_CLS = 'EQ_PRCS'
+                               AND REV_NO = #{revNo}
+                             START WITH CLS_CD IN (${eqNo})
+                           CONNECT BY PRIOR CLS_CD = PRNT_CLS_CD
+                               AND PRIOR REV_NO = #{revNo}
+                            )
+                      AND Z1.EQ_NO IN (SELECT EQ_NO FROM EQ0101P WHERE USE_YN = 'Y' AND USER_ID = #{userId})
+                    )
+          </if>
+        </if>
+        <if test="techNo != null &amp;&amp; techNo != ''">
+          AND TECH_NO = #{techNo}
+        </if>
+        <if test="techNm != null &amp;&amp; techNm != ''">
+          AND TECH_NM LIKE '%'||#{techNm}||'%'
+        </if>
+        <if test="clsCdOne != null &amp;&amp; clsCdOne != ''">
+        <if test="eqClsDiv == 'EQ_TP'">
+          AND X.TECH_NO IN
+                (SELECT Z2.TECH_NO
+                   FROM EQ0101M Z1, EQ0301D Z2, EQ0201M Z3
+                  WHERE Z1.EQ_NO=Z2.EQ_NO(+)
+                    AND Z1.EQ_TP(+) = Z3.CLS_CD
+                    AND Z1.REV_NO = #{revNo}
+                  START WITH Z3.PRNT_CLS_CD = #{clsCdOne}
+                CONNECT BY PRIOR Z3.CLS_CD = Z3.PRNT_CLS_CD
+                    AND PRIOR Z3.REV_NO = #{revNo}
+                    )
+        </if>
+        <if test="eqClsDiv == 'EQ_LOC'">
+          AND X.TECH_NO IN
+                (SELECT Z2.TECH_NO
+                   FROM EQ0101M Z1, EQ0301D Z2, EQ0201M Z3
+                  WHERE Z1.EQ_NO=Z2.EQ_NO(+)
+                    AND Z1.EQ_LOC(+) = Z3.CLS_CD
+                    AND Z1.REV_NO = #{revNo}
+                  START WITH Z3.PRNT_CLS_CD = #{clsCdOne}
+                CONNECT BY PRIOR z3.CLS_CD = Z3.PRNT_CLS_CD
+                    AND PRIOR Z3.REV_NO = #{revNo}
+                 )
+        </if>
+        <if test="eqClsDiv == 'EQ_PRCS'">
+          AND X.TECH_NO IN
+                (SELECT Z2.TECH_NO
+                   FROM EQ0101M z1, EQ0301D Z2, EQ0201M Z3
+                  WHERE Z1.EQ_NO=z2.EQ_NO(+)
+                    AND Z1.REV_NO = #{revNo}
+                    AND Z1.EQ_TP(+) = Z3.CLS_CD
+                  START WITH Z3.PRNT_CLS_CD = #{clsCdOne}
+                CONNECT BY PRIOR z3.CLS_CD = Z3.PRNT_CLS_CD
+                    AND PRIOR Z1.REV_NO = #{revNo}
+                )
+        </if>
+
+        <if test="eqClsDiv == 'EQ_MY'">
+          AND X.TECH_NO IN
+                (SELECT Z2.TECH_NO
+                   FROM EQ0101M Z1, EQ0301D Z2, EQ0201M Z3
+                  WHERE Z1.EQ_NO= Z2.EQ_NO(+)
+                    AND Z1.REV_NO = #{revNo}
+                    AND Z1.EQ_TP(+) = z3.CLS_CD
+                    AND Z1.EQ_NO IN (SELECT EQ_NO FROM EQ0101P WHERE USE_YN = 'Y' AND USER_ID = #{userId})
+                  START WITH Z3.PRNT_CLS_CD = #{clsCdOne}
+                CONNECT BY PRIOR Z1.EQ_NO = Z1.EQ_PRCS
+                    AND PRIOR z3.CLS_CD = Z3.PRNT_CLS_CD
+                 )
+        </if>
+      </if>
+       ORDER BY TECH_NO ASC
+    </select>
+
+
+    <select id="retrieveEqDocList" parameterType="map" resultType="map" >
+        <![CDATA[ /* eq0301.retrieveEqDocList */ ]]>
+        SELECT
+                X.EQ_NO
+              , Y.ITEM_NO
+              , Y.EQ_NM
+              , X.TECH_NO
+              , X.EQ_NO OLD_EQ_NO
+              , (SELECT Z.FILE_ATCH_ID FROM EQ0301M Z WHERE X.TECH_NO=Z.TECH_NO) FILE_ATCH_ID
+           FROM EQ0301D X, EQ0101M Y
+          WHERE X.EQ_NO = Y.EQ_NO
+            AND Y.REV_NO = #{revNo}
+            AND X.TECH_NO = #{techNo}
+          ORDER BY EQ_NO ASC
+    </select>
+
+
+ <!-- 설비 정보 저장  -->
+    <insert id="insertEQ0301" parameterType="map" >
+        <![CDATA[ /* eq0301.insertEQ0301 */ ]]>
+        INSERT INTO EQ0301M (
+               TECH_NO
+             , FILE_ATCH_ID
+             , TECH_NM
+             , TECH_TP
+             , CMMNT
+             , FST_REG_USER_ID
+             , FST_REG_DT
+        )
+        VALUES (
+               #{techNo}
+             , #{fileAtchId}
+             , #{techNm}
+             , #{techTp}
+             , #{cmmnt}
+             , #{fstRegUserId}
+             , SYSDATE
+
+        )
+    </insert>
+
+ <!-- 해당 설비ID정보 수정 -->
+    <update id="updateEQ0301" parameterType="map" >
+        <![CDATA[ /* eq0301.updateEQ0301 */ ]]>
+        UPDATE EQ0301M
+           SET
+               FILE_ATCH_ID      = #{fileAtchId}
+             , TECH_NM           = #{techNm}
+             , TECH_TP           = #{techTp}
+             , CMMNT             = #{cmmnt}
+             , FNL_EDIT_DT       = SYSDATE
+             , FNL_EDIT_USER_ID  = #{fnlEditUserId}
+         WHERE TECH_NO           = #{techNo}
+    </update>
+
+    <!-- 해당 설비ID 삭제 -->
+    <delete id="deleteEQ0301" parameterType="map" >
+        <![CDATA[ /* eq0301.deleteEQ0301 */ ]]>
+        DELETE
+          FROM EQ0301M
+         WHERE EQ_NO = #{eqNo}
+    </delete>
+
+ <!-- 설비문서 정보 저장  -->
+    <insert id="insertEqDoc" parameterType="map" >
+        <![CDATA[ /* eq0301.insertEqDoc */ ]]>
+        INSERT INTO EQ0301D (
+               EQ_NO
+             , TECH_NO
+             , FST_REG_USER_ID
+             , FST_REG_DT
+             , FNL_EDIT_USER_ID
+             , FNL_EDIT_DT
+        )
+        VALUES (
+               #{eqNo}
+             , #{techNo}
+             , #{fstRegUserId}
+             , SYSDATE
+             , #{fnlEditUserId}
+             , SYSDATE
+        )
+    </insert>
+
+     <!-- 해당 설비문서ID 수정 -->
+    <update id="updateEq" parameterType="map" >
+        <![CDATA[ /* eq0301.updateEq */ ]]>
+        UPDATE EQ0101M
+           SET
+               FILE_ATCH_ID      = #{fileAtchId}
+             , FNL_EDIT_DT       = SYSDATE
+             , FNL_EDIT_USER_ID  = #{fnlEditUserId}
+         WHERE REV_NO = #{revNo}
+           AND EQ_NO  = #{eqNo}
+    </update>
+
+    <update id="deleteEq" parameterType="map" >
+        <![CDATA[ /* eq0301.deleteEq */ ]]>
+        UPDATE EQ0101M
+           SET
+               FILE_ATCH_ID      = ''
+             , FNL_EDIT_DT       = SYSDATE
+             , FNL_EDIT_USER_ID  = #{fnlEditUserId}
+         WHERE REV_NO = (SELECT REV_NO FROM EQ0201R WHERE REV_START_YMD = (SELECT MAX(REV_START_YMD) FROM EQ0201R WHERE TO_CHAR(SYSDATE, 'YYYY-MM-DD')   >=   REV_START_YMD))
+           AND EQ_NO  = #{eqNo}
+    </update>
+
+ <!-- 해당 설비문서ID 수정 -->
+    <update id="updateEqDoc" parameterType="map" >
+        <![CDATA[ /* eq0301.updateEqDoc */ ]]>
+        UPDATE EQ0301D
+           SET
+               FILE_ATCH_ID      = #{fileAtchId}
+             , FNL_EDIT_DT       = SYSDATE
+             , FNL_EDIT_USER_ID  = #{fnlEditUserId}
+         WHERE EQ_NO = #{eqNo}
+    </update>
+
+    <!-- 해당 설비문서ID 삭제 -->
+    <delete id="deleteEqDoc" parameterType="map" >
+        <![CDATA[ /* eq0301.deleteEqDoc */ ]]>
+        DELETE
+          FROM EQ0301D
+         WHERE EQ_NO   = #{eqNo}
+           AND TECH_NO = #{techNo}
+    </delete>
+
+
+    <select id="retrieveEqAtchId" parameterType="map" resultType="map">
+        <![CDATA[ /* eq0301.retrieveEqAtchId */ ]]>
+        SELECT
+               TO_CHAR(FILE_ATCH_ID) AS FILE_ATCH_ID
+          FROM EQ0101M
+         WHERE REV_NO = #{revNo}
+           AND EQ_NO = #{eqNo}
+    </select>
+</mapper>

@@ -1,0 +1,206 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--************************************************************************************
+* Program Name :
+* Description :
+* Author :
+* Created Date :
+* SQL 목록
+***************************************************************************************
+* SQLID                 설명
+***************************************************************************************
+*************************************************************************************-->
+<mapper namespace="rptMngCd">
+    <select id="retrieveRptMngHList" parameterType="map" resultType="map" >
+        <![CDATA[ /* rptMngCd.retrieveRptMngHList */ ]]>
+        SELECT 
+               DUTY_CD
+             , RPT_DIV
+             , RPT_SQL_HEAD
+             , RPT_SQL_TAIL
+             , CMMNT
+             , USE_YN
+             , FST_REG_DT
+             , FST_REG_USER_ID
+             , FNL_EDIT_DT
+             , FNL_EDIT_USER_ID
+          FROM SC_RPT_M
+         WHERE 1=1
+       <if test="cmmntNm != null &amp;&amp; cmmntNm != ''">
+           AND UPPER(CMMNT) LIKE '%'||UPPER(#{cmmntNm})||'%'
+       </if>
+       <if test="rptDiv != null &amp;&amp; rptDiv != ''">
+           AND RPT_DIV = #{rptDiv}
+       </if>
+         ORDER BY DUTY_CD, RPT_DIV
+    </select>
+
+    <insert id="insertRptMngH" parameterType="map" >
+        <![CDATA[ /* rptMngCd.insertRptMngH */ ]]>
+        INSERT INTO SC_RPT_M (
+               DUTY_CD
+             , RPT_DIV
+             , RPT_SQL_HEAD
+             , RPT_SQL_TAIL
+             , CMMNT
+             , USE_YN
+             , FST_REG_DT
+             , FST_REG_USER_ID
+             , FNL_EDIT_DT
+             , FNL_EDIT_USER_ID
+        )
+        VALUES (
+               #{dutyCd}
+             , #{rptDiv}
+             , #{rptSqlHead}
+             , #{rptSqlTail}
+             , #{cmmnt}
+             , #{useYn}
+             , SYSDATE
+             , #{fstRegUserId}
+             , SYSDATE
+             , #{fnlEditUserId}
+        )
+    </insert>
+
+    <update id="updateRptMngH" parameterType="map" >
+        <![CDATA[ /* rptMngCd.updateRptMngH */ ]]>
+        UPDATE SC_RPT_M
+           SET RPT_SQL_HEAD     = #{rptSqlHead}
+             , RPT_SQL_TAIL     = #{rptSqlTail}
+             , CMMNT            = #{cmmnt}
+             , USE_YN           = #{useYn}
+             , FNL_EDIT_DT      = SYSDATE
+             , FNL_EDIT_USER_ID = #{fnlEditUserId}
+         WHERE DUTY_CD = #{dutyCd}
+           AND RPT_DIV = #{rptDiv}
+    </update>
+
+    <delete id="deleteRptMngH" parameterType="map" >
+        <![CDATA[ /* rptMngCd.deleteRptMngH */ ]]>
+        DELETE
+          FROM SC_RPT_M
+         WHERE DUTY_CD = #{dutyCd}
+           AND RPT_DIV = #{rptDiv}
+    </delete>
+
+    <select id="retrieveRptMngDList" parameterType="map" resultType="map" >
+        <![CDATA[ /* rptMngCd.retrieveRptMngDList */ ]]>
+        SELECT DUTY_CD
+             , RPT_DIV
+             , COL_KEY
+             , COL_LABEL
+             , COL_WIDTH
+             , COL_ALIGN
+             , COL_FORMATTER
+             , COL_SORTABLE
+             , COL_FROZEN
+             , COL_COLSPAN
+             , COL_GROUP
+             , COL_SUMMARY
+             , MERGE_CELLS
+             , COL_SEQ
+             , COL_HIDDEN
+             , USE_YN
+             , FST_REG_DT
+             , FST_REG_USER_ID
+             , FNL_EDIT_DT
+             , FNL_EDIT_USER_ID
+          FROM SC_RPT_D
+         WHERE DUTY_CD = #{dutyCd}
+           AND RPT_DIV = #{rptDiv}
+        <if test="useYn != null &amp;&amp; useYn != ''">
+           AND USE_YN = #{useYn}
+        </if>
+         ORDER BY COL_SEQ
+    </select>
+
+    <insert id="insertRptMngD" parameterType="map" >
+        <![CDATA[ /* rptMngCd.insertRptMngD */ ]]>
+        INSERT INTO SC_RPT_D (
+               DUTY_CD
+             , RPT_DIV
+             , COL_KEY
+             , COL_LABEL
+             , COL_WIDTH
+             , COL_ALIGN
+             , COL_FORMATTER
+             , COL_SORTABLE
+             , COL_FROZEN
+             , COL_COLSPAN
+             , COL_GROUP
+             , COL_SUMMARY
+             , MERGE_CELLS
+             , COL_SEQ
+             , COL_HIDDEN
+             , USE_YN
+             , FST_REG_DT
+             , FST_REG_USER_ID
+             , FNL_EDIT_DT
+             , FNL_EDIT_USER_ID
+        )
+        VALUES (
+               #{dutyCd}
+             , #{rptDiv}
+             , #{colKey}
+             , #{colLabel}
+             , #{colWidth}
+             , #{colAlign}
+             , #{colFormatter}
+             , #{colSortable}
+             , #{colFrozen}
+             , #{colColspan}
+             , #{colGroup}
+             , #{colSummary}
+             , #{mergeCells}
+             , #{colSeq}
+             , #{colHidden}
+             , #{useYn}
+             , SYSDATE
+             , #{fstRegUserId}
+             , SYSDATE
+             , #{fnlEditUserId}
+        )
+    </insert>
+
+    <update id="updateRptMngD" parameterType="map" >
+        <![CDATA[ /* rptMngCd.updateRptMngD */ ]]>
+        UPDATE SC_RPT_D
+           SET 
+               COL_LABEL         = #{colLabel}
+             , COL_WIDTH         = #{colWidth}
+             , COL_ALIGN         = #{colAlign}
+             , COL_FORMATTER     = #{colFormatter}
+             , COL_SORTABLE      = #{colSortable}
+             , COL_FROZEN        = #{colFrozen}
+             , COL_COLSPAN       = #{colColspan}
+             , COL_GROUP         = #{colGroup}
+             , COL_SUMMARY       = #{colSummary}
+             , MERGE_CELLS       = #{mergeCells}
+             , COL_SEQ           = #{colSeq}
+             , COL_HIDDEN   = #{colHidden}
+             , USE_YN    = #{useYn}
+             , FNL_EDIT_DT       = SYSDATE
+             , FNL_EDIT_USER_ID  = #{fnlEditUserId}
+         WHERE DUTY_CD = #{dutyCd}
+           AND RPT_DIV = #{rptDiv}
+           AND COL_KEY = #{colKey}
+    </update>
+
+    <delete id="deleteRptMngD" parameterType="map" >
+        <![CDATA[ /* rptMngCd.deleteRptMngD */ ]]>
+        DELETE
+          FROM SC_RPT_D
+         WHERE DUTY_CD = #{dutyCd}
+           AND RPT_DIV = #{rptDiv}
+           AND COL_KEY = #{colKey}
+    </delete>
+
+    <delete id="deleteRptMngHByRptMngD" parameterType="map" >
+        <![CDATA[ /* rptMngCd.deleteRptMngHByRptMngD */ ]]>
+        DELETE
+          FROM SC_RPT_D
+          WHERE DUTY_CD = #{dutyCd}
+            AND RPT_DIV = #{rptDiv}
+    </delete>
+</mapper>

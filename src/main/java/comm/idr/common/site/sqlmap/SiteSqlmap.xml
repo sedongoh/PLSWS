@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--************************************************************************************
+* 프로그램 : Site조회 관련 SQL
+* 설    명 : Site조회 관련 SQL
+* 작 성 자 :
+* 작성일자 :
+* SQL 목록
+***************************************************************************************
+* SQLID                 설명
+***************************************************************************************
+* retrieveSite Site코드 조회
+* retrieveMySite
+* getPrjQuery
+* retrieveSiteInfo Site 정보 조회
+*************************************************************************************-->
+<mapper namespace="site">
+    <select id="retrieveSite" parameterType="map" resultType="map" >
+        <![CDATA[ /* site.retrieveSite */ ]]>
+        SELECT A.ORG_CD
+             , A.ORG_CD SITE_CD
+             , A.HGR_ORG_CD
+             , A.HDOFC_ORG_CD
+             , A.HDOFC_ORG_CD AS CENTER_ORG_CD
+             , A.HDOFC_CLS
+             , CASE #{loclCd} 
+                   WHEN 'en_US' THEN ORG_NM
+                   ELSE ORG_NM
+               END AS ORG_NM
+             , CASE #{loclCd} 
+                   WHEN 'en_US' THEN ORG_NM
+                   ELSE ORG_NM
+               END AS SITE_NM
+             , CASE #{loclCd}
+                   WHEN 'en_US' THEN ORG_ABBRNM
+                   ELSE ORG_ABBRNM
+               END AS ORG_ABBRNM
+             , CASE #{loclCd}
+                   WHEN 'en_US' THEN ORG_ABBRNM
+                   ELSE ORG_ABBRNM
+               END AS SITE_ABBRNM
+             , A.ORG_NM_EN
+             , A.ORG_LVL
+             , A.ARRAY_ORD
+             , A.ORG_TP_CLS
+             , A.ORG_FRM_CLS
+             , A.ORG_AREA_CRIT_CLS
+             , A.ORG_CHRC_CLS
+             , A.ORG_HARCH_CLS
+             , A.CONTP_CD
+             , A.WBS_TP_CLS
+             , A.NAT_CD
+             , A.AREA_CD
+             , A.OPTION_MAIN_SITE_ORG_CD
+             , A.HORG_EMPL_NO
+             , A.PJ_CD
+             , A.ORG_YN
+             , A.SENIOR_TEAM_YN
+             , A.QRY_YN
+             , A.USE_YN
+             , A.ORG_RNK
+             , A.ORDER_LINE
+             , A.ORDER_CLS
+             , A.ORDER_PL
+             , A.CT_CLS
+             , A.WK_CLS
+             , A.BUSI_NM
+             , A.BUSI_NM_EN
+             , A.ORDER_PL_CD
+             , A.PRGR_CLS
+             , A.PD_USER_ID
+             , A.SV_USER_ID
+             , A.PJ_TP
+             , A.OBJ_CLASS
+             , A.SAL_CLS
+             , A.ORGCST_CTR_CLASS
+             , A.FUNC_AREA
+             , A.LSY_YN
+             , A.CT_DEPT_CODE
+             , A.FC_DEPT_CODE
+             , 'KRW' CURRENCY
+             , B.CPR_CODE
+          FROM SY_ORG A
+             , (SELECT DISTINCT CPR_CODE, ORG_CD FROM  V_SY_DEPT WHERE ORG_CD IN $qrylang$) B
+         WHERE A.ORG_CD = B.ORG_CD(+)
+        <if test="qrylang != null &amp;&amp; qrylang != ''">
+           AND A.ORG_CD IN $qrylang$
+        </if>
+        <if test="siteCdC != null &amp;&amp; siteCdC != ''">
+           AND ( A.ORG_CD  LIKE '%'||#{siteCdC}||'%' or UPPER(ORG_NM) LIKE UPPER('%'||#{siteCdC}||'%'))
+        </if>
+         ORDER BY A.ORG_CD
+    </select>
+
+    <select id="retrieveMySite" parameterType="map" resultType="map" >
+        <![CDATA[ /* site.retrieveMySite */ ]]>
+        SELECT 
+               ORG_CD     AS CODE
+             , ORG_NM     AS VALUE
+          FROM SY_ORG A
+         WHERE 1 = 1
+        <if test="qrylang != null &amp;&amp; qrylang != ''">
+           AND A.ORG_CD IN $qrylang$
+        </if>
+         ORDER BY ORG_CD
+    </select>
+
+    <select id="retrieveHqSite" parameterType="map" resultType="map" >
+        <![CDATA[ /* site.retrieveHqSite */ ]]>
+        SELECT ORG_CD     AS CODE
+             , ORG_NM     AS VALUE
+          FROM SY_ORG A
+         WHERE 1 = 1
+         ORDER BY ORG_CD
+    </select>
+
+    <select id="getPrjQuery" parameterType="map" resultType="map" >
+        <![CDATA[ /* site.getPrjQuery */ ]]>
+        SELECT ORG_CD
+             , ORG_NM
+          FROM SY_ORG A
+         WHERE 1=1
+        <if test="qrylang != null &amp;&amp; qrylang != ''">
+           AND A.ORG_CD IN $qrylang$
+        </if>
+        <if test="siteCd != null &amp;&amp; siteCd != ''">
+           AND A.SITE_CD = #{siteCd}
+        </if>
+    </select>
+
+    <!--***************************************************************
+    * 설명            : Site 정보 조회
+    * 작성일자  : 2013.03.19
+    * 작성자       :
+    ****************************************************************-->
+    <select id="retrieveSiteInfo" parameterType="map" resultType="map" >
+        <![CDATA[ /* site.retrieveSiteInfo */ ]]>
+        SELECT A.ORG_CD AS SITE_CD
+             , A.ORG_NM AS SITE_NM
+             , A.ORG_NM AS SITE_ABBR_NM
+             , A.HGR_ORG_CD HGR_ORG_CD
+             , '' NAT_CD
+             , '' ISO_3_NAT_CD
+          FROM SY_ORG A
+         WHERE 1=1
+        <if test="siteCd != null &amp;&amp; siteCd != ''">
+           AND A.ORG_CD = #{siteCd}
+        </if>
+         ORDER BY A.ORG_CD
+    </select>
+
+    <select id="getPrivTp" parameterType="map" resultType="map" >
+        <![CDATA[ /* site.getPrivTp */ ]]>
+        SELECT A.PRIV_TP_CD
+             , A.PRIV_TP_CLS
+             , A.QRYLANG
+          FROM SY_PRIV_TP A
+         INNER JOIN SY_PRIV_TP_CTG_PRIV B ON (A.PRIV_TP_CD = B.PRIV_TP_CD AND A.SYS_CD = B.SYS_CD)
+         WHERE A.SYS_CD = #{sysCd}
+        <if test="privCd != null &amp;&amp; privCd != ''">
+           AND B.PRIV_CD IN
+        <foreach item="item" collection="privCd" open="(" close=")" separator=",">#{item}</foreach>
+        </if>
+         ORDER BY PRIV_TP_CD DESC
+    </select>
+</mapper>

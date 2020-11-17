@@ -1,0 +1,295 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--************************************************************************************
+* Program Name : EQ0201
+* Description : 종류
+* Author :
+* Created Date :
+* SQL 목록
+***************************************************************************************
+* SQLID                 설명
+***************************************************************************************
+* retrieveEQ0201List : 메뉴 목록 조회
+* insertEQ0201 : 종류 목록 추가
+* updateEQ0201 : 종류 목록 수정
+* deleteEQ0201 : 종류 목록 삭제
+*************************************************************************************-->
+<mapper namespace="eq0401">
+    <insert id="insertEQ0101B" parameterType="map" >
+        <![CDATA[ /* eq0401.insertEQ0101B */ ]]>
+        INSERT INTO EQ0101B (
+               REV_NO
+             , REV_VER
+             , EQ_NO
+             , EQ_NM
+             , PRNT_EQ_NO
+             , ITEM_NO
+             , MNG_ORG_CD
+             , EQ_GRD
+             , TAG_NO
+             , EQ_STS
+             , EQ_DIV
+             , EQ_PRCS
+             , EQ_TP
+             , EQ_LOC
+             , MNFCTR_VNDR
+             , MNFCTR_YMD
+             , MODEL_NO
+             , SERIAL_NO
+             , CONST_VNDR
+             , INST_YMD
+             , GRNT_TERM
+             , DISPSL_YMD
+             , FILE_ATCH_ID
+             , CMMNT
+             , FST_REG_DT
+             , FST_REG_USER_ID
+             , FNL_EDIT_DT
+             , FNL_EDIT_USER_ID
+        )
+        SELECT
+               REV_NO
+             , #{revVer}
+             , EQ_NO
+             , EQ_NM
+             , PRNT_EQ_NO
+             , ITEM_NO
+             , MNG_ORG_CD
+             , EQ_GRD
+             , TAG_NO
+             , EQ_STS
+             , EQ_DIV
+             , EQ_PRCS
+             , EQ_TP
+             , EQ_LOC
+             , MNFCTR_VNDR
+             , MNFCTR_YMD
+             , MODEL_NO
+             , SERIAL_NO
+             , CONST_VNDR
+             , INST_YMD
+             , GRNT_TERM
+             , DISPSL_YMD
+             , FILE_ATCH_ID
+             , CMMNT
+             , SYSDATE
+             , #{fstRegUserId}
+             , SYSDATE
+             , #{fnlEditUserId}
+          FROM EQ0101M
+         WHERE REV_NO = #{revNo}
+           AND EQ_NO = #{clsCd}
+    </insert>
+
+    <insert id="insertEQ0201B" parameterType="map" >
+        <![CDATA[ /* eq0401.insertEQ0201B */ ]]>
+        INSERT INTO EQ0201B (
+               REV_NO
+             , REV_VER
+             , EQ_CLS
+             , CLS_CD
+             , CLS_NM
+             , PRNT_CLS_CD
+             , USE_YN
+             , FST_REG_DT
+             , FST_REG_USER_ID
+             , FNL_EDIT_DT
+             , FNL_EDIT_USER_ID
+        )
+        SELECT
+               REV_NO
+             , #{revVer}
+             , EQ_CLS
+             , CLS_CD
+             , CLS_NM
+             , PRNT_CLS_CD
+             , USE_YN
+             , SYSDATE
+             , #{fstRegUserId}
+             , SYSDATE
+             , #{fnlEditUserId}
+          FROM EQ0201M
+         WHERE REV_NO = #{revNo}
+           AND CLS_CD = #{clsCd}
+    </insert>
+
+	<insert id="insertEQ0103R" parameterType="map" >
+	    <![CDATA[ /* eq0401.insertEQ0103R */ ]]>
+	    INSERT INTO EQ0103R (
+	           REV_NO
+             , REV_VER
+             , CLS_CD
+             , OLD_PRNT_CLS_CD
+             , PRNT_CLS_CD
+             , EQ_CLS
+             , FST_REG_DT
+             , FST_REG_USER_ID
+             , FNL_EDIT_DT
+             , FNL_EDIT_USER_ID
+	    )
+	    VALUES (
+	           #{revNo}
+	         , #{revVer}
+	         , #{clsCd}
+	         , #{oldPrntClsCd}
+	         , #{prntClsCd}
+	         , #{eqCls}
+             , SYSDATE
+             , #{fstRegUserId}
+             , SYSDATE
+             , #{fnlEditUserId}
+	    )
+	</insert>
+
+	<!-- 설비코드 update	-->
+    <update id="updateEQ0101" parameterType="map" >
+    	<![CDATA[ /* eq0401.updateEQ0101 */ ]]>
+    	UPDATE EQ0101M
+        <if test="eqCls == 'EQ_PRCS'">
+           SET
+               PRNT_EQ_NO = #{prntEqNo}
+   	         , EQ_PRCS = NVL((SELECT EQ_PRCS FROM EQ0101M WHERE EQ_NO = #{prntClsCd}), #{prntClsCd})
+        </if>
+        <if test="eqCls == 'EQ_TP'">
+   	       SET PRNT_EQ_NO = #{prntEqNo}
+   	         , EQ_TP      = NVL((SELECT EQ_TP FROM EQ0101M WHERE EQ_NO = #{prntClsCd}), #{prntClsCd})
+        </if>
+        <if test="eqCls == 'EQ_LOC'">
+   	       SET PRNT_EQ_NO   = #{prntEqNo}
+   	         , EQ_LOC       = NVL((SELECT EQ_LOC FROM EQ0101M WHERE EQ_NO = #{prntClsCd}), #{prntClsCd})
+        </if>
+             , FNL_EDIT_DT      = SYSDATE
+             , FNL_EDIT_USER_ID = #{fnlEditUserId}
+         WHERE REV_NO           = #{revNo}
+           AND EQ_NO            = #{clsCd}
+    </update>
+
+    <!-- 리비전 버전 update	-->
+    <select id="retrieveRevisionList" parameterType="map" resultType="map" >
+    	<![CDATA[ /* eq0401.retrieveRevisionList */ ]]>
+    	SELECT
+               REV_NO CODE
+             , REV_NM VALUE
+             , REV_START_YMD REV_YMD
+    	  FROM EQ0201R
+    	 ORDER BY REV_START_YMD DESC, REV_NO DESC
+    </select>
+
+    <select id="makeRevNo" parameterType="map" resultType="String">
+    	<![CDATA[ /* eq0401.makeRevNo */ ]]>
+        SELECT NVL2(MAX(REV_NO), TO_CHAR(MAX(REV_NO)+1), SUBSTR(REPLACE(#{revStartYmd}, '-', ''),0,6)||'001') REV_NO
+          FROM EQ0201R
+         WHERE REV_NO LIKE SUBSTR(REPLACE(#{revStartYmd}, '-', ''),0,6)||'%'
+    </select>
+
+    <insert id="saveRevisionEQ0201R" parameterType="map" >
+        <![CDATA[ /* eq0401.saveRevisionEQ0201R */ ]]>
+        INSERT INTO EQ0201R (
+               REV_NO
+             , REV_NM
+             , CMMNT
+             , REV_START_YMD
+             , FST_REG_DT
+             , FST_REG_USER_ID
+             , FNL_EDIT_DT
+             , FNL_EDIT_USER_ID
+             )
+       VALUES(
+               #{revNo}
+             , #{revNm}
+             , ''
+             , #{revStartYmd}
+             , SYSDATE
+             , #{fstRegUserId}
+             , SYSDATE
+             , #{fnlEditUserId}
+             )
+    </insert>
+
+    <insert id="saveRevisionEQ0101M" parameterType="map" >
+        <![CDATA[ /* eq0401.saveRevisionEQ0101M */ ]]>
+        INSERT INTO EQ0101M (
+               REV_NO
+             , EQ_NO
+             , PRNT_EQ_NO
+             , EQ_NM
+             , ITEM_NO
+             , MNG_ORG_CD
+             , EQ_GRD
+             , EQ_STS
+             , EQ_DIV
+             , EQ_TP
+             , EQ_LOC
+             , EQ_PRCS
+             , MNFCTR_VNDR
+             , MNFCTR_YMD
+             , TAG_NO
+             , MODEL_NO
+             , SERIAL_NO
+             , CONST_VNDR
+             , INST_YMD
+             , CMMNT
+             , FST_REG_USER_ID
+             , FST_REG_DT
+             , FNL_EDIT_USER_ID
+             , FNL_EDIT_DT
+             , FILE_ATCH_ID
+        )
+        SELECT
+               #{revNo}
+             , EQ_NO
+             , PRNT_EQ_NO
+             , EQ_NM
+             , ITEM_NO
+             , MNG_ORG_CD
+             , EQ_GRD
+             , EQ_STS
+             , EQ_DIV
+             , EQ_TP
+             , EQ_LOC
+             , EQ_PRCS
+             , MNFCTR_VNDR
+             , MNFCTR_YMD
+             , TAG_NO
+             , MODEL_NO
+             , SERIAL_NO
+             , CONST_VNDR
+             , INST_YMD
+             , CMMNT
+             , #{fstRegUserId}
+             , SYSDATE
+             , #{fnlEditUserId}
+             , SYSDATE
+             , FILE_ATCH_ID
+          FROM EQ0101M
+         WHERE REV_NO = #{oldrevNo}
+    </insert>
+
+    <insert id="saveRevisionEQ0201M" parameterType="map" >
+        <![CDATA[ /* eq0401.saveRevisionEQ0201M */ ]]>
+        INSERT INTO EQ0201M(
+               REV_NO
+             , CLS_CD
+             , CLS_NM
+             , PRNT_CLS_CD
+             , EQ_CLS
+             , FST_REG_USER_ID
+             , FST_REG_DT
+             , FNL_EDIT_USER_ID
+             , FNL_EDIT_DT
+        )
+        SELECT
+               #{revNo}
+             , CLS_CD
+             , CLS_NM
+             , PRNT_CLS_CD
+             , EQ_CLS
+             , #{fstRegUserId}
+             , SYSDATE
+             , #{fnlEditUserId}
+             , SYSDATE
+          FROM EQ0201M
+         WHERE REV_NO = #{oldrevNo}
+    </insert>
+
+</mapper>

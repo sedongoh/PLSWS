@@ -1,0 +1,317 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--************************************************************************************
+* Program Name : 작업요청서 추리 분석
+* Description : 작업요청서 추리 분석 차트
+* Author : jit13
+* Created Date :
+* SQL 목록
+***************************************************************************************
+* SQLID                 설명
+***************************************************************************************
+* retrieveST0201     : 작업요청서 추리 분석 조회
+*************************************************************************************-->
+<mapper namespace="st0201">
+
+    <select id="retrieveST0201Chart" parameterType="map" resultType="map" >
+        <![CDATA[ /* st0201.retrieveST0201Chart */ ]]>
+        <if test='fcon == "A"'>
+        SELECT
+               '"'||FN_NAME(REQ_ORG_CD,'DEPT')||'"'    CHART_NM
+             , SUM(DECODE(SUBSTR(REPLACE(REPLACE(REQ_YMD, '-', ''), '-', ''), 1, 6), TO_CHAR(ADD_MONTHS(TO_DATE(REPLACE(#{fEndDate}, '-'), 'YYYYMM'), -12), 'YYYYMM'), 1, 0)) COUNT1
+             , SUM(DECODE(SUBSTR(REPLACE(REPLACE(REQ_YMD, '-', ''), '-', ''), 1, 6), TO_CHAR(ADD_MONTHS(TO_DATE(REPLACE(#{fEndDate}, '-'), 'YYYYMM'), -11), 'YYYYMM'), 1, 0)) COUNT2
+             , SUM(DECODE(SUBSTR(REPLACE(REPLACE(REQ_YMD, '-', ''), '-', ''), 1, 6), TO_CHAR(ADD_MONTHS(TO_DATE(REPLACE(#{fEndDate}, '-'), 'YYYYMM'), -10), 'YYYYMM'), 1, 0)) COUNT3
+             , SUM(DECODE(SUBSTR(REPLACE(REPLACE(REQ_YMD, '-', ''), '-', ''), 1, 6), TO_CHAR(ADD_MONTHS(TO_DATE(REPLACE(#{fEndDate}, '-'), 'YYYYMM'), -9), 'YYYYMM'), 1, 0)) COUNT4
+             , SUM(DECODE(SUBSTR(REPLACE(REPLACE(REQ_YMD, '-', ''), '-', ''), 1, 6), TO_CHAR(ADD_MONTHS(TO_DATE(REPLACE(#{fEndDate}, '-'), 'YYYYMM'), -8), 'YYYYMM'), 1, 0)) COUNT5
+             , SUM(DECODE(SUBSTR(REPLACE(REPLACE(REQ_YMD, '-', ''), '-', ''), 1, 6), TO_CHAR(ADD_MONTHS(TO_DATE(REPLACE(#{fEndDate}, '-'), 'YYYYMM'), -7), 'YYYYMM'), 1, 0)) COUNT6
+             , SUM(DECODE(SUBSTR(REPLACE(REPLACE(REQ_YMD, '-', ''), '-', ''), 1, 6), TO_CHAR(ADD_MONTHS(TO_DATE(REPLACE(#{fEndDate}, '-'), 'YYYYMM'), -6), 'YYYYMM'), 1, 0)) COUNT7
+             , SUM(DECODE(SUBSTR(REPLACE(REPLACE(REQ_YMD, '-', ''), '-', ''), 1, 6), TO_CHAR(ADD_MONTHS(TO_DATE(REPLACE(#{fEndDate}, '-'), 'YYYYMM'), -5), 'YYYYMM'), 1, 0)) COUNT8
+             , SUM(DECODE(SUBSTR(REPLACE(REPLACE(REQ_YMD, '-', ''), '-', ''), 1, 6), TO_CHAR(ADD_MONTHS(TO_DATE(REPLACE(#{fEndDate}, '-'), 'YYYYMM'), -4), 'YYYYMM'), 1, 0)) COUNT9
+             , SUM(DECODE(SUBSTR(REPLACE(REPLACE(REQ_YMD, '-', ''), '-', ''), 1, 6), TO_CHAR(ADD_MONTHS(TO_DATE(REPLACE(#{fEndDate}, '-'), 'YYYYMM'), -3), 'YYYYMM'), 1, 0)) COUNT10
+             , SUM(DECODE(SUBSTR(REPLACE(REPLACE(REQ_YMD, '-', ''), '-', ''), 1, 6), TO_CHAR(ADD_MONTHS(TO_DATE(REPLACE(#{fEndDate}, '-'), 'YYYYMM'), -2), 'YYYYMM'), 1, 0)) COUNT11
+             , SUM(DECODE(SUBSTR(REPLACE(REPLACE(REQ_YMD, '-', ''), '-', ''), 1, 6), TO_CHAR(ADD_MONTHS(TO_DATE(REPLACE(#{fEndDate}, '-'), 'YYYYMM'), -1), 'YYYYMM'), 1, 0)) COUNT12
+          FROM WO0101M x
+         WHERE 1=1
+           AND WO_REQ_STS='AZ'
+          <if test="fwoTp != null &amp;&amp; fwoTp != ''">
+           AND X.WO_TP = #{fwoTp}
+          </if>
+           AND SUBSTR(REPLACE(REPLACE(REQ_YMD, '-', ''), '-', ''), 1, 6)<![CDATA[ >= ]]> TO_CHAR(ADD_MONTHS(TO_DATE(REPLACE(#{fEndDate}, '-'), 'YYYYMM'), -12), 'YYYYMM')
+           AND SUBSTR(REPLACE(REPLACE(REQ_YMD, '-', ''), '-', ''), 1, 6)<![CDATA[ <= ]]> TO_CHAR(ADD_MONTHS(TO_DATE(REPLACE(#{fEndDate}, '-'), 'YYYYMM'), -1), 'YYYYMM')
+         GROUP BY REQ_ORG_CD
+        </if>
+        <if test='fcon == "B"'>
+        SELECT
+               '"'||FN_NAME(PLAN_ORG_CD,'DEPT')||'"'    CHART_NM
+             , SUM(DECODE(SUBSTR(REPLACE(REPLACE(REQ_YMD, '-', ''), '-', ''), 1, 6), TO_CHAR(ADD_MONTHS(TO_DATE(REPLACE(#{fEndDate}, '-'), 'YYYYMM'), -12), 'YYYYMM'), 1, 0)) COUNT1
+             , SUM(DECODE(SUBSTR(REPLACE(REPLACE(REQ_YMD, '-', ''), '-', ''), 1, 6), TO_CHAR(ADD_MONTHS(TO_DATE(REPLACE(#{fEndDate}, '-'), 'YYYYMM'), -11), 'YYYYMM'), 1, 0)) COUNT2
+             , SUM(DECODE(SUBSTR(REPLACE(REPLACE(REQ_YMD, '-', ''), '-', ''), 1, 6), TO_CHAR(ADD_MONTHS(TO_DATE(REPLACE(#{fEndDate}, '-'), 'YYYYMM'), -10), 'YYYYMM'), 1, 0)) COUNT3
+             , SUM(DECODE(SUBSTR(REPLACE(REPLACE(REQ_YMD, '-', ''), '-', ''), 1, 6), TO_CHAR(ADD_MONTHS(TO_DATE(REPLACE(#{fEndDate}, '-'), 'YYYYMM'), -9), 'YYYYMM'), 1, 0)) COUNT4
+             , SUM(DECODE(SUBSTR(REPLACE(REPLACE(REQ_YMD, '-', ''), '-', ''), 1, 6), TO_CHAR(ADD_MONTHS(TO_DATE(REPLACE(#{fEndDate}, '-'), 'YYYYMM'), -8), 'YYYYMM'), 1, 0)) COUNT5
+             , SUM(DECODE(SUBSTR(REPLACE(REPLACE(REQ_YMD, '-', ''), '-', ''), 1, 6), TO_CHAR(ADD_MONTHS(TO_DATE(REPLACE(#{fEndDate}, '-'), 'YYYYMM'), -7), 'YYYYMM'), 1, 0)) COUNT6
+             , SUM(DECODE(SUBSTR(REPLACE(REPLACE(REQ_YMD, '-', ''), '-', ''), 1, 6), TO_CHAR(ADD_MONTHS(TO_DATE(REPLACE(#{fEndDate}, '-'), 'YYYYMM'), -6), 'YYYYMM'), 1, 0)) COUNT7
+             , SUM(DECODE(SUBSTR(REPLACE(REPLACE(REQ_YMD, '-', ''), '-', ''), 1, 6), TO_CHAR(ADD_MONTHS(TO_DATE(REPLACE(#{fEndDate}, '-'), 'YYYYMM'), -5), 'YYYYMM'), 1, 0)) COUNT8
+             , SUM(DECODE(SUBSTR(REPLACE(REPLACE(REQ_YMD, '-', ''), '-', ''), 1, 6), TO_CHAR(ADD_MONTHS(TO_DATE(REPLACE(#{fEndDate}, '-'), 'YYYYMM'), -4), 'YYYYMM'), 1, 0)) COUNT9
+             , SUM(DECODE(SUBSTR(REPLACE(REPLACE(REQ_YMD, '-', ''), '-', ''), 1, 6), TO_CHAR(ADD_MONTHS(TO_DATE(REPLACE(#{fEndDate}, '-'), 'YYYYMM'), -3), 'YYYYMM'), 1, 0)) COUNT10
+             , SUM(DECODE(SUBSTR(REPLACE(REPLACE(REQ_YMD, '-', ''), '-', ''), 1, 6), TO_CHAR(ADD_MONTHS(TO_DATE(REPLACE(#{fEndDate}, '-'), 'YYYYMM'), -2), 'YYYYMM'), 1, 0)) COUNT11
+             , SUM(DECODE(SUBSTR(REPLACE(REPLACE(REQ_YMD, '-', ''), '-', ''), 1, 6), TO_CHAR(ADD_MONTHS(TO_DATE(REPLACE(#{fEndDate}, '-'), 'YYYYMM'), -1), 'YYYYMM'), 1, 0)) COUNT12
+          FROM WO0101M x
+         WHERE 1=1
+           AND WO_REQ_STS='AZ'
+          <if test="fwoTp != null &amp;&amp; fwoTp != ''">
+           AND X.WO_TP = #{fwoTp}
+          </if>
+           AND SUBSTR(REPLACE(REPLACE(REQ_YMD, '-', ''), '-', ''), 1, 6)<![CDATA[ >= ]]> TO_CHAR(ADD_MONTHS(TO_DATE(REPLACE(#{fEndDate}, '-'), 'YYYYMM'), -12), 'YYYYMM')
+           AND SUBSTR(REPLACE(REPLACE(REQ_YMD, '-', ''), '-', ''), 1, 6)<![CDATA[ <= ]]> TO_CHAR(ADD_MONTHS(TO_DATE(REPLACE(#{fEndDate}, '-'), 'YYYYMM'), -1), 'YYYYMM')
+         GROUP BY PLAN_ORG_CD
+        </if>
+        <if test='fcon == "C"'>
+        SELECT
+               '"'||FN_NAME(Y.EQ_NO,'EQUIP')||'"'    CHART_NM
+             , SUM(DECODE(SUBSTR(REPLACE(REPLACE(REQ_YMD, '-', ''), '-', ''), 1, 6), TO_CHAR(ADD_MONTHS(TO_DATE(REPLACE(#{fEndDate}, '-'), 'YYYYMM'), -12), 'YYYYMM'), 1, 0)) COUNT1
+             , SUM(DECODE(SUBSTR(REPLACE(REPLACE(REQ_YMD, '-', ''), '-', ''), 1, 6), TO_CHAR(ADD_MONTHS(TO_DATE(REPLACE(#{fEndDate}, '-'), 'YYYYMM'), -11), 'YYYYMM'), 1, 0)) COUNT2
+             , SUM(DECODE(SUBSTR(REPLACE(REPLACE(REQ_YMD, '-', ''), '-', ''), 1, 6), TO_CHAR(ADD_MONTHS(TO_DATE(REPLACE(#{fEndDate}, '-'), 'YYYYMM'), -10), 'YYYYMM'), 1, 0)) COUNT3
+             , SUM(DECODE(SUBSTR(REPLACE(REPLACE(REQ_YMD, '-', ''), '-', ''), 1, 6), TO_CHAR(ADD_MONTHS(TO_DATE(REPLACE(#{fEndDate}, '-'), 'YYYYMM'), -9), 'YYYYMM'), 1, 0)) COUNT4
+             , SUM(DECODE(SUBSTR(REPLACE(REPLACE(REQ_YMD, '-', ''), '-', ''), 1, 6), TO_CHAR(ADD_MONTHS(TO_DATE(REPLACE(#{fEndDate}, '-'), 'YYYYMM'), -8), 'YYYYMM'), 1, 0)) COUNT5
+             , SUM(DECODE(SUBSTR(REPLACE(REPLACE(REQ_YMD, '-', ''), '-', ''), 1, 6), TO_CHAR(ADD_MONTHS(TO_DATE(REPLACE(#{fEndDate}, '-'), 'YYYYMM'), -7), 'YYYYMM'), 1, 0)) COUNT6
+             , SUM(DECODE(SUBSTR(REPLACE(REPLACE(REQ_YMD, '-', ''), '-', ''), 1, 6), TO_CHAR(ADD_MONTHS(TO_DATE(REPLACE(#{fEndDate}, '-'), 'YYYYMM'), -6), 'YYYYMM'), 1, 0)) COUNT7
+             , SUM(DECODE(SUBSTR(REPLACE(REPLACE(REQ_YMD, '-', ''), '-', ''), 1, 6), TO_CHAR(ADD_MONTHS(TO_DATE(REPLACE(#{fEndDate}, '-'), 'YYYYMM'), -5), 'YYYYMM'), 1, 0)) COUNT8
+             , SUM(DECODE(SUBSTR(REPLACE(REPLACE(REQ_YMD, '-', ''), '-', ''), 1, 6), TO_CHAR(ADD_MONTHS(TO_DATE(REPLACE(#{fEndDate}, '-'), 'YYYYMM'), -4), 'YYYYMM'), 1, 0)) COUNT9
+             , SUM(DECODE(SUBSTR(REPLACE(REPLACE(REQ_YMD, '-', ''), '-', ''), 1, 6), TO_CHAR(ADD_MONTHS(TO_DATE(REPLACE(#{fEndDate}, '-'), 'YYYYMM'), -3), 'YYYYMM'), 1, 0)) COUNT10
+             , SUM(DECODE(SUBSTR(REPLACE(REPLACE(REQ_YMD, '-', ''), '-', ''), 1, 6), TO_CHAR(ADD_MONTHS(TO_DATE(REPLACE(#{fEndDate}, '-'), 'YYYYMM'), -2), 'YYYYMM'), 1, 0)) COUNT11
+             , SUM(DECODE(SUBSTR(REPLACE(REPLACE(REQ_YMD, '-', ''), '-', ''), 1, 6), TO_CHAR(ADD_MONTHS(TO_DATE(REPLACE(#{fEndDate}, '-'), 'YYYYMM'), -1), 'YYYYMM'), 1, 0)) COUNT12
+          FROM WO0101M X, EQ0101M Y
+         WHERE 1=1
+           AND X.EQ_NO = Y.EQ_NO
+           AND WO_REQ_STS='AZ'
+           AND Y.REV_NO = #{revNo}
+          <if test="fwoTp != null &amp;&amp; fwoTp != ''">
+           AND X.WO_TP = #{fwoTp}
+          </if>
+          <if test="finputNo != null &amp;&amp; finputNo != ''">
+           AND X.EQ_NO = #{finputNo}
+          </if>
+           AND SUBSTR(REPLACE(REPLACE(REQ_YMD, '-', ''), '-', ''), 1, 6)<![CDATA[ >= ]]> TO_CHAR(ADD_MONTHS(TO_DATE(REPLACE(#{fEndDate}, '-'), 'YYYYMM'), -12), 'YYYYMM')
+           AND SUBSTR(REPLACE(REPLACE(REQ_YMD, '-', ''), '-', ''), 1, 6)<![CDATA[ <= ]]> TO_CHAR(ADD_MONTHS(TO_DATE(REPLACE(#{fEndDate}, '-'), 'YYYYMM'), -1), 'YYYYMM')
+         GROUP BY Y.EQ_NO
+        </if>
+    </select>
+
+    <select id="retrieveST0201List" parameterType="map" resultType="map" >
+        <![CDATA[ /* st0201.retrieveST0201List */ ]]>
+        <if test='fcon == "A"'>
+        SELECT
+               REQ_ORG_CD CHART_CD
+             , FN_NAME(REQ_ORG_CD,'DEPT') CHART_NM
+             , SUM(DECODE(SUBSTR(REPLACE(REPLACE(REQ_YMD, '-', ''), '-', ''), 1, 6), TO_CHAR(ADD_MONTHS(TO_DATE(REPLACE(#{fEndDate}, '-'), 'YYYYMM'), -12), 'YYYYMM'), 1, 0)) COUNT1
+             , SUM(DECODE(SUBSTR(REPLACE(REPLACE(REQ_YMD, '-', ''), '-', ''), 1, 6), TO_CHAR(ADD_MONTHS(TO_DATE(REPLACE(#{fEndDate}, '-'), 'YYYYMM'), -11), 'YYYYMM'), 1, 0)) COUNT2
+             , SUM(DECODE(SUBSTR(REPLACE(REPLACE(REQ_YMD, '-', ''), '-', ''), 1, 6), TO_CHAR(ADD_MONTHS(TO_DATE(REPLACE(#{fEndDate}, '-'), 'YYYYMM'), -10), 'YYYYMM'), 1, 0)) COUNT3
+             , SUM(DECODE(SUBSTR(REPLACE(REQ_YMD, '-', ''), 1, 6), TO_CHAR(ADD_MONTHS(TO_DATE(REPLACE(#{fEndDate}, '-'), 'YYYYMM'), -9), 'YYYYMM'), 1, 0)) COUNT4
+             , SUM(DECODE(SUBSTR(REPLACE(REQ_YMD, '-', ''), 1, 6), TO_CHAR(ADD_MONTHS(TO_DATE(REPLACE(#{fEndDate}, '-'), 'YYYYMM'), -8), 'YYYYMM'), 1, 0)) COUNT5
+             , SUM(DECODE(SUBSTR(REPLACE(REQ_YMD, '-', ''), 1, 6), TO_CHAR(ADD_MONTHS(TO_DATE(REPLACE(#{fEndDate}, '-'), 'YYYYMM'), -7), 'YYYYMM'), 1, 0)) COUNT6
+             , SUM(DECODE(SUBSTR(REPLACE(REQ_YMD, '-', ''), 1, 6), TO_CHAR(ADD_MONTHS(TO_DATE(REPLACE(#{fEndDate}, '-'), 'YYYYMM'), -6), 'YYYYMM'), 1, 0)) COUNT7
+             , SUM(DECODE(SUBSTR(REPLACE(REQ_YMD, '-', ''), 1, 6), TO_CHAR(ADD_MONTHS(TO_DATE(REPLACE(#{fEndDate}, '-'), 'YYYYMM'), -5), 'YYYYMM'), 1, 0)) COUNT8
+             , SUM(DECODE(SUBSTR(REPLACE(REQ_YMD, '-', ''), 1, 6), TO_CHAR(ADD_MONTHS(TO_DATE(REPLACE(#{fEndDate}, '-'), 'YYYYMM'), -4), 'YYYYMM'), 1, 0)) COUNT9
+             , SUM(DECODE(SUBSTR(REPLACE(REQ_YMD, '-', ''), 1, 6), TO_CHAR(ADD_MONTHS(TO_DATE(REPLACE(#{fEndDate}, '-'), 'YYYYMM'), -3), 'YYYYMM'), 1, 0)) COUNT10
+             , SUM(DECODE(SUBSTR(REPLACE(REQ_YMD, '-', ''), 1, 6), TO_CHAR(ADD_MONTHS(TO_DATE(REPLACE(#{fEndDate}, '-'), 'YYYYMM'), -2), 'YYYYMM'), 1, 0)) COUNT11
+             , SUM(DECODE(SUBSTR(REPLACE(REQ_YMD, '-', ''), 1, 6), TO_CHAR(ADD_MONTHS(TO_DATE(REPLACE(#{fEndDate}, '-'), 'YYYYMM'), -1), 'YYYYMM'), 1, 0)) COUNT12
+             , SUM(1) TOTAL_COUNT
+             , TO_CHAR(ADD_MONTHS(TO_DATE(REPLACE(#{fEndDate}, '-'), 'YYYYMM'), -12), 'YYYY-MM') DATE1
+             , TO_CHAR(ADD_MONTHS(TO_DATE(REPLACE(#{fEndDate}, '-'), 'YYYYMM'), -11), 'YYYY-MM') DATE2
+             , TO_CHAR(ADD_MONTHS(TO_DATE(REPLACE(#{fEndDate}, '-'), 'YYYYMM'), -10), 'YYYY-MM') DATE3
+             , TO_CHAR(ADD_MONTHS(TO_DATE(REPLACE(#{fEndDate}, '-'), 'YYYYMM'), -9), 'YYYY-MM') DATE4
+             , TO_CHAR(ADD_MONTHS(TO_DATE(REPLACE(#{fEndDate}, '-'), 'YYYYMM'), -8), 'YYYY-MM') DATE5
+             , TO_CHAR(ADD_MONTHS(TO_DATE(REPLACE(#{fEndDate}, '-'), 'YYYYMM'), -7), 'YYYY-MM') DATE6
+             , TO_CHAR(ADD_MONTHS(TO_DATE(REPLACE(#{fEndDate}, '-'), 'YYYYMM'), -6), 'YYYY-MM') DATE7
+             , TO_CHAR(ADD_MONTHS(TO_DATE(REPLACE(#{fEndDate}, '-'), 'YYYYMM'), -5), 'YYYY-MM') DATE8
+             , TO_CHAR(ADD_MONTHS(TO_DATE(REPLACE(#{fEndDate}, '-'), 'YYYYMM'), -4), 'YYYY-MM') DATE9
+             , TO_CHAR(ADD_MONTHS(TO_DATE(REPLACE(#{fEndDate}, '-'), 'YYYYMM'), -3), 'YYYY-MM') DATE10
+             , TO_CHAR(ADD_MONTHS(TO_DATE(REPLACE(#{fEndDate}, '-'), 'YYYYMM'), -2), 'YYYY-MM') DATE11
+             , TO_CHAR(ADD_MONTHS(TO_DATE(REPLACE(#{fEndDate}, '-'), 'YYYYMM'), -1), 'YYYY-MM') DATE12
+          FROM WO0101M x
+         WHERE 1=1
+           AND WO_REQ_STS='AZ'
+          <if test="fwoTp != null &amp;&amp; fwoTp != ''">
+           AND X.WO_TP = #{fwoTp}
+          </if>
+           AND SUBSTR(REPLACE(REQ_YMD, '-', ''), 1, 6)<![CDATA[ >= ]]> TO_CHAR(ADD_MONTHS(TO_DATE(REPLACE(#{fEndDate}, '-'), 'YYYYMM'), -12), 'YYYYMM')
+           AND SUBSTR(REPLACE(REQ_YMD, '-', ''), 1, 6)<![CDATA[ <= ]]> TO_CHAR(ADD_MONTHS(TO_DATE(REPLACE(#{fEndDate}, '-'), 'YYYYMM'), -1), 'YYYYMM')
+         GROUP BY REQ_ORG_CD
+        </if>
+        <if test='fcon == "B"'>
+        SELECT
+               PLAN_ORG_CD CHART_CD
+             , FN_NAME(PLAN_ORG_CD,'DEPT') CHART_NM
+             , SUM(DECODE(SUBSTR(REPLACE(REQ_YMD, '-', ''), 1, 6), TO_CHAR(ADD_MONTHS(TO_DATE(REPLACE(#{fEndDate}, '-'), 'YYYYMM'), -12), 'YYYYMM'), 1, 0)) COUNT1
+             , SUM(DECODE(SUBSTR(REPLACE(REQ_YMD, '-', ''), 1, 6), TO_CHAR(ADD_MONTHS(TO_DATE(REPLACE(#{fEndDate}, '-'), 'YYYYMM'), -11), 'YYYYMM'), 1, 0)) COUNT2
+             , SUM(DECODE(SUBSTR(REPLACE(REQ_YMD, '-', ''), 1, 6), TO_CHAR(ADD_MONTHS(TO_DATE(REPLACE(#{fEndDate}, '-'), 'YYYYMM'), -10), 'YYYYMM'), 1, 0)) COUNT3
+             , SUM(DECODE(SUBSTR(REPLACE(REQ_YMD, '-', ''), 1, 6), TO_CHAR(ADD_MONTHS(TO_DATE(REPLACE(#{fEndDate}, '-'), 'YYYYMM'), -9), 'YYYYMM'), 1, 0)) COUNT4
+             , SUM(DECODE(SUBSTR(REPLACE(REQ_YMD, '-', ''), 1, 6), TO_CHAR(ADD_MONTHS(TO_DATE(REPLACE(#{fEndDate}, '-'), 'YYYYMM'), -8), 'YYYYMM'), 1, 0)) COUNT5
+             , SUM(DECODE(SUBSTR(REPLACE(REQ_YMD, '-', ''), 1, 6), TO_CHAR(ADD_MONTHS(TO_DATE(REPLACE(#{fEndDate}, '-'), 'YYYYMM'), -7), 'YYYYMM'), 1, 0)) COUNT6
+             , SUM(DECODE(SUBSTR(REPLACE(REQ_YMD, '-', ''), 1, 6), TO_CHAR(ADD_MONTHS(TO_DATE(REPLACE(#{fEndDate}, '-'), 'YYYYMM'), -6), 'YYYYMM'), 1, 0)) COUNT7
+             , SUM(DECODE(SUBSTR(REPLACE(REQ_YMD, '-', ''), 1, 6), TO_CHAR(ADD_MONTHS(TO_DATE(REPLACE(#{fEndDate}, '-'), 'YYYYMM'), -5), 'YYYYMM'), 1, 0)) COUNT8
+             , SUM(DECODE(SUBSTR(REPLACE(REQ_YMD, '-', ''), 1, 6), TO_CHAR(ADD_MONTHS(TO_DATE(REPLACE(#{fEndDate}, '-'), 'YYYYMM'), -4), 'YYYYMM'), 1, 0)) COUNT9
+             , SUM(DECODE(SUBSTR(REPLACE(REQ_YMD, '-', ''), 1, 6), TO_CHAR(ADD_MONTHS(TO_DATE(REPLACE(#{fEndDate}, '-'), 'YYYYMM'), -3), 'YYYYMM'), 1, 0)) COUNT10
+             , SUM(DECODE(SUBSTR(REPLACE(REQ_YMD, '-', ''), 1, 6), TO_CHAR(ADD_MONTHS(TO_DATE(REPLACE(#{fEndDate}, '-'), 'YYYYMM'), -2), 'YYYYMM'), 1, 0)) COUNT11
+             , SUM(DECODE(SUBSTR(REPLACE(REQ_YMD, '-', ''), 1, 6), TO_CHAR(ADD_MONTHS(TO_DATE(REPLACE(#{fEndDate}, '-'), 'YYYYMM'), -1), 'YYYYMM'), 1, 0)) COUNT12
+             , SUM(1) TOTAL_COUNT
+             , TO_CHAR(ADD_MONTHS(TO_DATE(REPLACE(#{fEndDate}, '-'), 'YYYYMM'), -12), 'YYYY-MM') DATE1
+             , TO_CHAR(ADD_MONTHS(TO_DATE(REPLACE(#{fEndDate}, '-'), 'YYYYMM'), -11), 'YYYY-MM') DATE2
+             , TO_CHAR(ADD_MONTHS(TO_DATE(REPLACE(#{fEndDate}, '-'), 'YYYYMM'), -10), 'YYYY-MM') DATE3
+             , TO_CHAR(ADD_MONTHS(TO_DATE(REPLACE(#{fEndDate}, '-'), 'YYYYMM'), -9), 'YYYY-MM') DATE4
+             , TO_CHAR(ADD_MONTHS(TO_DATE(REPLACE(#{fEndDate}, '-'), 'YYYYMM'), -8), 'YYYY-MM') DATE5
+             , TO_CHAR(ADD_MONTHS(TO_DATE(REPLACE(#{fEndDate}, '-'), 'YYYYMM'), -7), 'YYYY-MM') DATE6
+             , TO_CHAR(ADD_MONTHS(TO_DATE(REPLACE(#{fEndDate}, '-'), 'YYYYMM'), -6), 'YYYY-MM') DATE7
+             , TO_CHAR(ADD_MONTHS(TO_DATE(REPLACE(#{fEndDate}, '-'), 'YYYYMM'), -5), 'YYYY-MM') DATE8
+             , TO_CHAR(ADD_MONTHS(TO_DATE(REPLACE(#{fEndDate}, '-'), 'YYYYMM'), -4), 'YYYY-MM') DATE9
+             , TO_CHAR(ADD_MONTHS(TO_DATE(REPLACE(#{fEndDate}, '-'), 'YYYYMM'), -3), 'YYYY-MM') DATE10
+             , TO_CHAR(ADD_MONTHS(TO_DATE(REPLACE(#{fEndDate}, '-'), 'YYYYMM'), -2), 'YYYY-MM') DATE11
+             , TO_CHAR(ADD_MONTHS(TO_DATE(REPLACE(#{fEndDate}, '-'), 'YYYYMM'), -1), 'YYYY-MM') DATE12
+          FROM WO0101M x
+         WHERE 1=1
+           AND WO_REQ_STS='AZ'
+          <if test="fwoTp != null &amp;&amp; fwoTp != ''">
+           AND X.WO_TP = #{fwoTp}
+          </if>
+           AND SUBSTR(REPLACE(REQ_YMD, '-', ''), 1, 6)<![CDATA[ >= ]]> TO_CHAR(ADD_MONTHS(TO_DATE(REPLACE(#{fEndDate}, '-'), 'YYYYMM'), -12), 'YYYYMM')
+           AND SUBSTR(REPLACE(REQ_YMD, '-', ''), 1, 6)<![CDATA[ <= ]]> TO_CHAR(ADD_MONTHS(TO_DATE(REPLACE(#{fEndDate}, '-'), 'YYYYMM'), -1), 'YYYYMM')
+         GROUP BY PLAN_ORG_CD
+        </if>
+        <if test='fcon == "C"'>
+        SELECT
+               (SELECT EQ_NO
+                  FROM EQ0101M
+                 WHERE EQ_NO = X.EQ_NO
+                   AND REV_NO = #{revNo}) CHART_CD
+             , FN_NAME(X.EQ_NO,'EQUIP') CHART_NM
+             , SUM(DECODE(SUBSTR(REPLACE(REQ_YMD, '-', ''), 1, 6), TO_CHAR(ADD_MONTHS(TO_DATE(REPLACE(#{fEndDate}, '-'), 'YYYYMM'), -12), 'YYYYMM'), 1, 0)) COUNT1
+             , SUM(DECODE(SUBSTR(REPLACE(REQ_YMD, '-', ''), 1, 6), TO_CHAR(ADD_MONTHS(TO_DATE(REPLACE(#{fEndDate}, '-'), 'YYYYMM'), -11), 'YYYYMM'), 1, 0)) COUNT2
+             , SUM(DECODE(SUBSTR(REPLACE(REQ_YMD, '-', ''), 1, 6), TO_CHAR(ADD_MONTHS(TO_DATE(REPLACE(#{fEndDate}, '-'), 'YYYYMM'), -10), 'YYYYMM'), 1, 0)) COUNT3
+             , SUM(DECODE(SUBSTR(REPLACE(REQ_YMD, '-', ''), 1, 6), TO_CHAR(ADD_MONTHS(TO_DATE(REPLACE(#{fEndDate}, '-'), 'YYYYMM'), -9), 'YYYYMM'), 1, 0)) COUNT4
+             , SUM(DECODE(SUBSTR(REPLACE(REQ_YMD, '-', ''), 1, 6), TO_CHAR(ADD_MONTHS(TO_DATE(REPLACE(#{fEndDate}, '-'), 'YYYYMM'), -8), 'YYYYMM'), 1, 0)) COUNT5
+             , SUM(DECODE(SUBSTR(REPLACE(REQ_YMD, '-', ''), 1, 6), TO_CHAR(ADD_MONTHS(TO_DATE(REPLACE(#{fEndDate}, '-'), 'YYYYMM'), -7), 'YYYYMM'), 1, 0)) COUNT6
+             , SUM(DECODE(SUBSTR(REPLACE(REQ_YMD, '-', ''), 1, 6), TO_CHAR(ADD_MONTHS(TO_DATE(REPLACE(#{fEndDate}, '-'), 'YYYYMM'), -6), 'YYYYMM'), 1, 0)) COUNT7
+             , SUM(DECODE(SUBSTR(REPLACE(REQ_YMD, '-', ''), 1, 6), TO_CHAR(ADD_MONTHS(TO_DATE(REPLACE(#{fEndDate}, '-'), 'YYYYMM'), -5), 'YYYYMM'), 1, 0)) COUNT8
+             , SUM(DECODE(SUBSTR(REPLACE(REQ_YMD, '-', ''), 1, 6), TO_CHAR(ADD_MONTHS(TO_DATE(REPLACE(#{fEndDate}, '-'), 'YYYYMM'), -4), 'YYYYMM'), 1, 0)) COUNT9
+             , SUM(DECODE(SUBSTR(REPLACE(REQ_YMD, '-', ''), 1, 6), TO_CHAR(ADD_MONTHS(TO_DATE(REPLACE(#{fEndDate}, '-'), 'YYYYMM'), -3), 'YYYYMM'), 1, 0)) COUNT10
+             , SUM(DECODE(SUBSTR(REPLACE(REQ_YMD, '-', ''), 1, 6), TO_CHAR(ADD_MONTHS(TO_DATE(REPLACE(#{fEndDate}, '-'), 'YYYYMM'), -2), 'YYYYMM'), 1, 0)) COUNT11
+             , SUM(DECODE(SUBSTR(REPLACE(REQ_YMD, '-', ''), 1, 6), TO_CHAR(ADD_MONTHS(TO_DATE(REPLACE(#{fEndDate}, '-'), 'YYYYMM'), -1), 'YYYYMM'), 1, 0)) COUNT12
+             , SUM(1) TOTAL_COUNT
+             , TO_CHAR(ADD_MONTHS(TO_DATE(REPLACE(#{fEndDate}, '-'), 'YYYYMM'), -12), 'YYYY-MM') DATE1
+             , TO_CHAR(ADD_MONTHS(TO_DATE(REPLACE(#{fEndDate}, '-'), 'YYYYMM'), -11), 'YYYY-MM') DATE2
+             , TO_CHAR(ADD_MONTHS(TO_DATE(REPLACE(#{fEndDate}, '-'), 'YYYYMM'), -10), 'YYYY-MM') DATE3
+             , TO_CHAR(ADD_MONTHS(TO_DATE(REPLACE(#{fEndDate}, '-'), 'YYYYMM'), -9), 'YYYY-MM') DATE4
+             , TO_CHAR(ADD_MONTHS(TO_DATE(REPLACE(#{fEndDate}, '-'), 'YYYYMM'), -8), 'YYYY-MM') DATE5
+             , TO_CHAR(ADD_MONTHS(TO_DATE(REPLACE(#{fEndDate}, '-'), 'YYYYMM'), -7), 'YYYY-MM') DATE6
+             , TO_CHAR(ADD_MONTHS(TO_DATE(REPLACE(#{fEndDate}, '-'), 'YYYYMM'), -6), 'YYYY-MM') DATE7
+             , TO_CHAR(ADD_MONTHS(TO_DATE(REPLACE(#{fEndDate}, '-'), 'YYYYMM'), -5), 'YYYY-MM') DATE8
+             , TO_CHAR(ADD_MONTHS(TO_DATE(REPLACE(#{fEndDate}, '-'), 'YYYYMM'), -4), 'YYYY-MM') DATE9
+             , TO_CHAR(ADD_MONTHS(TO_DATE(REPLACE(#{fEndDate}, '-'), 'YYYYMM'), -3), 'YYYY-MM') DATE10
+             , TO_CHAR(ADD_MONTHS(TO_DATE(REPLACE(#{fEndDate}, '-'), 'YYYYMM'), -2), 'YYYY-MM') DATE11
+             , TO_CHAR(ADD_MONTHS(TO_DATE(REPLACE(#{fEndDate}, '-'), 'YYYYMM'), -1), 'YYYY-MM') DATE12
+          FROM WO0101M X, EQ0101M Y
+         WHERE X.EQ_NO=Y.EQ_NO
+           AND Y.REV_NO = #{revNo}
+           AND WO_REQ_STS='AZ'
+          <if test="fwoTp != null &amp;&amp; fwoTp != ''">
+           AND X.WO_TP = #{fwoTp}
+          </if>
+          <if test="finputNo != null &amp;&amp; finputNo != ''">
+           AND X.EQ_NO = #{finputNo}
+          </if>
+           AND SUBSTR(REPLACE(REQ_YMD, '-', ''), 1, 6)<![CDATA[ >= ]]> TO_CHAR(ADD_MONTHS(TO_DATE(REPLACE(#{fEndDate}, '-'), 'YYYYMM'), -12), 'YYYYMM')
+           AND SUBSTR(REPLACE(REQ_YMD, '-', ''), 1, 6)<![CDATA[ <= ]]> TO_CHAR(ADD_MONTHS(TO_DATE(REPLACE(#{fEndDate}, '-'), 'YYYYMM'), -1), 'YYYYMM')
+         GROUP BY X.EQ_NO
+        </if>
+    </select>
+
+    <select id="retrieveST0201SubList" parameterType="map" resultType="map" >
+        <![CDATA[ /* st0201.retrieveST0201SubList */ ]]>
+        <if test='fcon == "A"'>
+        SELECT
+               (SELECT EQ_NO
+                  FROM EQ0101M
+                 WHERE EQ_NO = X.EQ_NO
+                   AND REV_NO = #{revNo}) EQ_NO
+             , FN_NAME(X.EQ_NO,'EQUIP') EQ_NM
+             , X.REQ_NO REQ_NO
+             , X.REQ_NM REQ_NM
+             , FN_NAME(X.WO_TP,'WO_TP') WO_TP
+             , FN_NAME(WO_REQ_STS,'WO_REQ_STS') WO_REQ_STS
+             , REPLACE(REQ_YMD, '-', '')
+             , FN_NAME(X.PLAN_ORG_CD,'DEPT') PLAN_ORG_NM
+             , FN_NAME(REQ_USER_ID,'USER') REQ_USER_NM
+             , FN_NAME(Y.PLAN_USER_ID,'USER') PLAN_USER_NM
+             , REQ_START_YMD
+             , REQ_END_YMD
+             , Y.WO_NO WO_NO
+             , Y.WO_NM WO_NM
+          FROM WO0101M X, WO0201M Y
+         WHERE X.REQ_NO = Y.REQ_NO
+           AND UPPER(X.REQ_ORG_CD) = UPPER(#{fChartCd})
+          <if test="fReqYm != null &amp;&amp; fReqYm != ''">
+           AND UPPER(SUBSTR(REPLACE(X.REQ_YMD, '-', ''),0,6)) = UPPER(#{fReqYm})
+          </if>
+           AND SUBSTR(REPLACE(REQ_YMD, '-', ''), 1, 6)<![CDATA[ >= ]]> TO_CHAR(ADD_MONTHS(TO_DATE(REPLACE(#{fEndDate}, '-'), 'YYYYMM'), -12), 'YYYYMM')
+           AND SUBSTR(REPLACE(REQ_YMD, '-', ''), 1, 6)<![CDATA[ <= ]]> TO_CHAR(ADD_MONTHS(TO_DATE(REPLACE(#{fEndDate}, '-'), 'YYYYMM'), -1), 'YYYYMM')
+        </if>
+        <if test='fcon == "B"'>
+        SELECT
+               (SELECT EQ_NO
+                  FROM EQ0101M
+                 WHERE EQ_NO = X.EQ_NO
+                   AND REV_NO = #{revNo}) EQ_NO
+             , FN_NAME(X.EQ_NO,'EQUIP') EQ_NM
+             , X.REQ_NO REQ_NO
+             , X.REQ_NM REQ_NM
+             , FN_NAME(X.WO_TP,'WO_TP') WO_TP
+             , FN_NAME(WO_REQ_STS,'WO_REQ_STS') WO_REQ_STS
+             , REPLACE(REQ_YMD, '-', '')
+             , FN_NAME(X.PLAN_ORG_CD,'DEPT') PLAN_ORG_NM
+             , FN_NAME(REQ_USER_ID,'USER') REQ_USER_NM
+             , FN_NAME(Y.PLAN_USER_ID,'USER') PLAN_USER_NM
+             , REQ_START_YMD
+             , REQ_END_YMD
+             , Y.WO_NO WO_NO
+             , Y.WO_NM WO_NM
+          FROM WO0101M X, WO0201M Y
+         WHERE X.REQ_NO = Y.REQ_NO
+           AND UPPER(X.PLAN_ORG_CD) = UPPER(#{fChartCd})
+          <if test="fReqYm != null &amp;&amp; fReqYm != ''">
+           AND UPPER(SUBSTR(REPLACE(X.REQ_YMD, '-', ''),0,6)) = UPPER(#{fReqYm})
+          </if>
+           AND SUBSTR(REPLACE(REQ_YMD, '-', ''), 1, 6)<![CDATA[ >= ]]> TO_CHAR(ADD_MONTHS(TO_DATE(REPLACE(#{fEndDate}, '-'), 'YYYYMM'), -12), 'YYYYMM')
+           AND SUBSTR(REPLACE(REQ_YMD, '-', ''), 1, 6)<![CDATA[ <= ]]> TO_CHAR(ADD_MONTHS(TO_DATE(REPLACE(#{fEndDate}, '-'), 'YYYYMM'), -1), 'YYYYMM')
+        </if>
+        <if test='fcon == "C"'>
+        SELECT
+               (SELECT EQ_NO
+                  FROM EQ0101M
+                 WHERE EQ_NO = X.EQ_NO
+                   AND REV_NO = #{revNo}) EQ_NO
+             , FN_NAME(X.EQ_NO,'EQUIP') EQ_NM
+             , X.REQ_NO REQ_NO
+             , X.REQ_NM REQ_NM
+             , FN_NAME(X.WO_TP,'WO_TP') WO_TP
+             , FN_NAME(WO_REQ_STS,'WO_REQ_STS') WO_REQ_STS
+             , REPLACE(REQ_YMD, '-', '')
+             , FN_NAME(X.PLAN_ORG_CD,'DEPT') PLAN_ORG_NM
+             , FN_NAME(REQ_USER_ID,'USER') REQ_USER_NM
+             , FN_NAME(Y.PLAN_USER_ID,'USER') PLAN_USER_NM
+             , REQ_START_YMD
+             , REQ_END_YMD
+             , Y.WO_NO WO_NO
+             , Y.WO_NM WO_NM
+          FROM WO0101M X, WO0201M Y, EQ0101M Z
+         WHERE X.REQ_NO = Y.REQ_NO
+           AND X.EQ_NO = Z.EQ_NO
+           AND Z.REV_NO = #{revNo}
+           AND UPPER(X.EQ_NO) = UPPER(#{fChartCd})
+          <if test="fReqYm != null &amp;&amp; fReqYm != ''">
+           AND UPPER(SUBSTR(REPLACE(X.REQ_YMD, '-', ''),0,6)) = UPPER(#{fReqYm})
+          </if>
+           AND SUBSTR(REPLACE(REQ_YMD, '-', ''), 1, 6)<![CDATA[ >= ]]> TO_CHAR(ADD_MONTHS(TO_DATE(REPLACE(#{fEndDate}, '-'), 'YYYYMM'), -12), 'YYYYMM')
+           AND SUBSTR(REPLACE(REQ_YMD, '-', ''), 1, 6)<![CDATA[ <= ]]> TO_CHAR(ADD_MONTHS(TO_DATE(REPLACE(#{fEndDate}, '-'), 'YYYYMM'), -1), 'YYYYMM')
+        </if>
+    </select>
+</mapper>

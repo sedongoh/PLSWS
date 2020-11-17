@@ -1,0 +1,305 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--************************************************************************************
+* Program Name : AuthByMenu
+* Description : 메뉴
+* Author :
+* Created Date :
+* SQL 목록
+***************************************************************************************
+* SQLID                 설명
+***************************************************************************************
+* retrieveAuthByMenuList : 메뉴 목록 조회
+* insertAuthByMenu : 메뉴 목록 추가
+* updateAuthByMenu : 메뉴 목록 수정
+* deleteAuthByMenu : 메뉴 목록 삭제
+*************************************************************************************-->
+<mapper namespace="authByMenu">
+    <select id="retrieveAuthByMenuTree" parameterType="map" resultType="map" >
+        <![CDATA[ /* authByMenu.retrieveMenuFormTree */ ]]>
+        SELECT 
+               MENU_ID
+             , HGR_MENU_ID
+             , SYS_CD
+             , DUTY_SYS_CD SUB_SYS_CD
+             , MENU_NM
+             , MENU_CD
+             , MENU_LVL
+             , ARRAY_ORD
+         FROM SC_MENU
+        WHERE SYS_CD = #{sysCdS}
+          AND MENU_LVL != 0
+        ORDER BY ARRAY_ORD ASC
+    </select>
+
+    <select id="retrieveAuthByMenuPriv" parameterType="map" resultType="map" >
+        <![CDATA[ /* authByMenu.retrieveAuthByMenuPriv */ ]]>
+        SELECT 
+               PRIV_CD
+             , PRIV_NM
+             , PRIV_EXPL
+             , DUTY_SYS_CD SUB_SYS_CD
+          FROM SC_PRIV
+         ORDER BY PRIV_NM
+    </select>
+
+    <select id="retrieveAuthByMenuList" parameterType="map" resultType="map" >
+        <![CDATA[ /* authByMenu.retrieveAuthByMenuList */ ]]>
+        SELECT 
+               PRIV.SYS_CD
+             , PRIV.PRIV_CD
+             , PRIV.MENU_ID
+             , MENU.MENU_NM
+             , MENU.HGR_MENU_ID
+             , MENU.MENU_LVL
+             , MENU.ARRAY_ORD
+             , PRIV.ADD_BTTN_ABLE_YN
+             , PRIV.SCRN_QRY_ABLE_YN
+             , PRIV.STO_BTTN_ABLE_YN
+             , PRIV.DEL_BTTN_ABLE_YN
+             , PRIV.MV_BTTN_ABLE_YN
+             , PRIV.PRT_BTTN_ABLE_YN
+             , PRIV.DWLD_BTTN_ABLE_YN
+             , PRIV.UPLD_BTTN_ABLE_YN
+             , PRIV.APPR_BTTN_ABLE_YN
+             , ETC_BTTN_1_ABLE_YN
+             , ETC_BTTN_2_ABLE_YN
+             , ETC_BTTN_3_ABLE_YN
+             , ETC_BTTN_4_ABLE_YN
+             , ETC_BTTN_5_ABLE_YN
+             , PRIV.USE_YN
+             , PRIV.FST_REG_DT
+             , PRIV.FST_REG_USER_ID
+             , PRIV.FNL_EDIT_DT
+             , PRIV.FNL_EDIT_USER_ID
+          FROM (SELECT *
+                  FROM ( SELECT SYS_CD, DUTY_SYS_CD, MENU_ID, MENU_NM, HGR_MENU_ID, MENU_LVL, ARRAY_ORD
+                           FROM SC_MENU
+                          START WITH MENU_LVL = 1
+                        CONNECT BY PRIOR HGR_MENU_ID = MENU_ID
+                          UNION
+                         SELECT SYS_CD,  DUTY_SYS_CD,  MENU_ID, MENU_NM, HGR_MENU_ID, MENU_LVL, ARRAY_ORD
+                           FROM SC_MENU
+                          START WITH MENU_LVL = 1
+                        CONNECT BY PRIOR MENU_ID = HGR_MENU_ID)
+                  START WITH MENU_LVL = 1
+                CONNECT BY PRIOR MENU_ID = HGR_MENU_ID
+                  ORDER SIBLINGS BY MENU_LVL, ARRAY_ORD) MENU
+             INNER JOIN SC_PRIV_CTG_MENU PRIV
+                    ON (MENU.MENU_ID = PRIV.MENU_ID
+                        AND MENU.SYS_CD = PRIV.SYS_CD
+                        AND PRIV.PRIV_CD = #{privCd}
+                        AND MENU.MENU_ID != 0)
+         WHERE MENU.SYS_CD = #{sysCd}
+    </select>
+
+    <select id="retrieveAuthByMenuInsert" parameterType="map" resultType="map" >
+        <![CDATA[ /* authByMenu.retrieveAuthByMenuInsert */ ]]>
+        SELECT 
+               #{sysCd} SYS_CD
+             , #{privCd} PRIV_CD
+             , MENU.MENU_ID
+             , MENU.MENU_NM
+             , MENU.MENU_LVL
+             , DECODE(PRIV.ADD_BTTN_ABLE_YN,'','N') ADD_BTTN_ABLE_YN
+             , DECODE(PRIV.SCRN_QRY_ABLE_YN,'','N') SCRN_QRY_ABLE_YN
+             , DECODE(PRIV.STO_BTTN_ABLE_YN,'','N') STO_BTTN_ABLE_YN
+             , DECODE(PRIV.DEL_BTTN_ABLE_YN,'','N') DEL_BTTN_ABLE_YN
+             , DECODE(PRIV.MV_BTTN_ABLE_YN,'','N') MV_BTTN_ABLE_YN
+             , DECODE(PRIV.PRT_BTTN_ABLE_YN,'','N') PRT_BTTN_ABLE_YN
+             , DECODE(PRIV.DWLD_BTTN_ABLE_YN,'','N') DWLD_BTTN_ABLE_YN
+             , DECODE(PRIV.UPLD_BTTN_ABLE_YN,'','N') UPLD_BTTN_ABLE_YN
+             , DECODE(PRIV.APPR_BTTN_ABLE_YN,'','N') APPR_BTTN_ABLE_YN
+             , DECODE(PRIV.ETC_BTTN_1_ABLE_YN,'','N') ETC_BTTN_1_ABLE_YN
+             , DECODE(PRIV.ETC_BTTN_2_ABLE_YN,'','N') ETC_BTTN_2_ABLE_YN
+             , DECODE(PRIV.ETC_BTTN_3_ABLE_YN,'','N') ETC_BTTN_3_ABLE_YN
+             , DECODE(PRIV.ETC_BTTN_4_ABLE_YN,'','N') ETC_BTTN_4_ABLE_YN
+             , DECODE(PRIV.ETC_BTTN_5_ABLE_YN,'','N') ETC_BTTN_5_ABLE_YN
+             , DECODE(PRIV.USE_YN,'','N') USE_YN
+             , PRIV.FST_REG_DT
+             , PRIV.FST_REG_USER_ID
+             , PRIV.FNL_EDIT_DT
+             , PRIV.FNL_EDIT_USER_ID
+          FROM (SELECT *
+                  FROM ( SELECT SYS_CD, DUTY_SYS_CD, MENU_ID, MENU_NM, HGR_MENU_ID, MENU_LVL, ARRAY_ORD
+                           FROM SC_MENU
+                          START WITH MENU_ID = #{menuId}
+                        CONNECT BY PRIOR HGR_MENU_ID = MENU_ID
+                          UNION
+                         SELECT SYS_CD, DUTY_SYS_CD, MENU_ID, MENU_NM, HGR_MENU_ID, MENU_LVL, ARRAY_ORD
+                           FROM SC_MENU
+                          START WITH MENU_ID = #{menuId}
+                        CONNECT BY PRIOR MENU_ID = HGR_MENU_ID)
+                 START WITH MENU_LVL = 1
+               CONNECT BY PRIOR MENU_ID = HGR_MENU_ID
+                 ORDER SIBLINGS BY MENU_LVL, ARRAY_ORD) MENU
+          LEFT JOIN SC_PRIV_CTG_MENU PRIV
+                    ON (MENU.MENU_ID = PRIV.MENU_ID
+                        AND MENU.SYS_CD = PRIV.SYS_CD
+                        AND PRIV.PRIV_CD = #{privCd}
+                        AND MENU.MENU_ID != 0)
+         WHERE MENU.SYS_CD = #{sysCd}
+    </select>
+
+    <select id="retrieveAuthByMenuDelete" parameterType="map" resultType="map" >
+        <![CDATA[ /* authByMenu.retrieveAuthByMenuDelete */ ]]>
+        WITH MENU_CONN AS
+       (
+           SELECT A.SYS_CD,  A.DUTY_SYS_CD,  A.MENU_ID, A.MENU_NM, A.HGR_MENU_ID, A.MENU_LVL, A.ARRAY_ORD
+             FROM SC_MENU A
+            WHERE A.MENU_ID = #{menuId}
+            UNION ALL
+           SELECT M.SYS_CD,  M.DUTY_SYS_CD,  M.MENU_ID, M.MENU_NM, M.HGR_MENU_ID, M.MENU_LVL, M.ARRAY_ORD
+             FROM SC_MENU M JOIN MENU_CONN N ON M.HGR_MENU_ID = N.MENU_ID
+        )
+           SELECT #{sysCd} SYS_CD
+                , #{privCd} PRIV_CD
+                , MENU_CONN.MENU_ID
+                , MENU_CONN.MENU_NM
+                , MENU_CONN.MENU_LVL
+                , CASE WHEN NVL(PRIV.ADD_BTTN_ABLE_YN   ,'') = '' THEN 'N' ELSE 'Y' END ADD_BTTN_ABLE_YN
+                , CASE WHEN NVL(PRIV.SCRN_QRY_ABLE_YN   ,'') = '' THEN 'N' ELSE 'Y' END SCRN_QRY_ABLE_YN
+                , CASE WHEN NVL(PRIV.STO_BTTN_ABLE_YN   ,'') = '' THEN 'N' ELSE 'Y' END STO_BTTN_ABLE_YN
+                , CASE WHEN NVL(PRIV.DEL_BTTN_ABLE_YN   ,'') = '' THEN 'N' ELSE 'Y' END DEL_BTTN_ABLE_YN
+                , CASE WHEN NVL(PRIV.MV_BTTN_ABLE_YN    ,'') = '' THEN 'N' ELSE 'Y' END MV_BTTN_ABLE_YN
+                , CASE WHEN NVL(PRIV.PRT_BTTN_ABLE_YN   ,'') = '' THEN 'N' ELSE 'Y' END PRT_BTTN_ABLE_YN
+                , CASE WHEN NVL(PRIV.DWLD_BTTN_ABLE_YN  ,'') = '' THEN 'N' ELSE 'Y' END DWLD_BTTN_ABLE_YN
+                , CASE WHEN NVL(PRIV.UPLD_BTTN_ABLE_YN  ,'') = '' THEN 'N' ELSE 'Y' END UPLD_BTTN_ABLE_YN
+                , CASE WHEN NVL(PRIV.APPR_BTTN_ABLE_YN  ,'') = '' THEN 'N' ELSE 'Y' END APPR_BTTN_ABLE_YN
+                , CASE WHEN NVL(PRIV.ETC_BTTN_1_ABLE_YN ,'') = '' THEN 'N' ELSE 'Y' END ETC_BTTN_1_ABLE_YN
+                , CASE WHEN NVL(PRIV.ETC_BTTN_2_ABLE_YN ,'') = '' THEN 'N' ELSE 'Y' END ETC_BTTN_2_ABLE_YN
+                , CASE WHEN NVL(PRIV.ETC_BTTN_3_ABLE_YN ,'') = '' THEN 'N' ELSE 'Y' END ETC_BTTN_3_ABLE_YN
+                , CASE WHEN NVL(PRIV.ETC_BTTN_4_ABLE_YN ,'') = '' THEN 'N' ELSE 'Y' END ETC_BTTN_4_ABLE_YN
+                , CASE WHEN NVL(PRIV.ETC_BTTN_5_ABLE_YN ,'') = '' THEN 'N' ELSE 'Y' END ETC_BTTN_5_ABLE_YN
+                , CASE WHEN NVL(PRIV.USE_YN ,'') = '' THEN 'N' ELSE 'Y' END USE_YN
+                , PRIV.FST_REG_DT
+                , PRIV.FST_REG_USER_ID
+                , PRIV.FNL_EDIT_DT
+                , PRIV.FNL_EDIT_USER_ID
+             FROM MENU_CONN
+             LEFT OUTER JOIN SC_PRIV_CTG_MENU PRIV ON (MENU_CONN.MENU_ID = PRIV.MENU_ID AND MENU_CONN.SYS_CD = PRIV.SYS_CD AND PRIV.PRIV_CD = #{privCd})
+            WHERE MENU_CONN.MENU_ID != 1
+              AND MENU_CONN.SYS_CD  = #{sysCd}
+    </select>
+
+    <insert id="insertAuthByMenu" parameterType="map" >
+        <![CDATA[ /* authByMenu.insertAuthByMenu */ ]]>
+        INSERT INTO SC_PRIV_CTG_MENU (
+               SYS_CD
+             , PRIV_CD
+             , MENU_ID
+             , ADD_BTTN_ABLE_YN
+             , SCRN_QRY_ABLE_YN
+             , STO_BTTN_ABLE_YN
+             , DEL_BTTN_ABLE_YN
+             , MV_BTTN_ABLE_YN
+             , PRT_BTTN_ABLE_YN
+             , DWLD_BTTN_ABLE_YN
+             , UPLD_BTTN_ABLE_YN
+             , APPR_BTTN_ABLE_YN
+             , ETC_BTTN_1_ABLE_YN
+             , ETC_BTTN_2_ABLE_YN
+             , ETC_BTTN_3_ABLE_YN
+             , ETC_BTTN_4_ABLE_YN
+             , ETC_BTTN_5_ABLE_YN
+             , USE_YN
+             , FST_REG_DT
+             , FST_REG_USER_ID
+             , FNL_EDIT_DT
+             , FNL_EDIT_USER_ID
+        )
+        VALUES (
+               #{sysCd}
+             , #{privCd}
+             , #{menuId}
+             , #{addBttnAbleYn}
+             , #{scrnQryAbleYn}
+             , #{stoBttnAbleYn}
+             , #{delBttnAbleYn}
+             , #{mvBttnAbleYn}
+             , #{prtBttnAbleYn}
+             , #{dwldBttnAbleYn}
+             , #{upldBttnAbleYn}
+             , #{apprBttnAbleYn}
+             , #{etcBttn1AbleYn}
+             , #{etcBttn2AbleYn}
+             , #{etcBttn3AbleYn}
+             , #{etcBttn4AbleYn}
+             , #{etcBttn5AbleYn}
+             , #{useYn}
+             , SYSDATE
+             , #{fstRegUserId}
+             , SYSDATE
+             , #{fnlEditUserId}
+        )
+    </insert>
+
+    <update id="updateAuthByMenu" parameterType="map" >
+        <![CDATA[ /* authByMenu.updateAuthByMenu */ ]]>
+        UPDATE SC_PRIV_CTG_MENU
+           SET 
+               ADD_BTTN_ABLE_YN   = #{addBttnAbleYn}
+             , SCRN_QRY_ABLE_YN   = #{scrnQryAbleYn}
+             , STO_BTTN_ABLE_YN   = #{stoBttnAbleYn}
+             , DEL_BTTN_ABLE_YN   = #{delBttnAbleYn}
+             , MV_BTTN_ABLE_YN    = #{mvBttnAbleYn}
+             , PRT_BTTN_ABLE_YN   = #{prtBttnAbleYn}
+             , DWLD_BTTN_ABLE_YN  = #{dwldBttnAbleYn}
+             , UPLD_BTTN_ABLE_YN  = #{upldBttnAbleYn}
+             , APPR_BTTN_ABLE_YN  = #{apprBttnAbleYn}
+             , ETC_BTTN_1_ABLE_YN = #{etcBttn1AbleYn}
+             , ETC_BTTN_2_ABLE_YN = #{etcBttn2AbleYn}
+             , ETC_BTTN_3_ABLE_YN = #{etcBttn3AbleYn}
+             , ETC_BTTN_4_ABLE_YN = #{etcBttn4AbleYn}
+             , ETC_BTTN_5_ABLE_YN = #{etcBttn5AbleYn}
+             , USE_YN             = #{useYn}
+             , FNL_EDIT_DT        = SYSDATE
+             , FNL_EDIT_USER_ID   = #{fnlEditUserId}
+         WHERE MENU_ID = #{menuId}
+           AND SYS_CD = #{sysCd}
+           AND PRIV_CD = #{privCd}
+    </update>
+
+    <delete id="deleteAuthByMenu" parameterType="map" >
+        <![CDATA[ /* authByMenu.deleteAuthByMenu */ ]]>
+        DELETE
+          FROM SC_PRIV_CTG_MENU
+         WHERE SYS_CD = #{sysCd}
+       <if test="privCd != null &amp;&amp; privCd != ''">
+           AND PRIV_CD = #{privCd}
+       </if>
+       <if test="menuId != null &amp;&amp; menuId != ''">
+           AND MENU_ID = #{menuId}
+       </if>
+    </delete>
+
+    <delete id="deleteSubAuthByMenu" parameterType="map" >
+        <![CDATA[ /* authByMenu.deleteSubAuthByMenu */ ]]>
+        WITH MENU_CONN AS (
+            SELECT  
+                   A.SYS_CD
+                 , PRIV.PRIV_CD
+                 , A.MENU_ID
+                 , A.MENU_NM
+                 , A.MENU_LVL
+              FROM SC_MENU A
+             INNER JOIN SC_PRIV_CTG_MENU PRIV ON (A.MENU_ID = PRIV.MENU_ID AND A.SYS_CD = PRIV.SYS_CD AND PRIV.PRIV_CD = '#{privCd})
+             WHERE A.MENU_ID = #{menuId}
+             UNION ALL
+            SELECT 
+                   M.SYS_CD
+                 , PRIV.PRIV_CD
+                 , M.MENU_ID
+                 , M.MENU_NM
+                 , M.MENU_LVL
+              FROM SC_MENU M
+             INNER JOIN SC_PRIV_CTG_MENU PRIV ON (M.MENU_ID = PRIV.MENU_ID AND M.SYS_CD = PRIV.SYS_CD AND PRIV.PRIV_CD = #{privCd})
+             INNER JOIN MENU_CONN N ON M.HGR_MENU_ID = N.MENU_ID
+        )
+            DELETE SC_PRIV_CTG_MENU 
+              FROM MENU_CONN
+             WHERE SC_PRIV_CTG_MENU.MENU_ID = MENU_CONN.MENU_ID
+               AND MENU_CONN.MENU_ID != #{menuId}
+               AND MENU_CONN.SYS_CD  = #{sysCd}
+    </delete>
+</mapper>

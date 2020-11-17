@@ -1,0 +1,189 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:context="http://www.springframework.org/schema/context"
+	xmlns:aop="http://www.springframework.org/schema/aop" xmlns:p="http://www.springframework.org/schema/p"
+	xmlns:tx="http://www.springframework.org/schema/tx" xmlns:mvc="http://www.springframework.org/schema/mvc"
+	xmlns:util="http://www.springframework.org/schema/util"
+	xsi:schemaLocation="http://www.springframework.org/schema/aop
+		http://www.springframework.org/schema/aop/spring-aop-3.2.xsd
+		http://www.springframework.org/schema/beans
+		http://www.springframework.org/schema/beans/spring-beans-3.2.xsd
+		http://www.springframework.org/schema/tx
+		http://www.springframework.org/schema/tx/spring-tx-3.2.xsd
+		http://www.springframework.org/schema/context
+		http://www.springframework.org/schema/context/spring-context-3.2.xsd
+		http://www.springframework.org/schema/mvc
+		http://www.springframework.org/schema/mvc/spring-mvc-3.2.xsd
+		http://www.springframework.org/schema/util http://www.springframework.org/schema/util/spring-util-3.2.xsd">
+
+	<!-- ============================================================= -->
+    <!-- 인터셉터 설정                                                          -->
+    <!-- ============================================================= -->
+	<bean id="annotationMapper" class="org.springframework.web.servlet.mvc.annotation.DefaultAnnotationHandlerMapping">
+	 <property name="interceptors">
+	  <list>
+		<bean id="comwebInterceptor" class="idr.basis.core.ux.comweb.mvc.interceptor.ComWebDSHandlerInterceptor" />
+<!-- 		<bean id="xplatformInterceptor" class="idr.basis.core.ux.xplatform.mvc.interceptor.XplatformDSHandlerInterceptor" /> -->
+		<bean id="jsonInterceptor" class="idr.basis.core.ux.json.mvc.interceptor.JsonDSHandlerInterceptor" />
+		<!-- 사용자정의 인터셉터 : webContentInterceptor -->
+		<bean id="webContentInterceptor" class="org.springframework.web.servlet.mvc.WebContentInterceptor" p:cacheSeconds="0" />
+		<!-- 사용자정의인터셉터 : 결재 플로우 -->
+<!--		<bean id="eapprInterceptor" class="idr.common.eappr.util.EapprInterceptor" />-->
+		<!-- 사용자정의인터셉터 : 처리 시간 로깅 -->
+		<bean id="timeLogInterceptor" class="idr.common.sysMng.service.support.TimeLogInterceptor" />
+	  </list>
+	 </property>
+	 <property name="order" value="0" />
+	</bean>
+
+	<!-- ============================================================= -->
+    <!--  ArgResolver 설정                                                   -->
+    <!-- ============================================================= -->
+	<bean
+		class="org.springframework.web.servlet.mvc.annotation.AnnotationMethodHandlerAdapter">
+		<property name="customArgumentResolvers">
+			<list>
+<!-- 				<bean class="idr.basis.core.ux.xplatform.mvc.XplatformWebArgResolver" autowire="byType"/> -->
+				<bean class="idr.basis.core.ux.comweb.mvc.ComWebArgResolver" autowire="byType"/>
+				<bean class="idr.basis.core.ux.json.mvc.JsonWebArgResolver" autowire="byType"/>
+		  </list>
+		</property>
+	</bean>
+
+	<!-- ============================================================= -->
+    <!--  ViewResolver 설정                                                   -->
+    <!-- ============================================================= -->
+    <bean id="bqsViewResolver" class="idr.basis.core.mvc.resolver.BqsViewResolver">
+		<property name="defaultView">
+			<bean class="idr.basis.core.mvc.view.BqsView" />
+		</property>
+		<property name="pageViewResolver" ref="pageViewResolver" />
+		<property name="order" value="1" />
+	</bean>
+
+	<bean id="pageViewResolver" class="org.springframework.web.servlet.view.InternalResourceViewResolver" p:order="2" p:prefix="" p:suffix="" />
+
+	<!-- ============================================================= -->
+    <!--  ExceptionViewResolver 설정                                         -->
+    <!-- ============================================================= -->
+ 	<bean class="idr.basis.core.mvc.resolver.BqsExceptionViewResolver" >
+ 		<property name="exceptionStatusCode" value="OK" />
+ 		<property name="order" value="1" />
+ 		<!-- <property name="defaultErrMessage" value="failure" />-->
+ 		<property name="exceptionMessageWriters">
+ 			<list>
+				<bean id="businessExceptionMessageWriter" class="idr.extend.core.exception.BizExceptionMessageWriter" />
+				<bean id="sqlExceptionMessageWriter" class="idr.extend.core.exception.OraExceptionMessageWriter" />
+ 			</list>
+ 		</property>
+ 	</bean>
+
+	<bean id="fileHandler" class="idr.basis.core.mvc.file.BqsFileHandler">
+		<property name="webFileOperator">
+			<bean class="idr.basis.core.ux.comweb.mvc.file.ComWebFileOperator">
+				<property name="receiver" ref="receiver" />
+				<property name="sender" ref="sender" />
+			</bean>
+		</property>
+	</bean>
+
+	<bean id="receiver" class="idr.basis.upload.MultiPartReceiverImpl">
+		<property name="maxUploadSize" value="1000000000" />
+		<property name="persistenceManager" ref="filePersistenceManager" />
+	</bean>
+
+	<bean id="sender" class="idr.basis.upload.FileSenderImpl">
+		<property name="persistenceManager" ref="filePersistenceManager" />
+	</bean>
+
+	<bean id="policyManager" class="idr.extend.core.persistence.file.policy.FilePolicyManager">
+		<property name="interceptors">
+			<list>
+				<bean class="idr.extend.core.persistence.file.policy.FilePolicyInterceptor">
+					<constructor-arg name="pattern" value="excel" />
+					<constructor-arg name="policy" ref="excel" />
+				</bean>
+				<bean class="idr.extend.core.persistence.file.policy.FilePolicyInterceptor">
+					<constructor-arg name="pattern" value="mailUpload" />
+					<constructor-arg name="policy" ref="mailUpload" />
+				</bean>
+				<bean class="idr.extend.core.persistence.file.policy.FilePolicyInterceptor">
+					<constructor-arg name="pattern" value="mail" />
+					<constructor-arg name="policy" ref="mail" />
+				</bean>
+				<bean class="idr.extend.core.persistence.file.policy.FilePolicyInterceptor">
+					<constructor-arg name="pattern" value="image" />
+					<constructor-arg name="policy" ref="image" />
+				</bean>
+				<bean class="idr.extend.core.persistence.file.policy.FilePolicyInterceptor">
+					<constructor-arg name="pattern" value="*" />
+					<constructor-arg name="policy" ref="default" />
+				</bean>
+			</list>
+		</property>
+	</bean>
+
+    <!-- 기본 업로드 policy  -->
+	<bean id="default" class="idr.extend.core.persistence.file.policy.FilePolicyImpl">
+		<property name="renamePattern" value="{fileName}[{date:yyyyMMddHHmmssSSS}].{extension}" />
+		<property name="denied" value="*.java" />
+		<property name="allowed" value="*" />
+		<property name="overriding" value="false" />
+		<property name="maxSize" value="83886080" />
+		<property name="subDirectory" value="bpls" />
+	</bean>
+
+	<bean id="image" class="idr.extend.core.persistence.file.policy.FilePolicyImpl">
+		<property name="renamePattern" value="{fileName}[{date:yyyyMMddHHmmssSSS}].{extension}" />
+		<property name="denied" value="*.java" />
+		<property name="allowed" value="*.jpg;*.png;*.gif" />
+		<property name="overriding" value="false" />
+		<property name="maxSize" value="83886080" />
+		<property name="subDirectory" value="bpls" />
+	</bean>
+
+	<!-- Excel upload download용  policy  -->
+	<bean id="excel" class="idr.extend.core.persistence.file.policy.FilePolicyImpl">
+		<property name="renamePattern" value="{fileName}[{date:yyyyMMddHHmmssSSS}].{extension}" />
+		<property name="denied" value="*.java" />
+		<property name="allowed" value="*.xls" />
+		<property name="overriding" value="false" />
+		<property name="maxSize" value="83886080" />
+		<property name="subDirectory" value="excel" />
+	</bean>
+
+	<!-- Mail .eml File upload 용  policy  -->
+	<bean id="mailUpload" class="idr.extend.core.persistence.file.policy.FilePolicyImpl">
+		<property name="renamePattern" value="{fileName}[{date:yyyyMMddHHmmssSSS}].{extension}" />
+		<property name="denied" value="*.java" />
+		<property name="allowed" value="*.eml" />
+		<property name="overriding" value="false" />
+		<property name="maxSize" value="10485760" />
+		<property name="subDirectory" value="mail" />
+	</bean>
+
+	<!-- Mail upload download용  policy  -->
+	<bean id="mail" class="idr.extend.core.persistence.file.policy.FilePolicyImpl">
+		<property name="renamePattern" value="{fileName}[{date:yyyyMMddHHmmssSSS}].{extension}" />
+		<property name="denied" value="" />
+		<property name="allowed" value="*" />
+		<property name="overriding" value="false" />
+		<property name="maxSize" value="10485760" />
+		<property name="subDirectory" value="mail" />
+	</bean>
+
+
+	<!-- 메세지 관리 -->
+	<bean id="messageSourceAccessor" class="org.springframework.context.support.MessageSourceAccessor">
+		<constructor-arg ref="messageSource" />
+		<constructor-arg value="ko_KR"/>
+	</bean>
+
+	<bean id="messageSource" class="idr.extend.core.message.DatabaseMessageSource" />
+	<!-- 메세지 관리 -->
+
+<!-- 	<bean id="queryLoggingInterceptor" class="docfbaro.query.trace.interceptor.QueryLoggingInterceptor" /> -->
+
+
+    <bean id="applicationContextProvider" class="idr.extend.core.mvc.context.ApplicationContextProvider" depends-on="constants"/>
+</beans>

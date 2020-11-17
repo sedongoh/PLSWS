@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--************************************************************************************
+* 프로그램 : CONTRACTNO
+* 설    명 :
+* 작 성 자 :
+* 작성일자 :
+* SQL 목록
+***************************************************************************************
+* SQLID                 설명
+***************************************************************************************
+
+*************************************************************************************-->
+<mapper namespace="CONTRACTNO">
+    <insert id="insertContract" parameterType="map">
+        <![CDATA[ /* CONTRACTNO.insertContract */ ]]>
+        INSERT INTO OA_CONTRACTNO (
+               CONTRACTNO
+             , SEQNR
+             , GTEXT
+             , NAME1
+             , SANGHO
+             , CONF_DATE
+             , CONT_DATE
+             , TYPE3_TEXT
+             , TYPE4_TEXT
+        )
+        VALUES (    
+               #{CONTRACTNO}
+             , #{SEQNR}
+             , #{GTEXT}
+             , #{NAME1}
+             , #{SANGHO}
+             , #{CONF_DATE}
+             , #{CONT_DATE}
+             , #{TYPE3_TEXT}
+             , #{TYPE4_TEXT}
+         )
+    </insert>
+
+    <delete id="deleteContract" parameterType="map">
+        <![CDATA[ /* CONTRACTNO.deleteContract */ ]]>
+        DELETE FROM OA_CONTRACTNO
+    </delete>
+</mapper>
+

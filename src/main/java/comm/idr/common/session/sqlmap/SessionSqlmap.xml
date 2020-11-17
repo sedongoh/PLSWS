@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="Session">
+    <!-- 권한별 메뉴조회 -->
+    <select id="selectPrivMenu" parameterType="map" resultType="map" >
+        <![CDATA[ /* Session.selectPrivMenu */ ]]>
+         SELECT A.DUTY_SYS_CD
+              , A.MENU_ID
+              , A.MENU_CD
+              , CASE WHEN B.MLANG_ABBRNM IS NULL THEN A.MENU_NM
+                     ELSE B.MLANG_ABBRNM
+                END AS CAPTION
+              , A.MENU_EXPL AS NAVIGATION
+              , A.MENU_LVL AS DEPTH
+              , A.MENU_URL AS FORM_ID
+              , A.MENU_VAR
+              , A.HGR_MENU_ID AS PARENT_ID
+              ,(SELECT MENU_CD FROM SY_MENU WHERE A.HGR_MENU_ID = MENU_ID) AS PRNT_MENU_CD
+              , A.ARRAY_ORD
+              , A.QRY_YN
+              , A.POPUP_YN
+              , A.MENU_HPWRD_FILE_NM
+              , '1' AS STATE
+              , '' AS PREFIX
+              , '1' AS TEST
+           FROM SY_MENU  A
+           LEFT OUTER JOIN SY_MLANG  B ON (A.SYS_CD = B.SYS_CD AND A.MENU_NM = B.MLANG_ID AND A.SYS_CD = #{sysCd} 
+                                       AND B.USE_YN = 'Y' AND B.LOCL_CD = NVL(#{loclCd}, 'ko_KR'))
+          WHERE A.SYS_CD = #{sysCd}
+            AND A.MENU_ID IN (
+                   SELECT DISTINCT 
+                          MENU_ID
+                     FROM SY_PRIV_CTG_MENU
+                    WHERE SYS_CD = #{sysCd}
+                      AND PRIV_CD IN <foreach item="item" collection="privCd" open="(" close=")" separator=",">#{item}</foreach>
+            AND A.USE_YN = 'Y'
+        CONNECT BY PRIOR A.MENU_ID = A.HGR_MENU_ID
+          START WITH A.HGR_MENU_ID IS NULL
+          ORDER SIBLINGS BY A.ARRAY_ORD
+    </select>
+
+    <select id="retrieveAdminSysCd" parameterType="map" resultType="map" >
+        <![CDATA[ /* Session.retrieveAdminSysCd */ ]]>
+         SELECT DISTINCT 
+                B.SYS_CD
+              , C.SYS_NM || '(' || B.SYS_CD || ')' AS SYS_NM
+           FROM SY_USER_CTG_PRIV A
+           LEFT JOIN SY_PRIV B ON ( A.PRIV_CD = B.PRIV_CD )
+           LEFT JOIN SY_SYS C  ON ( A.SYS_CD = C.SYS_CD)
+          WHERE A.PRIV_USER_ID = #{userId}
+            AND A.PRIV_ST_YMD <![CDATA[<=]]> TO_CHAR(TO_DATE(#{sysDt}, 'YYYYMMDDHH24MISS'), 'YYYY-MM-DD')
+            AND A.PRIV_ED_YMD <![CDATA[>=]]> TO_CHAR(TO_DATE(#{sysDt}, 'YYYYMMDDHH24MISS'), 'YYYY-MM-DD')
+            AND B.ADMIN_YN     = 'Y'
+            AND B.USE_YN       = 'Y'
+            AND C.USE_YN       = 'Y'
+    </select>
+
+    <!-- 조건에 의한 즐겨찾기 조회 -->
+    <select id="selectSyMenuBkmrkList" parameterType="map" resultType="map">
+        <![CDATA[ /* Session.selectSyMenuBkmrkList */ ]]>
+        SELECT B.SYS_CD
+             , A.USER_ID
+             , A.MENU_ID
+             , A.ARRAY_ORD
+             , A.USE_YN
+             , TO_CHAR(A.FST_REG_DT,'YYYYMMDDHH24MISS') AS FST_REG_DT
+             , A.FST_REG_USER_ID
+             , TO_CHAR(A.FNL_EDIT_DT,'YYYYMMDDHH24MISS') AS FNL_EDIT_DT
+             , A.FNL_EDIT_USER_ID
+             , NVL(C.MLANG_ABBRNM, B.MENU_NM) MENU_NM
+          FROM SY_MENU_BKMRK A
+          JOIN SY_MENU B ON A.MENU_ID = B.MENU_ID
+          LEFT OUTER JOIN SY_MLANG  C
+                ON B.SYS_CD = C.SYS_CD
+               AND B.MENU_NM = C.MLANG_ID
+               AND B.SYS_CD = #{sysCd}
+               AND C.USE_YN = 'Y'
+               AND C.LOCL_CD = NVL(#{loclCd}, 'ko_KR')
+         WHERE B.SYS_CD = #{sysCd}
+           AND A.USER_ID = #{userId}
+         ORDER BY A.ARRAY_ORD
+    </select>
+
+    <!-- 즐겨찾기 추가-->
+    <insert id="insertSyMenuBkmrk" parameterType="map">
+        <![CDATA[ /* Session.insertSyMenuBkmrk */ ]]>
+        INSERT INTO SY_MENU_BKMRK(
+               USER_ID
+             , MENU_ID
+             , ARRAY_ORD
+             , USE_YN
+             , FST_REG_DT
+             , FST_REG_USER_ID
+             , FNL_EDIT_DT
+             , FNL_EDIT_USER_ID
+        )
+        VALUES (
+               #{userId}
+             , #{menuId}
+             , #{arrayOrd}
+             , #{useYn}
+             , TO_DATE(#{sysDt}, 'YYYYMMDDHH24MISS')
+             , #{fstRegUserId}
+             , TO_DATE(#{sysDt}, 'YYYYMMDDHH24MISS')
+             , #{fnlEditUserId}
+        )
+    </insert>
+
+    <!-- 즐겨찾기 수정 -->
+    <update id="updateSyMenuBkmrk" parameterType="map">
+        <![CDATA[ /* Session.updateSyMenuBkmrk */ ]]>
+        UPDATE SY_MENU_BKMRK
+           SET ARRAY_ORD        = #{arrayOrd}
+             , USE_YN           = #{useYn}
+             , FNL_EDIT_DT      = TO_DATE(#{sysDt}, 'YYYYMMDDHH24MISS')
+             , FNL_EDIT_USER_ID = #{fnlEditUserId}
+         WHERE USER_ID = #{userId}
+           AND MENU_ID = #{menuId}
+    </update>
+
+    <!-- 즐겨찾기 삭제 -->
+    <delete id="deleteSyMenuBkmrk" parameterType="map">
+        <![CDATA[ /* Session.deleteSyMenuBkmrk */ ]]>
+        DELETE FROM SY_MENU_BKMRK
+         WHERE USER_ID = #{userId}
+           AND MENU_ID = #{menuId}
+    </delete>
+
+    <select id="retrievePrivTpList" parameterType="map" resultType="map" >
+        <![CDATA[ /* Session.retrievePrivTpList */ ]]>
+        SELECT A.SYS_CD, A.PRIV_TP_CD, B.PRIV_CD
+             , CASE A.PRIV_TP_CLS 
+                    WHEN 'A' THEN A.QRYLANG
+                    ELSE TO_CLOB('( SELECT ORG_CD FROM SY_PRIV_CTG_SITE WHERE PRIV_TP_CD = ''' ||A.PRIV_TP_CD||''' AND PRIV_CD = '''||B.PRIV_CD||''' )'  )
+               END QRYLANG
+             , PRIV_MNG_CLS
+          FROM SY_PRIV_TP A
+          LEFT OUTER JOIN SY_PRIV_TP_CTG_PRIV B ON A.SYS_CD = B.SYS_CD AND A.PRIV_TP_CD = B.PRIV_TP_CD
+         WHERE A.SYS_CD = #{sysCd}  AND (PRIV_CD IS NOT NULL OR A.DFLT_YN  = 'Y')
+    </select>
+    <select id="retrieveSyHolidayList" parameterType="map" resultType="map" >
+        <![CDATA[ /* Session.retrieveSyHolidayList */ ]]>
+        SELECT 
+               SCH.DE HDATE
+             , (SELECT FN_SY_GET_MLANG_NM(#{sysCd}, SCH.SUB_KEY, 'ko_KR', 'N', '') FROM DUAL) AS HLDY_NM
+             , 'red' COLOR
+             , '' BKCOLOR
+          FROM SY_CM_HLDY SCH
+         WHERE SCH.GROUP_ID = #{groupId}
+         ORDER BY SCH.GROUP_ID
+                , SCH.NATION_CODE
+                , SCH.DE
+     </select>
+
+    <select id="retrieveSyPernrList" parameterType="map" resultType="map" >
+        <![CDATA[ /* Session.retrieveSyPernrList */ ]]>
+        SELECT PERNR, USER_KNM ENAME, EMAIL USRID
+             , ORG_CD ORGEH
+             , (SELECT ORG_NM FROM SY_ORG WHERE ORG_CD = A.ORG_CD) STEXT
+             , ZRANK
+             , (SELECT COMM_CD_NM FROM SY_COMM_CD WHERE COMM_GRP_CD = 'ZRANK' AND COMM_CD = A.ZRANK) ZRANKID
+             , ZMGK
+             , (SELECT COMM_CD_NM FROM SY_COMM_CD WHERE COMM_GRP_CD = 'ZMGK' AND COMM_CD = A.ZMGK) ZMGKID
+             , ZPOS
+             , (SELECT COMM_CD_NM FROM SY_COMM_CD WHERE COMM_GRP_CD = 'ZPOS' AND COMM_CD = A.ZPOS) ZPOSID
+             , ZDAT01, ZDAT02, ZDAT03, ZDAT04, ZDAT05 , ZDAT06, RTEXT, MGTXT
+             , ZENDYEAR
+             , ZSMTEAMCD2
+             , ZAREA
+        FROM SY_USER A
+        WHERE USER_ID IS NOT NULL
+    </select>
+</mapper>

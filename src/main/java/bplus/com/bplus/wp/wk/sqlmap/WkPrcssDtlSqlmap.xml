@@ -1,0 +1,1206 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--************************************************************************************
+* Program Name : 작업절차상세
+* Description : 작업절차상세 Management
+* Author : Jason PARK
+* Created Date : 2017.02.27
+* SQL 목록
+***************************************************************************************
+* SQLID                 Description
+***************************************************************************************
+* retrieve : 작업절차상세 Retrieve
+* insert : 작업절차상세 Insert
+* update : 작업절차상세 Update
+* delete : 작업절차상세 Delete
+*************************************************************************************-->
+<mapper namespace="wkPrcssDtl">
+	<!-- 작업절차서 Retrieve  -->
+	<select id="retrieveWkPrcss" parameterType="map" resultType="map" >
+    <![CDATA[ /* wkPrcssDtl.retrieveWkPrcss */ ]]>
+        SELECT A.BIZ_CD
+             , A.ORDER_VER
+             , A.ORDER_CD
+             , A.PROCESS_CD
+             , A.PROCESS_NAME
+             , A.WORK_CONDITION
+             , A.HIGH_PROCESS_CD
+             , A.PROCESS_DIV
+             , A.PROCESS_LVL
+             , A.START_PLAN_YYYYMMDD
+             , A.END_PLAN_YYYYMMDD
+             , A.START_ACT_YYYYMMDD
+             , A.END_ACT_YYYYMMDD
+             , A.FILE_ATCH_ID
+             , A.REM
+        FROM WP_WORK_PROCESS A
+       WHERE A.BIZ_CD = #{bizCd}
+	     AND A.ORDER_VER = #{orderVer}
+	     AND A.ORDER_CD = #{orderCd}
+       	<if test="processDiv != null &amp;&amp; processDiv != ''">
+	    	AND A.PROCESS_DIV = #{processDiv}
+	    </if>
+       	<if test="highProcessCd != null &amp;&amp; highProcessCd != ''">
+	    	AND A.HIGH_PROCESS_CD = #{highProcessCd}
+	    </if>
+    </select>
+
+	<!-- 작업절차서 중공정 Retrieve  -->
+	<select id="retrieveWkMPrcss" parameterType="map" resultType="map" >
+    <![CDATA[ /* wkPrcssDtl.retrieveWkMPrcss */ ]]>
+        SELECT A.BIZ_CD
+             , A.ORDER_VER
+             , A.ORDER_CD
+             , A.PROCESS_CD
+             , A.PROCESS_NAME
+             , A.WORK_CONDITION
+             , (SELECT P.COMM_CD_NM FROM SC_COMM_CD P WHERE P.COMM_GRP_CD = 'WP003' AND P.COMM_CD = A.WORK_CONDITION) WORK_CONDITION_NAME
+             , A.HIGH_PROCESS_CD
+             , A.PROCESS_DIV
+             , A.PROCESS_LVL
+             , A.START_PLAN_YYYYMMDD
+             , A.END_PLAN_YYYYMMDD
+             , A.START_ACT_YYYYMMDD
+             , A.END_ACT_YYYYMMDD
+             , A.FILE_ATCH_ID
+             , A.REM
+             , (SELECT COUNT(*) FROM WP_WORK_PROCESS
+                 WHERE BIZ_CD = A.BIZ_CD
+                   AND ORDER_VER = A.ORDER_VER
+                   AND ORDER_CD = A.ORDER_CD
+                   AND HIGH_PROCESS_CD = A.PROCESS_CD) DTL_CNT
+             , (SELECT COUNT(*) FROM WP_WORK_PROCESS
+                 WHERE BIZ_CD = A.BIZ_CD
+                   AND ORDER_VER = A.ORDER_VER
+                   AND ORDER_CD = A.ORDER_CD
+                   AND HIGH_PROCESS_CD = A.PROCESS_CD
+                   AND WORK_CONDITION = 'WC') CMPL_CNT
+             , (SELECT COUNT(*) FROM WP_WORK_MAT AA, WP_MATERIAL_MSTR BB
+                 WHERE AA.MATERIAL_CD = BB.MATERIAL_CD
+                   AND AA.BIZ_CD = A.BIZ_CD
+                   AND AA.ORDER_VER = A.ORDER_VER
+                   AND AA.ORDER_CD = A.ORDER_CD
+                   AND AA.PROCESS_CD = A.PROCESS_CD
+                   AND BB.MATERIAL_TP = 'S') SMAT_CNT
+             , (SELECT COUNT(*) FROM WP_WORK_MAT AA, WP_MATERIAL_MSTR BB
+                 WHERE AA.MATERIAL_CD = BB.MATERIAL_CD
+                   AND AA.BIZ_CD = A.BIZ_CD
+                   AND AA.ORDER_VER = A.ORDER_VER
+                   AND AA.ORDER_CD = A.ORDER_CD
+                   AND AA.PROCESS_CD = A.PROCESS_CD
+                   AND BB.MATERIAL_TP = 'M') MMAT_CNT
+             , (SELECT COUNT(*) FROM WP_WORK_MAT AA, WP_MATERIAL_MSTR BB
+                 WHERE AA.MATERIAL_CD = BB.MATERIAL_CD
+                   AND AA.BIZ_CD = A.BIZ_CD
+                   AND AA.ORDER_VER = A.ORDER_VER
+                   AND AA.ORDER_CD = A.ORDER_CD
+                   AND AA.PROCESS_CD = A.PROCESS_CD
+                   AND BB.MATERIAL_TP = 'E') EMAT_CNT
+             , (SELECT COUNT(*) FROM WP_WORK_MAN
+                 WHERE BIZ_CD = A.BIZ_CD
+                   AND ORDER_VER = A.ORDER_VER
+                   AND ORDER_CD = A.ORDER_CD
+                   AND PROCESS_CD = A.PROCESS_CD) MAN_CNT
+        FROM WP_WORK_PROCESS A
+       WHERE A.BIZ_CD = #{bizCd}
+	     AND A.ORDER_VER = #{orderVer}
+	     AND A.ORDER_CD = #{orderCd}
+       	<if test="processDiv != null &amp;&amp; processDiv != ''">
+	    	AND A.PROCESS_DIV = #{processDiv}
+	    </if>
+       	<if test="highProcessCd != null &amp;&amp; highProcessCd != ''">
+	    	AND A.HIGH_PROCESS_CD = #{highProcessCd}
+	    </if>
+    </select>
+
+	<!-- 작업절차서 소공정 Retrieve  -->
+	<select id="retrieveWkSPrcss" parameterType="map" resultType="map" >
+    <![CDATA[ /* wkPrcssDtl.retrieveWkSPrcss */ ]]>
+        SELECT A.BIZ_CD
+             , A.ORDER_VER
+             , A.ORDER_CD
+             , A.PROCESS_CD
+             , A.PROCESS_NAME
+             , A.WORK_CONDITION
+             , (SELECT P.COMM_CD_NM FROM SC_COMM_CD P WHERE P.COMM_GRP_CD = 'WP003' AND P.COMM_CD = A.WORK_CONDITION) WORK_CONDITION_NAME
+             , A.HIGH_PROCESS_CD
+             , A.PROCESS_DIV
+             , A.PROCESS_LVL
+             , A.START_PLAN_YYYYMMDD
+             , A.END_PLAN_YYYYMMDD
+             , A.START_ACT_YYYYMMDD
+             , A.END_ACT_YYYYMMDD
+             , A.FILE_ATCH_ID
+             , A.REM
+             , (SELECT DECODE(COUNT(*),0, 'X', '√')
+                 FROM WP_REFERENCE
+                 WHERE BIZ_CD = A.BIZ_CD
+                   AND ORDER_VER = A.ORDER_VER
+                   AND ORDER_CD = A.ORDER_CD
+                   AND PROCESS_CD = A.PROCESS_CD) REFERENCE_YN
+             , (SELECT DECODE(COUNT(*),0, 'X', '√')
+                 FROM WP_WORKSHEET
+                 WHERE BIZ_CD = A.BIZ_CD
+                   AND ORDER_VER = A.ORDER_VER
+                   AND ORDER_CD = A.ORDER_CD
+                   AND PROCESS_CD = A.PROCESS_CD) WORKSHEET_YN
+             , (SELECT DECODE(COUNT(*),0, 'X', '√')
+                 FROM WP_SAFE
+                 WHERE BIZ_CD = A.BIZ_CD
+                   AND ORDER_VER = A.ORDER_VER
+                   AND ORDER_CD = A.ORDER_CD
+                   AND PROCESS_CD = A.PROCESS_CD) SAFE_YN
+             , (SELECT DECODE(COUNT(*),0, 'X', '√')
+                 FROM WP_NOTICE
+                 WHERE BIZ_CD = A.BIZ_CD
+                   AND ORDER_VER = A.ORDER_VER
+                   AND ORDER_CD = A.ORDER_CD
+                   AND PROCESS_CD = A.PROCESS_CD) NOTICE_YN
+             , (SELECT DECODE(COUNT(*),0, 'X', '√')
+                 FROM WP_PERFORMER
+                 WHERE BIZ_CD = A.BIZ_CD
+                   AND ORDER_VER = A.ORDER_VER
+                   AND ORDER_CD = A.ORDER_CD
+                   AND PROCESS_CD = A.PROCESS_CD) PERFORMER_YN
+             , (SELECT DECODE(COUNT(*),0, 'X', '√')
+                 FROM WP_PARALLEL
+                 WHERE BIZ_CD = A.BIZ_CD
+                   AND ORDER_VER = A.ORDER_VER
+                   AND ORDER_CD = A.ORDER_CD
+                   AND PROCESS_CD = A.PROCESS_CD) PARALLEL_YN
+        FROM WP_WORK_PROCESS A
+       WHERE A.BIZ_CD = #{bizCd}
+	     AND A.ORDER_VER = #{orderVer}
+	     AND A.ORDER_CD = #{orderCd}
+       	<if test="processDiv != null &amp;&amp; processDiv != ''">
+	    	AND A.PROCESS_DIV = #{processDiv}
+	    </if>
+       	<if test="highProcessCd != null &amp;&amp; highProcessCd != ''">
+	    	AND A.HIGH_PROCESS_CD = #{highProcessCd}
+	    </if>
+	ORDER BY A.PROCESS_CD
+    </select>
+
+	<!-- 작업절차서 작업코드 콤보박스용 Retrieve  -->
+	<select id="retrieveWkPrcssOrderCd" parameterType="map" resultType="map" >
+    <![CDATA[ /* wkPrcssDtl.retrieveWkPrcssOrderCd */ ]]>
+        SELECT A.ORDER_CD
+             , A.ORDER_NAME
+        FROM WP_WORK_INFO A
+       WHERE A.BIZ_CD = #{bizCd}
+       	<if test="orderCd != null &amp;&amp; orderCd != ''">
+	    	AND (UPPER(A.ORDER_CD) = UPPER(#{orderCd}) OR UPPER(A.ORDER_NAME) = UPPER(#{orderName}))
+	    </if>
+    </select>
+
+	<!-- 작업절차서 작업버전 콤보박스용 Retrieve  -->
+	<select id="retrieveWkPrcssOrderVer" parameterType="map" resultType="map" >
+    <![CDATA[ /* wkPrcssDtl.retrieveWkPrcssOrderVer */ ]]>
+        SELECT A.ORDER_VER
+             , A.ORDER_VER ORDER_VER_NAME
+        FROM WP_WORK_INFO A
+       WHERE A.BIZ_CD = #{bizCd}
+         AND A.ORDER_CD = #{orderCd}
+    </select>
+
+	<!-- 작업절차서 대공정 콤보박스용Retrieve  -->
+	<select id="retrieveWkPrcssPrcssCd" parameterType="map" resultType="map" >
+    <![CDATA[ /* wkPrcssDtl.retrieveWkPrcssPrcssCd */ ]]>
+        SELECT A.PROCESS_CD
+             , A.PROCESS_NAME
+        FROM WP_WORK_PROCESS A
+       WHERE A.BIZ_CD = #{bizCd}
+	     AND A.ORDER_VER = #{orderVer}
+	     AND A.ORDER_CD = #{orderCd}
+	     AND A.PROCESS_DIV = #{processDiv}
+    </select>
+
+	<!-- 작업절차서 트리 Retrieve  -->
+	<select id="retrieveWkPrcssTree" parameterType="map" resultType="map" >
+    <![CDATA[ /* wkPrcssDtl.retrieveWkPrcssTree */ ]]>
+        SELECT A.BIZ_CD
+             , A.ORDER_VER
+             , A.ORDER_CD
+             , A.PROCESS_CD
+             , A.PROCESS_NAME
+             , A.WORK_CONDITION
+             , A.HIGH_PROCESS_CD
+             , A.PROCESS_DIV
+             , A.PROCESS_LVL
+             , A.START_PLAN_YYYYMMDD
+             , A.END_PLAN_YYYYMMDD
+             , A.START_ACT_YYYYMMDD
+             , A.END_ACT_YYYYMMDD
+             , A.FILE_ATCH_ID
+             , A.REM
+        FROM WP_WORK_PROCESS A
+       WHERE A.BIZ_CD = #{bizCd}
+	     AND A.ORDER_VER = #{orderVer}
+	     AND A.ORDER_CD = #{orderCd}
+       START WITH A.PROCESS_LVL = 1
+     CONNECT BY PRIOR A.PROCESS_CD = A.HIGH_PROCESS_CD
+    </select>
+
+	<!-- 작업절차서 Insert  -->
+    <insert id="insertWkPrcss" parameterType="map" >
+    	<![CDATA[ /* wkPrcssDtl.insertWkPrcss */ ]]>
+    	INSERT INTO WP_WORK_PROCESS
+    	         (
+                   BIZ_CD
+                 , ORDER_VER
+                 , ORDER_CD
+                 , PROCESS_CD
+                 , PROCESS_NAME
+                 , HIGH_PROCESS_CD
+                 , PROCESS_DIV
+                 , PROCESS_LVL
+                 , WORK_CONDITION
+                 , START_PLAN_YYYYMMDD
+                 , END_PLAN_YYYYMMDD
+                 , START_ACT_YYYYMMDD
+                 , END_ACT_YYYYMMDD
+                 , FILE_ATCH_ID
+                 , REM
+                 , FST_REG_DT
+                 , FST_REG_USER_ID
+                 , FNL_EDIT_DT
+                 , FNL_EDIT_USER_ID
+				 )
+          VALUES (
+    	           #{bizCd}
+                 , #{orderVer}
+                 , #{orderCd}
+                 , #{processCd}
+                 , #{processName}
+                 , #{highProcessCd}
+                 , #{processDiv}
+                 , #{processLvl}
+                 , #{workCondition}
+                 , #{startPlanYyyymmdd}
+                 , #{endPlanYyyymmdd}
+                 , #{startActYyyymmdd}
+                 , #{endActYyyymmdd}
+                 , #{fileAtchId}
+                 , #{rem}
+                 , SYSDATE
+                 , #{fstRegUserId}
+                 , SYSDATE
+                 , #{fnlEditUserId}
+				)
+    </insert>
+
+	<!-- 작업절차서 Update	-->
+    <update id="updateWkPrcss" parameterType="map" >
+    	<![CDATA[ /* wkPrcssDtl.updateWkPrcss */ ]]>
+    	  UPDATE WP_WORK_PROCESS
+		     SET PROCESS_NAME         = #{processName}
+               , HIGH_PROCESS_CD      = #{highProcessCd}
+               , PROCESS_DIV          = #{processDiv}
+               , PROCESS_LVL          = #{processLvl}
+               , WORK_CONDITION       = #{workCondition}
+               , START_PLAN_YYYYMMDD  = #{startPlanYyyymmdd}
+               , END_PLAN_YYYYMMDD    = #{endPlanYyyymmdd}
+               , START_ACT_YYYYMMDD   = #{startActYyyymmdd}
+               , END_ACT_YYYYMMDD     = #{endActYyyymmdd}
+               , FILE_ATCH_ID         = #{fileAtchId}
+               , REM                  = #{rem}
+		       , FNL_EDIT_DT 	      = SYSDATE
+		       , FNL_EDIT_USER_ID     = #{fnlEditUserId}
+	       WHERE BIZ_CD = #{bizCd}
+	         AND ORDER_VER = #{orderVer}
+	         AND ORDER_CD = #{orderCd}
+	         AND PROCESS_CD = #{processCd}
+    </update>
+
+   	<!-- 작업절차서 Delete	-->
+    <delete id="deleteWkPrcss" parameterType="map" >
+    	<![CDATA[ /* wkPrcssDtl.deleteWkPrcss */ ]]>
+      	DELETE FROM WP_WORK_PROCESS
+	      WHERE BIZ_CD = #{bizCd}
+	        AND ORDER_VER = #{orderVer}
+	        AND ORDER_CD = #{orderCd}
+       	<if test="processCd != null &amp;&amp; processCd != ''">
+	        AND PROCESS_CD = #{processCd}
+	    </if>
+    </delete>
+
+   	<!-- 상위공종 선택시 작업절차서 Delete	-->
+    <delete id="deleteWkPrcssLow" parameterType="map" >
+    	<![CDATA[ /* wkPrcssDtl.deleteWkPrcssLow */ ]]>
+      DELETE FROM WP_WORK_PROCESS
+	     WHERE BIZ_CD = #{bizCd}
+	       AND ORDER_VER = #{orderVer}
+	       AND ORDER_CD = #{orderCd}
+	       AND PROCESS_CD IN (
+			        SELECT C.PROCESS_CD
+			        FROM WP_WORK_PROCESS C
+	               WHERE BIZ_CD = #{bizCd}
+	                 AND ORDER_VER = #{orderVer}
+                     AND ORDER_CD = #{orderCd}
+              START WITH C.PROCESS_CD = #{processCd}
+              CONNECT BY PRIOR C.PROCESS_CD = C.HIGH_PROCESS_CD
+         )
+    </delete>
+
+	<!-- 작업자재 Retrieve  -->
+	<select id="retrieveWorkMat" parameterType="map" resultType="map" >
+    <![CDATA[ /* wkPrcssDtl.retrieveWorkMat */ ]]>
+        SELECT A.BIZ_CD
+             , A.ORDER_VER
+             , A.ORDER_CD
+             , A.PROCESS_CD
+             , B.MATERIAL_TP
+             , A.MATERIAL_CD
+             , B.MATERIAL_NAME
+             , B.SPEC
+             , B.UNIT
+             , A.PLAN_QTY
+             , A.ACT_QTY
+             , A.REM
+        FROM WP_WORK_MAT A, WP_MATERIAL_MSTR B
+       WHERE A.BIZ_CD = B.BIZ_CD
+         AND A.MATERIAL_CD = B.MATERIAL_CD
+         AND A.BIZ_CD = #{bizCd}
+	     AND A.ORDER_VER = #{orderVer}
+	     AND A.ORDER_CD = #{orderCd}
+         AND A.PROCESS_CD = #{processCd}
+       	<if test="materialTp != null &amp;&amp; materialTp != ''">
+             AND B.MATERIAL_TP = #{materialTp}
+	    </if>
+       	<if test="materialCd != null &amp;&amp; materialCd != ''">
+             AND A.MATERIAL_CD = #{materialCd}
+	    </if>
+    </select>
+
+	<!-- 작업자재 Insert  -->
+    <insert id="insertWorkMat" parameterType="map" >
+    	<![CDATA[ /* wkPrcssDtl.insertWorkMat */ ]]>
+    	INSERT INTO WP_WORK_MAT
+    	         (
+                   BIZ_CD
+                 , ORDER_VER
+                 , ORDER_CD
+                 , PROCESS_CD
+                 , MATERIAL_CD
+                 , PLAN_QTY
+                 , ACT_QTY
+                 , REM
+                 , FST_REG_DT
+                 , FST_REG_USER_ID
+                 , FNL_EDIT_DT
+                 , FNL_EDIT_USER_ID
+				 )
+          VALUES (
+    	           #{bizCd}
+                 , #{orderVer}
+                 , #{orderCd}
+                 , #{processCd}
+                 , #{materialCd}
+                 , #{planQty}
+                 , #{actQty}
+                 , #{rem}
+                 , SYSDATE
+                 , #{fstRegUserId}
+                 , SYSDATE
+                 , #{fnlEditUserId}
+				)
+    </insert>
+
+	<!-- 작업자재 Update	-->
+    <update id="updateWorkMat" parameterType="map" >
+    	<![CDATA[ /* wkPrcssDtl.updateWorkMat */ ]]>
+    	  UPDATE WP_WORK_MAT
+		     SET PLAN_QTY = #{planQty}
+               , ACT_QTY  = #{actQty}
+               , REM                  = #{rem}
+		       , FNL_EDIT_DT 	      = SYSDATE
+		       , FNL_EDIT_USER_ID     = #{fnlEditUserId}
+	       WHERE BIZ_CD = #{bizCd}
+	         AND ORDER_VER = #{orderVer}
+	         AND ORDER_CD = #{orderCd}
+	         AND PROCESS_CD = #{processCd}
+	         AND MATERIAL_CD = #{materialCd}
+    </update>
+
+   	<!-- 작업자재 Delete	-->
+    <delete id="deleteWorkMat" parameterType="map" >
+    	<![CDATA[ /* wkPrcssDtl.deleteWorkMat */ ]]>
+      	DELETE FROM WP_WORK_MAT
+	     WHERE BIZ_CD = #{bizCd}
+	       AND ORDER_VER = #{orderVer}
+	       AND ORDER_CD = #{orderCd}
+       	<if test="processCd != null &amp;&amp; processCd != ''">
+		        AND PROCESS_CD = #{processCd}
+		</if>
+       	<if test="materialCd != null &amp;&amp; materialCd != ''">
+	            AND MATERIAL_CD = #{materialCd}
+		</if>
+    </delete>
+
+   	<!-- 상위공종 선택시 작업자재 Delete	-->
+    <delete id="deleteWorkMatLow" parameterType="map" >
+    <![CDATA[ /* wkPrcssDtl.deleteWorkMatLow */ ]]>
+      DELETE FROM WP_WORK_MAT
+	     WHERE BIZ_CD = #{bizCd}
+	       AND ORDER_VER = #{orderVer}
+	       AND ORDER_CD = #{orderCd}
+	       AND PROCESS_CD = #{processCd}
+    </delete>
+
+	<!-- 작업인력 Retrieve  -->
+	<select id="retrieveWorkMan" parameterType="map" resultType="map" >
+    <![CDATA[ /* wkPrcssDtl.retrieveWorkMan */ ]]>
+        SELECT A.BIZ_CD
+             , A.ORDER_VER
+             , A.ORDER_CD
+             , A.PROCESS_CD
+             , A.PARTNER_CD
+             , A.PARTNER_NAME
+             , A.DUTY_CD
+             , (SELECT P.COMM_CD_NM FROM SC_COMM_CD P WHERE P.COMM_GRP_CD = 'WP004' AND P.COMM_CD = A.DUTY_CD) DUTY_NAME
+             , A.GRADE_CD
+             , (SELECT P.COMM_CD_NM FROM SC_COMM_CD P WHERE P.COMM_GRP_CD = 'WP005' AND P.COMM_CD = A.GRADE_CD) GRADE_NAME
+             , A.PLAN_MANHOUR
+             , A.ACT_MANHOUR
+             , A.START_PLAN_YYYYMMDD
+             , A.END_PLAN_YYYYMMDD
+             , A.START_ACT_YYYYMMDD
+             , A.END_ACT_YYYYMMDD
+             , A.REM
+        FROM WP_WORK_MAN A
+       WHERE A.BIZ_CD = #{bizCd}
+	     AND A.ORDER_VER = #{orderVer}
+	     AND A.ORDER_CD = #{orderCd}
+         AND A.PROCESS_CD = #{processCd}
+       	<if test="partnerCd != null &amp;&amp; partnerCd != ''">
+             AND A.PARTNER_CD = #{partnerCd}
+	    </if>
+    </select>
+
+	<!-- 작업인력 Insert  -->
+    <insert id="insertWorkMan" parameterType="map" >
+    	<![CDATA[ /* wkPrcssDtl.insertWorkMan */ ]]>
+    	INSERT INTO WP_WORK_MAN
+    	         (
+                   BIZ_CD
+                 , ORDER_VER
+                 , ORDER_CD
+                 , PROCESS_CD
+                 , PARTNER_CD
+                 , PARTNER_NAME
+                 , DUTY_CD
+                 , GRADE_CD
+                 , PLAN_MANHOUR
+                 , ACT_MANHOUR
+                 , START_PLAN_YYYYMMDD
+                 , END_PLAN_YYYYMMDD
+                 , START_ACT_YYYYMMDD
+                 , END_ACT_YYYYMMDD
+                 , REM
+                 , FST_REG_DT
+                 , FST_REG_USER_ID
+                 , FNL_EDIT_DT
+                 , FNL_EDIT_USER_ID
+				 )
+          VALUES (
+    	           #{bizCd}
+                 , #{orderVer}
+                 , #{orderCd}
+                 , #{processCd}
+                 , #{partnerCd}
+                 , #{partnerName}
+                 , #{dutyCd}
+                 , #{gradeCd}
+                 , #{planManhour}
+                 , #{actManhour}
+                 , #{startPlanYyyymmdd}
+                 , #{endPlanYyyymmdd}
+                 , #{startActYyyymmdd}
+                 , #{endActYyyymmdd}
+                 , #{rem}
+                 , SYSDATE
+                 , #{fstRegUserId}
+                 , SYSDATE
+                 , #{fnlEditUserId}
+				)
+    </insert>
+
+	<!-- 작업인력 Update	-->
+    <update id="updateWorkMan" parameterType="map" >
+    	<![CDATA[ /* wkPrcssDtl.updateWorkMan */ ]]>
+    	  UPDATE WP_WORK_MAN
+		     SET PARTNER_NAME         = #{partnerName}
+               , DUTY_CD              = #{dutyCd}
+               , GRADE_CD             = #{gradeCd}
+               , PLAN_MANHOUR         = #{planManhour}
+               , ACT_MANHOUR          = #{actManhour}
+               , START_PLAN_YYYYMMDD  = #{startPlanYyyymmdd}
+               , END_PLAN_YYYYMMDD    = #{endPlanYyyymmdd}
+               , START_ACT_YYYYMMDD   = #{startActYyyymmdd}
+               , END_ACT_YYYYMMDD     = #{endActYyyymmdd}
+               , REM                  = #{rem}
+		       , FNL_EDIT_DT 	      = SYSDATE
+		       , FNL_EDIT_USER_ID     = #{fnlEditUserId}
+	       WHERE BIZ_CD = #{bizCd}
+	         AND ORDER_VER = #{orderVer}
+	         AND ORDER_CD = #{orderCd}
+	         AND PROCESS_CD = #{processCd}
+	         AND PARTNER_CD = #{partnerCd}
+    </update>
+
+   	<!-- 작업인력 Delete	-->
+    <delete id="deleteWorkMan" parameterType="map" >
+    	<![CDATA[ /* wkPrcssDtl.deleteWorkMan */ ]]>
+      	DELETE FROM WP_WORK_MAN
+	     WHERE BIZ_CD = #{bizCd}
+	       AND ORDER_VER = #{orderVer}
+	       AND ORDER_CD = #{orderCd}
+       	<if test="processCd != null &amp;&amp; processCd != ''">
+		   AND PROCESS_CD = #{processCd}
+		</if>
+       	<if test="partnerCd != null &amp;&amp; partnerCd != ''">
+	       AND PARTNER_CD = #{partnerCd}
+		</if>
+    </delete>
+
+   	<!-- 작업인력 선택시 작업자재 Delete	-->
+    <delete id="deleteWorkManLow" parameterType="map" >
+    <![CDATA[ /* wkPrcssDtl.deleteWorkManLow */ ]]>
+      DELETE FROM WP_WORK_MAN
+	     WHERE BIZ_CD = #{bizCd}
+	       AND ORDER_VER = #{orderVer}
+	       AND ORDER_CD = #{orderCd}
+	       AND PROCESS_CD IN (
+			        SELECT C.PROCESS_CD
+			        FROM WP_WORK_PROCESS C
+	               WHERE BIZ_CD = #{bizCd}
+	                 AND ORDER_VER = #{orderVer}
+                   AND ORDER_CD = #{orderCd}
+             START WITH C.PROCESS_CD = #{processCd}
+           CONNECT BY PRIOR C.PROCESS_CD = C.HIGH_PROCESS_CD
+         )
+    </delete>
+
+	<!-- 사고사례(참고사항) Retrieve  -->
+	<select id="retrieveReference" parameterType="map" resultType="map" >
+    <![CDATA[ /* wkPrcssDtl.retrieveReference */ ]]>
+        SELECT A.BIZ_CD
+             , A.ORDER_VER
+             , A.ORDER_CD
+             , A.PROCESS_CD
+             , A.REFERENCE_SEQ
+             , A.REFERENCE_CONT
+          FROM WP_REFERENCE A
+         WHERE A.BIZ_CD = #{bizCd}
+	       AND A.ORDER_VER = #{orderVer}
+	       AND A.ORDER_CD = #{orderCd}
+           AND A.PROCESS_CD = #{processCd}
+       	<if test="referenceSeq != null &amp;&amp; referenceSeq != ''">
+	       AND A.REFERENCE_SEQ = #{referenceSeq}
+		</if>
+    </select>
+
+	<!-- 사고사례(참고사항) Insert  -->
+    <insert id="insertReference" parameterType="map" >
+    	<![CDATA[ /* wkPrcssDtl.insertReference */ ]]>
+    	INSERT INTO WP_REFERENCE
+    	         (
+                   BIZ_CD
+                 , ORDER_VER
+                 , ORDER_CD
+                 , PROCESS_CD
+                 , REFERENCE_SEQ
+                 , REFERENCE_CONT
+                 , FST_REG_DT
+                 , FST_REG_USER_ID
+                 , FNL_EDIT_DT
+                 , FNL_EDIT_USER_ID
+				 )
+          VALUES (
+    	           #{bizCd}
+                 , #{orderVer}
+                 , #{orderCd}
+                 , #{processCd}
+                 , #{referenceSeq}
+                 , #{referenceCont}
+                 , SYSDATE
+                 , #{fstRegUserId}
+                 , SYSDATE
+                 , #{fnlEditUserId}
+				)
+    </insert>
+
+	<!-- 사고사례(참고사항) Update	-->
+    <update id="updateReference" parameterType="map" >
+    	<![CDATA[ /* wkPrcssDtl.updateReference */ ]]>
+    	  UPDATE WP_REFERENCE
+		     SET REFERENCE_CONT         = #{referenceCont}
+		       , FNL_EDIT_DT 	      = SYSDATE
+		       , FNL_EDIT_USER_ID     = #{fnlEditUserId}
+	       WHERE BIZ_CD = #{bizCd}
+	         AND ORDER_VER = #{orderVer}
+	         AND ORDER_CD = #{orderCd}
+	         AND PROCESS_CD = #{processCd}
+	         AND REFERENCE_SEQ = #{referenceSeq}
+    </update>
+
+   	<!-- 사고사례(참고사항) Delete	-->
+    <delete id="deleteReference" parameterType="map" >
+    	<![CDATA[ /* wkPrcssDtl.deleteReference */ ]]>
+      	DELETE FROM WP_REFERENCE
+	     WHERE BIZ_CD = #{bizCd}
+	       AND ORDER_VER = #{orderVer}
+	       AND ORDER_CD = #{orderCd}
+       	<if test="processCd != null &amp;&amp; processCd != ''">
+		   AND PROCESS_CD = #{processCd}
+		</if>
+       	<if test="referenceSeq != null &amp;&amp; referenceSeq != ''">
+	       AND REFERENCE_SEQ = #{referenceSeq}
+		</if>
+    </delete>
+
+   	<!-- 사고사례(참고사항) 선택시 작업자재 Delete	-->
+    <delete id="deleteReferenceLow" parameterType="map" >
+    <![CDATA[ /* wkPrcssDtl.deleteReferenceLow */ ]]>
+      DELETE FROM WP_REFERENCE
+	     WHERE BIZ_CD = #{bizCd}
+	       AND ORDER_VER = #{orderVer}
+	       AND ORDER_CD = #{orderCd}
+	       AND PROCESS_CD IN (
+			        SELECT C.PROCESS_CD
+			        FROM WP_WORK_PROCESS C
+	               WHERE BIZ_CD = #{bizCd}
+	                 AND ORDER_VER = #{orderVer}
+                   AND ORDER_CD = #{orderCd}
+             START WITH C.PROCESS_CD = #{processCd}
+           CONNECT BY PRIOR C.PROCESS_CD = C.HIGH_PROCESS_CD
+         )
+    </delete>
+
+	<!-- 워크시트  Retrieve  -->
+	<select id="retrieveWorksheet" parameterType="map" resultType="map" >
+    <![CDATA[ /* wkPrcssDtl.retrieveWorksheet */ ]]>
+        SELECT A.BIZ_CD
+             , A.ORDER_VER
+             , A.ORDER_CD
+             , A.PROCESS_CD
+             , A.WORKSHEET_SEQ
+             , A.WORKSHEET_CONT
+             , A.CHECK_YN
+        FROM WP_WORKSHEET A
+       WHERE A.BIZ_CD = #{bizCd}
+	     AND A.ORDER_VER = #{orderVer}
+	     AND A.ORDER_CD = #{orderCd}
+         AND A.PROCESS_CD = #{processCd}
+       	<if test="worksheetSeq != null &amp;&amp; worksheetSeq != ''">
+	             AND A.WORKSHEET_SEQ = #{worksheetSeq}
+		</if>
+    </select>
+
+	<!-- 워크시트 Insert  -->
+    <insert id="insertWorksheet" parameterType="map" >
+    	<![CDATA[ /* wkPrcssDtl.insertWorksheet */ ]]>
+    	INSERT INTO WP_WORKSHEET
+    	         (
+                   BIZ_CD
+                 , ORDER_VER
+                 , ORDER_CD
+                 , PROCESS_CD
+                 , WORKSHEET_SEQ
+                 , WORKSHEET_CONT
+                 , CHECK_YN
+                 , FST_REG_DT
+                 , FST_REG_USER_ID
+                 , FNL_EDIT_DT
+                 , FNL_EDIT_USER_ID
+				 )
+          VALUES (
+    	           #{bizCd}
+                 , #{orderVer}
+                 , #{orderCd}
+                 , #{processCd}
+                 , #{worksheetSeq}
+                 , #{worksheetCont}
+                 , #{checkYn}
+                 , SYSDATE
+                 , #{fstRegUserId}
+                 , SYSDATE
+                 , #{fnlEditUserId}
+				)
+    </insert>
+
+	<!-- 워크시트 Update	-->
+    <update id="updateWorksheet" parameterType="map" >
+    	<![CDATA[ /* wkPrcssDtl.updateWorksheet */ ]]>
+    	  UPDATE WP_WORKSHEET
+		     SET WORKSHEET_CONT       = #{worksheetCont}
+		       , CHECK_YN             = #{checkYn}
+		       , FNL_EDIT_DT 	      = SYSDATE
+		       , FNL_EDIT_USER_ID     = #{fnlEditUserId}
+	       WHERE BIZ_CD = #{bizCd}
+	         AND ORDER_VER = #{orderVer}
+	         AND ORDER_CD = #{orderCd}
+	         AND PROCESS_CD = #{processCd}
+	         AND WORKSHEET_SEQ = #{worksheetSeq}
+    </update>
+
+   	<!-- 워크시트 Delete	-->
+    <delete id="deleteWorksheet" parameterType="map" >
+    	<![CDATA[ /* wkPrcssDtl.deleteWorksheet */ ]]>
+      	DELETE FROM WP_WORKSHEET
+	     AND BIZ_CD = #{bizCd}
+	     AND ORDER_VER = #{orderVer}
+	     AND ORDER_CD = #{orderCd}
+       	<if test="processCd != null &amp;&amp; processCd != ''">
+	     AND PROCESS_CD = #{processCd}
+	    </if>
+       	<if test="worksheetSeq != null &amp;&amp; worksheetSeq != ''">
+         AND WORKSHEET_SEQ = #{worksheetSeq}
+	    </if>
+    </delete>
+
+   	<!-- 워크시트 선택시 작업자재 Delete	-->
+    <delete id="deleteWorksheetLow" parameterType="map" >
+    <![CDATA[ /* wkPrcssDtl.deleteWorksheetLow */ ]]>
+      DELETE FROM WP_WORKSHEET
+	     WHERE BIZ_CD = #{bizCd}
+	       AND ORDER_VER = #{orderVer}
+	       AND ORDER_CD = #{orderCd}
+	       AND PROCESS_CD IN (
+			        SELECT C.PROCESS_CD
+			        FROM WP_WORK_PROCESS C
+	               WHERE BIZ_CD = #{bizCd}
+	                 AND ORDER_VER = #{orderVer}
+                   AND ORDER_CD = #{orderCd}
+             START WITH C.PROCESS_CD = #{processCd}
+           CONNECT BY PRIOR C.PROCESS_CD = C.HIGH_PROCESS_CD
+         )
+    </delete>
+
+	<!-- 안전요소  Retrieve  -->
+	<select id="retrieveSafe" parameterType="map" resultType="map" >
+    <![CDATA[ /* wkPrcssDtl.retrieveSafe */ ]]>
+        SELECT A.BIZ_CD
+             , A.ORDER_VER
+             , A.ORDER_CD
+             , A.PROCESS_CD
+             , A.SAFE_SEQ
+             , A.SAFE_CONT
+             , A.CHECK_YN
+        FROM WP_SAFE A
+       WHERE A.BIZ_CD = #{bizCd}
+	     AND A.ORDER_VER = #{orderVer}
+	     AND A.ORDER_CD = #{orderCd}
+         AND A.PROCESS_CD = #{processCd}
+       	<if test="safeSeq != null &amp;&amp; safeSeq != ''">
+	     AND A.SAFE_SEQ = #{safeSeq}
+		</if>
+    </select>
+
+	<!-- 안전요소 Insert  -->
+    <insert id="insertSafe" parameterType="map" >
+    	<![CDATA[ /* wkPrcssDtl.insertSafe */ ]]>
+    	INSERT INTO WP_SAFE
+    	         (
+                   BIZ_CD
+                 , ORDER_VER
+                 , ORDER_CD
+                 , PROCESS_CD
+                 , SAFE_SEQ
+                 , SAFE_CONT
+                 , CHECK_YN
+                 , FST_REG_DT
+                 , FST_REG_USER_ID
+                 , FNL_EDIT_DT
+                 , FNL_EDIT_USER_ID
+				 )
+          VALUES (
+    	           #{bizCd}
+                 , #{orderVer}
+                 , #{orderCd}
+                 , #{processCd}
+                 , #{safeSeq}
+                 , #{safeCont}
+                 , #{checkYn}
+                 , SYSDATE
+                 , #{fstRegUserId}
+                 , SYSDATE
+                 , #{fnlEditUserId}
+				)
+    </insert>
+
+	<!-- 안전요소 Update	-->
+    <update id="updateSafe" parameterType="map" >
+    	<![CDATA[ /* wkPrcssDtl.updateSafe */ ]]>
+    	  UPDATE WP_SAFE
+		     SET SAFE_CONT            = #{safeCont}
+		       , CHECK_YN             = #{checkYn}
+		       , FNL_EDIT_DT 	      = SYSDATE
+		       , FNL_EDIT_USER_ID     = #{fnlEditUserId}
+	       WHERE BIZ_CD = #{bizCd}
+	         AND ORDER_VER = #{orderVer}
+	         AND ORDER_CD = #{orderCd}
+	         AND PROCESS_CD = #{processCd}
+	         AND SAFE_SEQ = #{safeSeq}
+    </update>
+
+   	<!-- 안전요소 Delete	-->
+    <delete id="deleteSafe" parameterType="map" >
+    	<![CDATA[ /* wkPrcssDtl.deleteSafe */ ]]>
+      	DELETE FROM WP_SAFE
+	     WHERE BIZ_CD = #{bizCd}
+	       AND ORDER_VER = #{orderVer}
+	       AND ORDER_CD = #{orderCd}
+       	<if test="processCd != null &amp;&amp; processCd != ''">
+		   AND PROCESS_CD = #{processCd}
+		</if>
+       	<if test="safeSeq != null &amp;&amp; safeSeq != ''">
+	       AND SAFE_SEQ = #{safeSeq}
+		</if>
+    </delete>
+
+   	<!-- 안전요소 선택시 작업자재 Delete	-->
+    <delete id="deleteSafeLow" parameterType="map" >
+    <![CDATA[ /* wkPrcssDtl.deleteSafeLow */ ]]>
+      DELETE FROM WP_SAFE
+	     WHERE BIZ_CD = #{bizCd}
+	       AND ORDER_VER = #{orderVer}
+	       AND ORDER_CD = #{orderCd}
+	       AND PROCESS_CD IN (
+			        SELECT C.PROCESS_CD
+			        FROM WP_WORK_PROCESS C
+	               WHERE BIZ_CD = #{bizCd}
+	                 AND ORDER_VER = #{orderVer}
+                   AND ORDER_CD = #{orderCd}
+             START WITH C.PROCESS_CD = #{processCd}
+           CONNECT BY PRIOR C.PROCESS_CD = C.HIGH_PROCESS_CD
+         )
+    </delete>
+
+	<!-- 주의사항  Retrieve  -->
+	<select id="retrieveNotice" parameterType="map" resultType="map" >
+    <![CDATA[ /* wkPrcssDtl.retrieveNotice */ ]]>
+        SELECT A.BIZ_CD
+             , A.ORDER_VER
+             , A.ORDER_CD
+             , A.PROCESS_CD
+             , A.NOTICE_SEQ
+             , A.NOTICE_CONT
+        FROM WP_NOTICE A
+       WHERE A.BIZ_CD = #{bizCd}
+	     AND A.ORDER_VER = #{orderVer}
+	     AND A.ORDER_CD = #{orderCd}
+         AND A.PROCESS_CD = #{processCd}
+       	<if test="noticeSeq != null &amp;&amp; noticeSeq != ''">
+	     AND A.NOTICE_SEQ = #{noticeSeq}
+		</if>
+    </select>
+
+	<!-- 주의사항 Insert  -->
+    <insert id="insertNotice" parameterType="map" >
+    	<![CDATA[ /* wkPrcssDtl.insertNotice */ ]]>
+    	INSERT INTO WP_NOTICE
+    	         (
+                   BIZ_CD
+                 , ORDER_VER
+                 , ORDER_CD
+                 , PROCESS_CD
+                 , NOTICE_SEQ
+                 , NOTICE_CONT
+                 , FST_REG_DT
+                 , FST_REG_USER_ID
+                 , FNL_EDIT_DT
+                 , FNL_EDIT_USER_ID
+				 )
+          VALUES (
+    	           #{bizCd}
+                 , #{orderVer}
+                 , #{orderCd}
+                 , #{processCd}
+                 , 1
+                 , #{noticeCont}
+                 , SYSDATE
+                 , #{fstRegUserId}
+                 , SYSDATE
+                 , #{fnlEditUserId}
+				)
+    </insert>
+
+	<!-- 주의사항 Update	-->
+    <update id="updateNotice" parameterType="map" >
+    	<![CDATA[ /* wkPrcssDtl.updateNotice */ ]]>
+    	  UPDATE WP_NOTICE
+		     SET NOTICE_CONT          = #{noticeCont}
+		       , FNL_EDIT_DT 	      = SYSDATE
+		       , FNL_EDIT_USER_ID     = #{fnlEditUserId}
+	       WHERE BIZ_CD = #{bizCd}
+	         AND ORDER_VER = #{orderVer}
+	         AND ORDER_CD = #{orderCd}
+	         AND PROCESS_CD = #{processCd}
+	         AND NOTICE_SEQ = #{noticeSeq}
+    </update>
+
+   	<!-- 주의사항 Delete	-->
+    <delete id="deleteNotice" parameterType="map" >
+    	<![CDATA[ /* wkPrcssDtl.deleteNotice */ ]]>
+      	DELETE FROM WP_NOTICE
+	     WHERE BIZ_CD = #{bizCd}
+	       AND ORDER_VER = #{orderVer}
+	       AND ORDER_CD = #{orderCd}
+       	<if test="processCd != null &amp;&amp; processCd != ''">
+		   AND PROCESS_CD = #{processCd}
+		</if>
+       	<if test="noticeSeq != null &amp;&amp; noticeSeq != ''">
+	       AND NOTICE_SEQ = #{noticeSeq}
+		</if>
+    </delete>
+
+   	<!-- 주의사항 선택시 작업자재 Delete	-->
+    <delete id="deleteNoticeLow" parameterType="map" >
+   	<![CDATA[ /* wkPrcssDtl.deleteNoticeLow */ ]]>
+      DELETE FROM WP_PARALLEL
+	     WHERE BIZ_CD = #{bizCd}
+	       AND ORDER_VER = #{orderVer}
+	       AND ORDER_CD = #{orderCd}
+	       AND PROCESS_CD IN (
+			        SELECT C.PROCESS_CD
+			        FROM WP_WORK_PROCESS C
+	               WHERE BIZ_CD = #{bizCd}
+	                 AND ORDER_VER = #{orderVer}
+                   AND ORDER_CD = #{orderCd}
+             START WITH C.PROCESS_CD = #{processCd}
+           CONNECT BY PRIOR C.PROCESS_CD = C.HIGH_PROCESS_CD
+         )
+    </delete>
+
+	<!-- 수행자확인  Retrieve  -->
+	<select id="retrievePerformer" parameterType="map" resultType="map" >
+    <![CDATA[ /* wkPrcssDtl.retrievePerformer */ ]]>
+        SELECT A.BIZ_CD
+             , A.ORDER_VER
+             , A.ORDER_CD
+             , A.PROCESS_CD
+             , A.PERFORM_CD
+             , A.PERFORM_NAME
+             , A.PERFORM_YYYYMMDD
+        FROM WP_PERFORMER A
+       WHERE A.BIZ_CD = #{bizCd}
+	     AND A.ORDER_VER = #{orderVer}
+	     AND A.ORDER_CD = #{orderCd}
+         AND A.PROCESS_CD = #{processCd}
+       	<if test="performCd != null &amp;&amp; performCd != ''">
+	     AND A.PERFORM_CD = #{performCd}
+		</if>
+    </select>
+
+	<!-- 수행자확인 Insert  -->
+    <insert id="insertPerformer" parameterType="map" >
+    	<![CDATA[ /* wkPrcssDtl.insertPerformer */ ]]>
+    	INSERT INTO WP_PERFORMER
+    	         (
+                   BIZ_CD
+                 , ORDER_VER
+                 , ORDER_CD
+                 , PROCESS_CD
+                 , PERFORM_CD
+                 , PERFORM_NAME
+                 , PERFORM_YYYYMMDD
+                 , FST_REG_DT
+                 , FST_REG_USER_ID
+                 , FNL_EDIT_DT
+                 , FNL_EDIT_USER_ID
+				 )
+          VALUES (
+    	           #{bizCd}
+                 , #{orderVer}
+                 , #{orderCd}
+                 , #{processCd}
+                 , #{performCd}
+                 , #{performName}
+                 , #{performYyyymmdd}
+                 , SYSDATE
+                 , #{fstRegUserId}
+                 , SYSDATE
+                 , #{fnlEditUserId}
+				)
+    </insert>
+
+	<!-- 수행자확인 Update	-->
+    <update id="updatePerformer" parameterType="map" >
+    	<![CDATA[ /* wkPrcssDtl.updatePerformer */ ]]>
+    	  UPDATE WP_PERFORMER
+		     SET PERFORM_NAME         = #{performName}
+		       , PERFORM_YYYYMMDD     = #{performYyyymmdd}
+		       , FNL_EDIT_DT 	      = SYSDATE
+		       , FNL_EDIT_USER_ID     = #{fnlEditUserId}
+	       WHERE BIZ_CD = #{bizCd}
+	         AND ORDER_VER = #{orderVer}
+	         AND ORDER_CD = #{orderCd}
+	         AND PROCESS_CD = #{processCd}
+	         AND PERFORM_CD = #{performCd}
+    </update>
+
+   	<!-- 수행자확인 Delete	-->
+    <delete id="deletePerformer" parameterType="map" >
+    	<![CDATA[ /* wkPrcssDtl.deletePerformer */ ]]>
+      	DELETE FROM WP_PERFORMER
+	      FROM BIZ_CD = #{bizCd}
+	       AND ORDER_VER = #{orderVer}
+	       AND ORDER_CD = #{orderCd}
+       	<if test="processCd != null &amp;&amp; processCd != ''">
+	       AND PROCESS_CD = #{processCd}
+		</if>
+       	<if test="performCd != null &amp;&amp; performCd != ''">
+	       AND PERFORM_CD = #{performCd}
+		</if>
+    </delete>
+
+   	<!-- 수행자확인 선택시 작업자재 Delete	-->
+    <delete id="deletePerformerLow" parameterType="map" >
+    	<![CDATA[ /* wkPrcssDtl.deletePerformerLow */ ]]>
+      	DELETE FROM WP_PERFORMER
+	     WHERE BIZ_CD = #{bizCd}
+	       AND ORDER_VER = #{orderVer}
+	       AND ORDER_CD = #{orderCd}
+	       AND PROCESS_CD IN (
+			        SELECT C.PROCESS_CD
+			        FROM WP_WORK_PROCESS C
+	               WHERE BIZ_CD = #{bizCd}
+	                 AND ORDER_VER = #{orderVer}
+	                 AND ORDER_CD = #{orderCd}
+			       START WITH C.PROCESS_CD = #{processCd}
+			     CONNECT BY PRIOR C.PROCESS_CD = C.HIGH_PROCESS_CD
+	       )
+    </delete>
+
+	<!-- 작업병행내역  Retrieve  -->
+	<select id="retrieveParallel" parameterType="map" resultType="map" >
+    <![CDATA[ /* wkPrcssDtl.retrieveParallel */ ]]>
+        SELECT A.BIZ_CD
+             , A.ORDER_VER
+             , A.ORDER_CD
+             , A.PROCESS_CD
+             , A.PARALLEL_ORDER_VER
+             , A.PARALLEL_ORDER_CD
+             , A.PARALLEL_PROCESS_CD
+             , A.REM
+        FROM WP_PARALLEL A
+       WHERE A.BIZ_CD = #{bizCd}
+	     AND A.ORDER_VER = #{orderVer}
+	     AND A.ORDER_CD = #{orderCd}
+         AND A.PROCESS_CD = #{processCd}
+    </select>
+
+	<!-- 작업병행내역 Insert  -->
+    <insert id="insertParallel" parameterType="map" >
+    	<![CDATA[ /* wkPrcssDtl.insertParallel */ ]]>
+    	INSERT INTO WP_PARALLEL
+    	         (
+                   BIZ_CD
+                 , ORDER_VER
+                 , ORDER_CD
+                 , PROCESS_CD
+                 , PARALLEL_ORDER_VER
+                 , PARALLEL_ORDER_CD
+                 , PARALLEL_PROCESS_CD
+                 , REM
+                 , FST_REG_DT
+                 , FST_REG_USER_ID
+                 , FNL_EDIT_DT
+                 , FNL_EDIT_USER_ID
+				 )
+          VALUES (
+    	           #{bizCd}
+                 , #{orderVer}
+                 , #{orderCd}
+                 , #{processCd}
+                 , #{parallelOrderVer}
+                 , #{parallelOrderCd}
+                 , #{parallelProcessCd}
+                 , #{rem}
+                 , SYSDATE
+                 , #{fstRegUserId}
+                 , SYSDATE
+                 , #{fnlEditUserId}
+				)
+    </insert>
+
+	<!-- 작업병행내역 Update	-->
+    <update id="updateParallel" parameterType="map" >
+    	<![CDATA[ /* wkPrcssDtl.updateParallel */ ]]>
+    	  UPDATE WP_PARALLEL
+		     SET PARALLEL_ORDER_VER   = #{parallelOrderVer}
+		       , PARALLEL_ORDER_CD    = #{parallelOrderCd}
+		       , PARALLEL_PROCESS_CD  = #{parallelProcessCd}
+		       , REM                  = #{rem}
+		       , FNL_EDIT_DT 	      = SYSDATE
+		       , FNL_EDIT_USER_ID     = #{fnlEditUserId}
+	        WHERE BIZ_CD = #{bizCd}
+	         AND ORDER_VER = #{orderVer}
+	         AND ORDER_CD = #{orderCd}
+	         AND PROCESS_CD = #{processCd}
+    </update>
+
+   	<!-- 작업병행내역 Delete	-->
+    <delete id="deleteParallel" parameterType="map" >
+    	<![CDATA[ /* wkPrcssDtl.deleteParallel */ ]]>
+      	DELETE FROM WP_PARALLEL
+	     WHERE BIZ_CD = #{bizCd}
+	       AND ORDER_VER = #{orderVer}
+	       AND ORDER_CD = #{orderCd}
+       	<if test="processCd != null &amp;&amp; processCd != ''">
+	       AND PROCESS_CD = #{processCd}
+		</if>
+    </delete>
+
+   	<!-- 작업병행내역 선택시 작업자재 Delete	-->
+    <delete id="deleteParallelLow" parameterType="map" >
+    	<![CDATA[ /* wkPrcssDtl.deleteParallelLow */ ]]>
+      	DELETE FROM WP_PARALLEL
+	     WHERE BIZ_CD = #{bizCd}
+	       AND ORDER_VER = #{orderVer}
+	       AND ORDER_CD = #{orderCd}
+	       AND PROCESS_CD IN (
+			        SELECT C.PROCESS_CD
+			        FROM WP_WORK_PROCESS C
+	               WHERE BIZ_CD = #{bizCd}
+	                 AND ORDER_VER = #{orderVer}
+	                 AND ORDER_CD = #{orderCd}
+			       START WITH C.PROCESS_CD = #{processCd}
+			     CONNECT BY PRIOR C.PROCESS_CD = C.HIGH_PROCESS_CD
+	       )
+    </delete>
+
+	<!-- 작업절차서 대공정진행율 Retrieve  -->
+	<select id="retrieveWkLPrcssRate" parameterType="map" resultType="map" >
+    <![CDATA[ /* wkPrcssDtl.retrieveWkLPrcssRate */ ]]>
+        SELECT A.BIZ_CD
+             , A.ORDER_VER
+             , A.ORDER_CD
+             , A.PROCESS_CD
+             , A.PROCESS_NAME
+             , A.WORK_CONDITION
+             , (SELECT P.COMM_CD_NM FROM SC_COMM_CD P WHERE P.COMM_GRP_CD = 'WP003' AND P.COMM_CD = A.WORK_CONDITION) WORK_CONDITION_NAME
+             , NVL((SELECT ROUND(SUM(DECODE(WORK_CONDITION, 'WC',1))  / COUNT(*) * 100,2) FROM WP_WORK_PROCESS B
+                 WHERE B.BIZ_CD = #{bizCd}
+	               AND B.ORDER_VER = #{orderVer}
+	               AND B.ORDER_CD = #{orderCd}
+	               AND B.PROCESS_DIV = 'M'
+	               AND B.HIGH_PROCESS_CD = A.PROCESS_CD),0) COMPLETE_RATE
+             , A.HIGH_PROCESS_CD
+             , A.PROCESS_DIV
+             , A.PROCESS_LVL
+             , A.START_PLAN_YYYYMMDD
+             , A.END_PLAN_YYYYMMDD
+             , A.START_ACT_YYYYMMDD
+             , A.END_ACT_YYYYMMDD
+             , A.FILE_ATCH_ID
+             , A.REM
+        FROM WP_WORK_PROCESS A
+       WHERE A.BIZ_CD = #{bizCd}
+	     AND A.ORDER_VER = #{orderVer}
+	     AND A.ORDER_CD = #{orderCd}
+	     AND A.PROCESS_DIV = 'L'
+    </select>
+
+</mapper>

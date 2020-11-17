@@ -1,0 +1,514 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--************************************************************************************
+* Program Name : 점검일정 생성
+* Description : 점검일정 생성
+* Author : jit13
+* Created Date :
+* SQL 목록
+***************************************************************************************
+* SQLID                 설명
+***************************************************************************************
+* retrieveIN0301    : 점검일정 생성 조회
+*************************************************************************************-->
+<mapper namespace="mt0201">
+    <!-- 점검일정 생성 조회 -->
+    <select id="retrieveMT0201" parameterType="map" resultType="map" >
+        <![CDATA[ /* mt0201.retrieveMT0201 */ ]]>
+        SELECT Y.EQ_NO
+             , Y.EQ_NM
+             , X.PM_NO
+             , X.PM_NM
+             , X.PLAN_ORG_CD ORG_CD
+             , FN_NAME(X.PLAN_ORG_CD, 'DEPT') ORG_CD_DESC
+             , X.CYCLE_CD
+             , X.CYCLE_TP
+             , (X.CYCLE_CD||' '||FN_NAME(X.CYCLE_TP, 'PERIOD_TYPE')) CYCLE_DESC
+             , X.EQ_NO
+        <foreach collection="selectYmdList" item="selectYmdList" open="" separator="" close="">
+             , NVL((SELECT COUNT(PM_NO) FROM MT0201M WHERE PM_NO = X.PM_NO AND SUBSTR(REPLACE(PLAN_START_YMD,'-',''),0,6) = #{selectYmdList.selectYmd} AND SUBSTR(REPLACE(PLAN_END_YMD,'-',''),0,6) = #{selectYmdList.selectYmd} GROUP BY PM_NO),0) A_${selectYmdList.selectYmd}
+        </foreach>
+          FROM MT0101M X, EQ0101M Y
+         WHERE X.EQ_NO   = Y.EQ_NO
+           AND Y.REV_NO  = #{revNo}
+           AND X.PM_TP   = 'T'
+           AND X.ACT_YN  = 'Y'
+           AND Y.EQ_GRD !='G04'
+        <if test="feqNo != null &amp;&amp; feqNo != ''">
+          <if test='fchildYn.equals("Y")' >
+           AND X.EQ_NO IN (
+                SELECT EQ_NO
+                  FROM EQ0101M
+                 WHERE REV_NO = #{revNo}
+                 START WITH ITEM_NO = #{feqNo}
+               CONNECT BY PRIOR EQ_NO  = EQ_PRCS
+                      AND PRIOR REV_NO = #{revNo}
+               )
+          </if>
+          <if test='fchildYn.equals("N")' >
+           AND X.EQ_NO =  #{feqNo}
+          </if>
+        </if>
+        <if test="fpmNo != null &amp;&amp; fpmNo != ''">
+           AND X.PM_NO = #{fpmNo}
+        </if>
+        <if test="ppmNo != null &amp;&amp; ppmNo != ''">
+           AND x.PM_NO IN (${ppmNo})
+        </if>
+        <if test="fpmNm != null &amp;&amp; fpmNm != ''">
+           AND UPPER(X.PM_NM) LIKE '%'||UPPER(#{fpmNm})||'%'
+        </if>
+        <if test="forgCd != null &amp;&amp; forgCd != ''">
+           AND EXISTS (
+               SELECT 1
+                 FROM WO0201M
+                WHERE ORG_CD = #{forgCd}
+               )
+        </if>
+        <if test="fcycleCd != null &amp;&amp; fcycleCd != ''">
+           AND X.CYCLE_CD = #{fcycleCd}
+        </if>
+        <if test="fcycleTp != null &amp;&amp; fcycleTp != ''">
+           AND X.CYCLE_TP = #{fcycleTp}
+        </if>
+         ORDER BY Y.ITEM_NO, X.PM_NO
+    </select>
+
+     <select id="retrieveMT0201ListPlan" parameterType="map" resultType="map" >
+        <![CDATA[ /* mt0201.retrieveMT0201ListPlan */ ]]>
+        SELECT
+               X.PLAN_START_YMD
+             , X.PLAN_END_YMD
+             , A.WO_STS
+             , A.WO_NO
+             , A.START_YMD
+             , A.END_YMD
+             , X.PM_SCHDL_NO
+             , X.PM_NO
+          FROM MT0201M X
+          LEFT OUTER JOIN WO0201M A ON A.WO_NO = X.WO_NO
+         WHERE 1=1
+           AND X.PM_NO = #{pmNo}
+           AND X.PLAN_START_YMD <![CDATA[ >= ]]> #{fStartDate}
+           AND X.PLAN_START_YMD <![CDATA[ <= ]]> #{fEndDate}
+         ORDER BY X.PLAN_START_YMD ASC
+    </select>
+
+    <insert id="saveMT0201ListPlanYmd" parameterType="map" >
+        <![CDATA[ /* mt0201.saveMT0201ListPlanYmd */ ]]>
+        INSERT INTO MT0201M (
+               PM_SCHDL_NO
+             , PM_NO
+             , PLAN_START_YMD
+             , PLAN_END_YMD
+             , WEEK_CNT
+             , DAY_WEEK
+             , PM_YYYY
+             , FST_REG_DT
+             , FST_REG_USER_ID
+             , FNL_EDIT_DT
+             , FNL_EDIT_USER_ID
+        )
+        VALUES (
+               SQMT_PM_SCHEDULE_NO.NextVal
+             , #{pmNo}
+             , #{planStartYmd}
+             , #{planEndYmd}
+             , TO_CHAR(TO_DATE(REPLACE(#{planStartYmd},'-',''),'YYYYMMDD'),'WW')
+             , DECODE(TO_CHAR(TO_DATE(REPLACE(#{planStartYmd},'-',''),'YYYYMMDD'), 'd'),1,'SUN',2,'MON',3,'TUE',4,'WED',5,'THU',6,'FRI',7,'SAT')
+             , SUBSTR(REPLACE(#{planStartYmd},'-',''),0,4)
+             , SYSDATE
+             , #{fstRegUserId}
+             , SYSDATE
+             , #{fnlEditUserId}
+        )
+    </insert>
+
+    <update id="updateMT0201ListPlanYmd" parameterType="map" >
+        <![CDATA[ /* mt0201.updateMT0201ListPlanYmd */ ]]>
+         UPDATE MT0201M
+           SET
+               PLAN_START_YMD   = #{planStartYmd}
+             , PLAN_END_YMD     = #{planEndYmd}
+             , WEEK_CNT         = TO_CHAR(TO_DATE(REPLACE(#{planStartYmd},'-',''),'YYYYMMDD'),'WW')
+             , PM_YYYY          = SUBSTR(REPLACE(#{planStartYmd},'-',''),0,4)
+             , DAY_WEEK         = DECODE(TO_CHAR(TO_DATE(REPLACE(#{planStartYmd},'-',''),'YYYYMMDD'), 'd'),1,'SUN',2,'MON',3,'TUE',4,'WED',5,'THU',6,'FRI',7,'SAT')
+             , FNL_EDIT_DT      = SYSDATE
+             , FNL_EDIT_USER_ID = #{fnlEditUserId}
+         WHERE PM_SCHDL_NO      = #{pmSchdlNo}
+    </update>
+
+    <update id="updateMT0201ListWoPlanYmd" parameterType="map" >
+        <![CDATA[ /* mt0201.updateMT0201ListWoPlanYmd */ ]]>
+        UPDATE WO0201M
+           SET
+               PLAN_START_YMD   = #{planStartYmd}
+             , PLAN_END_YMD     = #{planEndYmd}
+             , FNL_EDIT_DT      = SYSDATE
+             , FNL_EDIT_USER_ID = #{fnlEditUserId}
+         WHERE WO_NO            = #{woNo}
+    </update>
+
+    <delete id="delMT0201ListPlanYmd" parameterType="map" >
+         <![CDATA[ /* mt0201.delMT0201ListPlanYmd */ ]]>
+         DELETE
+           FROM MT0201M
+          WHERE PM_SCHDL_NO = #{pmSchdlNo}
+    </delete>
+
+    <select id="findCheckInfoMT0201" parameterType="map" resultType="map" >
+        <![CDATA[ /* mt0201.findCheckInfoMT0201 */ ]]>
+        SELECT X.PM_NO
+             , X.CAL_CD
+             , X.CYCLE_CD
+             , X.CYCLE_TP
+             , X.PM_HOUR
+             , NVL((SELECT MAX(NVL(B.END_YMD, B.PLAN_END_YMD))
+                      FROM MT0201M A, WO0201M B
+                     WHERE A.PM_NO = X.PM_NO
+                       AND A.WO_NO = B.WO_NO
+                       AND A.WO_NO IS NOT NULL), NVL(LAST_PM_YMD, #{fStartDate})) LAST_PM_YMD
+             , X.DAY_WEEK
+          FROM MT0101M X
+         WHERE X.PM_NO  = #{pmNo}
+           AND X.PM_TP  = 'T'
+           AND X.ACT_YN = 'Y'
+    </select>
+
+    <select id="findWorkingDay" parameterType="map" resultType="map" >
+        <![CDATA[ /* mt0201.findWorkingDay */ ]]>
+        SELECT MIN(EXPORT_YMD)
+          FROM MT0301D
+         WHERE CAL_CD = #{calCd}
+           AND WORK_YN = 'Y'
+           AND EXPORT_YMD > #{checkDate}
+    </select>
+
+    <delete id="createBeforeDeleteMT0201List" parameterType="map" >
+        <![CDATA[ /* mt0201.createBeforeDeleteMT0201List */ ]]>
+        DELETE
+          FROM MT0201M
+         WHERE PM_NO = #{pmNo}
+           AND PLAN_START_YMD <![CDATA[ >= ]]> #{fStartDate}
+           AND PLAN_START_YMD <![CDATA[ <= ]]> #{fEndDate}
+           AND WO_NO IS NULL
+    </delete>
+
+    <select id="checkPlanDate" parameterType="map">
+        <![CDATA[ /* mt0201.checkPlanDate */ ]]>
+        SELECT '1'
+          FROM MT0201M
+         WHERE PM_NO = #{pmNo}
+           AND REPLACE(PLAN_START_YMD,'-','') <![CDATA[ >= ]]> #{fStartDate}
+           AND REPLACE(PLAN_START_YMD,'-','') <![CDATA[ <= ]]> #{fEndDate}
+    </select>
+
+    <select id="findPmScheduleInfo" parameterType="map">
+        <![CDATA[ /* mt0201.findPmScheduleInfo */ ]]>
+        SELECT PM_NO
+             , PLAN_START_YMD
+             , PLAN_END_YMD
+             , WO_NO
+             , PM_SCHDL_NO
+          FROM MT0201M
+         WHERE PM_SCHDL_NO = #{pmSchdlNo}
+    </select>
+
+    <insert id="insertWorkOrder" parameterType="map" >
+        <![CDATA[ /* mt0201.insertWorkOrder */ ]]>
+        INSERT INTO WO0201M (
+               WO_NO
+             , WO_TP
+             , WO_STS
+             , WO_NM
+             , WO_GRD
+             , WO_DIV
+             , PRIOR_CD
+             , PLAN_START_YMD
+             , PLAN_END_YMD
+             , PLAN_START_TIME
+             , PLAN_END_TIME
+             , WORK_CNDT_CD
+             , WORK_CNDT_HOUR
+             , EQ_NO
+             , PLAN_ORG_CD
+             , WORK_DESC
+             , PM_NO
+             , FST_REG_DT
+             , FST_REG_USER_ID
+             , FNL_EDIT_DT
+             , FNL_EDIT_USER_ID
+        )
+        SELECT
+               #{woNo}
+             , 'WT03'
+             , 'BA'
+             , '[PM] ' || PM_NM
+             , WO_GRD
+             , 'MT0201'
+             , PRIOR_CD
+             , #{planStartYmd}
+             , #{planEndYmd}
+             , '08:00'
+             , '17:00'
+             , WORK_CNDT_CD
+             , WORK_CNDT_HOUR
+             , EQ_NO
+             , PLAN_ORG_CD
+             , WORK_DESC
+             , PM_NO
+             , SYSDATE
+             , #{fstRegUserId}
+             , SYSDATE
+             , #{fnlEditUserId}
+          FROM MT0101M
+         WHERE PM_NO  = #{pmNo}
+           AND ACT_YN = 'Y'
+    </insert>
+
+    <insert id="insertWorkParts" parameterType="map" >
+        <![CDATA[ /* mt0201.insertWorkParts */ ]]>
+        INSERT INTO WO0203P (
+               PLAN_PART_NO
+             , PART_GRD
+             , WO_NO
+             , PART_CD
+             , USE_QTY
+             , FST_REG_DT
+             , FST_REG_USER_ID
+             , FNL_EDIT_DT
+             , FNL_EDIT_USER_ID
+        )
+        SELECT
+               SQMT_PLAN_PART_NO.NEXTVAL
+             , 'PG01'
+             , #{woNo}
+             , PART_CD
+             , USE_QTY
+             , SYSDATE
+             , #{fstRegUserId}
+             , SYSDATE
+             , #{fnlEditUserId}
+          FROM MT0102P
+         WHERE PM_NO = #{pmNo}
+    </insert>
+
+    <insert id="insertWorkJob" parameterType="map" >
+        <![CDATA[ /* mt0201.insertWorkJob */ ]]>
+        INSERT INTO WO0203J (
+               PLAN_JOB_NO
+             , WORK_DESC
+             , CMMNT
+             , SEQ_NO
+             , WO_NO
+             , FST_REG_DT
+             , FST_REG_USER_ID
+             , FNL_EDIT_DT
+             , FNL_EDIT_USER_ID
+        )
+        SELECT
+               SQMT_PLAN_JOB_NO.NEXTVAL
+             , WORK_NM
+             , CMMNT
+             , SEQ_NO
+             , #{woNo}
+             , SYSDATE
+             , #{fstRegUserId}
+             , SYSDATE
+             , #{fnlEditUserId}
+          FROM MT0102J
+        WHERE PM_NO = #{pmNo}
+    </insert>
+
+    <insert id="insertWorkCraft" parameterType="map" >
+        <![CDATA[ /* mt0201.insertWorkCraft */ ]]>
+        INSERT INTO WO0203C (
+               PLAN_OCCPT_NO
+             , WORK_HOUR
+             , OCCPT_CD
+             , SEQ_NO
+             , WO_NO
+             , FST_REG_DT
+             , FST_REG_USER_ID
+             , FNL_EDIT_DT
+             , FNL_EDIT_USER_ID
+        )
+        SELECT
+               SQMT_PLAN_CRAFT_NO.NEXTVAL
+             , WORK_HOUR
+             , OCCPT_CD
+             , SEQ_NO
+             , #{woNo}
+             , SYSDATE
+             , #{fstRegUserId}
+             , SYSDATE
+             , #{fnlEditUserId}
+          FROM MT0102C
+         WHERE PM_NO = #{pmNo}
+    </insert>
+
+    <update id="updatePrePmDate" parameterType="map" >
+        <![CDATA[ /* mt0201.updatePrePmDate */ ]]>
+        UPDATE MT0101M X
+           SET
+               PREV_PM_YMD      = #{planStartYmd}
+             , LAST_PM_YMD      = (SELECT MAX(A.END_YMD)
+                                     FROM WO0201M A
+                                    WHERE A.PM_NO = X.PM_NO
+                                      AND A.WO_STS = 'YZ')
+             , FNL_EDIT_DT      = SYSDATE
+             , FNL_EDIT_USER_ID = #{fnlEditUserId}
+         WHERE X.PM_NO = #{pmNo}
+    </update>
+
+    <update id="updatePmSchdWoNo" parameterType="map" >
+        <![CDATA[ /* mt0201.updatePmSchdWoNo */ ]]>
+        UPDATE MT0201M X
+           SET
+               WO_NO            = #{woNo}
+             , FNL_EDIT_DT      = SYSDATE
+             , FNL_EDIT_USER_ID = #{fnlEditUserId}
+         WHERE X.PM_SCHDL_NO    = #{pmSchdlNo}
+    </update>
+
+    <!-- 전체일정생성 -->
+    <insert id="saveMT0201AllListplan" parameterType="map" >
+        <![CDATA[ /* mt0201.saveMT0201AllListplan */ ]]>
+        INSERT INTO MT0201M (
+               PM_SCHDL_NO
+             , PM_NO
+             , PLAN_START_YMD
+             , PLAN_END_YMD
+             , WEEK_CNT
+             , DAY_WEEK
+             , PM_YYYY
+             , WO_NO
+             , FST_REG_DT
+             , FST_REG_USER_ID
+             , FNL_EDIT_DT
+             , FNL_EDIT_USER_ID
+        )
+        VALUES (
+               #{pmSchdlNo}
+             , #{pmNo}
+             , TO_CHAR(TO_DATE(#{fStartDate},'YYYYMMDD'),'YYYY-MM-DD')
+             , TO_CHAR(TO_DATE(#{fEndDate},'YYYYMMDD'),'YYYY-MM-DD')
+             , TO_CHAR(TO_DATE(REPLACE(#{fStartDate},'-',''),'YYYYMMDD'),'WW')
+             , DECODE(TO_CHAR(TO_DATE(REPLACE(#{fStartDate},'-',''),'YYYYMMDD'), 'd'),1,'SUN',2,'MON',3,'TUE',4,'WED',5,'THU',6,'FRI',7,'SAT')
+             , SUBSTR(REPLACE(#{fStartDate},'-',''),0,4)
+             , #{woNo}
+             , SYSDATE
+             , #{fstRegUserId}
+             , SYSDATE
+             , #{fnlEditUserId}
+        )
+    </insert>
+
+    <!-- 예방정비일정 2주전 W/O 생성 안된 목록 가져오기  -->
+    <select id="retrieveMT0201MakeWoList" parameterType="map" resultType="map" >
+        <![CDATA[ /* mt0201.retrieveMT0201MakeWoList */ ]]>
+        SELECT X.PLAN_START_YMD
+             , X.PLAN_END_YMD
+             , X.PM_NO
+             , X.PM_SCHDL_NO
+          FROM MT0201M X, WO0201M Y, MT0101M Z, EQ0101M E
+         WHERE X.WO_NO = Y.WO_NO(+)
+           AND X.PM_NO = Z.PM_NO
+           AND Z.EQ_NO = E.EQ_NO
+           AND Z.PM_TP  = 'T'
+           AND Z.ACT_YN = 'Y'
+           AND E.EQ_GRD!='G04'
+           AND E.REV_NO = #{revNo}
+           AND Y.WO_NO IS NULL
+           AND X.PM_SCHDL_NO IS NOT NULL
+           AND X.PLAN_START_YMD <![CDATA[ >= ]]> SYSDATE
+           AND X.PLAN_START_YMD <![CDATA[ <= ]]> TO_CHAR(SYSDATE +14, 'YYYY-MM-DD')
+        <if test="feqNo != null &amp;&amp; feqNo != ''">
+          <if test='fchildYn.equals("Y")' >
+           AND Z.EQ_NO IN (
+                SELECT EQ_NO
+                  FROM EQ0101M
+                 WHERE REV_NO = #{revNo}
+                 START WITH ITEM_NO = #{feqNo}
+               CONNECT BY PRIOR EQ_NO = EQ_PRCS
+                      AND PRIOR REV_NO  = #{revNo}
+               )
+          </if>
+          <if test='fchildYn.equals("N")' >
+           AND Z.EQ_NO =  #{feqNo}
+          </if>
+        </if>
+        <if test="fpmNo != null &amp;&amp; fpmNo != ''">
+           AND Z.PM_NO = #{fpmNo}
+        </if>
+        <if test="fpmNm != null &amp;&amp; fpmNm != ''">
+           AND UPPER(Z.PM_NM) LIKE '%'||UPPER(#{fpmNm})||'%'
+        </if>
+        <if test="forgCd != null &amp;&amp; forgCd != ''">
+           AND EXISTS (
+               SELECT 1
+                 FROM WO0201M
+                WHERE ORG_CD = #{forgCd})
+        </if>
+        <if test="fcycleCd != null &amp;&amp; fcycleCd != ''">
+           AND Z.CYCLE_CD = #{fcycleCd}
+        </if>
+        <if test="fcycleTp != null &amp;&amp; fcycleTp != ''">
+          AND Z.CYCLE_TP = #{fcycleTp}
+        </if>
+        ORDER BY X.PLAN_START_YMD DESC
+    </select>
+
+    <!-- 날짜 가져오기  -->
+    <select id="retrieveMT0201Ymd" parameterType="map" resultType="map" >
+        <![CDATA[ /* mt0201.retrieveMT0201Ymd */ ]]>
+        SELECT TO_CHAR(ADD_MONTHS(TO_DATE(REPLACE(#{fStartDate},'-',''),'YYYYMMDD'),(LEVEL - 1)),'YYYYMM') AS SELECT_YMD
+          FROM DUAL
+       CONNECT BY ADD_MONTHS(TO_DATE(REPLACE(#{fStartDate},'-',''),'YYYYMMDD'),(LEVEL - 1)) <![CDATA[ <= ]]>  TO_DATE(REPLACE(#{fEndDate},'-',''),'YYYYMMDD')
+     </select>
+
+ <!--  계획일 하루전으로 변경 W/O 미생성 대상만 적용  -->
+    <update id="moveDayMT0201" parameterType="map" >
+        <![CDATA[ /* mt0201.moveDayMT0201 */ ]]>
+         UPDATE MT0201M
+            SET
+                PLAN_START_YMD   = TO_CHAR(TO_DATE(REPLACE(PLAN_START_YMD,'-',''),'YYYYMMDD') + #{inputDays} ,'yyyy-mm-dd')
+              , PLAN_END_YMD     = TO_CHAR(TO_DATE(REPLACE(PLAN_END_YMD,'-',''),'YYYYMMDD') + #{inputDays} ,'yyyy-mm-dd')
+              , FNL_EDIT_DT      = SYSDATE
+              , FNL_EDIT_USER_ID = #{fnlEditUserId}
+          WHERE PM_NO = #{pmNo}
+            AND WO_NO IS NULL
+            AND PLAN_START_YMD <![CDATA[ >= ]]> #{fStartDate}
+            AND PLAN_START_YMD <![CDATA[ <= ]]> #{fEndDate}
+    </update>
+
+ <!--  계획일 하루전으로 변경 W/O 미생성 대상만 적용  -->
+    <update id="moveDayMinusMT0201" parameterType="map" >
+        <![CDATA[ /* mt0201.moveDayMinusMT0201 */ ]]>
+         UPDATE MT0201M
+            SET
+                PLAN_START_YMD   = TO_CHAR(TO_DATE(REPLACE(PLAN_START_YMD,'-',''),'YYYYMMDD') - 1 ,'yyyy-mm-dd')
+              , PLAN_END_YMD     = TO_CHAR(TO_DATE(REPLACE(PLAN_END_YMD,'-',''),'YYYYMMDD') - 1 ,'yyyy-mm-dd')
+              , FNL_EDIT_DT      = SYSDATE
+              , FNL_EDIT_USER_ID = #{fnlEditUserId}
+          WHERE PM_NO = #{pmNo}
+            AND WO_NO IS NULL
+            AND PLAN_START_YMD <![CDATA[ >= ]]> #{fStartDate}
+            AND PLAN_START_YMD <![CDATA[ <= ]]> #{fEndDate}
+    </update>
+
+ <!-- 계획일 하루후로 변경 W/O 미생성 대상만 적용  -->
+    <update id="moveDayPlusMT0201" parameterType="map" >
+        <![CDATA[ /* mt0201.moveDayPlusMT0201 */ ]]>
+         UPDATE MT0201M
+            SET
+                PLAN_START_YMD   = TO_CHAR(TO_DATE(REPLACE(PLAN_START_YMD,'-',''),'YYYYMMDD') + 1 ,'yyyy-mm-dd')
+              , PLAN_END_YMD     = TO_CHAR(TO_DATE(REPLACE(PLAN_END_YMD,'-',''),'YYYYMMDD') + 1 ,'yyyy-mm-dd')
+              , FNL_EDIT_DT      = SYSDATE
+              , FNL_EDIT_USER_ID = #{fnlEditUserId}
+          WHERE PM_NO = #{pmNo}
+            AND WO_NO IS NULL
+            AND PLAN_START_YMD <![CDATA[ >= ]]> #{fStartDate}
+            AND PLAN_START_YMD <![CDATA[ <= ]]> #{fEndDate}
+    </update>
+</mapper>

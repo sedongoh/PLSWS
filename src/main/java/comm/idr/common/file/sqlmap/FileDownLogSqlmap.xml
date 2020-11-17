@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--************************************************************************************
+* Program Name : Attachment 다운로드 로그 쌓기
+* Description : Attachment 다운로드 로그
+* Author : Jun.
+* Created Date : 2012-11-26
+* SQL 목록
+***************************************************************************************
+* SQLID                 설명
+***************************************************************************************
+*insertFileDownLog    신규 파일묶음번호 조회
+*************************************************************************************-->
+<mapper namespace="commonFileDownLog">
+    <insert id="insertFileDownLog" parameterType="map">
+        <![CDATA[ /* commonFileDownLog.insertFileDownLog */ ]]>
+        INSERT INTO CO_ATCH_FILE_DWLD_LOG (
+               SEQ
+             , USER_ID
+             , CLNT_IP
+             , FILE_ATCH_ID
+             , FILE_ID
+             , ECM_NO
+             , FILE_NM
+             , DWLD_DT
+             , FST_REG_DT
+             , FST_REG_USER_ID
+             , FNL_EDIT_DT
+             , FNL_EDIT_USER_ID
+             , OGG_CD
+             , OGG_TIME
+        )
+        SELECT DISTINCT
+               (SELECT NVL (MAX (SEQ), 0) + 1 FROM CO_ATCH_FILE_DWLD_LOG)
+             , #{userId}
+             , #{clntIp}
+        <if test="ecmNo != null &amp;&amp; ecmNo != ''">
+             , FILE_ATCH_ID
+             , FILE_ID
+        </if>
+        <if test="ecmNo == ''">
+             , #{fileAtchId}
+             , #{fileId}
+        </if>
+             , ECM_NO
+             , FILE_NM
+             , SYSDATE
+             , SYSDATE
+             , #{userId}
+             , SYSDATE
+             , #{userId}
+             , #{oggCd}
+             , TO_TIMESTAMP (#{oggTime}, 'YYYYMMDDHH24MISSFF')
+          FROM CO_FILE
+         WHERE 1 = 1
+        <if test="ecmNo == ''">
+           AND FILE_ATCH_ID = #{fileAtchId}
+          <if test="fileId != null &amp;&amp; fileId != ''">
+           AND FILE_ID = TO_NUMBER(#{fileId})
+          </if>
+          <if test="fileId == ''">
+           AND ROWNUM = 1
+          </if>
+        </if>
+        <if test="ecmNo != null &amp;&amp; ecmNo != ''">
+           AND ECM_NO = #{ecmNo}
+        </if>
+</insert>
+
+</mapper>

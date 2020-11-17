@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+ <!--************************************************************************************
+* Program Name : was
+* Description : was 관리
+* Author :
+* Created Date :
+* SQL 목록
+***************************************************************************************
+* SQLID                 설명
+***************************************************************************************
+* retrieveWasList 메시지 목록 조회
+*************************************************************************************-->
+<mapper namespace="was">
+    <!-- 와스 목록 조회 -->
+    <select id="retrieveWasList" parameterType="map" resultType="map" >
+        <![CDATA[ /* was.retrieveWasList */ ]]>
+       SELECT WAS_ID
+            , INSTC_ID
+            , SVC_URL
+            , SVC_CLS
+            , SIZE_CHK
+            , EMAIL_USE_YN
+            , SMS_USE_YN
+            , REM
+            , FST_REG_DT
+            , FST_REG_USER_ID
+            , FNL_EDIT_DT
+            , FNL_EDIT_USER_ID
+         FROM MWARE.CO_WAS
+        WHERE USE_YN = 'Y'
+       	<if test="wasId != null &amp;&amp; wasId != ''">
+           AND WAS_ID = #{wasId}
+	    </if>
+       	<if test="instcId != null &amp;&amp; instcId != ''">
+           AND INSTC_ID = #{instcId}
+	    </if>
+       	<if test="svcCls != null &amp;&amp; svcCls != ''">
+           AND SVC_CLS = #{svcCls}
+	    </if>
+        ORDER BY SVC_CLS, WAS_ID
+    </select>
+
+    <!-- 와스 관리자 목록 조회 -->
+    <select id="retrieveWasAdmin" parameterType="map" resultType="map" >
+        <![CDATA[ /* was.retrieveWasAdmin */ ]]>
+       SELECT WAS_ID
+            , ADMIN_SEQ
+            , ADMIN_PERNM
+            , '' EMAIL
+            , '' MPHONE_NO
+            , USE_YN
+            , REM
+         FROM MWARE.CO_WAS_ADMIN
+        WHERE USE_YN = 'Y'
+       	<if test="wasId != null &amp;&amp; wasId != ''">
+           AND WAS_ID = #{wasId}
+	    </if>
+        ORDER BY ADMIN_SEQ
+    </select>
+
+</mapper>
+

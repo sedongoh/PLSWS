@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--************************************************************************************
+* 프로그램 : 마이그레이션용 첨부 쿼리
+* 설    명 : 마이그레이션용 첨부 쿼리
+* 작 성 자 : BEQUS
+* 작성일자 : 2013-08-18
+* SQL 목록
+***************************************************************************************
+* SQLID                 설명
+***************************************************************************************
+*retrieveMigFileList       신규 파일묶음번호 조회
+*************************************************************************************-->
+<mapper namespace="migFiles">
+
+<!--***************************************************************
+    * 설명            : 마이그레이션용 파일 테이블 조회
+    * 작성일자        : 2013.08.18
+    * 작성자          :
+    ****************************************************************-->
+    <select id="retrieveMigFileList" parameterType="map" resultType="map" >
+        <![CDATA[ /* migFiles.retrieveMigFileList */ ]]>
+        SELECT 
+               FILE_ATCH_ID
+             , FILE_ID
+             , FILE_PATH
+             , FILE_NM
+             , FILE_SIZE
+             , PROG_ID
+             , ATCH_GRP
+             , ATCH_FILE_SEQ
+             , DOCCLS_CD
+             , ORGNL_FILE_ATCH_ID
+             , ORGNL_FILE_ID
+             , FILE_EXPL, USE_YN, 
+             , TO_CHAR(FST_REG_DT,'YYYY-MM-DD') AS FST_REG_DT
+             , FST_REG_USER_ID
+             , TO_CHAR(FNL_EDIT_DT,'YYYY-MM-DD') AS FNL_EDIT_DT
+             , FNL_EDIT_USER_ID
+             , OGG_CD
+          FROM SY_FILE
+         WHERE FILE_ATCH_ID <![CDATA[ >=]]> #{stFileAtchId}
+           AND FILE_ATCH_ID <![CDATA[ <=]]> #{edFileAtchId}
+         ORDER BY FILE_ATCH_ID, FILE_ID
+    </select>
+    
+    <select id="updateMigFileInfo" parameterType="map" >
+        <![CDATA[ /* migFiles.updateMigFileInfo */ ]]>
+        UPDATE SY_FILE
+           SET 
+               FNL_EDIT_DT      = TO_DATE(#{sysDt}, 'YYYYMMDDHH24MISS')
+             , FNL_EDIT_USER_ID = #{fnlEditUserId}
+             , OGG_TIME         = TO_TIMESTAMP(#{oggTime}, 'YYYYMMDDHH24MISSFF')
+         WHERE FILE_ATCH_ID     = #{fileAtchId}
+           AND FILE_ID          = #{fileId}
+    </select>
+</mapper>
+

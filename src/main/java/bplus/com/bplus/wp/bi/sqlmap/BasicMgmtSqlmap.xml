@@ -1,0 +1,399 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--************************************************************************************
+* Program Name : BasicMgmt
+* Description : 기줁정보 Management
+* Author : Jason PARK
+* Created Date : 2017.02.27
+* SQL 목록
+***************************************************************************************
+* SQLID                 Description
+***************************************************************************************
+* retrieveItme : 품목 Retrieve
+* insertItem : 품목 Insert
+* updateItem : 품목 Update
+* deleteItem : 품목 Delete
+*************************************************************************************-->
+<mapper namespace="basicWpMgmt">
+	<!-- 리비전 Retrieve  -->
+	<select id="retrieveRevision" parameterType="map" resultType="map" >
+    <![CDATA[ /* basicWpMgmt.retrieveRevision */ ]]>
+		SELECT   A.BIZ_CD
+             , A.REVISION_CD
+             , A.REVISION_NAME
+             , A.PROCESS_TP
+             , A.USE_YN
+             , A.RETRIEVE_YN
+             , A.REM
+	      FROM WP_REVISION_MSTR A
+		 <where>
+       		<if test="basicNm != null &amp;&amp; basicNm != ''">
+		    	AND (UPPER(A.REVISION_CD) LIKE '%'||UPPER(#{basicNm})||'%' OR UPPER(A.REVISION_NAME) LIKE '%'||UPPER(#{basicNm})||'%' )
+		    </if>
+		 </where>
+	  	 ORDER BY A.REVISION_CD
+    </select>
+
+	<!-- 공정 Retrieve  -->
+	<select id="retrieveProcess" parameterType="map" resultType="map" >
+    <![CDATA[ /* basicWpMgmt.retrieveProcess */ ]]>
+		SELECT   A.BIZ_CD
+		     , A.REVISION_CD
+             , A.PROCESS_CD
+             , A.PROCESS_NAME
+             , A.HIGH_PROCESS_CD
+             , A.PROCESS_DIV
+             , A.PROCESS_LVL
+             , A.USE_YN
+             , A.RETRIEVE_YN
+             , A.ARRAY_ORD
+             , A.REM
+	      FROM WP_PROCESS_MSTR A
+		 <where>
+       		<if test="basicNm != null &amp;&amp; basicNm != ''">
+		    	AND (UPPER(A.PROCESS_CD) LIKE '%'||UPPER(#{basicNm})||'%' OR UPPER(A.PROCESS_NAME) LIKE '%'||UPPER(#{basicNm})||'%' )
+		    </if>
+		 </where>
+         START WITH A.PROCESS_LVL = '1'
+         CONNECT BY PRIOR A.PROCESS_CD = A.HIGH_PROCESS_CD
+	  	 ORDER BY A.REVISION_CD, A.PROCESS_CD, A.ARRAY_ORD
+    </select>
+
+	<!-- 자재 Retrieve  -->
+	<select id="retrieveMaterial" parameterType="map" resultType="map" >
+    <![CDATA[ /* basicWpMgmt.retrieveMaterial */ ]]>
+		SELECT   A.BIZ_CD
+             , A.MATERIAL_TP
+             , A.MATERIAL_CD
+             , A.MATERIAL_NAME
+             , A.SPEC
+             , A.UNIT
+             , A.USE_YN
+             , A.RETRIEVE_YN
+             , A.ARRAY_ORD
+             , A.REM
+	      FROM WP_MATERIAL_MSTR A
+		 <where>
+       		<if test="basicNm != null &amp;&amp; basicNm != ''">>
+		    	AND (UPPER(A.MATERIAL_CD) LIKE '%'||UPPER(#{basicNm})||'%' OR UPPER(A.MATERIAL_NAME) LIKE '%'||UPPER(#{basicNm})||'%' )
+		    </if>
+		 </where>
+	  	 ORDER BY A.ARRAY_ORD, A.MATERIAL_CD
+    </select>
+
+	<!-- 인력 Retrieve  -->
+	<select id="retrieveManpower" parameterType="map" resultType="map" >
+    <![CDATA[ /* basicWpMgmt.retrieveManpower */ ]]>
+		SELECT   A.BIZ_CD
+             , A.PARTNER_CD
+             , A.PARTNER_NAME
+             , A.BUSINESS_NAME
+             , A.DUTY_CD
+             , A.GRADE_CD
+             , A.ADDRESS
+             , A.EMAIL
+             , A.TEL
+             , A.USE_YN
+             , A.RETRIEVE_YN
+             , A.ARRAY_ORD
+             , A.REM
+	      FROM WP_MANPOWER_MSTR A
+		 <where>
+       		<if test="basicNm != null &amp;&amp; basicNm != ''">
+		    	AND (UPPER(A.PARTNER_CD) LIKE '%'||UPPER(#{basicNm})||'%' OR UPPER(A.PARTNER_NAME) LIKE '%'||UPPER(#{basicNm})||'%' )
+		    </if>
+		 </where>
+	  	 ORDER BY A.ARRAY_ORD, A.PARTNER_CD
+    </select>
+
+	<!-- 리비전 Insert  -->
+    <insert id="insertRevision" parameterType="map" >
+    	<![CDATA[ /* basicWpMgmt.insertRevision */ ]]>
+    	INSERT INTO WP_REVISION_MSTR
+    	         (
+                   BIZ_CD
+                 , REVISION_CD
+                 , REVISION_NAME
+                 , PROCESS_TP
+                 , USE_YN
+                 , RETRIEVE_YN
+                 , REM
+                 , FST_REG_DT
+                 , FST_REG_USER_ID
+                 , FNL_EDIT_DT
+                 , FNL_EDIT_USER_ID
+				 )
+          VALUES (
+    	           #{bizCd}
+                 , #{revisionCd}
+                 , #{revisionName}
+                 , #{processTp}
+                 , #{useYn}
+                 , #{retrieveYn}
+                 , #{rem}
+                 , SYSDATE
+                 , #{fstRegUserId}
+                 , SYSDATE
+                 , #{fnlEditUserId}
+				)
+    </insert>
+
+	<!-- 리비전 Insert후  공정 table에 상위코드생성-->
+    <insert id="insertRevisionProcess" parameterType="map" >
+    	<![CDATA[ /* basicWpMgmt.insertRevisionProcess */ ]]>
+    	INSERT INTO WP_PROCESS_MSTR
+    	         (
+                   BIZ_CD
+                 , REVISION_CD
+                 , PROCESS_CD
+                 , PROCESS_NAME
+                 , PROCESS_LVL
+                 , USE_YN
+                 , RETRIEVE_YN
+                 , ARRAY_ORD
+                 , FST_REG_DT
+                 , FST_REG_USER_ID
+                 , FNL_EDIT_DT
+                 , FNL_EDIT_USER_ID
+				 )
+          VALUES (
+    	           #{bizCd}
+    	         , #{revisionCd}
+                 , 'P0'
+                 , #{revisionName}
+                 , '0'
+                 , 'Y'
+                 , 'Y'
+                 , '1'
+                 , SYSDATE
+                 , #{fstRegUserId}
+                 , SYSDATE
+                 , #{fnlEditUserId}
+				)
+    </insert>
+
+
+	<!-- 리비전 Update	-->
+    <update id="updateRevision" parameterType="map" >
+    	<![CDATA[ /* basicWpMgmt.updateRevision */ ]]>
+    	UPDATE WP_REVISION_MSTR
+		     SET
+                 REVISION_NAME        = #{revisionName}
+               , USE_YN               = #{useYn}
+               , RETRIEVE_YN          = #{retrieveYn}
+		 WHERE BIZ_CD = #{bizCd}
+		   AND REVISION_CD = #{revisionCd}
+    </update>
+
+   	<!-- 리비전 Delete	-->
+    <delete id="deleteRevision" parameterType="map" >
+    	<![CDATA[ /* basicMgmt.deleteRevision */ ]]>
+      	DELETE WP_REVISION_MSTR
+		 WHERE BIZ_CD = #{bizCd}
+		   AND REVISION_CD = #{revisionCd}
+    </delete>
+
+	<!-- 공정 Insert  -->
+    <insert id="insertProcess" parameterType="map" >
+    	<![CDATA[ /* basicWpMgmt.insertProcess */ ]]>
+    	INSERT INTO WP_PROCESS_MSTR
+    	         (
+                   BIZ_CD
+                 , REVISION_CD
+                 , PROCESS_CD
+                 , PROCESS_NAME
+                 , HIGH_PROCESS_CD
+                 , PROCESS_DIV
+                 , PROCESS_LVL
+                 , USE_YN
+                 , RETRIEVE_YN
+                 , ARRAY_ORD
+                 , REM
+                 , FST_REG_DT
+                 , FST_REG_USER_ID
+                 , FNL_EDIT_DT
+                 , FNL_EDIT_USER_ID
+				 )
+          VALUES (
+    	           #{bizCd}
+    	         , #{revisionCd}
+                 , #{processCd}
+                 , #{processName}
+                 , #{highProcessCd}
+                 , #{processDiv}
+                 , #{processLvl}
+                 , #{useYn}
+                 , #{retrieveYn}
+                 , #{arrayOrd}
+                 , #{rem}
+                 , SYSDATE
+                 , #{fstRegUserId}
+                 , SYSDATE
+                 , #{fnlEditUserId}
+				)
+    </insert>
+
+	<!-- 공정 Update	-->
+    <update id="updateProcess" parameterType="map" >
+    	<![CDATA[ /* basicWpMgmt.updateProcess */ ]]>
+    	UPDATE WP_PROCESS_MSTR
+		     SET
+                 PROCESS_NAME         = #{processName}
+               , HIGH_PROCESS_CD      = #{highProcessCd}
+               , PROCESS_DIV          = #{processDiv}
+               , PROCESS_LVL          = #{processLvl}
+               , USE_YN               = #{useYn}
+               , RETRIEVE_YN          = #{retrieveYn}
+               , ARRAY_ORD            = #{arrayOrd}
+               , REM                  = #{rem}
+		       , FNL_EDIT_DT 	      = SYSDATE
+		       , FNL_EDIT_USER_ID     = #{fnlEditUserId}
+		 WHERE BIZ_CD = #{bizCd}
+		   AND PROCESS_CD = #{processCd}
+    </update>
+
+   	<!-- 공정 Delete	-->
+    <delete id="deleteProcess" parameterType="map" >
+    	<![CDATA[ /* basicMgmt.deleteProcess */ ]]>
+      	DELETE WP_PROCESS_MSTR
+		 WHERE BIZ_CD = #{bizCd}
+		   AND PROCESS_CD = #{processCd}
+    </delete>
+
+	<!-- 자재 Insert  -->
+    <insert id="insertMaterial" parameterType="map" >
+    	<![CDATA[ /* basicWpMgmt.insertMaterial */ ]]>
+    	INSERT INTO WP_MATERIAL_MSTR
+    	         (
+                   BIZ_CD
+                 , MATERIAL_TP
+                 , MATERIAL_CD
+                 , MATERIAL_NAME
+                 , SPEC
+                 , UNIT
+                 , USE_YN
+                 , RETRIEVE_YN
+                 , ARRAY_ORD
+                 , REM
+                 , FST_REG_DT
+                 , FST_REG_USER_ID
+                 , FNL_EDIT_DT
+                 , FNL_EDIT_USER_ID
+				 )
+          VALUES (
+    	           #{bizCd}
+                 , #{materialTp}
+                 , #{materialCd}
+                 , #{materialName}
+                 , #{spec}
+                 , #{unit}
+                 , #{useYn}
+                 , #{retrieveYn}
+                 , #{arrayOrd}
+                 , #{rem}
+                 , SYSDATE
+                 , #{fstRegUserId}
+                 , SYSDATE
+                 , #{fnlEditUserId}
+				)
+    </insert>
+
+	<!-- 자재 Update	-->
+    <update id="updateMaterial" parameterType="map" >
+    	<![CDATA[ /* basicWpMgmt.updateMaterial */ ]]>
+    	UPDATE WP_MATERIAL_MSTR
+		     SET
+                 MATERIAL_NAME        = #{materialName}
+               , SPEC                 = #{spec}
+               , UNIT                 = #{unit}
+               , USE_YN               = #{useYn}
+               , RETRIEVE_YN          = #{retrieveYn}
+               , ARRAY_ORD            = #{arrayOrd}
+               , REM                  = #{rem}
+		       , FNL_EDIT_DT 	      = SYSDATE
+		       , FNL_EDIT_USER_ID     = #{fnlEditUserId}
+		 WHERE BIZ_CD = #{bizCd}
+		   AND MATERIAL_CD = #{materialCd}
+    </update>
+
+   	<!-- 자재 Delete	-->
+    <delete id="deleteMaterial" parameterType="map" >
+    	<![CDATA[ /* basicWpMgmt.deleteMaterial */ ]]>
+      	DELETE WP_MATERIAL_MSTR
+		 WHERE BIZ_CD = #{bizCd}
+		   AND MATERIAL_CD = #{materialCd}
+    </delete>
+
+	<!-- 인력 Insert  -->
+    <insert id="insertManpower" parameterType="map" >
+    	<![CDATA[ /* basicWpMgmt.insertManpower */ ]]>
+    	INSERT INTO WP_MANPOWER_MSTR
+    	         (
+                   BIZ_CD
+                 , PARTNER_CD
+                 , PARTNER_NAME
+                 , BUSINESS_NAME
+                 , DUTY_CD
+                 , GRADE_CD
+                 , ADDRESS
+                 , EMAIL
+                 , TEL
+                 , USE_YN
+                 , RETRIEVE_YN
+                 , ARRAY_ORD
+                 , REM
+                 , FST_REG_DT
+                 , FST_REG_USER_ID
+                 , FNL_EDIT_DT
+                 , FNL_EDIT_USER_ID
+				 )
+          VALUES (
+    	           #{bizCd}
+                 , #{partnerCd}
+                 , #{partnerName}
+                 , #{businessName}
+                 , #{dutyCd}
+                 , #{gradeCd}
+                 , #{address}
+                 , #{email}
+                 , #{tel}
+                 , #{useYn}
+                 , #{retrieveYn}
+                 , #{arrayOrd}
+                 , #{rem}
+                 , SYSDATE
+                 , #{fstRegUserId}
+                 , SYSDATE
+                 , #{fnlEditUserId}
+				)
+    </insert>
+
+	<!-- 인력 Update	-->
+    <update id="updateManpower" parameterType="map" >
+    	<![CDATA[ /* basicWpMgmt.updateManpower */ ]]>
+    	UPDATE WP_MANPOWER_MSTR
+		     SET
+                 BUSINESS_NAME        = #{businessName}
+               , DUTY_CD              = #{dutyCd}
+               , GRADE_CD             = #{gradeCd}
+               , ADDRESS              = #{address}
+               , EMAIL                = #{email}
+               , TEL                  = #{tel}
+               , USE_YN               = #{useYn}
+               , RETRIEVE_YN          = #{retrieveYn}
+               , ARRAY_ORD            = #{arrayOrd}
+               , REM                  = #{rem}
+		       , FNL_EDIT_DT 	      = SYSDATE
+		       , FNL_EDIT_USER_ID     = #{fnlEditUserId}
+		 WHERE BIZ_CD = #{bizCd}
+		   AND PARTNER_CD = #{partnerCd}
+    </update>
+
+   	<!-- 인력 Delete	-->
+    <delete id="deleteManpower" parameterType="map" >
+    	<![CDATA[ /* basicWpMgmt.deleteManpower */ ]]>
+      	DELETE WP_MANPOWER_MSTR
+		 WHERE BIZ_CD = #{bizCd}
+		   AND PARTNER_CD = #{partnerCd}
+    </delete>
+</mapper>

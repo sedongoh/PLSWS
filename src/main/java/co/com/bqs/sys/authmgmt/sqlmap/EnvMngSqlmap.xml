@@ -1,0 +1,1030 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--************************************************************************************
+* Program Name :
+* Description :
+* Author :
+* Created Date :
+* SQL 목록
+***************************************************************************************
+* SQLID                 설명
+***************************************************************************************
+*************************************************************************************-->
+<mapper namespace="envMng">
+    <select id="retrieveEnvMngMList" parameterType="map" resultType="map" >
+        <![CDATA[ /* envMng.retrieveEnvMngMList */ ]]>
+        SELECT 
+               DUTY_CD
+             , MENU_CD
+             , GRID_ID
+             , SQL_HEAD
+             , SQL_TAIL
+             , CMMNT
+             , USE_YN
+             , ARRAY_ORD
+             , FST_REG_DT
+             , FST_REG_USER_ID
+             , FNL_EDIT_DT
+             , FNL_EDIT_USER_ID
+             , CLS_DIV
+          FROM SC_ENV_M
+         WHERE 1=1
+        <if test="dutyCdS != null &amp;&amp; dutyCdS != ''">
+           AND DUTY_CD IN (${dutyCdS})
+        </if>
+        <if test="menuCdS != null &amp;&amp; menuCdS != ''">
+            AND UPPER(MENU_CD) LIKE '%'||UPPER(#{menuCdS})||'%'
+        </if>
+        <if test="rptMenuCd != null &amp;&amp; rptMenuCd != ''">
+            AND UPPER(MENU_CD) LIKE '%'||UPPER(#{rptMenuCd})||'%'
+        </if>
+        <if test="cmmntNmS != null &amp;&amp; cmmntNmS != ''">
+            AND UPPER(CMMNT) LIKE '%'||UPPER(#{cmmntNmS})||'%'
+        </if>
+        <if test="gridIdS != null &amp;&amp; gridIdS != ''">
+            AND UPPER(GRID_ID) LIKE '%'||UPPER(#{gridIdS})||'%'
+        </if>
+        <if test="clsDivS != null &amp;&amp; clsDivS != ''">
+            AND UPPER(CLS_DIV) = #{clsDivS}
+        </if>
+          ORDER BY DUTY_CD, MENU_CD, ARRAY_ORD
+    </select>
+
+    <insert id="insertEnvMngM" parameterType="map" >
+        <![CDATA[ /* envMng.insertEnvMngM */ ]]>
+        INSERT INTO SC_ENV_M (
+               DUTY_CD
+             , MENU_CD
+             , GRID_ID
+             , SQL_HEAD
+             , SQL_TAIL
+             , CMMNT
+             , USE_YN
+             , ARRAY_ORD
+             , CLS_DIV
+             , FST_REG_DT
+             , FST_REG_USER_ID
+             , FNL_EDIT_DT
+             , FNL_EDIT_USER_ID
+        )
+        VALUES (
+               #{dutyCd}
+             , #{menuCd}
+             , #{gridId}
+             , #{sqlHead}
+             , #{sqlTail}
+             , #{cmmnt}
+             , #{useYn}
+             , #{arrayOrd}
+             , #{clsDiv}
+             , SYSDATE
+             , #{fstRegUserId}
+             , SYSDATE
+             , #{fnlEditUserId}
+        )
+    </insert>
+
+    <update id="updateEnvMngM" parameterType="map" >
+        <![CDATA[ /* envMng.updateEnvMngM */ ]]>
+        UPDATE SC_ENV_M
+           SET 
+               SQL_HEAD     = #{sqlHead}
+             , SQL_TAIL     = #{sqlTail}
+             , CMMNT        = #{cmmnt}
+             , USE_YN       = #{useYn}
+             , ARRAY_ORD    = #{arrayOrd}
+             , CLS_DIV      = #{clsDiv}
+             , FNL_EDIT_DT      = SYSDATE
+             , FNL_EDIT_USER_ID = #{fnlEditUserId}
+         WHERE DUTY_CD = #{dutyCd}
+           AND MENU_CD = #{menuCd}
+           AND GRID_ID = #{gridId}
+    </update>
+
+    <delete id="deleteEnvMngM" parameterType="map" >
+         <![CDATA[ /* envMng.deleteEnvMngM */ ]]>
+         DELETE
+           FROM SC_ENV_M
+          WHERE DUTY_CD = #{dutyCd}
+            AND MENU_CD = #{menuCd}
+            AND GRID_ID = #{gridId}
+    </delete>
+
+    <select id="retrieveEnvMngDList" parameterType="map" resultType="map" >
+        <![CDATA[ /* envMng.retrieveEnvMngDList */ ]]>
+        SELECT 
+               DUTY_CD
+             , MENU_CD
+             , GRID_ID
+             , COL_KEY
+             , COL_LABEL
+             , COL_WIDTH
+             , COL_ALIGN
+             , COL_FORMATTER
+             , COL_OPTION
+             , COL_SORTABLE
+             , SORT_SEQ
+             , COL_DISABLE
+             , COL_FROZEN
+             , COL_COLSPAN
+             , COL_GROUP
+             , COL_SUMMARY
+             , MERGE_CELLS
+             , COL_SEQ
+             , COL_HIDDEN
+             , KEY_YN
+             , COL_MAX
+             , COL_REQ_YN
+             , COL_FILTER
+             , USE_YN
+             , FST_REG_DT
+             , FST_REG_USER_ID
+             , FNL_EDIT_DT
+             , FNL_EDIT_USER_ID
+          FROM SC_ENV_D
+         WHERE DUTY_CD = #{dutyCd}
+           AND MENU_CD = #{menuCd}
+           AND GRID_ID = #{gridId}
+        <if test="useYn != null &amp;&amp; useYn != ''">
+           AND USE_YN = #{useYn}
+        </if>
+         ORDER BY COL_SEQ
+    </select>
+
+    <insert id="insertEnvMngD" parameterType="map" >
+        <![CDATA[ /* envMng.insertEnvMngD */ ]]>
+        MERGE INTO SC_ENV_D A
+        USING (SELECT #{menuCd} MENU_CD, #{gridId} GRID_ID, #{colKey} COL_KEY FROM DUAL) B
+           ON (A.MENU_CD = B.MENU_CD AND A.GRID_ID = B.GRID_ID AND A.COL_KEY = B.COL_KEY)
+         WHEN MATCHED THEN
+              UPDATE 
+                 SET
+                     COL_LABEL        = #{colLabel}
+                   , COL_WIDTH        = #{colWidth}
+                   , COL_ALIGN        = #{colAlign}
+                   , COL_FORMATTER    = #{colFormatter}
+                   , COL_OPTION       = #{colOption}
+                   , COL_DISABLE      = #{colDisable}
+                   , COL_SORTABLE     = #{colSortable}
+                   , SORT_SEQ         = #{sortSeq}
+                   , COL_FROZEN       = #{colFrozen}
+                   , COL_COLSPAN      = #{colColspan}
+                   , COL_GROUP        = #{colGroup}
+                   , COL_SUMMARY      = #{colSummary}
+                   , MERGE_CELLS      = #{mergeCells}
+                   , COL_SEQ          = #{colSeq}
+                   , COL_HIDDEN       = #{colHidden}
+                   , KEY_YN           = #{keyYn}
+                   , COL_MAX          = #{colMax}
+                   , COL_REQ_YN       = #{colReqYn}
+                   , COL_FILTER       = #{colFilter}
+                   , USE_YN           = #{useYn}
+                   , FNL_EDIT_DT      = SYSDATE
+                   , FNL_EDIT_USER_ID = #{fnlEditUserId}
+         WHEN NOT MATCHED THEN
+             INSERT (
+                     DUTY_CD
+                   , MENU_CD
+                   , GRID_ID
+                   , COL_KEY
+                   , COL_LABEL
+                   , COL_WIDTH
+                   , COL_ALIGN
+                   , COL_FORMATTER
+                   , COL_OPTION
+                   , COL_DISABLE
+                   , COL_SORTABLE
+                   , SORT_SEQ
+                   , COL_FROZEN
+                   , COL_COLSPAN
+                   , COL_GROUP
+                   , COL_SUMMARY
+                   , MERGE_CELLS
+                   , COL_SEQ
+                   , COL_HIDDEN
+                   , KEY_YN
+                   , COL_MAX
+                   , COL_REQ_YN
+                   , COL_FILTER
+                   , USE_YN
+                   , FST_REG_DT
+                   , FST_REG_USER_ID
+                   , FNL_EDIT_DT
+                   , FNL_EDIT_USER_ID
+            )
+            VALUES (
+                     #{dutyCd}
+                   , #{menuCd}
+                   , #{gridId}
+                   , #{colKey}
+                   , #{colLabel}
+                   , #{colWidth}
+                   , #{colAlign}
+                   , #{colFormatter}
+                   , #{colOption}
+                   , #{colDisable}
+                   , #{colSortable}
+                   , #{sortSeq}
+                   , #{colFrozen}
+                   , #{colColspan}
+                   , #{colGroup}
+                   , #{colSummary}
+                   , #{mergeCells}
+                   , #{colSeq}
+                   , #{colHidden}
+                   , #{keyYn}
+                   , #{colMax}
+                   , #{colReqYn}
+                   , #{colFilter}
+                   , #{useYn}
+                   , SYSDATE
+                   , #{fstRegUserId}
+                   , SYSDATE
+                   , #{fnlEditUserId}
+            )
+    </insert>
+
+    <update id="updateEnvMngD" parameterType="map" >
+        <![CDATA[ /* envMng.updateEnvMngD */ ]]>
+        MERGE INTO SC_ENV_D A
+        USING (SELECT  #{menuCd} MENU_CD, #{gridId} GRID_ID, #{colKey} COL_KEY FROM DUAL) B
+           ON (A.MENU_CD = B.MENU_CD AND A.GRID_ID = B.GRID_ID AND A.COL_KEY = B.COL_KEY)
+         WHEN MATCHED THEN
+             UPDATE 
+                SET
+                    COL_LABEL        = #{colLabel}
+                  , COL_WIDTH        = #{colWidth}
+                  , COL_ALIGN        = #{colAlign}
+                  , COL_FORMATTER    = #{colFormatter}
+                  , COL_OPTION       = #{colOption}
+                  , COL_DISABLE      = #{colDisable}
+                  , COL_SORTABLE     = #{colSortable}
+                  , SORT_SEQ         = #{sortSeq}
+                  , COL_FROZEN       = #{colFrozen}
+                  , COL_COLSPAN      = #{colColspan}
+                  , COL_GROUP        = #{colGroup}
+                  , COL_SUMMARY      = #{colSummary}
+                  , MERGE_CELLS      = #{mergeCells}
+                  , COL_SEQ          = #{colSeq}
+                  , COL_HIDDEN       = #{colHidden}
+                  , KEY_YN           = #{keyYn}
+                  , COL_MAX          = #{colMax}
+                  , COL_REQ_YN       = #{colReqYn}
+                  , COL_FILTER       = #{colFilter}
+                  , USE_YN           = #{useYn}
+                  , FNL_EDIT_DT      = SYSDATE
+                  , FNL_EDIT_USER_ID = #{fnlEditUserId}
+        WHEN NOT MATCHED THEN
+            INSERT (
+                    DUTY_CD
+                  , MENU_CD
+                  , GRID_ID
+                  , COL_KEY
+                  , COL_LABEL
+                  , COL_WIDTH
+                  , COL_ALIGN
+                  , COL_FORMATTER
+                  , COL_OPTION
+                  , COL_DISABLE
+                  , COL_SORTABLE
+                  , SORT_SEQ
+                  , COL_FROZEN
+                  , COL_COLSPAN
+                  , COL_GROUP
+                  , COL_SUMMARY
+                  , MERGE_CELLS
+                  , COL_SEQ
+                  , COL_HIDDEN
+                  , KEY_YN
+                  , COL_MAX
+                  , COL_REQ_YN
+                  , COL_FILTER
+                  , USE_YN
+                  , FST_REG_DT
+                  , FST_REG_USER_ID
+                  , FNL_EDIT_DT
+                  , FNL_EDIT_USER_ID
+            )
+            VALUES (
+                    #{dutyCd}
+                  , #{menuCd}
+                  , #{gridId}
+                  , #{colKey}
+                  , #{colLabel}
+                  , #{colWidth}
+                  , #{colAlign}
+                  , #{colFormatter}
+                  , #{colOption}
+                  , #{colDisable}
+                  , #{colSortable}
+                  , #{sortSeq}
+                  , #{colFrozen}
+                  , #{colColspan}
+                  , #{colGroup}
+                  , #{colSummary}
+                  , #{mergeCells}
+                  , #{colSeq}
+                  , #{colHidden}
+                  , #{keyYn}
+                  , #{colMax}
+                  , #{colReqYn}
+                  , #{colFilter}
+                  , #{useYn}
+                  , SYSDATE
+                  , #{fstRegUserId}
+                  , SYSDATE
+                  , #{fnlEditUserId}
+            )
+    </update>
+
+    <delete id="deleteEnvMngD" parameterType="map" >
+        <![CDATA[ /* envMng.deleteEnvMngD */ ]]>
+        DELETE
+          FROM SC_ENV_D
+         WHERE DUTY_CD = #{dutyCd}
+           AND MENU_CD = #{menuCd}
+           AND GRID_ID = #{gridId}
+           AND COL_KEY = #{colKey}
+    </delete>
+
+    <delete id="deleteEnvMngMByEnvMngD" parameterType="map" >
+        <![CDATA[ /* envMng.deleteEnvMngMByEnvMngD */ ]]>
+        DELETE
+          FROM SC_ENV_D
+         WHERE DUTY_CD = #{dutyCd}
+           AND MENU_CD = #{menuCd}
+           AND GRID_ID = #{gridId}
+    </delete>
+
+    <delete id="deleteInit" parameterType="map" >
+        <![CDATA[ /* envMng.deleteInit */ ]]>
+        DELETE
+          FROM SC_ENV_P
+         WHERE MENU_CD = #{menuCd}
+           AND GRID_ID = #{gridId}
+           AND USER_ID = #{userId}
+    </delete>
+
+    <select id="retrieveEnvMngM" parameterType="map" resultType="map" >
+        <![CDATA[ /* envMng.retrieveEnvMngM */ ]]>
+        SELECT 
+               COL_KEY
+             , NVL(COL_LABEL, ' ') COL_LABEL
+             , NVL(COL_WIDTH, '100') COL_WIDTH
+             , NVL(COL_ALIGN, 'center') COL_ALIGN
+             , COL_FORMATTER
+             , NVL(COL_SORTABLE, '') COL_SORTABLE
+             , NVL(SORT_SEQ, '') SORT_SEQ
+             , NVL(COL_DISABLE, '') COL_DISABLE
+             , NVL(COL_FROZEN, 'false') COL_FROZEN
+             , NVL(COL_COLSPAN, 'false') COL_COLSPAN
+             , NVL(COL_GROUP, 'false') COL_GROUP
+             , COL_SUMMARY
+             , MERGE_CELLS
+             , COL_SEQ
+             , NVL(COL_HIDDEN, 'false') COL_HIDDEN
+             , NVL(COL_MAX, '') COL_MAX
+             , NVL(KEY_YN, 'N') KEY_YN
+             , NVL(COL_REQ_YN, 'N') COL_REQ_YN
+             , NVL(COL_FILTER, 'N') COL_FILTER
+          FROM SC_ENV_D
+         WHERE MENU_CD = #{menuCd}
+           AND GRID_ID = #{gridId}
+         ORDER BY COL_SEQ
+    </select>
+    <select id="retrieveEnvMngP" parameterType="map" resultType="map" >
+        <![CDATA[ /* envMng.retrieveEnvMngP */ ]]>
+        SELECT 
+               NVL(P.DUTY_CD, D.DUTY_CD) DUTY_CD
+             , NVL(#{userId}, P.USER_ID) USER_ID
+             , NVL(#{menuCd}, D.MENU_CD) MENU_CD
+             , NVL(#{gridId}, D.GRID_ID) GRID_ID
+             , NVL(D.COL_KEY, P.COL_KEY) COL_KEY
+             , NVL(P.COL_LABEL, D.COL_LABEL) COL_LABEL
+             , NVL(P.COL_WIDTH, D.COL_WIDTH) COL_WIDTH
+             , NVL(P.COL_ALIGN, D.COL_ALIGN) COL_ALIGN
+             , NVL(D.COL_FORMATTER, P.COL_FORMATTER) COL_FORMATTER
+             , NVL(D.COL_OPTION, P.COL_OPTION) COL_OPTION
+             , NVL(D.COL_DISABLE, P.COL_DISABLE) COL_DISABLE
+             , NVL(P.COL_SORTABLE,
+                 CASE WHEN NVL(P.USER_ID, '') = '' THEN D.COL_SORTABLE
+                      ELSE P.COL_SORTABLE END) AS COL_SORTABLE
+             , NVL(P.SORT_SEQ,
+                 CASE WHEN NVL(P.USER_ID, '') = '' THEN D.SORT_SEQ
+                      ELSE P.SORT_SEQ END) AS SORT_SEQ
+             , NVL(P.COL_FROZEN, D.COL_FROZEN) COL_FROZEN
+             , NVL(D.COL_COLSPAN, P.COL_COLSPAN) COL_COLSPAN
+             , NVL(D.COL_GROUP, P.COL_GROUP) COL_GROUP
+             , NVL(D.COL_SUMMARY, P.COL_SUMMARY) COL_SUMMARY
+             , NVL(D.MERGE_CELLS, P.MERGE_CELLS) MERGE_CELLS
+             , NVL(D.COL_SEQ, P.COL_SEQ) COL_SEQ
+             , NVL(P.COL_HIDDEN, D.COL_HIDDEN) COL_HIDDEN
+             , NVL(D.COL_MAX, P.COL_MAX) COL_MAX
+             , NVL(D.KEY_YN, P.KEY_YN) KEY_YN
+             , NVL(D.COL_REQ_YN, P.COL_REQ_YN) COL_REQ_YN
+             , NVL(D.COL_FILTER, P.COL_FILTER) COL_FILTER
+          FROM SC_ENV_D D
+          LEFT OUTER JOIN SC_ENV_P P ON (D.MENU_CD = P.MENU_CD AND D.GRID_ID = P.GRID_ID AND D.COL_KEY = P.COL_KEY AND P.USER_ID = #{userId})
+         WHERE 1=1
+        <if test="menuCd != null &amp;&amp; menuCd != ''">
+           AND D.MENU_CD = #{menuCd}
+        </if>
+        <if test="gridId != null &amp;&amp; gridId != ''">
+           AND D.GRID_ID = #{gridId}
+        </if>
+        <if test="colFilter != null &amp;&amp; colFilter != ''">
+           AND NVL(P.COL_FILTER, D.COL_FILTER) = #{colFilter}
+        </if>
+         ORDER BY NVL(P.COL_SEQ, D.COL_SEQ)
+    </select>
+
+    <select id="retrieveEnvMngV" parameterType="map" resultType="map" >
+        <![CDATA[ /* envMng.retrieveEnvMngV */ ]]>
+        SELECT M.DUTY_CD, M.USER_ID, M.MENU_CD, M.GRID_ID, M.COL_KEY, M.COL_LABEL, V.COL_VALUE
+        FROM (
+              SELECT 
+                     NVL(P.DUTY_CD, D.DUTY_CD) DUTY_CD
+                   , NVL(#{userId}, P.USER_ID) USER_ID
+                   , NVL(#{menuCd}, D.MENU_CD) MENU_CD
+                   , NVL(#{gridId}, D.GRID_ID) GRID_ID
+                   , NVL(P.COL_KEY, D.COL_KEY) COL_KEY
+                   , NVL(P.COL_LABEL, D.COL_LABEL) COL_LABEL
+                   , NVL(P.COL_SEQ, D.COL_SEQ) COL_SEQ
+                FROM SC_ENV_D D
+                LEFT OUTER JOIN SC_ENV_P P ON (D.MENU_CD = P.MENU_CD AND D.GRID_ID = P.GRID_ID AND D.COL_KEY = P.COL_KEY AND P.USER_ID = #{userId})
+               WHERE D.MENU_CD = #{menuCd}
+                 AND D.GRID_ID = #{gridId}
+                 AND NVL(P.COL_HIDDEN, D.COL_HIDDEN) = 'false'
+                 AND NVL(P.COL_FILTER, D.COL_FILTER) = 'Y'
+             ) M
+         LEFT OUTER JOIN SC_ENV_V V ON  (M.MENU_CD = V.MENU_CD AND M.GRID_ID = V.GRID_ID AND M.COL_KEY = V.COL_KEY)
+        ORDER BY M.COL_SEQ
+    </select>
+
+    <select id="retrieveGridIdList" parameterType="map" resultType="map" >
+        <![CDATA[ /* envMng.retrieveGridIdList */ ]]>
+        SELECT 
+               GRID_ID CODE
+             , CMMNT VALUE
+          FROM SC_ENV_M
+         WHERE MENU_CD = #{menuCd}
+         ORDER BY ARRAY_ORD
+    </select>
+
+    <insert id="createEnvMngP" parameterType="map">
+        <![CDATA[ /* envMng.createEnvMngP */ ]]>
+        MERGE INTO SC_ENV_P A
+            USING (SELECT #{userId} USER_ID, #{menuCd} MENU_CD, #{gridId} GRID_ID, #{colKey} COL_KEY FROM DUAL) B
+            ON (A.USER_ID = B.USER_ID AND A.MENU_CD = B.MENU_CD AND A.GRID_ID = B.GRID_ID AND A.COL_KEY = B.COL_KEY)
+        WHEN MATCHED THEN
+            UPDATE
+               SET
+                   COL_LABEL         = #{colLabel}
+                 , COL_WIDTH         = #{colWidth}
+                 , COL_ALIGN         = #{colAlign}
+                 , COL_FORMATTER     = #{colFormatter}
+                 , COL_OPTION        = #{colOption}
+                 , COL_DISABLE       = #{colDisable}
+                 , COL_SORTABLE      = #{colSortable}
+                 , SORT_SEQ          = #{sortSeq}
+                 , COL_FROZEN        = #{colFrozen}
+                 , COL_COLSPAN       = #{colColspan}
+                 , COL_GROUP         = #{colGroup}
+                 , COL_SUMMARY       = #{colSummary}
+                 , MERGE_CELLS       = #{mergeCells}
+                 , COL_SEQ           = #{colSeq}
+                 , COL_HIDDEN        = #{colHidden}
+                 , KEY_YN            = #{keyYn}
+                 , COL_MAX           = #{colMax}
+                 , COL_REQ_YN        = #{colReqYn}
+                 , COL_FILTER        = #{colFilter}
+                 , USE_YN            = #{useYn}
+                 , FNL_EDIT_DT       = SYSDATE
+                 , FNL_EDIT_USER_ID  = #{fnlEditUserId}
+        WHEN NOT MATCHED THEN
+            INSERT (
+                   DUTY_CD
+                 , MENU_CD
+                 , GRID_ID
+                 , USER_ID
+                 , COL_KEY
+                 , COL_LABEL
+                 , COL_WIDTH
+                 , COL_ALIGN
+                 , COL_FORMATTER
+                 , COL_OPTION
+                 , COL_DISABLE
+                 , COL_SORTABLE
+                 , SORT_SEQ
+                 , COL_FROZEN
+                 , COL_COLSPAN
+                 , COL_GROUP
+                 , COL_SUMMARY
+                 , MERGE_CELLS
+                 , COL_SEQ
+                 , COL_HIDDEN
+                 , KEY_YN
+                 , COL_MAX
+                 , COL_REQ_YN
+                 , COL_FILTER
+                 , USE_YN
+                 , FST_REG_DT
+                 , FST_REG_USER_ID
+                 , FNL_EDIT_DT
+                 , FNL_EDIT_USER_ID
+            )
+            VALUES (
+                   #{dutyCd}
+                 , #{menuCd}
+                 , #{gridId}
+                 , #{userId}
+                 , #{colKey}
+                 , #{colLabel}
+                 , #{colWidth}
+                 , #{colAlign}
+                 , #{colFormatter}
+                 , #{colOption}
+                 , #{colDisable}
+                 , #{colSortable}
+                 , #{sortSeq}
+                 , #{colFrozen}
+                 , #{colColspan}
+                 , #{colGroup}
+                 , #{colSummary}
+                 , #{mergeCells}
+                 , #{colSeq}
+                 , #{colHidden}
+                 , #{keyYn}
+                 , #{colMax}
+                 , #{colReqYn}
+                 , #{colFilter}
+                 , #{useYn}
+                 , SYSDATE
+                 , #{fstRegUserId}
+                 , SYSDATE
+                 , #{fnlEditUserId}
+            )
+    </insert>
+
+    <update id="createEnvMngV" parameterType="map">
+        <![CDATA[ /* envMng.createEnvMngV */ ]]>
+        MERGE INTO SC_ENV_V A
+            USING (SELECT #{userId} USER_ID, #{menuCd} MENU_CD, #{gridId} GRID_ID, #{colKey} COL_KEY  FROM DUAL) B
+               ON (A.USER_ID = B.USER_ID AND A.MENU_CD = B.MENU_CD AND A.GRID_ID = B.GRID_ID AND A.COL_KEY = B.COL_KEY)
+        WHEN MATCHED THEN
+            UPDATE 
+               SET
+                   COL_VALUE         = #{colValue}
+                 , FNL_EDIT_DT       = SYSDATE
+                 , FNL_EDIT_USER_ID  = #{fnlEditUserId}
+        WHEN NOT MATCHED THEN
+            INSERT (
+                   DUTY_CD
+                 , MENU_CD
+                 , GRID_ID
+                 , USER_ID
+                 , COL_KEY
+                 , COL_VALUE
+                 , FST_REG_DT
+                 , FST_REG_USER_ID
+                 , FNL_EDIT_DT
+                 , FNL_EDIT_USER_ID
+            )
+            VALUES (
+                   #{dutyCd}
+                 , #{menuCd}
+                 , #{gridId}
+                 , #{userId}
+                 , #{colKey}
+                 , #{colValue}
+                 , SYSDATE
+                 , #{fstRegUserId}
+                 , SYSDATE
+                 , #{fnlEditUserId}
+            )
+    </update>
+
+    <update id="updateEnvMngP" parameterType="map">
+        <![CDATA[ /* envMng.updateEnvMngP */ ]]>
+            UPDATE SC_ENV_P SET
+                   COL_LABEL         = #{colLabel}
+                 , COL_FORMATTER     = #{colFormatter}
+                 , COL_OPTION      = #{colOption}
+                 , COL_DISABLE   = #{colDisable}
+                 , COL_COLSPAN       = #{colColspan}
+                 , COL_GROUP         = #{colGroup}
+                 , COL_SUMMARY       = #{colSummary}
+                 , MERGE_CELLS       = #{mergeCells}
+                 , KEY_YN    = #{keyYn}
+                 , COL_MAX    = #{colMax}
+                 , COL_REQ_YN   = #{colReqYn}
+                 , COL_FILTER   = #{colFilter}
+                 , USE_YN    = #{useYn}
+                 , FNL_EDIT_DT       = SYSDATE
+                 , FNL_EDIT_USER_ID  = #{fnlEditUserId}
+             WHERE MENU_CD = #{menuCd}
+               AND GRID_ID = #{gridId}
+               AND COL_KEY = #{colKey}
+    </update>
+
+     <select id="retrieveInitEnvMng" parameterType="map" resultType="map" >
+         <![CDATA[ /* envMng.retrieveInitEnvMng */ ]]>
+         SELECT USER_ID
+              , INTERVAL
+              , LOCL_CD
+              , '' PWD
+           FROM SC_USER
+          WHERE USER_ID = #{userId}
+     </select>
+     
+     <update id="updateInitEnvMng" parameterType="map">
+         <![CDATA[ /* envMng.updateInitEnvMng */ ]]>
+         UPDATE SC_USER SET
+                INTERVAL          = #{interval}
+              , LOCL_CD           = #{loclCd}
+         <if test="pwd != null &amp;&amp; pwd != ''">
+              , PWD               = #{pwd}
+         </if>
+              , FNL_EDIT_DT       = SYSDATE
+              , FNL_EDIT_USER_ID  = #{fnlEditUserId}
+          WHERE USER_ID = #{userId}
+    </update>
+
+    <select id="retrieveRptGridList" parameterType="map" resultType="map" >
+        <![CDATA[ /* envMng.retrieveRptGridList */ ]]>
+            ${sqlHead}
+            ${sqlCondition}
+            ${sqlTail}
+    </select>
+
+    <select id="retrieveRptConditionList" parameterType="map" resultType="map" >
+        <![CDATA[ /* envMng.retrieveRptConditionList */ ]]>
+        SELECT 
+               NVL(S.DUTY_CD, R.DUTY_CD) DUTY_CD
+             , NVL(#{userId}, S.USER_ID) USER_ID
+             , NVL(#{menuCd}, R.MENU_CD) MENU_CD
+             , NVL(S.RPT_OBJ, R.RPT_OBJ) RPT_OBJ
+             , NVL(S.OBJ_TITLE, R.OBJ_TITLE) OBJ_TITLE
+             , NVL(S.RPT_CONDITION, R.RPT_CONDITION) RPT_CONDITION
+             , NVL(S.RPT_CONDITION_TP, R.RPT_CONDITION_TP) RPT_CONDITION_TP
+             , NVL(S.RPT_CONDITION_CONT, R.RPT_CONDITION_CONT) RPT_CONDITION_CONT
+             , NVL(S.USE_YN, R.USE_YN) USE_YN
+             , NVL(S.ARRAY_ORD, R.ARRAY_ORD) ARRAY_ORD
+          FROM SC_ENV_R R
+          LEFT OUTER JOIN SC_ENV_S S ON (R.MENU_CD = S.MENU_CD AND R.RPT_OBJ = S.RPT_OBJ AND S.USER_ID = #{userId})
+         WHERE NVL(S.USE_YN, R.USE_YN) = 'Y'
+           AND R.MENU_CD = #{menuCd}
+         ORDER BY NVL(S.ARRAY_ORD, R.ARRAY_ORD)
+    </select>
+
+    <select id="retrieveRptInputList" parameterType="map" resultType="map" >
+        <![CDATA[ /* envMng.retrieveRptInputList */ ]]>
+        SELECT R.DUTY_CD
+             , R.MENU_CD
+             , R.RPT_OBJ
+             , R.RPT_CONDITION
+             , R.RPT_CONDITION_TP
+             , R.OBJ_TITLE
+             , RPT_CONDITION_CONT
+          FROM SC_ENV_I R
+         WHERE R.USE_YN = 'Y'
+           AND R.MENU_CD = #{menuCd}
+         ORDER BY R.ARRAY_ORD
+    </select>
+
+    <select id="retrieveEnvMngRList" parameterType="map" resultType="map" >
+        <![CDATA[ /* envMng.retrieveEnvMngRList */ ]]>
+         SELECT
+                DUTY_CD
+              , MENU_CD
+              , RPT_OBJ
+              , RPT_CONDITION
+              , RPT_CONDITION_TP
+              , USE_YN
+              , OBJ_TITLE
+              , ARRAY_ORD
+              , RPT_CONDITION_CONT
+           FROM SC_ENV_R
+          WHERE DUTY_CD = #{dutyCd}
+            AND MENU_CD = #{menuCd}
+          ORDER BY DUTY_CD, MENU_CD, ARRAY_ORD
+    </select>
+
+    <select id="retrieveEnvMngIList" parameterType="map" resultType="map" >
+        <![CDATA[ /* envMng.retrieveEnvMngIList */ ]]>
+        SELECT
+               DUTY_CD
+             , MENU_CD
+             , GRID_ID
+             , RPT_OBJ
+             , RPT_CONDITION
+             , RPT_CONDITION_TP
+             , USE_YN
+             , OBJ_TITLE
+             , ARRAY_ORD
+             , RPT_CONDITION_CONT
+          FROM SC_ENV_I
+         WHERE DUTY_CD = #{dutyCd}
+           AND MENU_CD = #{menuCd}
+         ORDER BY DUTY_CD, MENU_CD, ARRAY_ORD
+     </select>
+
+     <insert id="insertEnvMngR" parameterType="map" >
+         <![CDATA[ /* envMng.insertEnvMngR */ ]]>
+         MERGE INTO SC_ENV_R A
+             USING (SELECT #{dutyCd} DUTY_CD, #{menuCd} MENU_CD, #{rptObj} RPT_OBJ FROM DUAL ) B
+                ON ( A.DUTY_CD = B.DUTY_CD AND A.MENU_CD = B.MENU_CD AND A.RPT_OBJ = B.RPT_OBJ)
+         WHEN MATCHED THEN
+              UPDATE SET
+                   OBJ_TITLE         = #{objTitle}
+                    , RPT_CONDITION         = #{rptCondition}
+                    , RPT_CONDITION_TP         = #{rptConditionTp}
+                    , RPT_CONDITION_CONT     = #{rptConditionCont}
+                    , USE_YN      = #{useYn}
+                    , ARRAY_ORD   = #{arrayOrd}
+         WHEN NOT MATCHED THEN
+             INSERT (
+                     DUTY_CD
+                    , MENU_CD
+                    , RPT_OBJ
+                    , OBJ_TITLE
+                    , RPT_CONDITION
+                    , RPT_CONDITION_TP
+                    , RPT_CONDITION_CONT
+                    , USE_YN
+                    , ARRAY_ORD
+             )
+                  VALUES (
+                      #{dutyCd}
+                    , #{menuCd}
+                    , #{rptObj}
+                    , #{objTitle}
+                    , #{rptCondition}
+                    , #{rptConditionTp}
+                    , #{rptConditionCont}
+                    , #{useYn}
+                    , #{arrayOrd}
+             )
+    </insert>
+
+    <update id="updateEnvMngR" parameterType="map" >
+        <![CDATA[ /* envMng.updateEnvMngR */ ]]>
+        MERGE INTO SC_ENV_R A
+            USING (SELECT #{dutyCd} DUTY_CD, #{menuCd} MENU_CD, #{rptObj} RPT_OBJ FROM DUAL ) B
+               ON ( A.DUTY_CD = B.DUTY_CD AND A.MENU_CD = B.MENU_CD AND A.RPT_OBJ = B.RPT_OBJ)
+        WHEN MATCHED THEN
+            UPDATE 
+               SET
+                    OBJ_TITLE         = #{objTitle}
+                  , RPT_CONDITION         = #{rptCondition}
+                  , RPT_CONDITION_TP         = #{rptConditionTp}
+                  , RPT_CONDITION_CONT     = #{rptConditionCont}
+                  , USE_YN      = #{useYn}
+                  , ARRAY_ORD   = #{arrayOrd}
+        WHEN NOT MATCHED THEN
+            INSERT (
+                    DUTY_CD
+                  , MENU_CD
+                  , RPT_OBJ
+                  , OBJ_TITLE
+                  , RPT_CONDITION
+                  , RPT_CONDITION_TP
+                  , RPT_CONDITION_CONT
+                  , USE_YN
+                  , ARRAY_ORD
+            )
+            VALUES (
+                    #{dutyCd}
+                  , #{menuCd}
+                  , #{rptObj}
+                  , #{objTitle}
+                  , #{rptCondition}
+                  , #{rptConditionTp}
+                  , #{rptConditionCont}
+                  , #{useYn}
+                  , #{arrayOrd}
+            )
+    </update>
+
+    <delete id="deleteEnvMngR" parameterType="map" >
+        <![CDATA[ /* envMng.deleteEnvMngR */ ]]>
+        DELETE
+          FROM SC_ENV_R
+         WHERE DUTY_CD = #{dutyCd}
+           AND MENU_CD = #{menuCd}
+           AND RPT_OBJ = #{rptObj}
+    </delete>
+
+    <select id="retrieveEnvMngS" parameterType="map" resultType="map" >
+        <![CDATA[ /* envMng.retrieveEnvMngS */ ]]>
+        SELECT 
+               NVL(S.DUTY_CD, R.DUTY_CD) DUTY_CD
+             , NVL(#{userId}, S.USER_ID) USER_ID
+             , NVL(#{menuCd}, R.MENU_CD) MENU_CD
+             , NVL(S.RPT_OBJ, R.RPT_OBJ) RPT_OBJ
+             , NVL(S.OBJ_TITLE, R.OBJ_TITLE) OBJ_TITLE
+             , NVL(S.RPT_CONDITION, R.RPT_CONDITION) RPT_CONDITION
+             , NVL(S.RPT_CONDITION_TP, R.RPT_CONDITION_TP) RPT_CONDITION_TP
+             , NVL(S.RPT_CONDITION_CONT, R.RPT_CONDITION_CONT) RPT_CONDITION_CONT
+             , NVL(S.USE_YN, R.USE_YN) USE_YN
+             , NVL(S.ARRAY_ORD, R.ARRAY_ORD) ARRAY_ORD
+          FROM SC_ENV_R R
+          LEFT OUTER JOIN SC_ENV_S S ON (R.MENU_CD = S.MENU_CD AND R.RPT_OBJ = S.RPT_OBJ AND S.USER_ID = #{userId})
+         WHERE 1=1
+        <if test="menuCd != null &amp;&amp; menuCd != ''">
+           AND R.MENU_CD = #{menuCd}
+        </if>
+           AND R.USE_YN = 'Y'
+         ORDER BY NVL(S.ARRAY_ORD, R.ARRAY_ORD)
+    </select>
+
+    <insert id="insertEnvMngS" parameterType="map">
+        <![CDATA[ /* envMng.insertEnvMngS */ ]]>
+        MERGE INTO SC_ENV_S A
+            USING (SELECT #{userId} USER_ID, #{menuCd} MENU_CD, #{rptObj} RPT_OBJ FROM DUAL ) B
+               ON (A.USER_ID = B.USER_ID AND A.MENU_CD = B.MENU_CD AND A.RPT_OBJ = B.RPT_OBJ)
+        WHEN MATCHED THEN
+            UPDATE 
+               SET
+                   OBJ_TITLE          = #{objTitle}
+                 , RPT_CONDITION      = #{rptCondition}
+                 , RPT_CONDITION_TP   = #{rptConditionTp}
+                 , RPT_CONDITION_CONT = #{rptConditionCont}
+                 , USE_YN             = #{useYn}
+                 , ARRAY_ORD          = #{arrayOrd}
+        WHEN NOT MATCHED THEN
+            INSERT (
+                   DUTY_CD
+                 , MENU_CD
+                 , USER_ID
+                 , RPT_OBJ
+                 , OBJ_TITLE
+                 , RPT_CONDITION
+                 , RPT_CONDITION_TP
+                 , RPT_CONDITION_CONT
+                 , USE_YN
+                 , ARRAY_ORD
+            )
+            VALUES (
+                   #{dutyCd}
+                 , #{menuCd}
+                 , #{userId}
+                 , #{rptObj}
+                 , #{objTitle}
+                 , #{rptCondition}
+                 , #{rptConditionTp}
+                 , #{rptConditionCont}
+                 , #{useYn}
+                 , #{arrayOrd}
+            )
+    </insert>
+
+    <update id="updateEnvMngS" parameterType="map">
+      <![CDATA[ /* envMng.updateEnvMngS */ ]]>
+      MERGE INTO SC_ENV_S A
+          USING (SELECT #{userId} USER_ID, #{menuCd} MENU_CD, #{rptObj} RPT_OBJ FROM DUAL ) B
+             ON (A.USER_ID = B.USER_ID AND A.MENU_CD = B.MENU_CD AND A.RPT_OBJ = B.RPT_OBJ)
+      WHEN MATCHED THEN
+          UPDATE 
+             SET
+                 OBJ_TITLE         = #{objTitle}
+               , RPT_CONDITION         = #{rptCondition}
+               , RPT_CONDITION_TP         = #{rptConditionTp}
+               , RPT_CONDITION_CONT         = #{rptConditionCont}
+               , ARRAY_ORD         = #{arrayOrd}
+       WHEN NOT MATCHED THEN
+           INSERT (
+                 DUTY_CD
+               , MENU_CD
+               , USER_ID
+               , RPT_OBJ
+               , OBJ_TITLE
+               , RPT_CONDITION
+               , RPT_CONDITION_TP
+               , RPT_CONDITION_CONT
+               , USE_YN
+               , ARRAY_ORD
+           )
+           VALUES (
+                 #{dutyCd}
+               , #{menuCd}
+               , #{userId}
+               , #{rptObj}
+               , #{objTitle}
+               , #{rptCondition}
+               , #{rptConditionTp}
+               , #{rptConditionCont}
+               , #{useYn}
+               , #{arrayOrd}
+          )
+    </update>
+
+    <delete id="deleteEnvMngSObj" parameterType="map" >
+        <![CDATA[ /* envMng.deleteEnvMngSObj */ ]]>
+        DELETE
+          FROM SC_ENV_S
+         WHERE MENU_CD = #{menuCd}
+           AND USER_ID = #{userId}
+           AND RPT_OBJ = #{rptObj}
+    </delete>
+
+    <delete id="deleteEnvMngS" parameterType="map" >
+        <![CDATA[ /* envMng.deleteEnvMngS */ ]]>
+        DELETE
+          FROM SC_ENV_S
+         WHERE MENU_CD = #{menuCd}
+           AND USER_ID = #{userId}
+    </delete>
+
+     <insert id="insertEnvMngI" parameterType="map" >
+         <![CDATA[ /* envMng.insertEnvMngI */ ]]>
+         MERGE INTO SC_ENV_I A
+             USING (SELECT #{dutyCd} DUTY_CD, #{menuCd} MENU_CD, #{gridId} GRID_ID, #{rptObj} RPT_OBJ FROM DUAL ) B
+                ON ( A.DUTY_CD = B.DUTY_CD AND A.MENU_CD = B.MENU_CD AND A.GRID_ID = B.GRID_ID AND A.RPT_OBJ = B.RPT_OBJ)
+         WHEN MATCHED THEN
+             UPDATE 
+                SET
+                    OBJ_TITLE         = #{objTitle}
+                  , RPT_CONDITION         = #{rptCondition}
+                  , RPT_CONDITION_TP         = #{rptConditionTp}
+                  , RPT_CONDITION_CONT     = #{rptConditionCont}
+                  , USE_YN      = #{useYn}
+                  , ARRAY_ORD   = #{arrayOrd}
+         WHEN NOT MATCHED THEN
+             INSERT (
+                    DUTY_CD
+                  , MENU_CD
+                  , GRID_ID
+                  , RPT_OBJ
+                  , OBJ_TITLE
+                  , RPT_CONDITION
+                  , RPT_CONDITION_TP
+                  , RPT_CONDITION_CONT
+                  , USE_YN
+                  , ARRAY_ORD
+             )
+             VALUES (
+                    #{dutyCd}
+                  , #{menuCd}
+                  , #{gridId}
+                  , #{rptObj}
+                  , #{objTitle}
+                  , #{rptCondition}
+                  , #{rptConditionTp}
+                  , #{rptConditionCont}
+                  , #{useYn}
+                  , #{arrayOrd}
+             )
+    </insert>
+
+    <update id="updateEnvMngI" parameterType="map" >
+        <![CDATA[ /* envMng.updateEnvMngI */ ]]>
+        MERGE INTO SC_ENV_I A
+            USING (SELECT #{dutyCd} DUTY_CD, #{menuCd} MENU_CD, #{gridId} GRID_ID, #{rptObj} RPT_OBJ FROM DUAL ) B
+               ON ( A.DUTY_CD = B.DUTY_CD AND A.MENU_CD = B.MENU_CD AND A.GRID_ID = B.GRID_ID AND A.RPT_OBJ = B.RPT_OBJ)
+        WHEN MATCHED THEN
+            UPDATE 
+               SET
+                   OBJ_TITLE         = #{objTitle}
+                 , RPT_CONDITION         = #{rptCondition}
+                 , RPT_CONDITION_TP         = #{rptConditionTp}
+                 , RPT_CONDITION_CONT     = #{rptConditionCont}
+                 , USE_YN      = #{useYn}
+                 , ARRAY_ORD   = #{arrayOrd}
+        WHEN NOT MATCHED THEN
+            INSERT (
+                   DUTY_CD
+                 , MENU_CD
+                 , GRID_ID
+                 , RPT_OBJ
+                 , OBJ_TITLE
+                 , RPT_CONDITION
+                 , RPT_CONDITION_TP
+                 , RPT_CONDITION_CONT
+                 , USE_YN
+                 , ARRAY_ORD
+            )
+            VALUES (
+                   #{dutyCd}
+                 , #{menuCd}
+                 , #{gridId}
+                 , #{rptObj}
+                 , #{objTitle}
+                 , #{rptCondition}
+                 , #{rptConditionTp}
+                 , #{rptConditionCont}
+                 , #{useYn}
+                 , #{arrayOrd}
+           )
+    </update>
+
+    <delete id="deleteEnvMngI" parameterType="map" >
+        <![CDATA[ /* envMng.deleteEnvMngI */ ]]>
+        DELETE
+          FROM SC_ENV_I
+         WHERE DUTY_CD = #{dutyCd}
+           AND MENU_CD = #{menuCd}
+           AND GRID_ID = #{gridId}
+           AND RPT_OBJ = #{rptObj}
+    </delete>
+</mapper>

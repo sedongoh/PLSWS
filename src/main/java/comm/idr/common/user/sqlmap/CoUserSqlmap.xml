@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--************************************************************************************
+* Program Name : CoUser
+* Description : 사용자 조회 공통 SQL
+* Author : BEQUS
+* Created Date : 2011-12-01
+* SQL 목록
+***************************************************************************************
+* SQLID                 설명
+***************************************************************************************
+* selectCoUserList      사용자 정보 검색
+*************************************************************************************-->
+<mapper namespace="CoUser">
+ <!-- 조건에 의한 사용자 검색 조회 -->
+    <select id="selectCoUserList" parameterType="map" resultType="map">
+        <![CDATA[ /* CoUser.selectCoUserList */ ]]>
+        SELECT 
+             , USER_ID
+             , ORG_CD
+             , USER_TP_CD
+             , USER_NM
+             , USE_YN
+             , USER_POSIT_CD
+             , (SELECT COMM_CD_NM
+             ,   FROM SC_COMM_CD Z
+             ,  WHERE COMM_GRP_CD = 'HR005'
+             ,    AND Z.COMM_CD = CU.USER_POSIT_CD) POSIT_NM
+             , (SELECT ORG_NM
+             ,    FROM SC_ORG
+             ,   WHERE ORG_CD = CU.ORG_CD
+             , ) AS ORG_NM
+             , FN_SC_DECRYPT_HEX(EMAIL) EMAIL
+             , FN_SC_DECRYPT_HEX(MPHONE_NO) MPHONE_NO
+          FROM SC_USER CU
+        <where>
+          <if test="useYn != null &amp;&amp; useYn != ''">
+           AND USE_YN = #{useYn}
+          </if>
+          <if test="searchVal != null &amp;&amp; searchVal != ''">
+           AND (UPPER(USER_NM) LIKE '%'||UPPER(#{searchVal})||'%' OR UPPER(USER_ID) LIKE UPPER(#{searchVal})||'%')
+          </if>
+          <if test="userTpCd != null &amp;&amp; userTpCd != ''">
+           AND USER_TP_CD = #{userTpCd}
+          </if>
+          <if test="orgCd != null &amp;&amp; orgCd != ''">
+           AND ORG_CD = #{orgCd}
+          </if>
+        </where>
+         ORDER BY ORG_CD, USER_NM
+    </select>
+
+    <select id="selectUserEmail" parameterType="map" resultType="java.lang.String" >
+        <![CDATA[ /* CoUser.selectUserEmail */ ]]>
+          SELECT FN_CO_DECRYPT_HEX(CU.EMAIL) EMAIL
+            FROM CO_USER CU
+           WHERE USER_ID = #{userId}
+    </select>
+
+    <select id="selectUserOrg" parameterType="map" resultType="java.lang.String" >
+        <![CDATA[ /* CoUser.selectUserOrg */ ]]>
+          SELECT CU.ORG_CD ORG_CD
+            FROM CO_USER CU
+           WHERE USER_ID = #{userId}
+    </select>
+</mapper>

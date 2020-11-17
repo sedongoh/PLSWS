@@ -1,0 +1,318 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--************************************************************************************
+* Program Name : Code
+* Description : 0301업코드
+* Author :
+* Created Date :
+* SQL 목록
+***************************************************************************************
+* SQLID                 설명
+***************************************************************************************
+* retrieveCO0301MList : 0301업코드목록 조회
+* insertCO0301M : 0301업코드목록 추가
+* updateCO0301M : 0301업코드목록 수정
+* deleteCO0301M : 0301업코드목록 삭제
+*************************************************************************************-->
+<mapper namespace="co0301">
+    <select id="retrieveCO0301MList" parameterType="map" resultType="map" >
+        <![CDATA[ /* co0301.retrieveCO0301MList */ ]]>
+        SELECT
+               A.STD_NO
+             , A.STD_NM
+             , A.EQ_TP
+             , B.CLS_NM EQ_TP_NM
+             , A.USE_YN
+             , A.CMMNT
+             , A.FST_REG_DT
+             , A.FST_REG_USER_ID
+             , A.FNL_EDIT_DT
+             , A.FNL_EDIT_USER_ID
+          FROM CO0501M A, EQ0201M B
+         WHERE A.EQ_TP = B.CLS_CD(+)
+           AND B.REV_NO = #{revNo}
+       <if test="stdNmS != null &amp;&amp; stdNmS != ''">
+           AND UPPER(A.STD_NM) LIKE '%' || UPPER(#{stdNmS}) || '%'
+       </if>
+       <if test="stdNoS != null &amp;&amp; stdNoS != ''">
+           AND UPPER(A.STD_NO) LIKE '%' || UPPER(#{stdNoS}) || '%'
+       </if>
+       <if test="useYnS != null &amp;&amp; useYnS != ''">
+           AND UPPER(A.USE_YN) LIKE '%' || UPPER(#{useYnS}) || '%'
+       </if>
+       <if test="eqTp != null &amp;&amp; eqTp != ''">
+           AND UPPER(A.EQ_TP) LIKE '%' || UPPER(#{eqTp}) || '%'
+       </if>
+         ORDER BY A.STD_NO
+    </select>
+
+    <select id="retrieveCO0301CList" parameterType="map" resultType="map" >
+        <![CDATA[ /* co0301.retrieveCO0301CList */ ]]>
+        SELECT
+               A.STD_OCCPT_NO
+             , A.STD_NO
+             , A.WORK_USER_ID
+             , C.TRADE_NM AS WORK_USER_NM 
+             , A.USER_COST
+             , A.WORK_HOUR
+             , A.SEQ_NO
+             , A.FST_REG_DT
+             , A.FST_REG_USER_ID
+             , A.FNL_EDIT_DT
+             , A.FNL_EDIT_USER_ID
+          FROM CO0501C A
+          LEFT OUTER JOIN SC_TRADE C ON (C.TRADE_CD = A.WORK_USER_ID)
+         WHERE A.STD_NO = #{stdNo}
+         ORDER BY A.STD_OCCPT_NO
+    </select>
+
+    <select id="retrieveCO0301JList" parameterType="map" resultType="map" >
+       <![CDATA[ /* co0301.retrieveCO0301JList */ ]]>
+       SELECT
+              A.STD_JOB_NO
+            , A.WORK_NM
+            , A.STD_NO
+            , A.SEQ_NO
+            , A.CMMNT
+            , A.FST_REG_DT
+            , A.FST_REG_USER_ID
+            , A.FNL_EDIT_DT
+            , A.FNL_EDIT_USER_ID
+         FROM CO0501J A
+        WHERE A.STD_NO = #{stdNo}
+        ORDER BY A.STD_JOB_NO
+    </select>
+
+    <select id="retrieveCO0301PList" parameterType="map" resultType="map" >
+        <![CDATA[ /* co0301.retrieveCO0301PList */ ]]>
+          SELECT
+                 A.STD_PART_NO
+               , A.STD_NO
+               , A.PART_CD
+               , A.SEQ_NO
+               , A.USE_QTY
+               , A.UNIT_COST
+               , (A.UNIT_COST * USE_QTY) AS AMOUNT
+               , A.CMMNT
+               , A.FST_REG_DT
+               , A.FST_REG_USER_ID
+               , A.FNL_EDIT_DT
+               , A.FNL_EDIT_USER_ID
+            FROM CO0501P A
+           WHERE A.STD_NO = #{stdNo}
+           ORDER BY A.STD_PART_NO
+    </select>
+
+    <insert id="insertCO0301M" parameterType="map" >
+        <![CDATA[ /* co0301.insertCO0301M */ ]]>
+        INSERT INTO CO0501M (
+               STD_NO
+             , STD_NM
+             , EQ_TP
+             , USE_YN
+             , CMMNT
+             , FST_REG_DT
+             , FST_REG_USER_ID
+             , FNL_EDIT_DT
+             , FNL_EDIT_USER_ID
+        )
+        VALUES (
+               #{stdNo}
+             , #{stdNm}
+             , #{eqTp}
+             , #{useYn}
+             , #{cmmnt}
+             , SYSDATE
+             , #{fstRegUserId}
+             , SYSDATE
+             , #{fnlEditUserId}
+        )
+    </insert>
+
+    <insert id="insertCO0301C" parameterType="map" >
+        <![CDATA[ /* co0301.insertCO0301C */ ]]>
+        INSERT INTO CO0501C (
+               STD_OCCPT_NO
+             , STD_NO
+             , OCCPT_CD
+             , WORK_USER_ID
+             , USER_COST
+             , WORK_HOUR
+             , SEQ_NO
+             , FST_REG_DT
+             , FST_REG_USER_ID
+             , FNL_EDIT_DT
+             , FNL_EDIT_USER_ID
+        )
+        VALUES (
+               #{stdOccptNo}
+             , #{stdNo}
+             , #{occptCd}
+             , #{workUserId}
+             , #{userCost}
+             , #{workHour}
+             , #{seqNo}
+             , SYSDATE
+             , #{fstRegUserId}
+             , SYSDATE
+             , #{fnlEditUserId}
+        )
+    </insert>
+
+    <insert id="insertCO0301J" parameterType="map" >
+        <![CDATA[ /* co0301.insertCO0301J */ ]]>
+        INSERT INTO CO0501J (
+               STD_JOB_NO
+             , WORK_NM
+             , STD_NO
+             , SEQ_NO
+             , CMMNT
+             , FST_REG_DT
+             , FST_REG_USER_ID
+             , FNL_EDIT_DT
+             , FNL_EDIT_USER_ID
+        )
+        VALUES (
+               #{stdJobNo}
+             , #{workNm}
+             , #{stdNo}
+             , #{seqNo}
+             , #{cmmnt}
+             , SYSDATE
+             , #{fstRegUserId}
+             , SYSDATE
+             , #{fnlEditUserId}
+        )
+    </insert>
+
+    <insert id="insertCO0301P" parameterType="map" >
+        <![CDATA[ /* co0301.insertCO0301P */ ]]>
+        INSERT INTO CO0501P (
+                STD_PART_NO
+              , PART_CD
+              , STD_NO
+              , SEQ_NO
+              , USE_QTY
+              , UNIT_COST
+              , CMMNT
+              , FST_REG_DT
+              , FST_REG_USER_ID
+              , FNL_EDIT_DT
+              , FNL_EDIT_USER_ID
+        )
+        VALUES (
+                #{stdPartNo}
+              , #{partCd}
+              , #{stdNo}
+              , #{seqNo}
+              , #{useQty}
+              , #{unitCost}
+              , #{cmmnt}
+              , SYSDATE
+              , #{fstRegUserId}
+              , SYSDATE
+              , #{fnlEditUserId}
+        )
+    </insert>
+
+    <update id="updateCO0301M" parameterType="map" >
+        <![CDATA[ /* co0301.updateCO0301M */ ]]>
+        UPDATE CO0501M
+           SET STD_NM           = #{stdNm}
+             , EQ_TP            = #{eqTp}
+             , USE_YN           = #{useYn}
+             , CMMNT            = #{cmmnt}
+             , FNL_EDIT_DT      = SYSDATE
+             , FNL_EDIT_USER_ID = #{fnlEditUserId}
+         WHERE STD_NO = #{stdNo}
+    </update>
+
+    <update id="updateCO0301C" parameterType="map" >
+        <![CDATA[ /* co0301.updateCO0301C */ ]]>
+        UPDATE CO0501C
+           SET STD_NO           = #{stdNo}
+             , OCCPT_CD         = #{occptCd}
+             , WORK_USER_ID     = #{workUserId}
+             , USER_COST        = #{userCost}
+             , WORK_HOUR        = #{workHour}
+             , SEQ_NO           = #{seqNo}
+             , FNL_EDIT_DT      = SYSDATE
+             , FNL_EDIT_USER_ID = #{fnlEditUserId}
+         WHERE STD_OCCPT_NO = #{stdOccptNo}
+    </update>
+
+    <update id="updateCO0301J" parameterType="map" >
+        <![CDATA[ /* co0301.updateCO0301J */ ]]>
+        UPDATE CO0501J
+           SET WORK_NM          = #{workNm}
+             , STD_NO           = #{stdNo}
+             , SEQ_NO           = #{seqNo}
+             , CMMNT            = #{cmmnt}
+             , FNL_EDIT_DT      = SYSDATE
+             , FNL_EDIT_USER_ID = #{fnlEditUserId}
+         WHERE STD_JOB_NO = #{stdJobNo}
+    </update>
+
+    <update id="updateCO0301P" parameterType="map" >
+        <![CDATA[ /* co0301.updateCO0301P */ ]]>
+        UPDATE CO0501P
+           SET STD_NO           = #{stdNo}
+             , PART_CD          = #{partCd}
+             , SEQ_NO           = #{seqNo}
+             , USE_QTY          = #{useQty}
+             , UNIT_COST        = #{unitCost}
+             , CMMNT            = #{cmmnt}
+             , FNL_EDIT_DT      = SYSDATE
+             , FNL_EDIT_USER_ID = #{fnlEditUserId}
+         WHERE STD_PART_NO = #{stdPartNo}
+    </update>
+
+    <delete id="deleteCO0301M" parameterType="map" >
+        <![CDATA[ /* co0301.deleteCO0301M */ ]]>
+        DELETE
+          FROM CO0501M
+         WHERE STD_NO = #{stdNo}
+    </delete>
+
+    <delete id="deleteCO0301C" parameterType="map" >
+        <![CDATA[ /* co0301.deleteCO0301C */ ]]>
+        DELETE
+          FROM CO0501C
+         WHERE STD_OCCPT_NO = #{stdOccptNo}
+    </delete>
+
+    <delete id="deleteCO0301J" parameterType="map" >
+        <![CDATA[ /* co0301.deleteCO0301J */ ]]>
+        DELETE
+          FROM CO0501J
+         WHERE STD_JOB_NO = #{stdJobNo}
+    </delete>
+
+    <delete id="deleteCO0301P" parameterType="map" >
+        <![CDATA[ /* co0301.deleteCO0301P */ ]]>
+        DELETE
+          FROM CO0501P
+         WHERE STD_PART_NO = #{stdPartNo}
+    </delete>
+
+    <delete id="deleteCO0301MByCO0301C" parameterType="map" >
+        <![CDATA[ /* co0301.deleteCO0301MByCO0301C */ ]]>
+        DELETE
+          FROM CO0501C
+         WHERE STD_NO = #{stdNo}
+    </delete>
+
+    <delete id="deleteCO0301MByCO0301J" parameterType="map" >
+        <![CDATA[ /* co0301.deleteCO0301MByCO0301J */ ]]>
+        DELETE
+          FROM CO0501J
+         WHERE STD_NO = #{stdNo}
+    </delete>
+
+    <delete id="deleteCO0301MByCO0301P" parameterType="map" >
+        <![CDATA[ /* co0301.deleteCO0301MByCO0301P */ ]]>
+        DELETE
+          FROM CO0501P
+         WHERE STD_NO = #{stdNo}
+    </delete>
+</mapper>

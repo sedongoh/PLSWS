@@ -1,0 +1,310 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--************************************************************************************
+* Program Name : 작업오더집계작성
+* CHART_NM : 작업오더집계작성
+* Author : jit13
+* Created Date :
+* SQL 목록
+***************************************************************************************
+* SQLID                 설명
+***************************************************************************************
+* retrieveMT0301     : 작업오더집계 목록 조회
+*************************************************************************************-->
+<mapper namespace="st0301">
+    <!-- 작업오더집계작성 조회 -->
+    <select id="retrieveST0301Chart" parameterType="map" resultType="map" >
+        <![CDATA[ /* st0301.retrieveST0301Chart */ ]]>
+        <if test='fcon == "A"'>
+        SELECT
+               '"'||FN_NAME(REQ_ORG_CD,'DEPT')||'"'  CHART_NM
+             , ETC_WO_COUNT
+             , OH_COUNT
+             , ETC_COUNT
+         FROM (
+               SELECT
+                      Z.REQ_ORG_CD
+                    , SUM (DECODE(X.PJT_CD,NULL,1,0)) ETC_WO_COUNT
+                    , SUM (DECODE(Y.OH_PJT_YN,'Y','1','0')) OH_COUNT
+                    , SUM (DECODE(X.OUTSRC_YN,'Y','1','0')) ETC_COUNT
+                    , SUM (DECODE(X.PJT_CD,NULL,1,0)) + SUM(DECODE(Y.OH_PJT_YN,'Y','1','0')) + SUM(DECODE(X.OUTSRC_YN,'Y','1','0')) TOTAL_COUNT
+                 FROM WO0201M X, PT0902M Y, WO0101M Z
+                WHERE X.PJT_CD = Y.PJT_CD(+)
+                  AND X.REQ_NO = Z.REQ_NO(+)
+                  AND Z.REQ_ORG_CD IS NOT NULL
+                <if test="fStartDate != null &amp;&amp; fStartDate != ''">
+                  AND X.PLAN_START_YMD <![CDATA[ >= ]]> #{fStartDate}
+                </if>
+                <if test="fEndDate != null &amp;&amp; fEndDate != ''">
+                  AND X.PLAN_END_YMD   <![CDATA[ <= ]]> #{fEndDate}
+                </if>
+                  AND X.WO_STS = 'YZ'
+                GROUP BY Z.REQ_ORG_CD
+              )
+        </if>
+        <if test='fcon == "B"'>
+        SELECT
+               '"'||FN_NAME(PLAN_ORG_CD,'DEPT')||'"' CHART_NM
+             , ETC_WO_COUNT
+             , ETC_COUNT
+          FROM (
+                SELECT
+                       X.PLAN_ORG_CD
+                     , SUM (DECODE(X.PJT_CD,NULL,1,0)) ETC_WO_COUNT
+                     , SUM (DECODE(Y.OH_PJT_YN,'Y','1','0')) OH_COUNT
+                     , SUM (DECODE(X.OUTSRC_YN,'Y','1','0')) ETC_COUNT
+                     , SUM (DECODE(X.PJT_CD,NULL,1,0)) + SUM(DECODE(Y.OH_PJT_YN,'Y','1','0')) + SUM(DECODE(X.OUTSRC_YN,'Y','1','0')) TOTAL_COUNT
+                  FROM WO0201M  X, PT0902M Y
+                 WHERE X.PJT_CD = Y.PJT_CD(+)
+                   AND X.PLAN_ORG_CD IS NOT NULL
+                <if test="fStartDate != null &amp;&amp; fStartDate != ''">
+                   AND X.PLAN_START_YMD <![CDATA[ >= ]]> #{fStartDate}
+                </if>
+                <if test="fEndDate != null &amp;&amp; fEndDate != ''">
+                   AND X.PLAN_END_YMD   <![CDATA[ <= ]]> #{fEndDate}
+                </if>
+                   AND X.WO_STS = 'YZ'
+                 GROUP BY X.PLAN_ORG_CD
+               )
+        </if>
+        <if test='fcon == "C"'>
+        SELECT
+               '"'||FN_NAME(EQ_NO,'EQUIP')||'"'  CHART_NM
+             , ETC_WO_COUNT
+             , ETC_COUNT
+          FROM (
+                SELECT
+                       X.EQ_NO EQ_NO
+                     , SUM (DECODE(X.PJT_CD,NULL,1,0)) ETC_WO_COUNT
+                     , SUM (DECODE(Y.OH_PJT_YN,'Y','1','0')) OH_COUNT
+                     , SUM (DECODE(X.OUTSRC_YN,'Y','1','0')) ETC_COUNT
+                     , SUM (DECODE(X.PJT_CD,NULL,1,0)) + SUM(DECODE(Y.OH_PJT_YN,'Y','1','0')) + SUM(DECODE(X.OUTSRC_YN,'Y','1','0')) TOTAL_COUNT
+                  FROM WO0201M X, PT0902M Y
+                 WHERE X.PJT_CD = Y.PJT_CD(+)
+                   AND X.EQ_NO IS NOT NULL
+                   AND X.EQ_NO IN (
+                        SELECT Z1.EQ_NO
+                          FROM EQ0101M Z1
+                         WHERE Z1.REV_NO = #{revNo}
+                        <if test="finputNo != null &amp;&amp; finputNo != ''">
+                         START WITH EQ_NO = #{finputNo}
+                        </if>
+                       CONNECT BY PRIOR Z1.EQ_NO = Z1.EQ_PRCS
+                              AND PRIOR Z1.REV_NO = #{revNo}
+                       )
+               <if test="fStartDate != null &amp;&amp; fStartDate != ''">
+                   AND X.PLAN_START_YMD <![CDATA[ >= ]]> #{fStartDate}
+               </if>
+               <if test="fEndDate != null &amp;&amp; fEndDate != ''">
+                   AND X.PLAN_END_YMD   <![CDATA[ <= ]]> #{fEndDate}
+               </if>
+                   AND X.WO_STS = 'YZ'
+                 GROUP BY  X.EQ_NO
+               ) X
+        </if>
+        <if test='fcon == "D"'>
+        SELECT
+               '"'||FN_NAME(REQ_USER_ID,'USER')||'"'  CHART_NM
+             , ETC_WO_COUNT
+             , ETC_COUNT
+          FROM (
+                SELECT
+                       W.REQ_USER_ID
+                     , SUM (DECODE(X.PJT_CD,NULL,1,0)) ETC_WO_COUNT
+                     , SUM (DECODE(Y.OH_PJT_YN,'Y','1','0')) OH_COUNT
+                     , SUM (DECODE(Y.OH_PJT_YN,'N','1','0')) ETC_COUNT
+                     , SUM (DECODE(X.PJT_CD,NULL,1,0)) + SUM(DECODE(Y.OH_PJT_YN,'Y','1','0')) + SUM(DECODE(Y.OH_PJT_YN,'N','1','0')) TOTAL_COUNT
+                  FROM WO0201M  X, PT0902M Y, SC_USER Z, WO0101M W
+                 WHERE X.REQ_NO = W.REQ_NO(+)
+                   AND X.PJT_CD = Y.PJT_CD(+)
+                   AND W.REQ_USER_ID = Z.USER_ID
+                   AND X.EQ_NO IS NOT NULL
+                <if test="finputNo != null &amp;&amp; finputNo != ''">
+                   AND W.REQ_USER_ID = #{finputNo}
+                </if>
+                <if test="fStartDate != null &amp;&amp; fStartDate != ''">
+                   AND X.PLAN_START_YMD <![CDATA[ >= ]]> #{fStartDate}
+                </if>
+                <if test="fEndDate != null &amp;&amp; fEndDate != ''">
+                   AND X.PLAN_END_YMD   <![CDATA[ <= ]]> #{fEndDate}
+                </if>
+                   AND X.WO_STS = 'YZ'
+                 GROUP BY W.REQ_USER_ID
+               ) X
+        </if>
+    </select>
+
+    <select id="retrieveST0301List" parameterType="map" resultType="map" >
+        <![CDATA[ /* st0301.retrieveST0301List */ ]]>
+        <if test='fcon == "A"'>
+        SELECT
+               REQ_ORG_CD CHART_CD
+             , FN_NAME(REQ_ORG_CD,'DEPT') CHART_NM
+             , ETC_WO_COUNT
+             , ROUND(100*ETC_WO_COUNT / TOTAL_COUNT) ETC_WO_RATE
+             , ETC_COUNT
+             , ROUND(100*ETC_COUNT / TOTAL_COUNT) ETC_RATE
+             , TOTAL_COUNT
+          FROM (
+                SELECT
+                       Z.REQ_ORG_CD
+                     , SUM (DECODE(X.PJT_CD,NULL,1,0)) ETC_WO_COUNT
+                     , SUM (DECODE(Y.OH_PJT_YN,'Y','1','0')) OH_COUNT
+                     , SUM (DECODE(X.OUTSRC_YN,'Y','1','0')) ETC_COUNT
+                     , SUM (DECODE(X.PJT_CD,NULL,1,0)) + SUM(DECODE(Y.OH_PJT_YN,'Y','1','0')) + SUM(DECODE(X.OUTSRC_YN,'Y','1','0')) TOTAL_COUNT
+                  FROM WO0201M X, PT0902M Y, WO0101M Z
+                 WHERE X.PJT_CD = Y.PJT_CD(+)
+                   AND X.REQ_NO = Z.REQ_NO(+)
+                   AND Z.REQ_ORG_CD IS NOT NULL
+               <if test="fStartDate != null &amp;&amp; fStartDate != ''">
+                   AND X.PLAN_START_YMD <![CDATA[ >= ]]> #{fStartDate}
+               </if>
+               <if test="fEndDate != null &amp;&amp; fEndDate != ''">
+                   AND X.PLAN_END_YMD   <![CDATA[ <= ]]> #{fEndDate}
+               </if>
+                   AND X.WO_STS = 'YZ'
+                 GROUP BY  Z.REQ_ORG_CD
+               )
+        </if>
+        <if test='fcon == "B"'>
+        SELECT
+               PLAN_ORG_CD CHART_CD
+             , FN_NAME(PLAN_ORG_CD,'DEPT') CHART_NM
+             , ETC_WO_COUNT
+             , ROUND(100*ETC_WO_COUNT / TOTAL_COUNT) ETC_WO_RATE
+             , ETC_COUNT
+             , ROUND(100*ETC_COUNT / TOTAL_COUNT) ETC_RATE
+             , TOTAL_COUNT
+          FROM (
+                SELECT
+                       X.PLAN_ORG_CD
+                     , SUM (DECODE(X.PJT_CD,NULL,1,0)) ETC_WO_COUNT
+                     , SUM (DECODE(Y.OH_PJT_YN,'Y','1','0')) OH_COUNT
+                     , SUM (DECODE(X.OUTSRC_YN,'Y','1','0')) ETC_COUNT
+                     , SUM (DECODE(X.PJT_CD,NULL,1,0)) + SUM(DECODE(Y.OH_PJT_YN,'Y','1','0')) + SUM(DECODE(X.OUTSRC_YN,'Y','1','0')) TOTAL_COUNT
+                  FROM WO0201M  X, PT0902M Y
+                 WHERE X.PJT_CD = Y.PJT_CD(+)
+                   AND X.PLAN_ORG_CD IS NOT NULL
+               <if test="fStartDate != null &amp;&amp; fStartDate != ''">
+                   AND X.PLAN_START_YMD <![CDATA[ >= ]]> #{fStartDate}
+               </if>
+               <if test="fEndDate != null &amp;&amp; fEndDate != ''">
+                   AND X.PLAN_END_YMD   <![CDATA[ <= ]]> #{fEndDate}
+               </if>
+                   AND X.WO_STS = 'YZ'
+                 GROUP BY X.PLAN_ORG_CD
+               )
+        </if>
+        <if test='fcon == "C"'>
+        SELECT (
+                SELECT
+                       EQ_NO FROM EQ0101M WHERE EQ_NO=X.EQ_NO AND REV_NO = #{revNo}) CHART_CD
+                     , FN_NAME(X.EQ_NO,'EQUIP') CHART_NM
+                     , ETC_WO_COUNT
+                     , ROUND(100*ETC_WO_COUNT / TOTAL_COUNT) ETC_WO_RATE
+                     , ETC_COUNT
+                     , ROUND(100*ETC_COUNT / TOTAL_COUNT) ETC_RATE
+                     , TOTAL_COUNT
+                     , X.EQ_NO
+                  FROM (
+                        SELECT
+                               X.EQ_NO EQ_NO
+                             , SUM (DECODE(X.PJT_CD,NULL,1,0)) ETC_WO_COUNT
+                             , SUM (DECODE(Y.OH_PJT_YN,'Y','1','0')) OH_COUNT
+                             , SUM (DECODE(X.OUTSRC_YN,'Y','1','0')) ETC_COUNT
+                             , SUM (DECODE(X.PJT_CD,NULL,1,0)) + SUM(DECODE(Y.OH_PJT_YN,'Y','1','0')) + SUM(DECODE(X.OUTSRC_YN,'Y','1','0')) TOTAL_COUNT
+                          FROM WO0201M  X, PT0902M Y
+                         WHERE X.PJT_CD = Y.PJT_CD(+)
+                           AND X.EQ_NO IS NOT NULL
+                           AND X.EQ_NO IN (
+                                SELECT Z1.EQ_NO
+                                  FROM EQ0101M Z1
+                                 WHERE Z1.REV_NO = #{revNo}
+                                <if test="finputNo != null &amp;&amp; finputNo != ''">
+                                 START WITH EQ_NO = #{finputNo}
+                                </if>
+                               CONNECT BY PRIOR Z1.EQ_NO = Z1.EQ_PRCS
+                                      AND PRIOR Z1.REV_NO = #{revNo})
+                        <if test="fStartDate != null &amp;&amp; fStartDate != ''">
+                           AND X.PLAN_START_YMD <![CDATA[ >= ]]> #{fStartDate}
+                        </if>
+                        <if test="fEndDate != null &amp;&amp; fEndDate != ''">
+                           AND X.PLAN_END_YMD   <![CDATA[ <= ]]> #{fEndDate}
+                        </if>
+                           AND X.WO_STS = 'YZ'
+                         GROUP BY X.EQ_NO
+                       ) X
+                 WHERE TOTAL_COUNT !='0'
+        </if>
+        <if test='fcon == "D"'>
+        SELECT
+               X.REQ_USER_ID CHART_CD
+             , FN_NAME(X.REQ_USER_ID,'USER') CHART_NM
+             , ETC_WO_COUNT
+             , ROUND(100*ETC_WO_COUNT / TOTAL_COUNT) ETC_WO_RATE
+             , ETC_COUNT
+             , ROUND(100*ETC_COUNT / TOTAL_COUNT)  ETC_RATE
+             , TOTAL_COUNT
+             , X.REQ_USER_ID
+          FROM (
+                SELECT
+                       W.REQ_USER_ID
+                     , SUM (DECODE(X.PJT_CD,NULL,1,0)) ETC_WO_COUNT
+                     , SUM (DECODE(Y.OH_PJT_YN,'Y','1','0')) OH_COUNT
+                     , SUM (DECODE(X.OUTSRC_YN,'N','1','0')) ETC_COUNT
+                     , SUM (DECODE(X.PJT_CD,NULL,1,0)) + SUM(DECODE(Y.OH_PJT_YN,'Y','1','0')) + SUM(DECODE(X.OUTSRC_YN,'Y','1','0')) TOTAL_COUNT
+                  FROM WO0201M  X, PT0902M Y, SC_USER Z, WO0101M W
+                 WHERE X.REQ_NO = W.REQ_NO(+)
+                   AND X.PJT_CD = Y.PJT_CD(+)
+                   AND W.REQ_USER_ID = Z.USER_ID
+                   AND X.EQ_NO IS NOT NULL
+                <if test="finputNo != null &amp;&amp; finputNo != ''">
+                   AND W.REQ_USER_ID = #{finputNo}
+                </if>
+                <if test="fStartDate != null &amp;&amp; fStartDate != ''">
+                 AND X.PLAN_START_YMD <![CDATA[ >= ]]> #{fStartDate}
+                </if>
+                <if test="fEndDate != null &amp;&amp; fEndDate != ''">
+                 AND X.PLAN_END_YMD   <![CDATA[ <= ]]> #{fEndDate}
+                </if>
+                 AND X.WO_STS = 'YZ'
+               GROUP BY W.REQ_USER_ID
+               ) X
+        </if>
+    </select>
+
+    <select id="retrieveST0301SubList" parameterType="map" resultType="map" >
+        <![CDATA[ /* st0301.retrieveST0301SubList */ ]]>
+        SELECT
+               X.WO_NO
+             , X.WO_NM
+             , FN_NAME(X.WO_TP ,'WO_TP') WO_TP_NM
+             , FN_NAME(X.WO_STS, 'WO_STS') WO_STS_NM
+             , FN_NAME(X.PLAN_ORG_CD, 'DEPT') PLAN_ORG_CD_NM
+             , FN_NAME(X.PLAN_USER_ID, 'USER') PLAN_USER_NM
+             , Y.EQ_NO
+             , Y.EQ_NM
+             , X.PLAN_START_YMD
+             , X.PLAN_END_YMD
+             , X.START_YMD
+             , X.END_YMD
+             , X.REQ_NO
+             , X.EQ_NO
+          FROM WO0201M X, EQ0101M Y, PT0902M Z, WO0101M S
+         WHERE X.EQ_NO = Y.EQ_NO
+           AND X.REQ_NO = S.REQ_NO(+)
+           AND X.PJT_CD = Z.PJT_CD(+)
+           AND Y.REV_NO = #{revNo}
+           AND X.PJT_CD IS NULL
+        <if test="chartCd != null &amp;&amp; chartCd != ''">
+           AND UPPER(${whereCon}) = UPPER(#{chartCd})
+        </if>
+        <if test="fStartDate != null &amp;&amp; fStartDate != ''">
+           AND X.PLAN_START_YMD <![CDATA[ >= ]]> #{fStartDate}
+        </if>
+        <if test="fEndDate != null &amp;&amp; fEndDate != ''">
+           AND X.PLAN_END_YMD <![CDATA[ <= ]]> #{fEndDate}
+        </if>
+           AND X.WO_STS = 'YZ'
+    </select>
+</mapper>

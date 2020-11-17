@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--************************************************************************************
+* 프로그램 : SYA0108
+* 설    명 :
+* 작 성 자 :
+* 작성일자 : 2013-06-19
+* SQL 목록
+***************************************************************************************
+* SQLID                 설명
+***************************************************************************************
+* selectOrgList 조건에 의한 조직 조회
+* insertOrg 조직 추가
+* updateOrg 조직 수정
+* deleteOrg 조건에 의한 조직 삭제
+*************************************************************************************-->
+<mapper namespace="Post">
+    <select id="retrievePostList" parameterType="map" resultType="map">
+        <![CDATA[ /* Post.retrievePostList */ ]]>
+         SELECT PSTLZ ZIPCD, STATE||' '||ORT01||' '||ORT02||' '||ORT03 ZIPNM, STATE SIDO, ORT01 GUGUN, ORT02||' '||ORT03 DORO, STATECD
+           FROM SY_POST
+         <where>
+           <if test="zipcd != null &amp;&amp; zipcd != ''">
+            AND PSTLZ LIKE '%'|| #{zipcd} ||'%'
+           </if>
+           <if test="zipnm != null &amp;&amp; zipnm != ''">
+            AND STATE||' '||ORT01||' '||ORT02||' '||ORT03 LIKE  '%'|| #{zipnm} ||'%'
+           </if>
+         </where>
+          ORDER BY PSTLZ
+    </select>
+</mapper>

@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--************************************************************************************
+* Program Name : MlangCd
+* Description : Multi Language Management
+* Author : Jason PARK
+* Created Date : 2013.12.11
+* SQL 목록
+***************************************************************************************
+* SQLID                 Description
+***************************************************************************************
+* retrieveMlangCdList : Multi Language Code List Retrieve
+* insertMlangCd : Multi Language Code Insert
+* updateMlangCd : Multi Language Code Update
+* deleteMlangCd : Multi Language Code Delete
+*************************************************************************************-->
+<mapper namespace="mlangCd">
+    <select id="retrieveMlangCdList" parameterType="map" resultType="map" >
+        <![CDATA[ /* mlangCd.retrieveMlangCdList */ ]]>
+        SELECT 
+               SYS_CD
+             , MLANG_ID
+             , LOCL_CD
+             , MLANG_NM
+             , MLANG_EXPL
+             , USE_YN
+          FROM SC_MLANG
+         WHERE SYS_CD = #{sysCdS}
+       <if test="loclCdS != null &amp;&amp; loclCdS != ''">
+           AND LOCL_CD = #{loclCdS}
+       </if>
+       <if test="mlangIdS != null &amp;&amp; mlangIdS != ''">
+           AND UPPER(MLANG_ID) LIKE '%'||UPPER(#{mlangIdS})||'%'
+       </if>
+       <if test="mlangNmS != null &amp;&amp; mlangNmS != ''">
+           AND UPPER(MLANG_NM) LIKE '%'||UPPER(#{mlangNmS})||'%'
+       </if>
+         ORDER BY SYS_CD, MLANG_ID, LOCL_CD
+    </select>
+
+    <insert id="insertMlangCd" parameterType="map" >
+        <![CDATA[ /* mlangCd.insertMlangCd */ ]]>
+        INSERT INTO SC_MLANG(
+               SYS_CD
+             , MLANG_ID
+             , LOCL_CD
+             , MLANG_NM
+             , MLANG_EXPL
+             , USE_YN
+             , FST_REG_DT
+             , FST_REG_USER_ID
+             , FNL_EDIT_DT
+             , FNL_EDIT_USER_ID
+        )
+        VALUES (
+               #{sysCd}
+             , #{mlangId}
+             , #{loclCd}
+             , #{mlangNm}
+             , #{mlangExpl}
+             , #{useYn}
+             , SYSDATE
+             , #{fstRegUserId}
+             , SYSDATE
+             , #{fnlEditUserId}
+        )
+    </insert>
+
+    <update id="updateMlangCd" parameterType="map" >
+        <![CDATA[ /* mlangCd.updateMlangCd */ ]]>
+        UPDATE SC_MLANG
+           SET MLANG_NM      = #{mlangNm}
+             , MLANG_EXPL       = #{mlangExpl}
+             , USE_YN      = #{useYn}
+             , FNL_EDIT_DT    = SYSDATE
+             , FNL_EDIT_USER_ID = #{fnlEditUserId}
+         WHERE SYS_CD   = #{sysCd}
+           AND MLANG_ID = #{mlangId}
+           AND LOCL_CD  = #{loclCd}
+    </update>
+
+    <delete id="deleteMlangCd" parameterType="map" >
+        <![CDATA[ /* mlangCd.deleteMlangCd */ ]]>
+        DELETE SC_MLANG
+         WHERE SYS_CD = #{sysCd}
+           AND MLANG_ID = #{mlangId}
+           AND LOCL_CD  = #{loclCd}
+    </delete>
+
+    <insert id="mergeMlangCdConv" parameterType="map" >
+        <![CDATA[ /* mlangCd.mergeMlangCdConv */ ]]>
+        MERGE INTO SC_MLANG_CONV
+            USING (
+                   SELECT COUNT(*) CNT
+                     FROM SC_MLANG_CONV
+                    WHERE PROG_ID = #{progId}
+                      AND SYS_CD = #{sysCd}
+                      AND MLANG_ID = #{mlangId}
+                      AND LOCL_CD = #{loclCd}
+                  ) B
+                ON (B.CNT != 0)
+        WHEN NOT MATCHED THEN
+            INSERT (
+                   PROG_ID
+                 , SYS_CD
+                 , MLANG_ID
+                 , LOCL_CD
+                 , MLANG_NM
+            )
+            VALUES (
+                   #{progId}
+                 , #{sysCd}
+                 , #{mlangId}
+                 , #{loclCd}
+                 , #{mlangNm}
+            )
+        WHEN MATCHED THEN
+            UPDATE
+               SET
+                   PROG_ID  = #{progId}
+                 , SYS_CD   = #{sysCd}
+                 , MLANG_ID = #{mlangId}
+                 , LOCL_CD  = #{loclCd}
+                 , MLANG_NM = #{mlangNm}
+             WHERE PROG_ID = #{progId}
+               AND SYS_CD = #{sysCd}
+               AND MLANG_ID = #{mlangId}
+               AND LOCL_CD = #{loclCd}
+    </insert>
+</mapper>

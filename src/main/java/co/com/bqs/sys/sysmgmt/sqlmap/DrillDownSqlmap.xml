@@ -1,0 +1,1051 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--************************************************************************************
+* Program Name : DrillDown
+* Description : 드릴다운
+* Author :
+* Created Date :
+* SQL 목록
+***************************************************************************************
+* SQLID                 설명
+***************************************************************************************
+* retrieveDrillDownEQList : 설비 목록 조회
+* retrieveSpecList : 설비 스펙 목록 조회
+* retrieveWoHist : 작업이력 목록 조회
+* retrieveLoHist : 이동이력 목록 조회
+* retrieveEqHist : 수기이력 목록 조회
+* retrieveInspectionHistory : 점검이력  조회
+* retrieveInspection : 점검이력 마스터조회
+* retrieveEQTechDocList : 기술문서 목록 조회
+*************************************************************************************-->
+<mapper namespace="drillDown">
+    <select id="retrieveDrillDownEQList" parameterType="map" resultType="map" >
+        <![CDATA[ /* drillDown.retrieveDrillDownEQList */ ]]>
+        SELECT DISTINCT 
+               EQ_NO
+             , PRNT_EQ_NO
+             , EQ_NM
+             , EQ_STS
+             , FN_NAME(EQ_STS,'EQ_STS') AS EQ_STS_NM
+             , EQ_PRCS
+             , FN_NAME(EQ_PRCS,'EQ_PRCS') AS EQ_PRCS_NM
+             , EQ_TP
+             , FN_NAME(EQ_TP,'EQ_TP') AS EQ_TP_NM
+             , EQ_LOC
+             , FN_NAME(EQ_LOC,'EQ_LOC') AS EQ_LOC_NM
+             , EQ_GRD
+             , FN_NAME(EQ_GRD,'EQ_GRD') AS EQ_GRD_NM
+             , EQ_DIV
+             , FN_NAME(EQ_DIV,'EQ_DIV') AS EQ_DIV_NM
+             , MNFCTR_VNDR
+             , MNG_ORG_CD
+             , FN_SC_GET_ORG_NM(MNG_ORG_CD) AS MNG_ORG_NM
+             , MNFCTR_YMD
+             , MODEL_NO
+             , SERIAL_NO
+             , CONST_VNDR
+             , INST_YMD
+             , CMMNT
+             , FILE_ATCH_ID
+             , FN_EQ_NAME(#{revNo}, EQ_NO) AS FUNC_LOC
+          FROM EQ0101M
+         WHERE EQ_NO IN (${eqNo})
+           AND REV_NO = #{revNo}
+	</select>
+	
+    <select id="retrieveSpecList" parameterType="map" resultType="map" >
+        <![CDATA[ /* drillDown.retrieveSpecList */ ]]>
+        SELECT
+               SEQ_NO
+             , EQ_SPEC_NM
+             , EQ_SPEC_VAL
+             , CMMNT
+             , EQ_SPEC_NO
+             , EQ_NO
+          FROM EQ0102M
+         WHERE EQ_NO = #{eqNo}
+         ORDER BY EQ_NO ASC
+    </select>
+
+    <select id="retrieveWoHist" parameterType="map" resultType="map" >
+        <![CDATA[ /* drillDown.retrieveWoHist */ ]]>
+        SELECT
+               START_YMD
+             , END_YMD
+             , WO_NO
+             , WO_NM
+             , FN_SC_GET_ORG_NM(PLAN_ORG_CD) AS PLAN_ORG_CD
+             , FN_SC_GET_ORG_NM(ORG_CD) AS ORG_CD
+             , CMMNT
+             , FN_NAME(WO_STS,'WO_STS') AS WO_STS
+          FROM WO0201M
+         WHERE EQ_NO = #{eqNo}
+    </select>
+
+    <select id="retrieveLoHist" parameterType="map" resultType="map" >
+        <![CDATA[ /* drillDown.retrieveLoHist */ ]]>
+        SELECT
+               TO_CHAR(TO_DATE(FST_REG_DT),'YYYY-MM-DD') FST_REG_DT
+             , OLD_PRNT_CLS_CD
+             , PRNT_CLS_CD
+             , EQ_CLS
+             , CASE WHEN EQ_CLS = 'EQ_PRCS' THEN FN_NAME(OLD_PRNT_CLS_CD,'EQ_PRCS')
+                    WHEN EQ_CLS = 'EQ_TP' THEN FN_NAME(OLD_PRNT_CLS_CD,'EQ_TP')
+                    WHEN EQ_CLS = 'EQ_LOC' THEN FN_NAME(OLD_PRNT_CLS_CD,'EQ_LOC')
+               ELSE ''
+               END OLD_PRNT_CLS_CD_NM
+             , CASE WHEN EQ_CLS = 'EQ_PRCS' THEN FN_NAME(PRNT_CLS_CD,'EQ_PRCS')
+                    WHEN EQ_CLS = 'EQ_TP' THEN FN_NAME(PRNT_CLS_CD,'EQ_TP')
+                    WHEN EQ_CLS = 'EQ_LOC' THEN FN_NAME(PRNT_CLS_CD,'EQ_LOC')
+               ELSE ''
+               END PRNT_CLS_CD_NM
+             , FN_NAME(FST_REG_USER_ID,'USER') FST_REG_USER_ID
+          FROM EQ0103R
+         WHERE CLS_CD = #{eqNo}
+	    ORDER BY FST_REG_DT DESC, REV_VER DESC
+    </select>
+
+    <select id="retrieveEqHist" parameterType="map" resultType="map" >
+    <![CDATA[ /* drillDown.retrieveEqHist */ ]]>
+        SELECT
+               INPUT_NO
+             , INPUT_NM
+             , EQ_NO
+             , FN_NAME(ORG_CD   ,'DEPT') ORG_CD
+             , FN_NAME(WORK_USER_ID,'USER') WORK_USER_ID
+             , WORK_DESC
+             , START_YMD
+             , START_TIME
+             , END_YMD
+             , END_TIME
+             , FILE_ATCH_ID
+          FROM WO0401M
+         WHERE EQ_NO = #{eqNo}
+    </select>
+
+    <!-- 점검이력 TAB 조회 -->
+    <select id="retrieveInspectionHistory" parameterType="map" resultType="map" >
+        <![CDATA[ /* drillDown.retrieveInspectionHistory */ ]]>
+        SELECT 
+               X.CHK_NO
+             , X.ORG_CD
+             , FN_NAME(X.ORG_CD, 'DEPT') AS ORG_CD_DESC
+             , M.ACTL_YMD
+             , X.CYCLE_CD
+             , X.CYCLE_TP
+             , (X.CYCLE_CD||' '||FN_NAME(X.CYCLE_TP, 'PERIOD_TYPE')) AS CYCLE_DESC
+             , M.CMPLT_YN
+             , DECODE(M.CMPLT_YN, 'Y', M.CMPL_YMD, '') AS CMPL_YMD
+             , DECODE(M.CMPLT_YN, 'Y', COUNT(DISTINCT R.CHK_RSLT_NO) || '', DECODE(COUNT(DISTINCT R.CHK_RSLT_NO), 0, COUNT(DISTINCT C1.CHK_DTL_NO) || '', COUNT(DISTINCT R.CHK_RSLT_NO) || ' of ' || COUNT(DISTINCT C1.CHK_DTL_NO))) AS RESULT_COUNT
+          FROM IN0201M X
+         INNER JOIN EQ0101M Y ON (X.EQ_NO = Y.EQ_NO)
+         INNER JOIN IN0401M M ON (X.CHK_NO = M.CHK_NO)
+          LEFT OUTER JOIN IN0201D C1 ON (X.CHK_NO = C1.CHK_NO)
+          LEFT OUTER JOIN IN0401D R ON (M.CHK_SCHD_NO = R.CHK_SCHD_NO)
+         WHERE Y.REV_NO = #{revNo}
+           AND X.DAY_YN = 'N'
+           AND X.CHK_NO = #{chkNo}
+           AND R.CHK_USER_ID = #{userId}
+        <if test="fStartDate != null &amp;&amp; fStartDate != ''">
+           AND M.ACTL_YMD <![CDATA[ >= ]]> #{fStartDate}
+        </if>
+        <if test="fEndDate != null &amp;&amp; fEndDate != ''">
+           AND M.ACTL_YMD <![CDATA[ <= ]]> #{fEndDate}
+        </if>
+         GROUP BY X.ORG_CD, Y.EQ_NO, Y.EQ_NM, X.CHK_NO, X.CHK_NM, X.CYCLE_CD, X.CYCLE_TP, M.CHK_SCHD_NO, M.ACTL_YMD, M.CMPLT_YN, M.CMPL_YMD
+         ORDER BY M.ACTL_YMD DESC
+    </select>
+
+    <!-- 점검이력 TAB 마스터조회 -->
+    <select id="retrieveInspection" parameterType="map" resultType="map" >
+        <![CDATA[ /* drillDown.retrieveInspection */ ]]>
+        SELECT 
+               X.CHK_NO
+             , X.CHK_NM
+             , Y.EQ_NM
+             , X.CHK_TP
+             , FN_NAME(X.CHK_TP, 'CHK_TP') AS CHK_TP_NM
+             , X.CYCLE_CD
+             , X.CYCLE_TP
+             , (X.CYCLE_CD||' '||FN_NAME(X.CYCLE_TP, 'PERIOD_TYPE')) AS CYCLE_DESC
+             , X.ORG_CD
+             , FN_NAME(X.ORG_CD, 'DEPT') AS ORG_CD_DESC
+             , X.EQ_NO
+             , X.CAL_CD
+             , X.ACT_YN
+             , X.DAY_YN
+             , X.LAST_CHK_YMD
+             , X.DAY_WEEK
+             , X.CHK_DIV
+             , (SELECT COMM_CD_NM FROM SC_COMM_CD WHERE COMM_CD = X.CHK_DIV) AS CHK_DIV_DESC
+          FROM IN0201M X 
+         INNER JOIN EQ0101M Y ON (X.EQ_NO = Y.EQ_NO)
+         WHERE Y.REV_NO = #{revNo} 
+           AND X.EQ_NO = #{eqNo}
+         ORDER BY X.CHK_NO DESC
+    </select>
+	
+    <select id="retrieveEQTechDocList" parameterType="map" resultType="map" >
+        <![CDATA[ /* drillDown.retrieveEQTechDocList */ ]]>
+        SELECT
+               X.EQ_NO
+             , Y.TECH_NO
+             , Y.TECH_NM
+             , Y.TECH_TP
+             , FN_NAME(TECH_TP,'TECH_TP') AS TECH_TP_NM
+             , Y.FILE_ATCH_ID
+             , ( 
+                 SELECT LISTAGG(Q.FILE_NM,',') WITHIN GROUP(ORDER BY Q.FILE_ID)
+                   FROM SC_FILE Q
+                  WHERE Q.FILE_ATCH_ID = Y.FILE_ATCH_ID
+               ) AS FILE_NM
+             , (
+                 SELECT LISTAGG(W.EQ_NO,',')WITHIN GROUP(ORDER BY W.EQ_NO)
+                   FROM   EQ0301D Q, EQ0101M W
+                  WHERE  Q.EQ_NO = W.EQ_NO
+                    AND  Q.TECH_NO = Y.TECH_NO
+               ) AS EQ_NO_S
+          FROM EQ0101M X 
+         INNER JOIN EQ0301D Z ON (X.EQ_NO = Z.EQ_NO)
+         INNER JOIN EQ0301M Y ON (Y.TECH_NO = Z.TECH_NO)
+         WHERE X.EQ_NO = #{eqNo}
+           AND X.REV_NO = #{revNo}
+    </select>
+    
+    <select id="retrieveWOReqList" parameterType="map" resultType="map" >
+        <![CDATA[ /* drillDown.retrieveWOReqList */ ]]>
+        SELECT
+               X.REQ_NO 
+             , X.REQ_NM
+             , X.CMMNT
+             , X.REQ_DESC
+             , X.WO_REQ_STS
+             , FN_NAME(X.WO_REQ_STS, 'WO_REQ_STS') AS WO_REQ_STS_NM
+             , X.EQ_NO
+             , Y.EQ_NM
+             , X.REQ_YMD
+             , X.REQ_ORG_CD
+             , FN_NAME(X.REQ_ORG_CD, 'DEPT') AS REQ_ORG_CD_DESC
+             , X.REQ_USER_ID
+             , FN_NAME(X.REQ_USER_ID, 'USER') AS REQ_USER_NM
+             , X.PLAN_ORG_CD
+             , FN_NAME(X.PLAN_ORG_CD, 'DEPT') AS PLAN_ORG_CD_DESC
+             , X.REQ_START_YMD
+             , X.REQ_END_YMD
+             , Z.WO_NO
+             , FN_NAME(Z.WO_STS, 'WO_STS') AS WO_STS
+             , Z.HOLD_YN
+             , X.WO_TP
+             , FN_NAME(X.WO_TP, 'WO_TP') AS WO_TP_NM
+             , X.WO_GRD
+             , FN_NAME(X.WO_GRD, 'WO_GRD') AS WO_GRD_NM
+             , X.PRIOR_CD
+             , FN_NAME(X.PRIOR_CD, 'PRIOR_CD') AS PRIOR_NM
+             , X.FILE_ATCH_ID  
+             , Y.EQ_TP
+             , FN_NAME(Y.EQ_TP, 'EQ_TP') AS EQ_TP_NM 
+          FROM WO0101M X, EQ0101M Y, WO0201M Z
+         WHERE X.EQ_NO = Y.EQ_NO(+)
+           AND X.REQ_NO = Z.REQ_NO(+)
+           AND Y.REV_NO = #{revNo} 
+           AND X.REQ_USER_ID = #{userId}
+        <if test="eqNo != null &amp;&amp; eqNo != ''">
+           <if test="eqClsDiv == 'EQ_TP'">
+           AND (X.EQ_NO IN (${eqNo}) OR Y.EQ_TP IN (
+                    SELECT CLS_CD
+                      FROM EQ0201M
+                     WHERE EQ_CLS = 'EQ_TP'
+                       AND REV_NO = #{revNo}
+                     START WITH CLS_CD IN (${eqNo})
+                   CONNECT BY PRIOR CLS_CD = PRNT_CLS_CD
+                   )
+               )
+           </if>
+           <if test="eqClsDiv == 'EQ_LOC'">
+           AND (X.EQ_NO IN (${eqNo}) OR Y.EQ_LOC IN (
+                    SELECT CLS_CD
+                      FROM EQ0201M
+                     WHERE EQ_CLS = 'EQ_LOC'
+                       AND REV_NO = #{revNo}
+                     START WITH CLS_CD IN (${eqNo})
+                   CONNECT BY PRIOR CLS_CD = PRNT_CLS_CD
+                   )
+               )
+           </if>
+           <if test="eqClsDiv == 'EQ_PRCS'">
+           AND (X.EQ_NO IN (${eqNo}) OR Y.EQ_PRCS IN (
+                    SELECT CLS_CD
+                      FROM EQ0201M
+                     WHERE EQ_CLS = 'EQ_PRCS'
+                       AND REV_NO = #{revNo}
+                     START WITH CLS_CD IN (${eqNo})
+                   CONNECT BY PRIOR CLS_CD = PRNT_CLS_CD
+                   )
+               )
+           </if>
+           <if test="eqClsDiv == 'EQ_MY'">
+           AND (X.EQ_NO IN (${eqNo}) OR Y.EQ_PRCS IN (
+                    SELECT CLS_CD
+                      FROM EQ0201M
+                     WHERE EQ_CLS = 'EQ_PRCS'
+                       AND REV_NO = #{revNo}
+                     START WITH CLS_CD IN (${eqNo})
+                   CONNECT BY PRIOR CLS_CD = PRNT_CLS_CD)
+                       AND Y.EQ_NO IN (SELECT EQ_NO FROM EQ0101P WHERE USE_YN = 'Y' AND USER_ID = #{userId}
+                   )
+               )
+           </if>
+        </if>
+         ORDER BY REQ_NO DESC
+    </select>
+    
+    <select id="retrieveSymptmList" parameterType="map" resultType="map" >
+        <![CDATA[ /* drillDown.retrieveSymptmList */ ]]>
+        SELECT 
+               X.REQ_SMPTM_NO
+             , X.SYMPTM_CD
+             , X.REQ_NO
+             , X.CMMNT
+             , FN_NAME(X.SYMPTM_CD, 'SYMPTM_CD') AS SYMPTM_DESC
+          FROM WO0102M x
+         WHERE X.REQ_NO = #{reqNo}
+         ORDER BY REQ_SMPTM_NO ASC
+    </select>
+    
+    <select id="retrieveWOPlanList" parameterType="map" resultType="map" >
+        <![CDATA[ /* drillDown.retrieveWOPlanList */ ]]>
+        SELECT
+               X.WO_NO
+             , X.WO_NM
+             , X.WO_STS
+             , WO_DIV
+             , FN_NAME(X.WO_DIV, 'WO_DIV') WO_DIV_NM      
+             , FN_NAME(X.WO_STS, 'WO_STS') WO_STS_NM
+             , FN_NAME(Z.REQ_ORG_CD, 'DEPT') REQ_ORG_CD_DESC
+             , Z.REQ_YMD
+             , FN_NAME(X.PLAN_ORG_CD, 'DEPT') PLAN_ORG_CD_DESC
+             , X.PLAN_ORG_CD
+             , FN_NAME(Z.REQ_USER_ID, 'USER')    REQ_USER_ID
+             , FN_NAME(X.PLAN_USER_ID, 'USER')  PLAN_USER_DESC
+             , X.PLAN_USER_ID
+             , X.EQ_NO
+             , Y.EQ_NM
+             , Z.REQ_START_YMD
+             , Z.REQ_END_YMD
+             , X.PLAN_START_YMD
+             , X.PLAN_END_YMD
+             , X.REQ_NO
+             , X.WO_TP
+             , FN_NAME(X.WO_TP, 'WO_TP')  WO_TP_NM
+             , X.WO_GRD
+             , FN_NAME(X.WO_GRD, 'WO_GRD')  WO_GRD_NM
+             , X.PRIOR_CD
+             , FN_NAME(X.PRIOR_CD, 'PRIOR_CD')  PRIOR_NM
+             , X.WORK_CNDT_CD
+             , FN_NAME(X.WORK_CNDT_CD, 'WORK_CNDT_CD')  WORK_CNDT_NM
+             , X.WORK_CNDT_HOUR
+             , X.WO_KIND
+             , FN_NAME(X.WO_KIND, 'WO_KIND')  WO_KIND_NM
+             , X.PRNT_WO_NO
+             , X.ORG_CD
+             , X.PM_NO
+             , X.FILE_ATCH_ID
+             , X.PLAN_LABOR_COST
+             , X.PLAN_PT_COST
+             , FN_NAME(X.ORG_CD, 'DEPT') ORG_DESC
+             , X.WORK_USER_ID
+             , FN_NAME(X.WORK_USER_ID, 'USER')WORK_USER_NM
+             , X.PLAN_START_TIME
+             , X.PLAN_END_TIME
+             , X.CMMNT
+             , X.WORK_DESC
+          FROM WO0201M X, EQ0101M Y, WO0101M Z
+         WHERE X.EQ_NO = Y.EQ_NO
+           AND X.REQ_NO = Z.REQ_NO(+)
+           AND Y.REV_NO = #{revNo}
+           AND X.PLAN_USER_ID = #{userId}
+        <if test="eqNo != null &amp;&amp; eqNo != ''">
+           <if test="eqClsDiv == 'EQ_TP'">
+           AND (X.EQ_NO IN (${eqNo}) OR EQ_TP IN (
+                 SELECT CLS_CD
+                 FROM EQ0201M
+                 WHERE EQ_CLS = 'EQ_TP'
+                 AND REV_NO = #{revNo}
+                 START WITH CLS_CD IN (${eqNo})
+                 CONNECT BY PRIOR CLS_CD = PRNT_CLS_CD
+               )
+               )
+           </if>
+           <if test="eqClsDiv == 'EQ_LOC'">
+           AND (X.EQ_NO IN (${eqNo}) OR EQ_LOC IN (
+                  SELECT CLS_CD
+                  FROM EQ0201M
+                  WHERE EQ_CLS = 'EQ_LOC'
+                  AND REV_NO = #{revNo}
+                  START WITH CLS_CD IN (${eqNo})
+                  CONNECT BY PRIOR CLS_CD = PRNT_CLS_CD
+               )
+               )
+           </if>
+           <if test="eqClsDiv == 'EQ_PRCS'">
+           AND (X.EQ_NO IN (${eqNo}) OR EQ_PRCS IN (
+                   SELECT CLS_CD
+                   FROM EQ0201M
+                   WHERE EQ_CLS = 'EQ_PRCS'
+                   AND REV_NO = #{revNo}
+                   START WITH CLS_CD IN (${eqNo})
+                   CONNECT BY PRIOR CLS_CD = PRNT_CLS_CD
+               )
+               )
+           </if>
+           <if test="eqClsDiv == 'EQ_MY'">
+           AND (X.EQ_NO IN (${eqNo}) OR EQ_PRCS IN (
+                   SELECT CLS_CD
+                   FROM EQ0201M
+                   WHERE EQ_CLS = 'EQ_PRCS'
+                   AND REV_NO = #{revNo}
+                   START WITH CLS_CD IN (${eqNo})
+                   CONNECT BY PRIOR CLS_CD = PRNT_CLS_CD)
+                   AND Y.EQ_NO IN (SELECT EQ_NO FROM EQ0101P WHERE USE_YN = 'Y' AND USER_ID = #{userId})
+               )
+           </if>
+        </if>
+         ORDER BY WO_NO DESC
+    </select>
+    
+    <select id="retrieveWoJobList" parameterType="map" resultType="map" >
+        <![CDATA[ /* drillDown.retrieveWoJobList */ ]]>
+        SELECT 
+               X.PLAN_JOB_NO
+             , X.SEQ_NO
+             , X.WORK_DESC
+             , X.WO_NO
+             , X.CMMNT
+          FROM WO0203J X
+         WHERE X.WO_NO = #{woNo}
+         ORDER BY X.SEQ_NO ASC
+    </select>
+    
+    <select id="retrieveWoCraftList" parameterType="map" resultType="map" >
+        <![CDATA[ /* drillDown.retrieveWoCraftList */ ]]>
+        SELECT
+               X.PLAN_OCCPT_NO
+             , X.SEQ_NO
+             , X.OCCPT_CD
+             , X.WORK_USER_ID
+             , Y.TRADE_NM WORK_USER_NM
+             , X.WORK_HOUR
+             , X.WO_NO
+             , X.USER_COST
+          FROM WO0203C X
+         INNER JOIN SC_TRADE Y ON (X.WORK_USER_ID = Y.TRADE_CD)
+         WHERE X.WO_NO = #{woNo}
+         ORDER BY X.SEQ_NO ASC
+    </select>
+    
+    <select id="retrieveWoMaterialList" parameterType="map" resultType="map" >
+        <![CDATA[ /* drillDown.retrieveWoMaterialList */ ]]>
+        SELECT
+               X.WO_NO
+             , X.PART_CD
+             , Y.PART_NM
+             , X.USE_QTY
+             , Y.UNIT_CD
+             , Y.UNIT_COST
+             , (X.USE_QTY * Y.UNIT_COST) AS AMOUNT
+          FROM WO0301P X
+         INNER JOIN PT0101M Y ON (X.PART_CD = Y.PART_CD)
+         WHERE X.WO_NO = #{woNo}
+         ORDER BY X.PART_CD ASC
+    </select>
+    
+    <select id="retrieveWOResultList" parameterType="map" resultType="map" >
+        <![CDATA[ /* drillDown.retrieveWOResultList */ ]]>
+        SELECT
+               X.WO_NO
+             , X.WO_NM
+             , X.WO_STS
+             , WO_DIV
+             , FN_NAME(X.WO_DIV, 'WO_DIV') AS WO_DIV_NM       
+             , FN_NAME(X.WO_STS, 'WO_STS') AS WO_STS_NM
+             , FN_NAME(Z.REQ_ORG_CD, 'DEPT') AS REQ_ORG_CD_DESC
+             , Z.REQ_YMD
+             , FN_NAME(X.PLAN_ORG_CD, 'DEPT') AS PLAN_ORG_CD_DESC
+             , X.PLAN_ORG_CD
+             , FN_NAME(Z.REQ_USER_ID, 'USER') AS REQ_USER_ID
+             , FN_NAME(X.PLAN_USER_ID, 'USER') AS PLAN_USER_DESC
+             , X.PLAN_USER_ID
+             , Y.ITEM_NO
+             , Y.EQ_NM
+             , Z.REQ_START_YMD
+             , Z.REQ_END_YMD
+             , X.PLAN_START_YMD
+             , X.PLAN_END_YMD
+             , X.START_YMD
+             , X.END_YMD
+             , X.REQ_NO
+             , X.EQ_NO
+             , X.WO_TP
+             , FN_NAME(X.WO_TP, 'WO_TP') AS WO_TP_NM
+             , X.WO_GRD
+             , FN_NAME(X.WO_GRD, 'WO_GRD') AS WO_GRD_NM
+             , X.PRIOR_CD
+             , FN_NAME(X.PRIOR_CD, 'PRIOR_CD') AS PRIOR_NM
+             , X.WORK_CNDT_CD
+             , FN_NAME(X.WORK_CNDT_CD, 'WORK_CNDT_CD')  WORK_CNDT_NM
+             , X.WORK_CNDT_HOUR
+             , X.WO_KIND
+             , FN_NAME(X.WO_KIND, 'WO_KIND') AS WO_KIND_NM
+             , X.PRNT_WO_NO
+             , X.ORG_CD
+             , X.PM_NO
+             , X.FILE_ATCH_ID
+             , X.PLAN_LABOR_COST
+             , X.PLAN_ETC_COST
+             , FN_NAME(X.ORG_CD, 'DEPT') AS ORG_DESC
+             , X.WORK_USER_ID
+             , FN_NAME(X.WORK_USER_ID, 'USER') AS WORK_USER_NM
+             , X.PLAN_START_TIME
+             , X.PLAN_END_TIME
+             , X.START_TIME
+             , X.END_TIME
+             , X.CMMNT
+             , X.WORK_DESC
+             , Y.EQ_TP
+             , FN_NAME(Y.EQ_TP, 'EQ_TP') AS EQ_TP_NM
+          FROM  WO0201M X, EQ0101M Y, WO0101M Z
+         WHERE X.EQ_NO = Y.EQ_NO
+           AND X.REQ_NO = Z.REQ_NO(+)
+           AND X.WO_STS IN ('CA', 'CS', 'CX', 'YZ')
+           AND Y.REV_NO = #{revNo}
+           AND X.WORK_USER_ID = #{userId}
+        <if test="eqNo != null &amp;&amp; eqNo != ''">
+         <if test="eqClsDiv == 'EQ_TP'">
+           AND (X.EQ_NO IN (${eqNo}) OR EQ_TP IN (
+                SELECT CLS_CD
+                  FROM EQ0201M
+                 WHERE EQ_CLS = 'EQ_TP'
+                   AND REV_NO = #{revNo}
+                 START WITH CLS_CD IN (${eqNo})
+               CONNECT BY PRIOR CLS_CD = PRNT_CLS_CD )
+               )
+         </if>
+         <if test="eqClsDiv == 'EQ_LOC'">
+           AND (X.EQ_NO IN (${eqNo}) OR EQ_LOC IN (
+                SELECT CLS_CD
+                  FROM EQ0201M
+                 WHERE EQ_CLS = 'EQ_LOC'
+                   AND REV_NO = #{revNo}
+                 START WITH CLS_CD IN (${eqNo})
+               CONNECT BY PRIOR CLS_CD = PRNT_CLS_CD )
+               )
+         </if>
+         <if test="eqClsDiv == 'EQ_PRCS'">
+           AND (X.EQ_NO IN (${eqNo}) OR EQ_PRCS IN (
+                SELECT CLS_CD
+                  FROM EQ0201M
+                 WHERE EQ_CLS = 'EQ_PRCS'
+                   AND REV_NO = #{revNo}
+                 START WITH CLS_CD IN (${eqNo})
+               CONNECT BY PRIOR CLS_CD = PRNT_CLS_CD )
+               )
+         </if>
+         <if test="eqClsDiv == 'EQ_MY'">
+           AND (X.EQ_NO IN (${eqNo}) OR EQ_PRCS IN (
+                SELECT CLS_CD
+                  FROM EQ0201M
+                 WHERE EQ_CLS = 'EQ_PRCS'
+                   AND REV_NO = #{revNo}
+                 START WITH CLS_CD IN (${eqNo})
+               CONNECT BY PRIOR CLS_CD = PRNT_CLS_CD )
+           )
+           AND Y.EQ_NO IN (SELECT EQ_NO FROM EQ0101P WHERE USE_YN = 'Y' AND USER_ID = #{userId})
+         </if>
+        </if>
+         ORDER BY WO_NO DESC
+    </select>
+    
+    <select id="retrieveResultJobList" parameterType="map" resultType="map" >
+        <![CDATA[ /* drillDown.retrieveResultJobList */ ]]>
+        SELECT  
+               X.WO_JOB_NO
+             , X.SEQ_NO
+             , X.WORK_DESC
+             , X.WO_NO
+             , X.CMMNT
+          FROM WO0302J X
+         WHERE X.WO_NO = #{woNo}
+         ORDER BY X.SEQ_NO ASC
+    </select>
+    
+    <select id="retrieveResultCraftList" parameterType="map" resultType="map" >
+        <![CDATA[ /* drillDown.retrieveResultCraftList */ ]]>
+        SELECT
+               X.WO_OCCPT_NO
+             , X.SEQ_NO
+             , X.OCCPT_CD
+             , X.WORK_USER_ID
+             , Y.TRADE_NM  WORK_USER_NM
+             , X.WORK_HOUR
+             , X.WO_NO
+             , X.USER_COST
+          FROM WO0302C X, SC_TRADE Y
+         WHERE X.WORK_USER_ID = Y.TRADE_CD
+           AND X.WO_NO = #{woNo}
+         ORDER BY X.SEQ_NO ASC
+    </select>
+    
+    <select id="retrieveResultMaterialList" parameterType="map" resultType="map" >
+        <![CDATA[ /* drillDown.retrieveResultMaterialList */ ]]>
+        SELECT
+               X.WO_NO
+             , X.PART_CD
+             , Y.PART_NM
+             , X.USE_QTY
+             , Y.UNIT_CD
+             , Y.UNIT_COST
+             , (X.USE_QTY * Y.UNIT_COST) AS AMOUNT
+          FROM WO0301P x, PT0101M y
+         WHERE X.PART_CD = Y.PART_CD
+           AND X.WO_NO = #{woNo}
+         ORDER BY X.PART_CD ASC
+    </select>
+    
+    <select id="retrieveResultSymList" parameterType="map" resultType="map" >
+        <![CDATA[ /* drillDown.retrieveResultSymList */ ]]>
+        SELECT  
+               X.WO_SYMPTM_NO
+             , X.SYMPTM_CD
+             , FN_NAME(X.SYMPTM_CD, 'SYMPTM_CD') SYMPTM_DESC
+             , X.CMMNT
+             , X.WO_NO
+          FROM WO0303S x
+         WHERE X.WO_NO = #{woNo}
+         ORDER BY X.WO_SYMPTM_NO DESC
+    </select>
+    
+    <select id="retrieveResultList" parameterType="map" resultType="map" >
+        <![CDATA[ /* drillDown.retrieveResultList */ ]]>
+        SELECT 
+               X.WO_MNG_NO
+             , X.REPR_CD
+             , X.WORK_REGION_CD
+             , X.FAIL_CD
+             , FN_NAME(X.REPR_CD, 'REPR_CD') REPR_DESC
+             , FN_NAME(X.FAIL_CD, 'FAIL_CD') FAIL_DESC
+             , X.CMMNT
+             , X.WO_NO
+          FROM WO0303R X
+         WHERE X.WO_NO = #{woNo}
+         ORDER BY X.WO_MNG_NO DESC
+    </select>
+    
+    <select id="retrievePrevMaintList" parameterType="map" resultType="map" >
+        <![CDATA[ /* drillDown.retrievePrevMaintList */ ]]>
+        SELECT 
+               X.PM_NO
+             , X.PM_NM
+             , Y.EQ_NO
+             , Y.EQ_NM
+             , X.PM_TP
+             , FN_NAME(X.PM_TP, 'PM_TP') AS PM_TP_NM
+             , X.CYCLE_CD
+             , X.CYCLE_TP
+             , CASE WHEN X.PM_TP = 'T' THEN X.CYCLE_CD||' '||FN_NAME(X.CYCLE_TP, 'PERIOD_TYPE')
+                    WHEN X.PM_TP = 'U' THEN X.USE_AMT ||' '||(SELECT UNIT_NM FROM CO0401M WHERE UNIT_CD = X.UNIT_CD)
+                    ELSE ''
+               END CYCLE_DESC
+             , X.PLAN_ORG_CD
+             , FN_NAME(X.PLAN_ORG_CD, 'DEPT') AS PLAN_ORG_CD_DESC
+             , X.PM_HOUR
+             , X.PREV_PM_YMD
+             , X.LAST_PM_YMD
+             , X.CMMNT
+             , NVL(X.ACT_YN,'N') AS ACT_YN
+             , X.EQ_NO
+             , X.CAL_CD
+             , X.WO_GRD
+             , FN_NAME(X.WO_GRD, 'WO_GRD') AS WO_GRD_NM
+             , X.PRIOR_CD
+             , FN_NAME(X.PRIOR_CD, 'PRIOR_CD') AS PRIOR_NM
+             , X.WORK_CNDT_CD
+             , FN_NAME(X.WORK_CNDT_CD, 'WORK_CNDT_CD') AS WORK_CNDT_NM
+             , X.WORK_CNDT_HOUR
+             , X.USE_AMT
+             , X.UNIT_CD
+             , (SELECT UNIT_NM FROM CO0401M WHERE UNIT_CD = X.UNIT_CD) AS UNIT_NM
+             , X.GRP_YN
+             , X.DAY_WEEK
+             , FN_NAME(X.DAY_WEEK, 'WEEK_CD') AS DAY_WEEK_NM
+             , X.WORK_DESC
+          FROM MT0101M X
+         INNER JOIN EQ0101M Y ON (Y.EQ_NO = X.EQ_NO)
+         WHERE Y.REV_NO = #{revNo}
+        <if test="eqNo != null &amp;&amp; eqNo != ''">
+           <if test="eqClsDiv == 'EQ_TP'">
+           AND (X.EQ_NO IN (${eqNo}) OR EQ_TP IN (
+               SELECT CLS_CD
+                 FROM EQ0201M
+                WHERE EQ_CLS = 'EQ_TP'
+                  AND REV_NO = #{revNo}
+                START WITH CLS_CD IN (${eqNo})
+              CONNECT BY PRIOR CLS_CD = PRNT_CLS_CD
+                  AND PRIOR REV_NO = #{revNo} )
+           )
+           </if>
+           <if test="eqClsDiv == 'EQ_LOC'">
+            AND (X.EQ_NO IN (${eqNo}) OR EQ_LOC IN (
+               SELECT CLS_CD
+                 FROM EQ0201M
+                WHERE EQ_CLS = 'EQ_LOC'
+                  AND REV_NO = #{revNo}
+                START WITH CLS_CD IN (${eqNo})
+              CONNECT BY PRIOR CLS_CD = PRNT_CLS_CD
+                  AND PRIOR REV_NO = #{revNo} )
+           )
+           </if>
+           <if test="eqClsDiv == 'EQ_PRCS'">
+            AND (X.EQ_NO IN (${eqNo}) OR EQ_PRCS IN (
+               SELECT CLS_CD
+                 FROM EQ0201M
+                WHERE EQ_CLS = 'EQ_PRCS'
+                  AND REV_NO = #{revNo}
+                START WITH CLS_CD IN (${eqNo})
+              CONNECT BY PRIOR CLS_CD = PRNT_CLS_CD
+                  AND PRIOR REV_NO = #{revNo} )
+           )
+           </if>
+           <if test="eqClsDiv == 'EQ_MY'">
+            AND (X.EQ_NO IN (${eqNo}) OR EQ_PRCS IN (
+               SELECT CLS_CD
+                 FROM EQ0201M
+                WHERE EQ_CLS = 'EQ_PRCS'
+                  AND REV_NO = #{revNo}
+                START WITH CLS_CD IN (${eqNo})
+              CONNECT BY PRIOR CLS_CD = PRNT_CLS_CD
+                  AND PRIOR REV_NO = #{revNo} )
+           )
+           AND Y.EQ_NO IN (SELECT EQ_NO FROM EQ0101P WHERE USE_YN = 'Y' AND USER_ID = #{userId})
+           </if>
+        </if>
+        ORDER BY PM_NO
+    </select>
+    
+    <!-- 점비데이터 조회 - 작업 -->
+    <select id="retrievePrevMaintSubJob" parameterType="map" resultType="map" >
+        <![CDATA[ /* drillDown.retrievePrevMaintSubJob */ ]]>
+        SELECT
+               X.SEQ_NO
+             , X.WORK_NM
+             , X.CMMNT
+             , X.PM_JOB_NO
+          FROM MT0102J X
+         WHERE PM_NO = #{pmNo}
+         ORDER BY SEQ_NO
+    </select>
+    
+    <!-- 점비데이터 조회 - 인력 -->
+    <select id="retrievePrevMaintSubCraft" parameterType="map" resultType="map" >
+        <![CDATA[ /* drillDown.retrievePrevMaintSubCraft */ ]]>
+         SELECT
+                  X.SEQ_NO
+                , X.OCCPT_CD
+                , X.WORK_USER_ID
+                , Y.TRADE_NM AS WORK_USER_NM
+                , X.USER_COST
+                , X.WORK_HOUR
+                , X.PM_OCCPT_NO
+             FROM MT0102C X
+             LEFT OUTER JOIN SC_TRADE Y ON (Y.TRADE_CD = X.WORK_USER_ID)
+            WHERE X.PM_NO = #{pmNo}
+            ORDER BY x.SEQ_NO
+    </select>
+    
+    <!-- 점비데이터 조회 - 자재 -->
+    <select id="retrievePrevMaintSubMaterial" parameterType="map" resultType="map" >
+        <![CDATA[ /* drillDown.retrievePrevMaintSubMaterial */ ]]>
+        SELECT
+                  X.PART_CD
+                , X.USE_QTY
+                , X.PM_PART_NO
+                , Y.UNIT_CD
+                , X.UNIT_COST
+                , Y.PART_NM
+                , ( X.UNIT_COST * X.USE_QTY ) AS AMOUNT
+             FROM MT0102P X, PT0101M Y
+            WHERE X.PART_CD = Y.PART_CD
+              AND X.PM_NO = #{pmNo}
+            ORDER BY PART_CD
+    </select>
+    
+    <select id="retrievePrevMaintSubList" parameterType="map" resultType="map" >
+        <![CDATA[ /* drillDown.retrievePrevMaintSubList */ ]]>
+        SELECT
+               X.PLAN_START_YMD
+             , X.PLAN_END_YMD
+             , X.WO_NO
+             , Y.WO_NM
+             , Y.WO_STS
+             , FN_NAME('WO_STS', Y.WO_STS) WO_STS_DESC
+             , Y.START_YMD
+             , Y.END_YMD
+          FROM MT0201M X, WO0201M Y
+         WHERE X.WO_NO = Y.WO_NO(+)
+           AND X.PM_NO = #{pmNo}
+         ORDER BY X.PLAN_START_YMD DESC
+    </select>
+    
+    <select id="retrievePrevChkList" parameterType="map" resultType="map" >
+        <![CDATA[ /* drillDown.retrievePrevChkList */ ]]>
+        SELECT 
+               X.CHK_NO
+             , X.CHK_NM
+             , Y.EQ_NO
+             , Y.EQ_NM
+             , X.CHK_TP
+             , FN_NAME(X.CHK_TP, 'CHK_TP') CHK_TP_NM
+             , X.CYCLE_CD
+             , X.CYCLE_TP
+             , (X.CYCLE_CD||' '||FN_NAME(X.CYCLE_TP, 'PERIOD_TYPE')) CYCLE_DESC
+             , X.ORG_CD
+             , FN_NAME(X.ORG_CD, 'DEPT') ORG_CD_DESC
+             , X.CAL_CD
+             , X.ACT_YN
+             , X.DAY_YN
+             , X.LAST_CHK_YMD
+             , X.DAY_WEEK
+             , FN_NAME(X.DAY_WEEK, 'WEEK_CD') AS DAY_WEEK_NM
+             , X.CHK_DIV
+             , (SELECT COMM_CD_NM FROM SC_COMM_CD WHERE COMM_CD = X.CHK_DIV) CHK_DIV_DESC
+          FROM IN0201M X, EQ0101M Y
+         WHERE X.EQ_NO = Y.EQ_NO
+           AND Y.REV_NO = #{revNo}
+        <if test="eqNo != null &amp;&amp; eqNo != ''">
+           <if test="eqClsDiv == 'EQ_TP'">
+           AND (Y.EQ_NO IN (${eqNo}) OR EQ_TP IN (
+               SELECT CLS_CD
+                 FROM EQ0201M
+                WHERE EQ_CLS = 'EQ_TP'
+                  AND REV_NO = #{revNo}
+                START WITH CLS_CD IN (${eqNo})
+              CONNECT BY PRIOR CLS_CD = PRNT_CLS_CD
+                  AND PRIOR REV_NO = #{revNo} )
+           )
+           </if>
+           <if test="eqClsDiv == 'EQ_LOC'">
+           AND (Y.EQ_NO IN (${eqNo}) OR EQ_LOC IN (
+               SELECT CLS_CD
+                 FROM EQ0201M
+                WHERE EQ_CLS = 'EQ_LOC'
+                  AND REV_NO = #{revNo}
+                START WITH CLS_CD IN (${eqNo})
+              CONNECT BY PRIOR CLS_CD = PRNT_CLS_CD
+                  AND PRIOR REV_NO = #{revNo} )
+           )
+           </if>
+           <if test="eqClsDiv == 'EQ_PRCS'">
+           AND (Y.EQ_NO IN (${eqNo}) OR EQ_PRCS IN (
+               SELECT CLS_CD
+                 FROM EQ0201M
+                WHERE EQ_CLS = 'EQ_PRCS'
+                  AND REV_NO = #{revNo}
+                START WITH CLS_CD IN (${eqNo})
+              CONNECT BY PRIOR CLS_CD = PRNT_CLS_CD
+                  AND PRIOR REV_NO = #{revNo} )
+           )
+           </if>
+           <if test="eqClsDiv == 'EQ_MY'">
+           AND (Y.EQ_NO IN (${eqNo}) OR EQ_PRCS IN (
+               SELECT CLS_CD
+                 FROM EQ0201M
+                WHERE EQ_CLS = 'EQ_PRCS'
+                  AND REV_NO = #{revNo}
+                START WITH CLS_CD = #{clsCdOne}
+              CONNECT BY PRIOR CLS_CD = PRNT_CLS_CD
+                  AND PRIOR REV_NO = #{revNo} )
+           )
+           AND X.EQ_NO IN (SELECT EQ_NO FROM EQ0101P WHERE USE_YN = 'Y' AND USER_ID = #{userId})
+           </if>
+        </if>
+        ORDER BY X.CHK_NO DESC
+    </select>
+    
+    <!-- 점검항목데이터작성 조회 -->
+    <select id="retrievePrevChkSubList" parameterType="map" resultType="map" >
+    <![CDATA[ /* drillDown.retrievePrevChkSubList */ ]]>
+        SELECT 
+               X.SEQ_NO
+             , X.CHK_DTL_NM
+             , X.CHK_PART_DESC
+             , X.INPUT_TP
+             , X.CHK_MIN_VAL
+             , X.CHK_MAX_VAL
+             , X.CHK_STD_VAL
+             , X.UNIT_CD
+             , (SELECT UNIT_NM FROM CO0401M WHERE UNIT_CD = X.UNIT_CD) UNIT_NM
+             , X.CMMNT
+             , X.CHK_DTL_NO
+             , X.CHK_NO
+             , X.WARN_MIN_VAL
+             , X.WARN_MAX_VAL
+          FROM IN0201D X
+         WHERE X.CHK_NO = #{chkNo}
+         ORDER BY X.SEQ_NO ASC
+    </select>
+    
+    <!-- 점검일정데이터 조회 -->
+    <select id="retrievePrevChkScheduleList" parameterType="map" resultType="map" >
+        <![CDATA[ /* drillDown.retrievePrevChkScheduleList */ ]]>
+        SELECT 
+               X.ACTL_YMD
+             , Y.CHK_YMD
+             , Y.CHK_USER_ID
+             , FN_NAME(Y.CHK_USER_ID, 'USER') CHK_USER_NM
+             , Y.CHK_STS
+             , DECODE (Y.CHK_STS, 'X','Y','N') CHK_STS_DESC
+          FROM IN0401M X
+          LEFT OUTER JOIN IN0401D Y ON Y.CHK_SCHD_NO = X.CHK_SCHD_NO
+         WHERE X.CHK_NO = #{chkNo}
+         ORDER BY X.ACTL_YMD DESC
+    </select>
+    
+    <!-- THING관리 조회 -->
+    <select id="retrieveThingList" parameterType="map" resultType="map" >
+        <![CDATA[ /* drillDown.retrieveThingList */ ]]>
+        SELECT
+               X.THING_ID
+             , X.THING_NM
+             , X.THING_USE_DIV
+             , FN_NAME(X.THING_USE_DIV, 'THING_USE_DIV') THING_USE_DIV_NM
+             , X.EQ_NO
+             , Y.EQ_NM
+             , X.BAR_CD
+             , X.QR_CD
+             , X.THING_STS
+             , FN_NAME(X.THING_STS, 'THING_STS') THING_STS_NM
+             , X.DATA_CYCLE
+             , X.DATA_UNIT
+             , X.CHK_STD_VAL
+             , X.CHK_MIN_VAL
+             , X.CHK_MAX_VAL
+             , X.WARN_MIN_VAL
+             , X.WARN_MAX_VAL
+             , X.CMMNT
+             , X.USE_YN
+          FROM PM0101M X, EQ0101M Y
+         WHERE X.EQ_NO = Y.EQ_NO
+           AND Y.REV_NO = #{revNo}
+        <if test="eqNo != null &amp;&amp; eqNo != ''">
+          <if test="eqCls == 'EQ_PRCS'">
+           AND Y.EQ_PRCS IN (
+                  SELECT CLS_CD
+                    FROM EQ0201M
+                   WHERE EQ_CLS = 'EQ_PRCS'
+                     AND REV_NO = #{revNo}
+                   START WITH CLS_CD IN (${eqNo})
+                 CONNECT BY PRIOR CLS_CD = PRNT_CLS_CD
+                        AND PRIOR REV_NO = #{revNo}
+                      )
+         START WITH Y.PRNT_EQ_NO = '!'
+       CONNECT BY PRIOR Y.EQ_NO = Y.PRNT_EQ_NO
+              AND PRIOR Y.REV_NO = #{revNo}
+         ORDER SIBLINGS BY Y.EQ_NO ASC, X.THING_ID DESC
+          </if>
+          <if test="eqCls == 'EQ_TP'">
+           AND Y.EQ_TP IN (
+                SELECT CLS_CD
+                  FROM EQ0201M
+                 WHERE EQ_CLS = 'EQ_TP'
+                   AND REV_NO = #{revNo}
+                  START WITH CLS_CD IN (${eqNo})
+                CONNECT BY PRIOR CLS_CD = PRNT_CLS_CD
+                       AND PRIOR REV_NO = #{revNo}
+               )
+         START WITH Y.PRNT_EQ_NO = '!'
+       CONNECT BY PRIOR Y.EQ_NO = Y.PRNT_EQ_NO
+              AND PRIOR Y.REV_NO = #{revNo}
+         ORDER SIBLINGS BY Y.PRNT_EQ_NO, Y.EQ_NO ASC, X.THING_ID DESC
+          </if>
+          <if test="eqCls == 'EQ_LOC'">
+           AND Y.EQ_LOC IN (
+                 SELECT CLS_CD
+                   FROM EQ0201M
+                  WHERE EQ_CLS = 'EQ_LOC'
+                    AND REV_NO = #{revNo}
+                  START WITH CLS_CD IN (${eqNo})
+                CONNECT BY PRIOR CLS_CD = PRNT_CLS_CD
+                       AND PRIOR REV_NO = #{revNo}
+               )
+         START WITH Y.PRNT_EQ_NO = '!'
+       CONNECT BY PRIOR Y.EQ_NO = Y.PRNT_EQ_NO
+              AND PRIOR Y.REV_NO = #{revNo}
+         ORDER SIBLINGS BY Y.PRNT_EQ_NO, Y.EQ_NO ASC, X.THING_ID DESC
+          </if>
+          <if test="eqCls == 'EQ_MY'">
+           AND Y.EQ_NO IN (SELECT EQ_NO FROM EQ0101P WHERE EQ_NO IN (${eqNo}))
+         ORDER BY X.THING_ID DESC
+          </if>
+          <if test="eqCls == 'EQ'">
+         START WITH Y.EQ_NO IN (${eqNo})
+       CONNECT BY PRIOR Y.EQ_NO = Y.PRNT_EQ_NO
+              AND PRIOR Y.REV_NO = #{revNo}
+         ORDER SIBLINGS BY Y.EQ_NO ASC, X.THING_ID DESC
+          </if>
+        </if>
+    </select>
+    
+    
+    <!-- 자료전송내역 조회 -->
+    <select id="retrieveThingSub01List" parameterType="map" resultType="map" >
+        <![CDATA[ /* drillDown.retrieveThingSub01List */ ]]>
+        SELECT
+               X.TID
+             , X.THING_ID
+             , X.THING_VALUE
+             , X.EVENT_TIME
+             , Y.THING_NM
+             , Y.THING_USE_DIV
+             , FN_NAME(Y.THING_USE_DIV, 'THING_USE_DIV') THING_USE_DIV_NM
+             , Y.EQ_NO
+             , E.EQ_NM
+             , Y.THING_STS
+             , FN_NAME(Y.THING_STS, 'THING_STS') THING_STS_NM
+             , Y.DATA_CYCLE
+          FROM PM0201T X, PM0101M Y
+          LEFT OUTER JOIN EQ0101M E ON (Y.EQ_NO = E.EQ_NO AND E.REV_NO = #{revNo})
+         WHERE X.THING_ID = Y.THING_ID
+           AND X.THING_ID = #{thingId}
+         <if test="fStartDate1 != null &amp;&amp; fStartDate1 != '' &amp;&amp; fEndDate1 != null &amp;&amp; fEndDate1 != ''">
+           AND TO_CHAR(TO_TIMESTAMP(X.EVENT_TIME,'YYYY-MM-DD HH24:MI:SS.FF6'),'YYYY-MM-DD HH24:MI:SS') BETWEEN #{fStartDate1} AND #{fEndDate1}
+         </if>
+         ORDER BY EVENT_TIME DESC
+    </select>
+
+    <!-- 자료전송이력 조회 -->
+    <select id="retrieveThingSub02List" parameterType="map" resultType="map" >
+        <![CDATA[ /* drillDown.retrieveThingSub02List */ ]]>
+        SELECT
+               X.TID
+             , X.TID_SEQ
+             , X.EVENT_DIV
+             , FN_NAME(X.EVENT_DIV, 'EVENT_DIV') EVENT_DIV_NM
+             , X.EVENT_CLS
+             , FN_NAME(X.EVENT_CLS, 'EVENT_CLS') EVENT_CLS_NM
+             , X.THING_ID
+             , X.THING_VALUE
+             , X.EVENT_TIME
+             , Y.THING_NM
+             , Y.EQ_NO
+             , E.EQ_NM
+             , Y.DATA_CYCLE
+          FROM PM0201L X, PM0101M Y
+          LEFT OUTER JOIN EQ0101M E ON (Y.EQ_NO = E.EQ_NO AND E.REV_NO = #{revNo})
+         WHERE X.THING_ID = Y.THING_ID
+           AND X.THING_ID = #{thingId}
+        <if test="fStartDate2 != null &amp;&amp; fStartDate2 != '' &amp;&amp; fEndDate2 != null &amp;&amp; fEndDate2 != ''">
+           AND TO_CHAR(TO_TIMESTAMP(X.EVENT_TIME,'YYYY-MM-DD HH24:MI:SS.FF6'),'YYYY-MM-DD HH24:MI:SS') BETWEEN #{fStartDate2} AND #{fEndDate2}
+        </if>
+         ORDER BY EVENT_TIME DESC, TID , TID_SEQ DESC
+    </select>
+    
+</mapper>
