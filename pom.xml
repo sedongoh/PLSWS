@@ -26,6 +26,12 @@
             <name>custom jars</name>
             <url>file://${project.basedir}/lib</url>
         </repository>
+
+       <repository>
+            <id>in-project-jenkins</id>
+            <name>custom jars-jenkins</name>
+            <url>file://${JENKINS_HOME}/workspace/${JOB_NAME}/lib</url>
+        </repository>
     </repositories>
 
     <dependencies>
