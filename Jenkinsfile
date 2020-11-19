@@ -27,7 +27,7 @@ node {
 
 
     stage('Docker run') {
-*/
+/*
     	sh 'docker ps -f name=idrplus -q | xargs --no-run-if-empty docker container stop'
     	sh 'docker container ls -a -fname=idrplus -q | xargs -r docker container rm'
     	sh 'docker rmi $(docker images -f "dangling=true" -q)'
