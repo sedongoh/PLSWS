@@ -3,7 +3,7 @@ var v_FstLvlPop = true; //Popup Level
 var v_IsModal = false; 	//Modal Popup
 var v_Name;
 
-var ds_planYmdList = new DataSet(["planStartYmd", "planEndYmd","pmNo", "woSts","woNo", "startYmd", "endYmd", "pmSchdlNo"]);
+var ds_planYmdList = new DataSet(["companyCd", "planStartYmd", "planEndYmd","pmNo", "woSts","woNo", "startYmd", "endYmd", "pmSchdlNo"]);
 
 var ds_WoSts = new DataSet(["code", "value"]);   //작업상태
 
@@ -79,14 +79,19 @@ function cf_SetEventListener() {
 
 	$("#delBtnSave").on("click", function (){
     	var selectRows = ds_planYmdList.getSelectedRows();
+    	var delYn = "Y";
 
     	for(var i = 0; i< selectRows.length; i++){
     		var row = selectRows[i];
-    		if ( ds_planYmdList.get(row,"woNo") == "" ){
-    		   ds_planYmdList.removeAtSelectedRows();
-    		} else {
-    		   gf_ToastMsg('발행된 W/O 일정은 삭제 할 수 없습니다.', 'primary', 'N') ;
+    		if ( ds_planYmdList.get(row,"woNo") != "" ){
+    		   gf_AlertMsg('발행된 W/O 일정은 삭제 할 수 없습니다.') ;
+    		   delYn = "N";
+    		   break;
     		}
+    	}
+
+    	if(delYn == "Y") {
+    		ds_planYmdList.removeAtSelectedRows();
     	}
 	});
 
@@ -99,7 +104,7 @@ function cf_SetEventListener() {
     	var selectRows = ds_planYmdList.getSelectedRows();
 
     	if( ds_planYmdList.getSelectedRows().length === 0  ){
-    		gf_ToastMsg('선택된 데이터가 없습니다', 'danger', 'N') ;
+    		gf_ToastMsg('bqs.err.noSelectedData', 'danger', 'N') ;
     	} else {
     	   for(var i = 0; i< selectRows.length; i++){
     		   var row = selectRows[i];
@@ -126,16 +131,18 @@ function cf_InitForm() {
 function cf_FindData(){
     var params = {
     		pmNo : datas.pmNo,
+    		companyCd: datas.companyCd,
     		fStartDate: datas.planYmdStart,
     		fEndDate: datas.planYmdEnd
         };
-    
+
         gf_Transaction("SELECT_DATA", "/pw/mt/retrieveMT0201ListPlan.xpl", params, {}, "f_Callback", true);
 }
 
 function cf_createWoNo(startPlanDate, endPlanDate, pmSchdlNo){
     var params = {
     		pmNo : datas.pmNo,
+    		companyCd: datas.companyCd,
     		fStartDate: datas.planYmdStart,
     		fEndDate: datas.planYmdEnd,
     		pmSchdlNo: pmSchdlNo
@@ -190,7 +197,6 @@ function f_Callback(strSvcId, resultData) {
     switch (strSvcId) {
         case "SELECT_DATA":
         	ds_planYmdList.setAllData(resultData.ds_MT0201ListPlan);
-        	console.log(ds_planYmdList);
             break;
         case "SAVE_MT0201PLANYMD":
         	ds_planYmdList.apply();

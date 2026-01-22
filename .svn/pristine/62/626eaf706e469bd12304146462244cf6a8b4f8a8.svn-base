@@ -1,0 +1,447 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--************************************************************************************
+* Program Name : Code
+* Description : 자재반납
+* Author :
+* Created Date :
+* SQL 목록
+***************************************************************************************
+* SQLID                 설명
+***************************************************************************************
+* retrievePT1801List : 자재반납 목록 조회
+* insertPT1801 : 자재반납 목록 추가
+* updatePT1801 : 자재반납 목록 수정
+* deletePT1801 : 자재반납 목록 삭제
+*************************************************************************************-->
+<mapper namespace="pt1803">
+    <select id="retrievePT1801List" parameterType="map" resultType="map" >
+       <![CDATA[ /* pt1803.retrievePT1801List */ ]]>
+    SELECT
+           RETURN_CD
+         , RETURN_NM
+         , OUT_NO
+         , WO_NO
+         , RETURN_REQ_YMD
+         , RETURN_STS
+         , RETURN_REQ_USER_ID
+         , RETURN_REQ_USER_NM
+         , REMARK
+         , PART_INPUT_DIV
+         , LINE_NO
+         , LINE_CODE
+         , LINE_NM
+      FROM (
+             SELECT DISTINCT
+                    X.RETURN_CD
+                  , X.RETURN_NM
+                  , X.OUT_NO
+                  , X.WO_NO
+                  , CONVERT(VARCHAR, X.RETURN_REQ_YMD, 23) AS RETURN_REQ_YMD
+                  , X.RETURN_STS
+                  , X.RETURN_REQ_USER_ID
+                  , dbo.FN_NAME(X.RETURN_REQ_USER_ID, 'USER') RETURN_REQ_USER_NM
+                  , X.REMARK
+                  , X.PART_INPUT_DIV
+                  , Y.LINE_NO
+                  , (SELECT LINECODE FROM EQ0201L WHERE X.FACTORY_CODE = FACTORYCODE AND LINEID = Y.LINE_NO) LINE_CODE
+                  , (SELECT LINENAME FROM EQ0201L WHERE X.FACTORY_CODE = FACTORYCODE AND LINEID = Y.LINE_NO) LINE_NM
+               FROM PT1801M X
+               LEFT OUTER JOIN PT1801D Y ON X.RETURN_CD = Y.RETURN_CD
+               LEFT OUTER JOIN PT0101M Z ON Y.PART_CD = Z.PART_CD
+              WHERE 1= 1
+                AND X.PLANT_CODE = #{plantCodeS}
+              <if test="factoryCodeS != null &amp;&amp; factoryCodeS != ''">
+                AND X.FACTORY_CODE IN (${factoryCodeS})
+              </if>
+              <if test="lineNoS != null &amp;&amp; lineNoS != ''">
+                AND Y.LINE_NO IN (${lineNoS})
+              </if>
+              <if test="returnNm != null &amp;&amp; returnNm != ''">
+                AND (UPPER(X.RETURN_CD) LIKE '%'  +  UPPER(#{returnNm})  +  '%' OR UPPER(X.RETURN_NM) LIKE '%'  +  UPPER(#{returnNm})  +  '%' )
+              </if>
+              <if test="returnUserId != null &amp;&amp; returnUserId != ''">
+                AND X.RETURN_REQ_USER_ID = #{returnUserId}
+              </if>
+              <if test="returnSts != null &amp;&amp; returnSts != ''">
+                AND X.RETURN_STS IN (${returnSts})
+              </if>
+              <if test="partInputDiv != null &amp;&amp; partInputDiv != ''">
+                AND X.PART_INPUT_DIV = #{partInputDiv}
+              </if>
+              <if test="materialTp != null &amp;&amp; materialTp != ''">
+                AND Z.MATERIAL_TP IN (${materialTp})
+              </if>
+              <if test="fStartDate != null &amp;&amp; fStartDate != '' &amp;&amp; fEndDate != null &amp;&amp; fEndDate != ''">
+                AND CONVERT(VARCHAR, RETURN_REQ_YMD,23)   BETWEEN   #{fStartDate} AND  #{fEndDate}
+              </if>
+          ) A
+          ORDER BY CONVERT(VARCHAR, A.RETURN_REQ_YMD,23) DESC, A.RETURN_STS, A.RETURN_CD ASC
+    </select>
+
+    <select id="retrievePT1801Sub01List" parameterType="map" resultType="map" >
+       <![CDATA[ /* pt1803.retrievePT1801Sub01List */ ]]>
+		  SELECT
+              ISNULL(Y.RETURN_CD, #{returnCd}) AS RETURN_CD
+            , Z.PLANT_CODE
+            , DBO.FN_NAME(Z.PLANT_CODE, 'PLANT_CODE') AS PLANT_NM
+            , Z.FACTORY_CODE
+            , DBO.FN_NAME(Z.FACTORY_CODE, 'FACTORY_CODE') AS FACTORY_NM
+            , Z.WRHS_CD
+            , (SELECT WRHS_NM FROM PT0901M A WHERE A.WRHS_CD = Z.WRHS_CD) AS WRHS_NM
+            , Z.RACK_CD
+            , Z.PART_CD
+            , (SELECT EQ_NM FROM EQ0101M WHERE PLANT_CODE = Z.PLANT_CODE AND FACTORY_CODE = Z.FACTORY_CODE AND EQ_NO = Z.PART_CD) PART_NM
+            , ISNULL((SELECT RETURN_QTY FROM WO0301P WHERE WO_NO = Y.WO_NO AND PART_CD = Z.PART_CD),Z.RETURN_REQ_QTY) RETURN_REQ_QTY
+            , Z.SERIAL_NO
+            , (SELECT SERIAL_NM
+                 FROM PT0102S S
+                INNER JOIN EQ0101M M ON S.FACTORY_CODE = M.FACTORY_CODE AND S.PLANT_CODE = M.PLANT_CODE AND S.PART_CD = M.PART_CD
+                WHERE S.PLANT_CODE = Z.PLANT_CODE AND S.FACTORY_CODE = Z.FACTORY_CODE AND M.EQ_NO = Z.PART_CD AND S.SERIAL_NO = Z.SERIAL_NO
+               ) SERIAL_NM
+            , Z.RETURN_QTY
+            , Z.RETURN_USER_ID
+            , DBO.FN_NAME(Z.RETURN_USER_ID, 'USER') AS RETURN_USER_NM
+            , Z.RETURN_DATE
+            , Z.RETURN_STS
+            , Y.WO_NO
+            , 'U' FLAG
+            , Z.LINE_NO
+            , (SELECT CLS_NM FROM EQ0201M WHERE PLANT_CODE = Z.PLANT_CODE AND FACTORY_CODE = Z.FACTORY_CODE AND CLS_CD = Z.LINE_NO) AS LINE_NM
+            , Z.REMARK
+            , Z.SET_CD
+            , dbo.FN_PARTSETNAME(Z.SET_CD, 'S' ) SET_NM
+         FROM PT1801M Y
+        INNER JOIN PT1801D Z ON (Z.RETURN_CD = Y.RETURN_CD )
+        WHERE Z.RETURN_CD = #{returnCd}
+    </select>
+
+    <select id="retrievePT1801Sub02List" parameterType="map" resultType="map" >
+       <![CDATA[ /* pt1803.retrievePT1801Sub02List */ ]]>
+       SELECT DISTINCT * FROM (
+		  SELECT
+              ISNULL(Y.RETURN_CD, #{returnCd}) AS RETURN_CD
+            , Z.PLANT_CODE
+            , DBO.FN_NAME(Z.PLANT_CODE, 'PLANT_CODE') AS PLANT_NM
+            , Z.FACTORY_CODE
+            , DBO.FN_NAME(Z.FACTORY_CODE, 'FACTORY_CODE') AS FACTORY_NM
+            , Z.WRHS_CD
+            , Z.RACK_CD
+            , Z.PART_CD
+            , (SELECT PART_NM FROM PT0101M WHERE PLANT_CODE = Z.PLANT_CODE AND FACTORY_CODE = Z.FACTORY_CODE AND PART_CD = Z.PART_CD) PART_NM
+            , ISNULL((SELECT RETURN_QTY FROM WO0301P WHERE WO_NO = Y.WO_NO AND PART_CD = Z.PART_CD),Z.RETURN_REQ_QTY) RETURN_REQ_QTY
+            , Z.RETURN_QTY
+            , Z.RETURN_USER_ID
+            , DBO.FN_NAME(Z.RETURN_USER_ID, 'USER') AS RETURN_USER_NM
+            , Z.RETURN_DATE
+            , Z.RETURN_STS
+            , Y.WO_NO
+            , 'U' FLAG
+            , Z.LINE_NO
+            , (SELECT CLS_NM FROM EQ0201M WHERE PLANT_CODE = Z.PLANT_CODE AND FACTORY_CODE = Z.FACTORY_CODE AND CLS_CD = Z.LINE_NO) AS LINE_NM
+            , Z.SET_CD
+            , dbo.FN_PARTSETNAME(Z.SET_CD, 'S' ) SET_NM
+			  FROM PT1801M Y
+			INNER JOIN PT1801D Z ON (Z.RETURN_CD = Y.RETURN_CD )
+			WHERE Z.RETURN_CD = #{returnCd}
+	    UNION ALL
+       SELECT
+              ISNULL(Z.RETURN_CD, #{returnCd}) AS RETURN_CD
+            , ISNULL(Z.PLANT_CODE, #{plantCode}) AS PLANT_CODE
+            , DBO.FN_NAME(ISNULL(Z.PLANT_CODE, #{plantCode}), 'PLANT_CODE') AS PLANT_NM
+            , ISNULL(Z.FACTORY_CODE, #{factoryCode}) AS FACTORY_CODE
+            , DBO.FN_NAME(ISNULL(Z.FACTORY_CODE, #{factoryCode}), 'FACTORY_CODE') AS FACTORY_NM
+            , CASE WHEN (SELECT COUNT(*) FROM PT0201I WHERE PLANT_CODE = #{plantCode} AND FACTORY_CODE = #{factoryCode} AND X.PART_CD = PART_CD) = 1 THEN (SELECT WRHS_CD FROM PT0201I WHERE PLANT_CODE = #{plantCode} AND FACTORY_CODE = #{factoryCode} AND X.PART_CD = PART_CD)
+                   ELSE NULL END WRHS_CD
+            , CASE WHEN (SELECT COUNT(*) FROM PT0201I WHERE PLANT_CODE = #{plantCode} AND FACTORY_CODE = #{factoryCode} AND X.PART_CD = PART_CD) = 1 THEN (SELECT RACK_CD FROM PT0201I WHERE PLANT_CODE = #{plantCode} AND FACTORY_CODE = #{factoryCode} AND X.PART_CD = PART_CD)
+                   ELSE NULL END RACK_CD
+            , X.PART_CD
+            , A.PART_NM
+            , X.RETURN_QTY AS RETURN_REQ_QTY
+            , Z.RETURN_QTY
+            , Z.RETURN_USER_ID
+            , DBO.FN_NAME(Z.RETURN_USER_ID, 'USER') AS RETURN_USER_NM
+            , Z.RETURN_DATE
+            , Z.RETURN_STS
+            , Y.WO_NO
+            , 'I' FLAG
+            , '' LINE_NO
+            , '' LINE_NM
+            , Z.SET_CD
+            , dbo.FN_PARTSETNAME(Z.SET_CD, 'S' ) SET_NM
+         FROM WO0301P X
+        INNER JOIN PT1801M Y ON (X.WO_NO = Y.WO_NO)
+         LEFT OUTER JOIN PT1801D Z ON (Y.RETURN_CD = Z.RETURN_CD AND X.PART_CD = Z.PART_CD)
+        INNER JOIN PT0101M A ON (X.PLANT_CODE = A.PLANT_CODE AND X.FACTORY_CODE = A.FACTORY_CODE AND X.PART_CD = A.PART_CD)
+
+        WHERE X.WO_NO = #{woNo}
+          AND ISNULL(X.RETURN_QTY, 0) > 0
+		  AND Z.RETURN_STS IS NULL
+	) A
+    </select>
+
+    <insert id="insertPT1801Sub01" parameterType="map" >
+        <![CDATA[ /* pt1803.insertPT1801Sub01 */ ]]>
+        BEGIN TRY
+              INSERT INTO PT1801D (
+                     RETURN_CD
+                   , PLANT_CODE
+                   , FACTORY_CODE
+                   , WRHS_CD
+                   , RACK_CD
+                   , PART_CD
+                   , SERIAL_NO
+                   , SET_CD
+                   , RETURN_REQ_QTY
+                   , RETURN_QTY
+                   , RETURN_USER_ID
+                   , RETURN_DATE
+                   , RETURN_STS
+                   , REMARK
+                   , FST_REG_DT
+                   , FST_REG_USER_ID
+                   , FNL_EDIT_DT
+                   , FNL_EDIT_USER_ID
+                   , LINE_NO
+              )
+              VALUES (
+                     #{returnCd}
+                   , #{plantCode}
+                   , #{factoryCode}
+                   , #{wrhsCd}
+                   , #{rackCd}
+                   , #{partCd}
+                   , ''
+                   , #{setCd}
+                   , #{returnReqQty}
+                   , #{returnQty}
+                   , #{fnlEditUserId}
+                   , CONVERT(VARCHAR, GETDATE(), 23)
+                   , #{returnSts}
+                   , #{remark}
+                   , GETDATE()
+                   , #{fstRegUserId}
+                   , GETDATE()
+                   , #{fnlEditUserId}
+                   , #{lineNo}
+              )
+          END TRY
+        BEGIN CATCH
+              IF @@TRANCOUNT > 0 ROLLBACK
+          END CATCH
+    </insert>
+
+    <update id="updatePT1801MSts" parameterType="map" >
+        <![CDATA[ /* pt1803.updatePT1801MSts */ ]]>
+        BEGIN TRY
+        UPDATE PT1801M
+           SET
+               RETURN_REQ_YMD     = #{returnReqYmd}
+             , RETURN_STS         = #{returnSts}
+             , REMARK             = #{remark}
+             , FNL_EDIT_DT        = GETDATE()
+             , FNL_EDIT_USER_ID   = #{fnlEditUserId}
+         WHERE RETURN_CD          = #{returnCd}
+        END TRY
+        BEGIN CATCH
+              ROLLBACK
+        END CATCH
+    </update>
+
+
+    <select id="retrievePT1801Sub01CheckList" parameterType="map" resultType="map" >
+       <![CDATA[ /* pt1803.retrievePT1801Sub01CheckList */ ]]>
+       SELECT
+              PLANT_CODE
+            , FACTORY_CODE
+            , WRHS_CD
+            , RACK_CD
+            , PART_CD
+            , RETURN_QTY
+            , SERIAL_NO
+            , SET_CD
+            , dbo.FN_PARTSETNAME(SET_CD, 'S' ) SET_NM
+            , LINE_NO
+         FROM PT1801D
+        WHERE RETURN_CD = #{returnCd}
+
+    </select>
+
+    <update id="updatePT0201I" parameterType="map" >
+        <![CDATA[ /* pt1803.updatePT0201I */ ]]>
+        BEGIN TRY
+        UPDATE PT0201I
+           SET
+               STOCK_QTY         = STOCK_QTY + #{returnQty}
+             , FNL_EDIT_DT       = GETDATE()
+             , FNL_EDIT_USER_ID  = #{fnlEditUserId}
+         WHERE PLANT_CODE        = #{plantCode}
+           AND FACTORY_CODE      = #{factoryCode}
+           AND WRHS_CD           = #{wrhsCd}
+           AND RACK_CD           = #{rackCd}
+           AND PART_CD           = #{partCd}
+        END TRY
+        BEGIN CATCH
+              ROLLBACK
+        END CATCH
+    </update>
+
+    <update id="updateJiPT0201ISerialNo" parameterType="map" >
+        <![CDATA[ /* pt1803.updateJiPT0201ISerialNo */ ]]>
+<!--         BEGIN TRY -->
+<!--         UPDATE PT0201I -->
+<!--            SET -->
+<!--                STOCK_QTY         = STOCK_QTY + #{returnQty} -->
+<!--              , FNL_EDIT_DT       = GETDATE() -->
+<!--              , FNL_EDIT_USER_ID  = #{fnlEditUserId} -->
+<!--          WHERE PLANT_CODE        = #{plantCode} -->
+<!--            AND FACTORY_CODE      = #{factoryCode} -->
+<!--            AND WRHS_CD           = #{wrhsCd} -->
+<!--            AND RACK_CD           = #{rackCd} -->
+<!--            AND PART_CD           = (SELECT PART_CD FROM EQ0101M WHERE EQ_NO = #{partCd} AND PLANT_CODE = #{plantCode} AND FACTORY_CODE = #{factoryCode}) -->
+<!--         END TRY -->
+<!--         BEGIN CATCH -->
+<!--               ROLLBACK -->
+<!--         END CATCH -->
+        BEGIN TRY
+        UPDATE PT0102S
+           SET STOCK_QTY = STOCK_QTY + #{returnQty}
+             , FNL_EDIT_USER_ID = #{fnlEditUserId}
+             , FNL_EDIT_DT = GETDATE()
+         WHERE PART_CD     = (SELECT PART_CD FROM EQ0101M WHERE EQ_NO = #{partCd} AND PLANT_CODE = #{plantCode} AND FACTORY_CODE = #{factoryCode})
+           AND SERIAL_NO   = #{serialNo}
+           AND PLANT_CODE  = #{plantCode}
+           AND FACTORY_CODE = #{factoryCode}
+        END TRY
+        BEGIN CATCH
+              IF @@TRANCOUNT > 0 ROLLBACK
+        END CATCH
+    </update>
+
+    <update id="updateJiPT0201I" parameterType="map" >
+        <![CDATA[ /* pt1803.updateJiPT0201I */ ]]>
+        BEGIN TRY
+        UPDATE PT0201I
+           SET
+               STOCK_QTY         = STOCK_QTY + #{returnQty}
+             , FNL_EDIT_DT       = GETDATE()
+             , FNL_EDIT_USER_ID  = #{fnlEditUserId}
+         WHERE PLANT_CODE        = #{plantCode}
+           AND FACTORY_CODE      = #{factoryCode}
+           AND WRHS_CD           = #{wrhsCd}
+           AND RACK_CD           = #{rackCd}
+           AND PART_CD           = (SELECT PART_CD FROM EQ0101M WHERE EQ_NO = #{partCd} AND PLANT_CODE = #{plantCode} AND FACTORY_CODE = #{factoryCode})
+        END TRY
+        BEGIN CATCH
+              ROLLBACK
+        END CATCH
+    </update>
+
+    <update id="updateJiJF0101L" parameterType="map" >
+        <![CDATA[ /* pt1803.updateJiJF0101L */ ]]>
+        BEGIN TRY
+        UPDATE JF0101L
+           SET
+               STOCK_QTY         = STOCK_QTY - #{returnQty}
+             , FNL_EDIT_DT       = GETDATE()
+             , FNL_EDIT_USER_ID  = #{fnlEditUserId}
+         WHERE PLANT_CODE        = #{plantCode}
+           AND FACTORY_CODE      = #{factoryCode}
+           AND PART_CD           = #{partCd}
+           AND LINE_NO           = #{lineNo}
+        <if test="serialNo != null &amp;&amp; serialNo != ''">
+           AND SERIAL_NO         = #{serialNo}
+        </if>
+        END TRY
+        BEGIN CATCH
+              ROLLBACK
+        END CATCH
+    </update>
+
+    <update id="updatePT1801Sub01" parameterType="map" >
+        <![CDATA[ /* pt1803.updatePT1801Sub01 */ ]]>
+        BEGIN TRY
+        UPDATE PT1801D
+           SET
+               RETURN_REQ_QTY    = #{returnReqQty}
+             , RETURN_QTY        = #{returnQty}
+             , RETURN_STS        = #{returnSts}
+             , FNL_EDIT_DT       = GETDATE()
+             , FNL_EDIT_USER_ID  = #{fnlEditUserId}
+             , RETURN_USER_ID	 = #{fnlEditUserId}
+             , RETURN_DATE 		 = CONVERT(VARCHAR, GETDATE(), 23)
+         WHERE PLANT_CODE        = #{plantCode}
+           AND FACTORY_CODE      = #{factoryCode}
+           AND WRHS_CD           = #{wrhsCd}
+           AND RACK_CD           = #{rackCd}
+           AND PART_CD           = #{partCd}
+        END TRY
+        BEGIN CATCH
+              ROLLBACK
+        END CATCH
+    </update>
+
+    <update id="updateCancelPT1801Sub01" parameterType="map" >
+        <![CDATA[ /* pt1803.updateCancelPT1801Sub01 */ ]]>
+        BEGIN TRY
+        UPDATE PT1801D
+           SET
+               RETURN_STS        = #{returnSts}
+             , FNL_EDIT_DT       = GETDATE()
+             , FNL_EDIT_USER_ID  = #{fnlEditUserId}
+             , RETURN_USER_ID	 = #{fnlEditUserId}
+             , RETURN_DATE 		 = CONVERT(VARCHAR, GETDATE(), 23)
+         WHERE PLANT_CODE        = #{plantCode}
+           AND FACTORY_CODE      = #{factoryCode}
+           AND RETURN_CD         = #{returnCd}
+           AND PART_CD           = #{partCd}
+           AND SERIAL_NO         = #{serialNo}
+        END TRY
+        BEGIN CATCH
+              ROLLBACK
+        END CATCH
+    </update>
+
+    <update id="updateJiPT1801Sub01" parameterType="map" >
+        <![CDATA[ /* pt1803.updateJiPT1801Sub01 */ ]]>
+        BEGIN TRY
+        UPDATE PT1801D
+           SET
+               RETURN_REQ_QTY    = #{returnReqQty}
+             , RETURN_QTY        = #{returnQty}
+             , RETURN_STS        = #{returnSts}
+             , WRHS_CD           = #{wrhsCd}
+             , RACK_CD           = #{rackCd}
+             , REMARK			 = #{remark}
+             , FNL_EDIT_DT       = GETDATE()
+             , FNL_EDIT_USER_ID  = #{fnlEditUserId}
+             , RETURN_USER_ID	 = #{fnlEditUserId}
+             , RETURN_DATE 		 = CONVERT(VARCHAR, GETDATE(), 23)
+         WHERE PLANT_CODE        = #{plantCode}
+           AND FACTORY_CODE      = #{factoryCode}
+           AND RETURN_CD         = #{returnCd}
+           AND PART_CD           = #{partCd}
+           AND SERIAL_NO         = #{serialNo}
+        END TRY
+        BEGIN CATCH
+              ROLLBACK
+        END CATCH
+    </update>
+
+    <delete id="deletePT1801Sub01" parameterType="map" >
+        <![CDATA[ /* pt1803.deletePT1801Sub01 */ ]]>
+		BEGIN TRY
+        DELETE
+          FROM PT1801D
+         WHERE PLANT_CODE        = #{plantCode}
+           AND FACTORY_CODE      = #{factoryCode}
+           AND WRHS_CD           = #{wrhsCd}
+           AND RACK_CD           = #{rackCd}
+           AND PART_CD           = #{partCd}
+        END TRY
+        BEGIN CATCH
+              ROLLBACK
+        END CATCH
+    </delete>
+
+</mapper>

@@ -1,0 +1,329 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--************************************************************************************
+* Program Name : Code
+* Description : 0301업코드
+* Author :
+* Created Date :
+* SQL 목록
+***************************************************************************************
+* SQLID                 설명
+***************************************************************************************
+* retrievePT0901List : 0301업코드목록 조회
+* insertPT0901 : 0301업코드목록 추가
+* updatePT0901 : 0301업코드목록 수정
+* deletePT0901 : 0301업코드목록 삭제
+*************************************************************************************-->
+<mapper namespace="pt0701">
+    <select id="retrievePT0701List" parameterType="map" resultType="map" >
+       <![CDATA[ /* pt0701.retrievePT0701List */ ]]>
+       SELECT
+              X.STOCK_CNT_CD
+            , X.STOCK_CNT_NM
+            , X.PLANT_CODE
+            , X.FACTORY_CODE
+            , X.STOCK_CNT_USER_ID
+            , dbo.FN_NAME(X.STOCK_CNT_USER_ID, 'USER') STOCK_CNT_USER_NM
+            , X.STOCK_CNT_ORG_CD
+            , (SELECT ORG_NM FROM SC_ORG WHERE ORG_CD = X.STOCK_CNT_ORG_CD) STOCK_CNT_ORG_NM
+            , X.STOCK_CNT_YMD
+            , X.STOCK_CNT_PLAN_YMD
+            , X.STOCK_CNT_REASON
+            , X.STOCK_CNT_STS
+            , dbo.FN_NAME(X.STOCK_CNT_STS, 'STOCK_CNT_STS') STOCK_CNT_STS_NM
+            , CASE WHEN X.STOCK_CNT_CD = Y.STOCK_CNT_CD THEN 'Y'
+			       ELSE 'N' END COMPLETE_YN
+         FROM PT0701M X
+         LEFT OUTER JOIN (SELECT STOCK_CNT_CD
+                            FROM PT0701M
+                           WHERE STOCK_CNT_CD NOT IN (SELECT STOCK_CNT_CD
+                                                        FROM PT0701D
+                                                       WHERE STOCK_CNT_QTY IS NULL
+                                                      )
+                          ) Y ON (X.STOCK_CNT_CD = Y.STOCK_CNT_CD)
+        WHERE 1= 1
+        <if test="stockCntNm != null &amp;&amp; stockCntNm != ''">
+          AND (UPPER(X.STOCK_CNT_CD) LIKE '%'  +  UPPER(#{stockCntNm})  +  '%' OR UPPER(X.STOCK_CNT_NM) LIKE '%'  +  UPPER(#{stockCntNm})  +  '%' )
+        </if>
+        <if test="stockCntUserId != null &amp;&amp; stockCntUserId != ''">
+          AND X.STOCK_CNT_USER_ID = #{stockCntUserId}
+        </if>
+        <if test="stockCntSts != null &amp;&amp; stockCntSts != ''">
+          AND X.STOCK_CNT_STS IN (${stockCntSts})
+        </if>
+        <if test="stockCntPlanStartYmd != null &amp;&amp; stockCntPlanStartYmd != '' &amp;&amp; stockCntPlanEndYmd != null &amp;&amp; stockCntPlanEndYmd != ''">
+          AND CONVERT(VARCHAR, X.STOCK_CNT_PLAN_YMD,23)   BETWEEN   #{stockCntPlanStartYmd} AND  #{stockCntPlanEndYmd}
+        </if>
+        ORDER BY X.STOCK_CNT_CD DESC
+    </select>
+
+    <select id="retrievePT0701Sub01List" parameterType="map" resultType="map" >
+       <![CDATA[ /* pt0701.retrievePT0701Sub01List */ ]]>
+       SELECT
+              X.STOCK_CNT_CD
+            , X.PLANT_CODE
+            , X.FACTORY_CODE
+            , X.WRHS_CD
+            , M.WRHS_NM
+            , X.RACK_CD
+            , X.PART_CD
+            , Z.PART_NM
+            , X.STOCK_QTY
+            , X.STOCK_CNT_QTY
+            , X.STOCK_CNT_REASON
+            , Y.STOCK_CNT_STS
+            , X.FNL_EDIT_USER_ID AS CHK_USER_ID
+            , DBO.FN_NAME(X.FNL_EDIT_USER_ID, 'USER') AS CHK_USER_NM
+            , CONVERT(VARCHAR, X.FNL_EDIT_DT, 121) AS CHK_DT
+         FROM PT0701D X
+        INNER JOIN PT0701M Y ON (X.STOCK_CNT_CD = Y.STOCK_CNT_CD)
+        INNER JOIN PT0101M Z ON (X.PART_CD = Z.PART_CD AND X.PLANT_CODE = Z.PLANT_CODE AND X.FACTORY_CODE = Z.FACTORY_CODE)
+		INNER JOIN PT0901M M ON (X.WRHS_CD = M.WRHS_CD)
+		LEFT OUTER JOIN PT0201I I ON (X.WRHS_CD = I.WRHS_CD AND X.RACK_CD = I.RACK_CD AND X.PART_CD = I.PART_CD)
+        WHERE 1= 1
+          AND X.STOCK_CNT_CD = #{stockCntCd}
+        ORDER BY X.PART_CD
+    </select>
+
+    <insert id="insertPT0701" parameterType="map" >
+        <![CDATA[ /* pt0701.insertPT0701 */ ]]>
+        BEGIN TRY
+              INSERT INTO PT0701M (
+                     STOCK_CNT_CD
+                   , STOCK_CNT_NM
+                   , PLANT_CODE
+                   , FACTORY_CODE
+                   , WRHS_CD
+                   , STOCK_CNT_USER_ID
+                   , STOCK_CNT_ORG_CD
+                   , STOCK_CNT_PLAN_YMD
+                   , STOCK_CNT_REASON
+                   , STOCK_CNT_STS
+                   , FST_REG_DT
+                   , FST_REG_USER_ID
+                   , FNL_EDIT_DT
+                   , FNL_EDIT_USER_ID
+              )
+              VALUES (
+                     #{stockCntCd}
+                   , #{stockCntNm}
+                   , #{plantCode}
+                   , #{factoryCode}
+                   , #{wrhsCd}
+                   , #{stockCntUserId}
+                   , #{stockCntOrgCd}
+                   , #{stockCntPlanYmd}
+                   , #{stockCntReason}
+                   , '10'
+                   , GETDATE()
+                   , #{fstRegUserId}
+                   , GETDATE()
+                   , #{fnlEditUserId}
+              )
+          END TRY
+        BEGIN CATCH
+              IF @@TRANCOUNT > 0 ROLLBACK
+          END CATCH
+    </insert>
+
+    <insert id="insertPT0701Sub01" parameterType="map" >
+        <![CDATA[ /* pt0701.insertPT0701Sub01 */ ]]>
+        BEGIN TRY
+              INSERT INTO PT0701D (
+                     STOCK_CNT_CD
+                   , PLANT_CODE
+                   , FACTORY_CODE
+                   , WRHS_CD
+                   , RACK_CD
+                   , PART_CD
+                   , STOCK_QTY
+                   , STOCK_CNT_QTY
+                   , STOCK_CNT_REASON
+                   , FST_REG_DT
+                   , FST_REG_USER_ID
+              )
+              VALUES (
+                     #{stockCntCd}
+                   , #{plantCode}
+                   , #{factoryCode}
+                   , #{wrhsCd}
+                   , #{rackCd}
+                   , #{partCd}
+                   , #{stockQty}
+                   , #{stockCntQty}
+                   , #{stockCntReason}
+                   , GETDATE()
+                   , #{fstRegUserId}
+              )
+          END TRY
+        BEGIN CATCH
+              IF @@TRANCOUNT > 0 ROLLBACK
+          END CATCH
+    </insert>
+
+
+    <update id="updatePT0701MSts" parameterType="map" >
+        <![CDATA[ /* pt0701.updatePT0701MSts */ ]]>
+        BEGIN TRY
+        UPDATE PT0701M
+           SET
+               STOCK_CNT_YMD      = CONVERT(VARCHAR, GETDATE(), 23)
+             , STOCK_CNT_STS      = #{stockCntSts}
+             , FNL_EDIT_DT        = GETDATE()
+             , FNL_EDIT_USER_ID   = #{fnlEditUserId}
+         WHERE STOCK_CNT_CD       = #{stockCntCd}
+        END TRY
+        BEGIN CATCH
+              ROLLBACK
+        END CATCH
+    </update>
+
+    <update id="updatePT0701D" parameterType="map" >
+        <![CDATA[ /* pt0701.updatePT0701D */ ]]>
+        BEGIN TRY
+        UPDATE PT0701D
+           SET
+               STOCK_CNT_QTY      = #{stockCntQty}
+             , STOCK_CNT_REASON   = #{stockCntReason}
+             , FNL_EDIT_DT        = GETDATE()
+             , FNL_EDIT_USER_ID   = #{fnlEditUserId}
+         WHERE STOCK_CNT_CD       = #{stockCntCd}
+           AND PLANT_CODE         = #{plantCode}
+           AND FACTORY_CODE       = #{factoryCode}
+           AND WRHS_CD            = #{wrhsCd}
+           AND RACK_CD            = #{rackCd}
+           AND PART_CD            = #{partCd}
+        END TRY
+        BEGIN CATCH
+              ROLLBACK
+        END CATCH
+    </update>
+
+    <select id="retrievePT0701Sub01CheckList" parameterType="map" resultType="map" >
+       <![CDATA[ /* pt0701.retrievePT0701Sub01CheckList */ ]]>
+       SELECT
+              STOCK_CNT_CD
+            , PLANT_CODE
+            , FACTORY_CODE
+            , WRHS_CD
+            , RACK_CD
+            , PART_CD
+            , STOCK_CNT_QTY
+         FROM PT0701D X
+        WHERE 1= 1
+          AND STOCK_CNT_CD       = #{stockCntCd}
+    </select>
+
+    <update id="updatePT0201I" parameterType="map" >
+        <![CDATA[ /* pt0701.updatePT0201I */ ]]>
+        BEGIN TRY
+        UPDATE PT0201I
+           SET
+               STOCK_QTY         = #{stockCntQty}
+             , FNL_EDIT_DT       = GETDATE()
+             , FNL_EDIT_USER_ID  = #{fnlEditUserId}
+         WHERE PLANT_CODE        = #{plantCode}
+           AND FACTORY_CODE      = #{factoryCode}
+           AND WRHS_CD           = #{wrhsCd}
+           AND RACK_CD           = #{rackCd}
+           AND PART_CD           = #{partCd}
+        END TRY
+        BEGIN CATCH
+              ROLLBACK
+        END CATCH
+    </update>
+
+    <delete id="deletePT0701" parameterType="map">
+    	<![CDATA[ /* pt0701.deletePT0701 */ ]]>
+        DELETE FROM PT0701D
+         WHERE STOCK_CNT_CD = #{stockCntCd}
+           AND PLANT_CODE        = #{plantCode}
+           AND FACTORY_CODE      = #{factoryCode}
+           AND WRHS_CD           = #{wrhsCd}
+           AND RACK_CD           = #{rackCd}
+           AND PART_CD           = #{partCd}
+
+        DELETE FROM PT0701M
+         WHERE STOCK_CNT_CD = #{stockCntCd}
+           AND (SELECT COUNT(*) FROM PT0701D WHERE STOCK_CNT_CD = #{stockCntCd}) = 0
+    </delete>
+
+    <select id="retrievePartList" parameterType="map" resultType="map" >
+       <![CDATA[ /* pt0701.retrievePartList */ ]]>
+       SELECT
+              R.PLANT_CODE
+            , R.FACTORY_CODE
+            , DBO.FN_NAME(R.PLANT_CODE, 'PLANT_CODE') AS PLANT_NM
+            , DBO.FN_NAME(R.FACTORY_CODE, 'FACTORY_CODE') AS FACTORY_NM
+            , R.WRHS_CD
+            , M.WRHS_NM
+            , R.RACK_CD
+            , R.RACK_NM
+            , I.PART_CD
+            , (SELECT PART_NM FROM PT0101M WHERE PART_CD = I.PART_CD AND PLANT_CODE = I.PLANT_CODE AND FACTORY_CODE = I.FACTORY_CODE) AS PART_NM
+            , I.STOCK_QTY
+         FROM PT0901R R
+        INNER JOIN PT0901M M ON (R.WRHS_CD = M.WRHS_CD)
+         LEFT OUTER JOIN PT0201I I ON (R.WRHS_CD = I.WRHS_CD AND R.RACK_CD = I.RACK_CD)
+        INNER JOIN PT0101M P ON (I.PLANT_CODE = P.PLANT_CODE AND I.FACTORY_CODE = P.FACTORY_CODE AND I.PART_CD = P.PART_CD)
+        WHERE R.PLANT_CODE = #{plantCode}
+          AND R.FACTORY_CODE = #{factoryCode}
+		  AND P.MATERIAL_TP = #{materialTp}
+		  AND P.PART_TYPE_CD = #{partTypeCd}
+
+        ORDER BY RACK_CD ASC
+    </select>
+    <insert id="insertInitPT0201D" parameterType="map" >
+        <![CDATA[ /* pt0701.insertInitPT0201D */ ]]>
+        INSERT INTO PT0201D (
+               STOCK_YMD
+             , PLANT_CODE
+             , FACTORY_CODE
+             , PART_CD
+             , CURRENCY_CD
+             , UNIT_CD
+             , BASE_COST
+             , BASE_QTY
+             , BASE_AMT
+             , UNIT_COST
+             , STOCK_QTY
+             , STOCK_AMT
+             , IN_QTY
+             , IN_AMT
+             , OUT_QTY
+             , OUT_AMT
+             , BASE_YN
+             , FST_REG_USER_ID
+             , FST_REG_DT
+        )
+       SELECT
+               CONVERT(VARCHAR, GETDATE(), 23)
+             , I.PLANT_CODE
+             , I.FACTORY_CODE
+             , I.PART_CD
+			 , I.CURRENCY_CD
+			 , I.UNIT_CD
+             , ISNULL(I.UNIT_COST,0) BASE_COST
+             , ISNULL((SELECT SUM(STOCK_QTY) FROM PT0201I WHERE I.PLANT_CODE = PLANT_CODE AND I.FACTORY_CODE = FACTORY_CODE AND I.PART_CD = PART_CD),0)  BASE_QTY
+			 , ISNULL(I.UNIT_COST,0) * ISNULL((SELECT SUM(STOCK_QTY) FROM PT0201I WHERE I.PLANT_CODE = PLANT_CODE AND I.FACTORY_CODE = FACTORY_CODE AND I.PART_CD = PART_CD),0) BASE_AMT
+             , ISNULL(I.UNIT_COST,0) UNIT_COST
+             , ISNULL((SELECT SUM(STOCK_QTY) FROM PT0201I WHERE I.PLANT_CODE = PLANT_CODE AND I.FACTORY_CODE = FACTORY_CODE AND I.PART_CD = PART_CD),0)  STOCK_QTY
+			 , ISNULL(I.UNIT_COST,0) * ISNULL((SELECT SUM(STOCK_QTY) FROM PT0201I WHERE I.PLANT_CODE = PLANT_CODE AND I.FACTORY_CODE = FACTORY_CODE AND I.PART_CD = PART_CD),0) STOCK_AMT
+             , ISNULL((SELECT SUM(INPUT_QTY) FROM PT0401M WHERE I.PLANT_CODE = PLANT_CODE AND I.FACTORY_CODE = FACTORY_CODE AND I.PART_CD = PART_CD AND SUBSTRING(CONVERT(VARCHAR, INPUT_DT,23),1,7) = SUBSTRING(CONVERT(VARCHAR, CONVERT(VARCHAR, DATEADD(dd,-1,GETDATE()), 23),23),1,7) ),0) IN_QTY
+             , ISNULL(I.UNIT_COST,0) * ISNULL((SELECT SUM(INPUT_QTY) FROM PT0401M WHERE I.PLANT_CODE = PLANT_CODE AND I.FACTORY_CODE = FACTORY_CODE AND I.PART_CD = PART_CD AND SUBSTRING(CONVERT(VARCHAR, INPUT_DT,23),1,7) = SUBSTRING(CONVERT(VARCHAR, CONVERT(VARCHAR, DATEADD(dd,-1,GETDATE()), 23),23),1,7) ),0) IN_AMT
+             , ISNULL((SELECT SUM(OUT_QTY) FROM PT0601I WHERE I.PLANT_CODE = PLANT_CODE AND I.FACTORY_CODE = FACTORY_CODE AND I.PART_CD = PART_CD AND SUBSTRING(CONVERT(VARCHAR, OUT_YMD,23),1,7) = SUBSTRING(CONVERT(VARCHAR, CONVERT(VARCHAR, DATEADD(dd,-1,GETDATE()), 23),23),1,7) ),0) OUT_QTY
+             , ISNULL(I.UNIT_COST,0) * ISNULL((SELECT SUM(OUT_QTY) FROM PT0601I WHERE I.PLANT_CODE = PLANT_CODE AND I.FACTORY_CODE = FACTORY_CODE AND I.PART_CD = PART_CD AND SUBSTRING(CONVERT(VARCHAR, OUT_YMD,23),1,7) = SUBSTRING(CONVERT(VARCHAR, CONVERT(VARCHAR, DATEADD(dd,-1,GETDATE()), 23),23),1,7) ),0) OUT_AMT
+             , 'N'
+             , 'Schedule'
+             , GETDATE()
+          FROM PT0101M I
+    </insert>
+
+    <delete id="deleteInitPT0201D" parameterType="map" >
+        <![CDATA[ /* pt0701.deleteInitPT0201D */ ]]>
+        DELETE
+        FROM PT0201D
+        WHERE STOCK_YMD = CONVERT(VARCHAR, GETDATE(), 23)
+    </delete>
+
+</mapper>

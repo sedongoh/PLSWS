@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="message">
+    <!-- 기동시 로딩 메시지 목록 조회 -->
+    <select id="retrieveDefaultMessage" parameterType="map" resultType="map" >
+        <![CDATA[ /* message.retrieveDefaultMessage */ ]]>
+           SELECT DISTINCT
+                  'ko_KR' LOCALE
+                , MSG_ID AS CODE
+                , MSG_NM AS MESSAGE
+             FROM SC_MSG
+    </select>
+
+    <!-- 메시지 목록 조회 -->
+    <select id="retrieveMessageList" parameterType="map" resultType="map" >
+        <![CDATA[ /* message.retrieveMessageList */ ]]>
+        SELECT
+               SYS_CD SYS_CD
+             , MSG_ID AS CODE
+             , LOCL_CD AS LOCALE_CD
+             , MSG_NM AS MESSAGE
+             , MSG_EXPL AS RMK
+             , DUTY_SYS_CD
+             , USE_YN
+          FROM SC_MSG
+         WHERE SYS_CD = #{sysCd}
+        <if test="dutySysCd != null &amp;&amp; dutySysCd != ''">
+           AND ( DUTY_SYS_CD = #{dutySysCd} OR DUTY_SYS_CD = 'CO' )
+        </if>
+        <if test="queryCode != null &amp;&amp; queryCode != ''">
+           AND MSG_ID LIKE '%'  +  #{queryCode}  +  '%'
+        </if>
+        <if test="queryMessage != null &amp;&amp; queryMessage != ''">
+           AND MSG_NM LIKE '%'  +  #{queryMessage}  +  '%'
+        </if>
+        <if test="localeCd != null &amp;&amp; localeCd != ''">
+           AND LOCL_CD = #{localeCd}
+        </if>
+        <if test="queryOrder != null &amp;&amp; queryOrder != ''">
+          AND ORDER BY MSG_ID ASC
+        </if>
+    </select>
+
+    <!-- 메시지 상세 조회 -->
+    <select id="retrieveMessage" parameterType="map" resultType="map" >
+        <![CDATA[ /* message.retrieveMessage */ ]]>
+        SELECT
+               MSG_ID AS CODE
+             , MSG_NM AS MESSAGE
+          FROM SC_MSG
+         WHERE SYS_CD = #{sysCd}
+        <if test="commCdNm != null &amp;&amp; commCdNm != ''">
+           AND MSG_NM = #{commCdNm}
+        </if>
+    </select>
+
+    <!-- 메시지 존재여부 체크 -->
+    <select id="checkMessageExist" parameterType="map" resultType="string" >
+        <![CDATA[ /* message.checkMessageExist */ ]]>
+        SELECT MSG_ID AS CODE
+          FROM SC_MSG
+         WHERE SYS_CD = #{sysCd}
+        <if test="commCdNm != null &amp;&amp; commCdNm != ''">
+           AND MSG_NM = #{commCdNm}
+        </if>
+    </select>
+
+    <!-- 메시지 명 조회 -->
+    <select id="retrieveMessageSingle" parameterType="map" resultType="string" >
+        <![CDATA[ /* message.retrieveMessageSingle */ ]]>
+        SELECT MSG_NM AS VALUE
+          FROM SC_MSG
+         WHERE SYS_CD = #{sysCd}
+        <if test="arg != null &amp;&amp; arg != ''">
+           AND MSG_NM LIKE '%'  +  #{arg}  +  '%'
+        </if>
+        <if test="code != null &amp;&amp; code != ''">
+           AND MSG_ID LIKE #{code}  +  '%'
+        </if>
+    </select>
+</mapper>

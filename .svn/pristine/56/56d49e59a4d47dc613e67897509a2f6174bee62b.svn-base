@@ -1,0 +1,200 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--************************************************************************************
+* Program Name : 자재이동(사업장간)
+* Description :
+* Author :
+* Created Date :
+* SQL 목록
+***************************************************************************************
+* SQLID                 설명
+***************************************************************************************
+* retrievePT0801MList : 자재이동마스터 리스트 조회
+* retrievePT0801DList : 자재이동 품목 리스트 조회
+
+*************************************************************************************-->
+<mapper namespace="pt0801">
+    <select id="retrievePT0801MList" parameterType="map" resultType="map" >
+        <![CDATA[ /* pt0801.retrievePT0801MList */ ]]>
+        SELECT
+              X.STOCK_MOV_CD
+            , X.STOCK_MOV_NM
+            , X.STOCK_MOV_STS
+            , X.STOCK_MOV_USER_ID
+            , X.STOCK_MOV_YMD
+            , X.STOCK_MOV_REASON
+            , X.IN_OUT_DIV
+            , X.PLANT_CODE
+            , X.FACTORY_CODE
+            , DBO.FN_NAME(X.STOCK_MOV_STS, 'MOVE_STS') AS STOCK_MOV_STS_NM
+			, DBO.FN_NAME(X.STOCK_MOV_USER_ID, 'USER') AS STOCK_MOV_USER_NM
+         FROM PT0801M X
+        WHERE 1=1
+        <if test="fstockMovCd != null &amp;&amp; fstockMovCd != ''">
+          AND UPPER(X.STOCK_MOV_CD) LIKE '%'  +  UPPER(#{fstockMovCd})  +  '%'
+        </if>
+        <if test="fstockMovNm != null &amp;&amp; fstockMovNm != ''">
+          AND UPPER(X.STOCK_MOV_NM) LIKE '%'  +  UPPER(#{fstockMovNm})  +  '%'
+        </if>
+        <if test="fstockMovUserId != null &amp;&amp; fstockMovUserId != ''">
+          AND (UPPER(X.STOCK_MOV_USER_ID) LIKE '%'  +  UPPER(#{fstockMovUserId})  +  '%' OR DBO.FN_NAME(X.STOCK_MOV_USER_ID, 'USER') LIKE '%'  +  UPPER(#{fstockMovUserId})  +  '%' )
+        </if>
+        <if test="fstockMovSts != null &amp;&amp; fstockMovSts != ''">
+          AND X.STOCK_MOV_STS IN (${fstockMovSts})
+        </if>
+        ORDER BY X.STOCK_MOV_CD DESC
+    </select>
+
+    <select id="retrievePT0801DList" parameterType="map" resultType="map" >
+        <![CDATA[ /* pt0801.retrievePT0801DList */ ]]>
+        SELECT
+               X.STOCK_MOV_CD
+             , X.SEQ
+             , X.PART_CD
+             , (SELECT PART_NM FROM PT0101M WHERE PLANT_CODE = X.SCR_PLANT_CODE AND FACTORY_CODE = X.SCR_FACTORY_CODE AND PART_CD = X.PART_CD) AS PART_NM
+             , Y.STOCK_QTY
+             , X.SCR_PLANT_CODE
+             , DBO.FN_NAME(X.SCR_PLANT_CODE, 'PLANT_CODE') AS SCR_PLANT_NM
+             , X.SCR_FACTORY_CODE
+             , DBO.FN_NAME(X.SCR_FACTORY_CODE, 'FACTORY_CODE') AS SCR_FACTORY_NM
+             , X.SCR_WRHS_CD
+             , (SELECT WRHS_NM FROM PT0901M WHERE PLANT_CODE = X.SCR_PLANT_CODE AND FACTORY_CODE = X.SCR_FACTORY_CODE AND WRHS_CD = X.SCR_WRHS_CD) AS SCR_WRHS_NM
+             , X.SCR_RACK_CD
+             , X.TRG_PLANT_CODE
+             , DBO.FN_NAME(X.TRG_PLANT_CODE, 'PLANT_CODE') AS TRG_PLANT_NM
+             , X.TRG_FACTORY_CODE
+             , DBO.FN_NAME(X.TRG_FACTORY_CODE, 'FACTORY_CODE') AS TRG_FACTORY_NM
+             , X.TRG_WRHS_CD
+             , (SELECT WRHS_NM FROM PT0901M WHERE PLANT_CODE = X.TRG_PLANT_CODE AND FACTORY_CODE = X.TRG_FACTORY_CODE AND  WRHS_CD = X.TRG_WRHS_CD) AS TRG_WRHS_NM
+             , X.TRG_RACK_CD
+             , ISNULL(A.STOCK_QTY, 0) AS MOV_STOCK_QTY
+             , X.MOV_QTY
+             , Z.STOCK_MOV_STS
+          FROM PT0801D X
+          LEFT OUTER JOIN PT0201I Y ON (X.SCR_PLANT_CODE = Y.PLANT_CODE AND X.SCR_FACTORY_CODE = Y.FACTORY_CODE AND X.PART_CD = Y.PART_CD AND X.SCR_WRHS_CD = Y.WRHS_CD AND X.SCR_RACK_CD = Y.RACK_CD)
+          LEFT OUTER JOIN PT0201I A ON (X.TRG_PLANT_CODE = A.PLANT_CODE AND X.TRG_FACTORY_CODE = A.FACTORY_CODE AND X.PART_CD = A.PART_CD AND X.TRG_WRHS_CD = A.WRHS_CD AND X.TRG_RACK_CD = A.RACK_CD)
+         INNER JOIN PT0801M Z ON (X.STOCK_MOV_CD = Z.STOCK_MOV_CD)
+         WHERE X.STOCK_MOV_CD = #{stockMovCd}
+
+    </select>
+
+    <insert id="insertPT0801M" parameterType="map" >
+        <![CDATA[ /* pt0801.insertPT0801M */ ]]>
+        INSERT INTO PT0801M (
+               STOCK_MOV_CD
+             , STOCK_MOV_NM
+             , PLANT_CODE
+             , FACTORY_CODE
+             , IN_OUT_DIV
+             , STOCK_MOV_USER_ID
+             , STOCK_MOV_YMD
+             , STOCK_MOV_REASON
+             , STOCK_MOV_STS
+             , FST_REG_USER_ID
+             , FST_REG_DT
+             , FNL_EDIT_USER_ID
+             , FNL_EDIT_DT
+        ) VALUES (
+               #{stockMovCd}
+             , #{stockMovNm}
+             , #{plantCode}
+             , #{factoryCode}
+             , #{inOutDiv}
+             , #{stockMovUserId}
+             , #{stockMovYmd}
+             , #{stockMovReason}
+             , #{stockMovSts}
+             , #{fstRegUserId}
+             , GETDATE()
+             , #{fnlEditUserId}
+             , GETDATE()
+        )
+    </insert>
+
+    <update id="updatePT0801M" parameterType="map" >
+        <![CDATA[ /* pt0801.updatePT0801M */ ]]>
+        UPDATE PT0801M
+           SET STOCK_MOV_NM     = #{stockMovNm}
+             , STOCK_MOV_REASON = #{stockMovReason}
+        	 , IN_OUT_DIV       = #{inOutDiv}
+        	 , FNL_EDIT_USER_ID = #{fnlEditUserId}
+        	 , FNL_EDIT_DT      = GETDATE()
+         WHERE STOCK_MOV_CD = #{stockMovCd}
+           AND STOCK_MOV_STS = '10'
+    </update>
+
+    <delete id="deletePT0801M" parameterType="map" >
+        <![CDATA[ /* pt0801.deletePT0801M */ ]]>
+        DELETE FROM PT0801M
+         WHERE STOCK_MOV_CD = #{stockMovCd}
+           AND STOCK_MOV_STS = '10'
+    </delete>
+
+    <insert id="insertPT0801D" parameterType="map" >
+        <![CDATA[ /* pt0801.insertPT0801D */ ]]>
+        INSERT INTO PT0801D (
+               STOCK_MOV_CD
+             , SEQ
+             , PART_CD
+             , SCR_PLANT_CODE
+             , SCR_FACTORY_CODE
+             , SCR_WRHS_CD
+             , SCR_RACK_CD
+             , TRG_PLANT_CODE
+             , TRG_FACTORY_CODE
+             , TRG_WRHS_CD
+             , TRG_RACK_CD
+             , MOV_QTY
+             , FST_REG_USER_ID
+             , FST_REG_DT
+             , FNL_EDIT_USER_ID
+             , FNL_EDIT_DT
+        ) VALUES (
+               #{stockMovCd}
+             , #{seq}
+             , #{partCd}
+             , #{scrPlantCode}
+             , #{scrFactoryCode}
+             , #{scrWrhsCd}
+             , #{scrRackCd}
+             , #{trgPlantCode}
+             , #{trgFactoryCode}
+             , #{trgWrhsCd}
+             , #{trgRackCd}
+             , #{movQty}
+             , #{fstRegUserId}
+             , GETDATE()
+             , #{fnlEditUserId}
+             , GETDATE()
+        )
+    </insert>
+
+    <update id="updatePT0801D" parameterType="map" >
+        <![CDATA[ /* pt0801.updatePT0801D */ ]]>
+        UPDATE PT0801D
+           SET PART_CD            = #{partCd}
+             , SCR_PLANT_CODE     = #{scrPlantCode}
+             , SCR_FACTORY_CODE   = #{scrFactoryCode}
+             , SCR_WRHS_CD        = #{scrWrhsCd}
+			 , SCR_RACK_CD        = #{scrRackCd}
+			 , TRG_PLANT_CODE     = #{trgPlantCode}
+             , TRG_FACTORY_CODE   = #{trgFactoryCode}
+             , TRG_WRHS_CD        = #{trgWrhsCd}
+			 , TRG_RACK_CD        = #{trgRackCd}
+			 , MOV_QTY            = #{movQty}
+        	 , FNL_EDIT_USER_ID   = #{fnlEditUserId}
+        	 , FNL_EDIT_DT        = GETDATE()
+         WHERE STOCK_MOV_CD = (SELECT STOCK_MOV_CD FROM PT0801M WHERE STOCK_MOV_CD = #{stockMovCd} AND STOCK_MOV_STS = '10')
+           AND SEQ = #{seq}
+    </update>
+
+    <delete id="deletePT0801D" parameterType="map" >
+        <![CDATA[ /* pt0801.deletePT0801D */ ]]>
+        DELETE
+          FROM PT0801D
+         WHERE STOCK_MOV_CD = (SELECT STOCK_MOV_CD FROM PT0801M WHERE STOCK_MOV_CD = #{stockMovCd} AND STOCK_MOV_STS = '10')
+           AND SEQ = #{seq}
+    </delete>
+
+
+</mapper>

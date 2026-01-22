@@ -53,15 +53,15 @@
 
 								<div class="toolbar">
 									<nav style="padding: 6px;">
-										<button type="button" class="btn btn-primary" id="co0501Save">저장</button>
-										<button type="button" class="btn btn-primary" id="co0501Retrieve">조회</button>
+										<button type="button" class="btn btn-primary" id="co0501Save">save</button>
+										<button type="button" class="btn btn-primary" id="co0501Retrieve">retrieve</button>
 									</nav>
 								</div>
 							</header>
 						</div>
 
 						<div class="box">
-							<div class="row">   
+							<div class="row">
 								<form id="searchForm" action="" >
 									<div class="col-lg-12">
 										<div class="col-lg-4">
@@ -82,7 +82,7 @@
 						</div>
 
 						<div class="row">
-							<div id="treeListId" class="show.bs.collapse collapse in col-lg-3">     
+							<div id="treeListId" class="show.bs.collapse collapse in col-lg-3">
 								<div class="box">
 									<div class="" style="text-align:right;">
 										<a class="btn btn-sm btn-default minimize-box" id="treePrev" title="이전찾기">
@@ -100,7 +100,7 @@
 										</a>
 									</div>
 								</div>
-								
+
 								<ul class="nav nav-tabs" id="treeTabs">
 								    <li class="nav-item">
 										<a class="nav-link active in" data-toggle="tab" href="#treeTabs-Tp">종류</a>
@@ -111,7 +111,7 @@
 										<div class="menu-tree-list"><!-- menu-tree-list -->
 											<ul id="tpTree" class="ztree" style="overflow: auto; padding:10px;"></ul>
 										</div><!-- // menu-tree-list -->
-									</div>								
+									</div>
 								</div>
 							</div>
 							<div id="toggleId" class="col-lg-9">
@@ -124,73 +124,65 @@
 											<h5>현상코드목록</h5>
 										</div>
 										<div class="" style="text-align:right;">
-											<button type="button" class="btn btn-light btn-sm" id="addRowSave">Add</button>
-											<button type="button" class="btn btn-light btn-sm" id="delRowSave">Delete</button>
-											<button type="button" class="btn btn-light btn-sm" id="cancelBtnSave">Cancel</button>
+											<button type="button" class="btn btn-light btn-sm" id="addRowSave">add</button>
+											<button type="button" class="btn btn-light btn-sm" id="delRowSave">delete</button>
+											<button type="button" class="btn btn-light btn-sm" id="cancelBtnSave">cancel</button>
 										</div>
 									</header>
 								</div>
-								<div id="co0501Div" style="position: grid;height:250px; margin-bottom:5px;">  
+								<div id="co0501Div" style="position: grid;height:250px; margin-bottom:5px;">
 								    <div id="co0501List" data-ax5grid="co0501List" data-ax5grid-config="{ showLineNumber: true, showRowSelector: true, autowidth:true, sortable: false, header: {align:'center'}, dsNm:'ds_CO0501List', grdNm:'현상코드목록'}" style="height: 100%;"></div>
 								</div>
 								<div class="box">
 									<div class="row">
 										<form id="co0501Form" action="" >
-											<div class="col-lg-12" style="margin-top:10px;">
+											<div class="col-lg-12" style="display: none;">
 												<div class="col-lg-6">
-													<label class="col-lg-3 col-form-label" style="text-align:right;line-height: 250%;">설비종류</label>
+<!-- 													<label class="col-lg-3 col-form-label" style="text-align:right;line-height: 250%;">설비종류</label> -->
 													<div class="col-lg-9">
-														<input class="form-control form-control-sm" name="prntActCd" id="prntActCd" type="text" readonly="readonly" style="text-align:center; display:inline-block;width:30%;"/>  
-															<a id="eqTpBtn" href="javascript:" style="cursor:pointer;"><i class="fab fa-sistrix"></i></a>
-														<input class="form-control form-control-sm" name="prntActNm" id="prntActNm" type="text" readonly="readonly" style="display:inline-block;width:45%;"/>
-														<input type="checkbox" class="custom-control-input" name="allYn" id="allYn"><label for="allYn" id="allTxt">전체</label>
+														<input class="form-control form-control-sm" name="prntActCd" id="prntActCd" type="text" readonly="readonly" style="display:none;"/>
+<!-- 															<a id="eqTpBtn" href="javascript:" style="cursor:pointer;"><i class="fab fa-sistrix"></i></a> -->
+														<input class="form-control form-control-sm" name="prntActNm" id="prntActNm" type="text" readonly="readonly" style="display:none;"/>
+<!-- 														<input type="checkbox" class="custom-control-input" name="allYn" id="allYn"><label for="allYn" id="allTxt">전체</label> -->
 													</div>
 												</div>
-												<div class="col-lg-6">
-													<label class="col-lg-3 col-form-label" style="text-align:right;line-height: 250%;">현상코드</label>
-													<div class="col-lg-9">
-														<input class="form-control" name="actCd" id="actCd" type="text"/>
-													</div>
+											</div>
+											<div class="col-lg-12" style="margin-top:10px;">
+												<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">현상코드</label>
+												<div class="col-lg-3">
+													<input class="form-control" name="actCd" id="actCd" type="text"/>
+												</div>
+												<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">현상명</label>
+												<div class="col-lg-3">
+													<input class="form-control" name="actNm" id="actNm" type="text" />
 												</div>
 											</div>
 
 											<div class="col-lg-12">
-												<div class="col-lg-6">
-													<label class="col-lg-3 col-form-label" style="text-align:right;line-height: 250%;">현상명</label>
-													<div class="col-lg-9">
-														<input class="form-control" name="actNm" id="actNm" type="text" />
-													</div>
+												<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">정렬순서</label>
+												<div class="col-lg-3">
+													<input class="form-control" name="arrayOrd" id="arrayOrd" type="text" />
 												</div>
-												<div class="col-lg-6">
-													<label class="col-lg-3 col-form-label" style="text-align:right;line-height: 250%;">정렬순서</label>
-													<div class="col-lg-9">
-														<input class="form-control" name="arrayOrd" id="arrayOrd" type="text" />
-													</div>
+												<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">사용유무</label>
+												<div class="col-lg-3">
+													<select class="form-control form-control-sm" name="useYn" id="useYn"></select>
 												</div>
 											</div>
-											
+
 											<div class="col-lg-12">
-												<div class="col-lg-6">
-													<label class="col-lg-3 col-form-label" style="text-align:right;line-height: 250%;">사용유무</label>
-													<div class="col-lg-9">
-														<select class="form-control form-control-sm" name="useYn" id="useYn"></select>
-													</div>
-												</div>
-												<div class="col-lg-6">
-													<label class="col-lg-3 col-form-label" style="text-align:right;line-height: 250%;">비고</label>
-													<div class="col-lg-9">
-														<textarea class="form-control" rows="3" name="cmmnt" id="cmmnt"></textarea>
-													</div>
+												<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">비고</label>
+												<div class="col-lg-11">
+													<textarea class="form-control" rows="3" name="cmmnt" id="cmmnt"></textarea>
 												</div>
 											</div>
 										</form>
 									</div>
 								</div>
-								<div class="row">  
-									<div class="col-lg-6" id="co0501Sub01Div" style="position: grid;height:200px; margin-bottom:5px;">  
+								<div class="row">
+									<div class="col-lg-6" id="co0501Sub01Div" style="position: grid;height:200px; margin-bottom:5px;">
 									    <div id="co0501Sub01List" data-ax5grid="co0501Sub01List" data-ax5grid-config="{ showLineNumber: true, showRowSelector: true, autowidth:true, sortable: false, header: {align:'center'}, dsNm:'ds_CO0501Sub01List', grdNm:'원인코드목록'}" style="height: 100%;"></div>
 									</div>
-									<div class="col-lg-6" id="co0501Sub02Div" style="position: grid;height:200px; margin-bottom:5px;">  
+									<div class="col-lg-6" id="co0501Sub02Div" style="position: grid;height:200px; margin-bottom:5px;">
 									    <div id="co0501Sub02List" data-ax5grid="co0501Sub02List" data-ax5grid-config="{ showLineNumber: true, showRowSelector: true, autowidth:true, sortable: false, header: {align:'center'}, dsNm:'ds_CO0501Sub02List', grdNm:'조치코드목록'}" style="height: 100%;"></div>
 									</div>
 								</div>

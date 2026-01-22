@@ -85,7 +85,7 @@
 		<div class="row">
 			<div class="col-md-12">
 				<div class="menu-tree-list"><!-- menu-tree-list -->
-					<ul id="eqNoTree" class="ztree" style="overflow:auto; height: 300px; padding:10px;"></ul> <!-- 355 -->
+					<ul id="eqNoTree" class="ztree" style="overflow:auto; height: 2000px; padding:10px;"></ul> <!-- 355 -->
 				</div><!-- // menu-tree-list -->
 			</div>
 		</div>

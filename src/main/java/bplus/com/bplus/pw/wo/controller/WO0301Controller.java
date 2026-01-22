@@ -49,7 +49,7 @@ public class WO0301Controller {
 
 	/**
 	 * <pre>
-	 *  기술문서 트리 목록 조회
+	 *  트리 목록 조회
 	 * </pre>
 	 * @param request
 	 * @param response
@@ -60,12 +60,11 @@ public class WO0301Controller {
 		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
 		List<Map<String, Object>> wo0301List = service.retrieveWO0301Tree(map);
 		response.setList("ds_WO0301Tree", wo0301List);
-
 	}
 
 	/**
 	 * <pre>
-	 *  기술문서 목록 조회
+	 *  작업결과서 목록 조회
 	 * </pre>
 	 * @param request
 	 * @param response
@@ -75,6 +74,21 @@ public class WO0301Controller {
 
 		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
 		List<Map<String, Object>> wo0301List = service.retrieveWO0301List(map);
+		response.setList("ds_WO0301List", wo0301List);
+	}
+
+	/**
+	 * <pre>
+	 *  트리에서 작업결과서 목록 조회
+	 * </pre>
+	 * @param request
+	 * @param response
+	 */
+	@RequestMapping("retrieveWO0301ListToTree.*")
+	public void retrieveWO0301ListToTree(BqsRequest request, BqsResponse response) {
+
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		List<Map<String, Object>> wo0301List = service.retrieveWO0301ListToTree(map);
 		response.setList("ds_WO0301List", wo0301List);
 	}
 
@@ -165,7 +179,7 @@ public class WO0301Controller {
 
 	/**
 	 * <pre>
-	 *  기술문서 목록 추가/수정/삭제
+	 *  작업결과서 추가/수정/삭제
 	 * </pre>
 	 * @param request
 	 * @param response
@@ -189,7 +203,7 @@ public class WO0301Controller {
 
 	/**
 	 * <pre>
-	 *  작업취소 추가/수정/삭제
+	 *  작업취소
 	 * </pre>
 	 * @param request
 	 * @param response
@@ -216,4 +230,5 @@ public class WO0301Controller {
 		List<Map<String, Object>> ds_WO0301Detail = service.retrieveWO0301Detail(map);
 		response.setList("ds_WO0301Detail", ds_WO0301Detail);
 	}
+
 }

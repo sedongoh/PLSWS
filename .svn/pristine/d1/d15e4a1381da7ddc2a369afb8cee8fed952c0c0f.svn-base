@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--************************************************************************************
+* Program Name : Code
+* Description : 0301업코드
+* Author :
+* Created Date :
+* SQL 목록
+***************************************************************************************
+* SQLID                 설명
+***************************************************************************************
+* retrievePT0901List : 0301업코드목록 조회
+* insertPT0901 : 0301업코드목록 추가
+* updatePT0901 : 0301업코드목록 수정
+* deletePT0901 : 0301업코드목록 삭제
+*************************************************************************************-->
+<mapper namespace="pt1401">
+    <select id="retrievePT1401List" parameterType="map" resultType="map" >
+       <![CDATA[ /* pt1401.retrievePT1401List */ ]]>
+       SELECT
+              DISPOSAL_CD
+            , DISPOSAL_NM
+            , DISPOSAL_REQ_USER_ID
+            , dbo.FN_NAME(DISPOSAL_REQ_USER_ID, 'USER') DISPOSAL_REQ_USER_NM
+            , DISPOSAL_YMD
+            , DISPOSAL_STS
+            , FILE_ATCH_ID
+            , REMARK
+         FROM PT1401M
+        WHERE PART_INPUT_DIV = 'MA'
+        <if test="disposalNm != null &amp;&amp; disposalNm != ''">
+          AND (UPPER(DISPOSAL_CD) LIKE '%'  +  UPPER(#{disposalNm})  +  '%' OR UPPER(DISPOSAL_NM) LIKE '%'  +  UPPER(#{disposalNm})  +  '%' )
+        </if>
+        <if test="disposalReqUserId != null &amp;&amp; disposalReqUserId != ''">
+          AND DISPOSAL_REQ_USER_ID = #{disposalReqUserId}
+        </if>
+        <if test="disposalSts != null &amp;&amp; disposalSts != ''">
+          AND DISPOSAL_STS IN (${disposalSts})
+        </if>
+        <if test="disposalStartYmd != null &amp;&amp; disposalStartYmd != '' &amp;&amp; disposalEndYmd != null &amp;&amp; disposalEndYmd != ''">
+          AND CONVERT(VARCHAR, FST_REG_DT,23)   BETWEEN   #{disposalStartYmd} AND  #{disposalEndYmd}
+        </if>
+        ORDER BY CAST(DISPOSAL_CD AS bigint) DESC
+    </select>
+
+    <select id="retrievePT1401Sub01List" parameterType="map" resultType="map" >
+       <![CDATA[ /* pt1401.retrievePT1401Sub01List */ ]]>
+       SELECT
+              X.DISPOSAL_CD
+            , X.PLANT_CODE
+            , DBO.FN_NAME(X.PLANT_CODE, 'PLANT_CODE') AS PLANT_NM
+            , X.FACTORY_CODE
+            , DBO.FN_NAME(X.FACTORY_CODE, 'FACTORY_CODE') AS FACTORY_NM
+            , X.PART_CD
+            , Z.PART_NM
+            , X.SERIAL_NO
+            , X.SERIAL_DESC
+            , X.DISPOSAL_QTY
+            , X.REMARK
+            , Y.DISPOSAL_STS
+            , (SELECT DSRPT_SQTY FROM PT1101M WHERE WO_NO = X.WO_NO AND PLANT_CODE = X.PLANT_CODE AND FACTORY_CODE = X.FACTORY_CODE AND PART_CD = X.PART_CD AND WO_NO = X.WO_NO) AS DSRPT_SQTY
+            , M.DSRPT_SQTY
+              - (ISNULL((SELECT SUM(A.REPAIR_REQ_QTY) FROM PT1201D A WHERE A.PLANT_CODE = M.PLANT_CODE AND A.FACTORY_CODE = M.FACTORY_CODE AND A.PART_CD = M.PART_CD AND A.WO_NO = M.WO_NO AND REPAIR_STS != '40'),0) + ISNULL((SELECT SUM(A.REPAIR_QTY) FROM PT1201D A WHERE A.PLANT_CODE = M.PLANT_CODE AND A.FACTORY_CODE = M.FACTORY_CODE AND A.PART_CD = M.PART_CD AND A.WO_NO = M.WO_NO AND REPAIR_STS = '40'),0))
+              - ISNULL((SELECT SUM(A.DISPOSAL_QTY)  FROM PT1401D A INNER JOIN PT1401M B ON (A.DISPOSAL_CD = B.DISPOSAL_CD) WHERE  A.PLANT_CODE = M.PLANT_CODE AND A.FACTORY_CODE = M.FACTORY_CODE AND A.PART_CD = M.PART_CD AND A.WO_NO = M.WO_NO),0) AS DSRPT_QTY
+            , X.WO_NO
+            , Z.UNIT_COST
+            , X.DISPOSAL_QTY * Z.UNIT_COST AS DISPOSAL_COST
+         FROM PT1401D X
+        INNER JOIN PT1401M Y ON (X.DISPOSAL_CD = Y.DISPOSAL_CD)
+        INNER JOIN PT0101M Z ON (X.PART_CD = Z.PART_CD AND X.PLANT_CODE = Z.PLANT_CODE AND X.FACTORY_CODE = Z.FACTORY_CODE)
+        INNER JOIN PT1101M M ON (X.PART_CD = M.PART_CD AND X.PLANT_CODE = M.PLANT_CODE AND X.FACTORY_CODE = M.FACTORY_CODE AND X.WO_NO = M.WO_NO)
+        WHERE 1= 1
+          AND X.DISPOSAL_CD = #{disposalCd}
+        ORDER BY X.DISPOSAL_CD
+    </select>
+
+    <update id="updatePT1401Sub01" parameterType="map" >
+        <![CDATA[ /* pt1401.updatePT1401Sub01 */ ]]>
+        BEGIN TRY
+        UPDATE PT1401D
+           SET
+               DISPOSAL_QTY       = #{disposalQty}
+             , PLANT_CODE         = #{plantCode}
+             , FACTORY_CODE       = #{factoryCode}
+             , REMARK             = #{remark}
+             , SERIAL_DESC             = #{serialDesc}
+             , FNL_EDIT_DT        = GETDATE()
+             , FNL_EDIT_USER_ID   = #{fnlEditUserId}
+         WHERE DISPOSAL_CD        = #{disposalCd}
+           AND PART_CD            = #{partCd}
+           AND WO_NO              = #{woNo}
+        END TRY
+        BEGIN CATCH
+              ROLLBACK
+        END CATCH
+    </update>
+
+    <update id="updatePT1401M" parameterType="map" >
+        <![CDATA[ /* pt1401.updatePT1401M */ ]]>
+        BEGIN TRY
+        UPDATE PT1401M
+           SET
+               DISPOSAL_NM        = #{disposalNm}
+             , DISPOSAL_YMD       = CONVERT(VARCHAR, GETDATE(), 23)
+             , DISPOSAL_STS       = #{disposalSts}
+             , FILE_ATCH_ID       = #{fileAtchId}
+             , REMARK             = #{remark}
+             , FNL_EDIT_DT        = GETDATE()
+             , FNL_EDIT_USER_ID   = #{fnlEditUserId}
+         WHERE DISPOSAL_CD        = #{disposalCd}
+        END TRY
+        BEGIN CATCH
+              ROLLBACK
+        END CATCH
+    </update>
+
+    <update id="updatePT1401MSts" parameterType="map" >
+        <![CDATA[ /* pt1401.updatePT1401MSts */ ]]>
+        BEGIN TRY
+        UPDATE PT1401M
+           SET
+               DISPOSAL_STS       = #{disposalSts}
+             , REMARK             = #{remark}
+             , FNL_EDIT_DT        = GETDATE()
+             , FNL_EDIT_USER_ID   = #{fnlEditUserId}
+         WHERE DISPOSAL_CD        = #{disposalCd}
+        END TRY
+        BEGIN CATCH
+              ROLLBACK
+        END CATCH
+    </update>
+
+    <select id="retrievePT1401Sub01CheckList" parameterType="map" resultType="map" >
+       <![CDATA[ /* pt1401.retrievePT1401Sub01CheckList */ ]]>
+       SELECT PART_CD
+            , SERIAL_NO
+            , DISPOSAL_QTY
+            , WO_NO
+         FROM PT1401D X
+        WHERE 1= 1
+          AND X.DISPOSAL_CD = #{disposalCd}
+
+    </select>
+
+    <update id="updatePT1101M" parameterType="map" >
+        <![CDATA[ /* pt1401.updatePT1101M */ ]]>
+        BEGIN TRY
+        UPDATE PT1101M
+           SET
+               DISPOSAL_QTY       = DISPOSAL_QTY + #{disposalQty}
+             , DSRPT_QTY          = DSRPT_QTY - #{dsrptQtyMinus}
+             , FNL_EDIT_DT        = GETDATE()
+             , FNL_EDIT_USER_ID   = #{fnlEditUserId}
+         WHERE PART_CD            = #{partCd}
+           AND WO_NO              = #{woNo}
+        END TRY
+        BEGIN CATCH
+              ROLLBACK
+        END CATCH
+    </update>
+
+    <delete id="deletePT1401M" parameterType="map">
+        <![CDATA[ /* pt1401.deletePT1401M */ ]]>
+        DELETE
+          FROM PT1401M
+         WHERE DISPOSAL_CD = #{disposalCd}
+    </delete>
+
+    <delete id="deletePT1401D" parameterType="map">
+        <![CDATA[ /* pt1401.deletePT1401D */ ]]>
+        DELETE
+          FROM PT1401D
+         WHERE DISPOSAL_CD = #{disposalCd}
+    </delete>
+
+
+</mapper>

@@ -1,0 +1,1160 @@
+<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
+<%@include file="/jsp/comm/include/baseSetting.jsp" %>
+<html>
+<head>
+	<meta charset="UTF-8">
+	<!--IE Compatibility modes-->
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <!--Mobile first-->
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!-- The above 3 meta tags *must* come first in the head; any other head content must come *after* these tags -->
+    <jsp:include page="/jsp/comm/include/clientLib.jsp">
+		<jsp:param value="치공구마스터작성" name="title"/>
+    </jsp:include>
+
+	<!-- Bootstrap -->
+    <ut:link href="${contextPath}/js/framework/bootstrap/public/assets/lib/bootstrap/css/bootstrap.css" rel="stylesheet"></ut:link>
+
+	<!-- Font Awesome -->
+	<ut:link href="${contextPath}/js/framework/bootstrap/public/assets/lib/font-awesome/css/font-awesome.css" rel="stylesheet"></ut:link>
+
+    <!-- Metis core stylesheet -->
+    <ut:link href="${contextPath}/js/framework/bootstrap/public/assets/css/main.css" rel="stylesheet"></ut:link>
+
+    <!-- Common : Session Info -->
+	<ut:script src="${contextPath}/pw/jsp/common/utils/common.js"/>
+	<ut:script src="${contextPath}/pw/jsp/common/tree/commonTree.js"/>
+	<%@include file="/jsp/comm/include/sessionInfo.jsp" %>
+
+	<!-- JavaScript Logic 처리 -->
+	<ut:script src="${contextPath}/pw/jsp/eq/EQ0701.js"></ut:script>
+
+	<style>
+		.col-form-label { padding: 0px; font-size: 13px;}
+		.padding-side-0 { padding-right: 0px; padding-left: 0px; margin-top: 5px; }
+		.form-control { font-weight: bold; font-size: 12px;}
+	</style>
+
+
+</head>
+<body class="  ">
+<!--
+	Class Name 	: eq0701.jsp
+	Description : Menu Management - Add / Delete / Cancel
+ -->
+	<div class="bg-dark dk" id="wrap">
+		<div id="contents">
+			<div class="inner bg-light lter">
+
+				<div class="row">
+					<div class="col-lg-12">
+						<div class="box">
+							<header>
+								<div class="icons" id="menuFavorites">
+									<img id=menuFavoritesImg src="${contextPath}/images/common/favorOff.png"">
+								</div>
+								<div class="icons" id="menuHelp">
+									<img id=menuHelpImg src="${contextPath}/images/common/help.png">
+								</div>
+								<h5 id="menuPath">설비관리 > 치공구마스터</h5>
+
+								<div class="toolbar">
+									<nav style="padding: 6px;">
+										<button type="button" class="btn btn-primary" id="eq0701Revision">리비전생성</button> <!-- 바코드출력 -->
+										<button type="button" class="btn btn-primary" id="eq0701Bacode">바코드출력</button> <!-- 바코드출력 -->
+										<button type="button" class="btn btn-primary" id="eq0701Copy">치공구복사</button> <!-- 치공구복사 -->
+										<button type="button" class="btn btn-primary" id="eq0701Save">저장</button> <!-- 저장 -->
+										<button type="button" class="btn btn-primary" id="eq0701Retrieve">조회</button> <!-- 조회 -->
+									</nav>
+								</div>
+							</header>
+						</div>
+
+						<div class="box">
+							<div class="row">
+								<form id="searchForm" action="" >
+									<div class="col-lg-12">
+										<div class="col-lg-4">
+											<label class="col-lg-3 col-form-label" style="text-align:right;line-height: 250%;">plantCode</label>
+										    <div class="col-lg-9">
+										      <select class="form-control" id="plantCodeS" name="plantCodeS"></select>
+										    </div>
+										</div>
+										<div class="col-lg-4">
+										    <label class="col-lg-3 col-form-label" style="text-align:right;line-height: 250%;">factoryCode</label>
+										    <div class="col-lg-9">
+										      <select class="sel_st1" name="factoryCodeS" id="factoryCodeS" multiple="multiple"></select>
+										    </div>
+										</div>
+										<div class="col-lg-4">
+											<label class="col-lg-3 col-form-label" style="text-align:right;line-height: 250%;">공구정보</label>
+									    	<div class="col-lg-9">
+									      		<input class="form-control" name="eqNoS" id="eqNoS" type="text"/>
+									    	</div>
+									    </div>
+									</div>
+
+									<div class="col-lg-12">
+										<div class="col-lg-4">
+											<label class="col-lg-3 col-form-label" style="text-align:right;line-height: 250%;">사용유무</label>
+											<div class="col-lg-9">
+												<select class="form-control" name="useYnS" id="useYnS"></select>
+											</div>
+										</div>
+										<div class="col-lg-4">
+										    <label class="col-lg-3 col-form-label" style="text-align:right;line-height: 250%;">관리구분</label>
+										    <div class="col-lg-9">
+										      <select class="sel_st1" name="mngDivsS" id="mngDivS" multiple="multiple"></select>
+										    </div>
+										</div>
+										<div class="col-lg-4">
+											<label class="col-lg-3 col-form-label" style="text-align:right;line-height: 250%;">최종수정자</label>
+									    	<div class="col-lg-9">
+									      		<input class="form-control" name="userIdS" id="userIdS" type="text"/>
+									    	</div>
+									    </div>
+									</div>
+								</form>
+							</div>
+						</div>
+
+						<div class="row">
+							<div id="treeListId" class="show.bs.collapse collapse in col-lg-3">
+								<div class="box">
+									<div class="" style="text-align:right;">
+										<a class="btn btn-sm btn-default minimize-box" id="treePrev" title="이전찾기">
+											<i class="fas fa-step-backward" style="cursor:pointer;"></i>
+										</a>
+										<input name="findTreeName" id="findTreeName" type="text" style="width:30%; border-radius: 4px; border: 1px solid #ccc; line-height: 25px;"/>
+										<a class="btn btn-sm btn-default minimize-box" id="treeNext" title="다음찾기">
+											<i class="fas fa-step-forward" style="cursor:pointer;"></i>
+										</a>
+										<a class="btn btn-sm btn-default minimize-box" id="treeExpand" title="펼치기">
+											<i class="far fa-plus-square" style="cursor:pointer;"></i>
+										</a>
+										<a class="btn btn-sm btn-default minimize-box" id="treeInit" title="초기화">
+											<i class="fas fa-undo" style="cursor:pointer;"></i>
+										</a>
+									</div>
+								</div>
+
+								<ul class="nav nav-tabs" id="treeTabs">
+									<li class="nav-item">
+										<a class="nav-link active in" data-toggle="tab" href="#treeTabs-Tp">분류</a> <!-- 종류 -->
+									</li>
+<!-- 									<li class="nav-item"> -->
+<!-- 										<a class="nav-link" data-toggle="tab" href="#treeTabs-Prcs">투입설비</a> 투입설비 -->
+<!-- 									</li> -->
+<!-- 									<li class="nav-item"> -->
+<!-- 										<a class="nav-link" data-toggle="tab" href="#treeTabs-My">myEq</a> My설비 -->
+<!-- 									</li> -->
+								</ul>
+
+								<div class="tab-content">
+
+									<div class="dropdown open" id="treeContextMenu" style="display: none;position: absolute">
+										<button type="button" class="btn btn-primary" id="myPrcsSave" onclick="myPrcsSave();">myEq</button>
+									</div>
+
+									<div class="tab-pane fade active" id="treeTabs-Tp">
+										<div class="menu-tree-list"><!-- menu-tree-list -->
+											<ul id="tpTree" class="ztree" style="overflow: auto; height: 100%; padding:10px;"></ul>
+										</div><!-- // menu-tree-list -->
+									</div>
+
+									<div class="tab-pane show" id="treeTabs-Prcs">
+										<div class="menu-tree-list"><!-- menu-tree-list -->
+											<ul id="prcsTree" class="ztree" style="overflow: auto; height: 100%; padding:10px;"></ul>
+										</div><!-- // menu-tree-list -->
+									</div>
+
+									<div class="tab-pane show" id="treeTabs-My">
+										<div class="menu-tree-list"><!-- menu-tree-list -->
+											<ul id="myTree" class="ztree" style="overflow: auto; height: 100%; padding:10px;"></ul>
+										</div><!-- // menu-tree-list -->
+									</div>
+								</div>
+							</div>
+							<div id="toggleId" class="col-lg-9">
+								<div class="box ui-sortable-handle">
+									<header>
+										<div class="icons" href="#treeListId" data-toggle="collapse" class="btn btn-sm btn-default minimize-box" role="button" aria-expanded="true" aria-controls="#treeListId">
+											<i id="toggleBtn" class="fa fa-angle-left"></i>
+										</div>
+										<div>
+											<h5>치공구마스터</h5>
+										</div>
+										<div class="" style="text-align:right;">
+											<button type="button" class="btn btn-light btn-sm" id="addRowSave">add</button> <!-- 추가 -->
+											<button type="button" class="btn btn-light btn-sm" id="cancelBtnSave">cancel</button> <!-- 취소 -->
+										</div>
+									</header>
+								</div>
+								<div style="position: grid;height:300px; margin-bottom:5px;">
+								    <div id="eq0701List" data-ax5grid="eq0701List" data-ax5grid-config="{ showLineNumber: true, showRowSelector: true, autowidth:true, sortable: false, header: {align:'center'}, dsNm:'ds_EQ0701List', grdNm:'설비리스트'}" style="height: 100%;"></div>
+								</div>
+								<ul class="nav nav-tabs" id="tabs">
+									<li class="nav-item">
+										<a class="nav-link active in" data-toggle="tab" href="#tabs-1">기본정보</a><!-- 설비상세 -->
+									</li>
+									<li class="nav-item">
+										<a class="nav-link" data-toggle="tab" href="#tabs-2">규격</a><!-- 규격 -->
+									</li>
+									<li class="nav-item" id="tabs3">
+										<a class="nav-link" data-toggle="tab" href="#tabs-3">개별관리품정보</a><!-- Serial -->
+									</li>
+									<li class="nav-item" id="tabs7">
+										<a class="nav-link" data-toggle="tab" href="#tabs-7">재고관리품정보</a> <!-- 점검이력 -->
+									</li>
+									<li class="nav-item">
+										<a class="nav-link" data-toggle="tab" href="#tabs-4">생산적용품목</a><!-- 생산적용품목 -->
+									</li>
+									<li class="nav-item">
+										<a class="nav-link" data-toggle="tab" href="#tabs-6">점검이력</a> <!-- 점검이력 -->
+									</li>
+									<li class="nav-item">
+										<a class="nav-link" data-toggle="tab" href="#tabs-9">Revision</a> <!-- 리비전 -->
+									</li>
+								</ul>
+
+								<div class="tab-content" style="height: 100%;">
+									<div class="tab-pane fade active" id="tabs-1" style="height: 350px;">
+										<form id="eq0701Form" action="" >
+											<div class="col-lg-12 padding-side-0">
+												<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">mngDiv</label><!-- 관리구분 -->
+												<div class="col-lg-3">
+													<select class="form-control editInput" name="mngDiv" id="mngDiv"></select>
+												</div>
+												<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;"></label><!-- 사용유무 -->
+												<div class="col-lg-3">
+												</div>
+												<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">사용유무</label><!-- 사용유무 -->
+												<div class="col-lg-3">
+													<select class="form-control" id="useYn" name="useYn"></select>
+												</div>
+											</div>
+											<div class="col-lg-12 padding-side-0">
+
+
+												<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">공구마스터번호</label> <!-- 공구번호 -->
+												<div class="col-lg-3">
+													<input class="form-control" name="eqNo" id="eqNo" type="text" disabled="disabled"/>
+												</div>
+												<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">공구마스터명</label> <!-- 공구명 -->
+												<div class="col-lg-3">
+													<input class="form-control" id="eqNm" name="eqNm" type="text"/>
+												</div>
+												<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">공구분류</label><!-- 치공구종류 -->
+												<div class="col-lg-3">
+													<input class="form-control" name="eqTp" type="text" readonly="readonly" style="text-align:center; display:inline-block; width:40%; "/>
+													<a id="eqTpBtn" href="javascript:" style="cursor:pointer;"><i class="fab fa-sistrix"></i></a>
+													<input class="form-control" name="eqTpNm" id="eqTpNm" data-toggle="tooltip" data-placement="bottom" type="text" readonly="readonly" style="display:inline-block; width:49%; "/>
+												</div>
+											</div>
+											<div class="col-lg-12 padding-side-0">
+												<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">plantCode</label><!-- 사업부 -->
+												<div class="col-lg-3">
+													<select class="form-control" id="plantCode" name="plantCode"></select>
+												</div>
+												<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">factoryCode</label><!-- 사업장 -->
+												<div class="col-lg-3">
+													<select class="form-control" id="factoryCode" name="factoryCode"></select>
+												</div>
+												<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">partCdMapping</label><!-- 치공구종류 -->
+												<div class="col-lg-3">
+													<input class="form-control" name="partCd" id="partCd" type="text" readonly="readonly" style="display:inline-block; width:40%; "/>
+													<input class="form-control" name="partNm" type="hidden"/>
+													<a id="partPopBtn" href="javascript:" style="cursor:pointer;"><i class="fab fa-sistrix"></i></a>
+													<label class="col-lg-3 col-form-label" style="text-align:left;line-height: 250%;display:contents;">자산성공구</label><!-- 치공구종류 -->
+													<input type="checkbox" class="custom-control-input editInput" id="propertyToolYn" name="propertyToolYn" value="Y">
+												</div>
+
+											</div>
+<!-- 												<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">modelNo</label> 모델명 -->
+<!-- 												<div class="col-lg-3"> -->
+<!-- 													<input class="form-control" name="modelNo" type="text"/> -->
+<!-- 												</div> -->
+<!-- 												<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">재질</label> 재질 -->
+<!-- 												<div class="col-lg-3"> -->
+<!-- 													<input class="form-control" name="material" type="text"/> -->
+<!-- 												</div> -->
+
+
+ 											<div class="col-lg-12 padding-side-0">
+												<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">fileAtchId</label> <!--  도면파일 -->
+												<div class="col-lg-3">
+													<input class="form-control" name="fileAtchId" id="fileAtchId" type="hidden"/>
+													<a id="btnfileAtchPop" href="javascript:" style="cursor:pointer;"><i id="atchIcon" class="fab fa-sistrix" style="font-size:25px;"></i></a>
+												</div>
+ 											</div>
+
+
+											<div class="col-lg-12 padding-side-0">
+												<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">cmmnt</label><!-- 특이사항 -->
+												<div class="col-lg-11">
+													<textarea class="form-control" rows="4" name="cmmnt"></textarea>
+												</div>
+											</div>
+
+											<div class="col-lg-12 padding-side-0">
+												<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">eqRevNo</label><!-- 치공구리비전번호 -->
+												<div class="col-lg-3">
+													<input class="form-control" name="eqRevNo" type="text" disabled="disabled"/>
+												</div>
+												<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%; font-size: 13px;">eqRevStartYmd</label><!-- 치공구리비전일자 -->
+												<div class="col-lg-3">
+													<input class="form-control" name="eqRevStartYmd" type="text" disabled="disabled"/>
+												</div>
+												<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%; font-size: 13px;">eqRevSts</label><!-- 치공구리비전상태 -->
+												<div class="col-lg-3">
+													<select class="form-control" name="eqRevSts" disabled="disabled"></select>
+												</div>
+											</div>
+										</form>
+									</div>
+									<div class="tab-pane show" id="tabs-2" >
+										<div class="box ui-sortable-handle">
+											<header>
+												<h5>공통규격</h5>
+											</header>
+										</div>
+										<div class="row">
+											<form id="eq0708MForm" action="">
+												<div class="col-lg-12 padding-side-0">
+												<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">modelNo</label>
+												<div class="col-lg-3">
+													<input class="form-control" name="modelNo" type="text"/>
+												</div>
+												<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">재질</label>
+												<div class="col-lg-3">
+													<input class="form-control" name="material" type="text"/>
+												</div>
+
+<!-- 													<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">mnfctrCost</label>제작금액 -->
+<!-- 													<div class="col-lg-3"> -->
+<!-- 														<input class="form-control" name="mnfctrCost" id="mnfctrCost" type="text" onkeyup="numberWithCommas(event)" style="display:inline-block; width:55%;"/> -->
+<!-- 														<select class="form-control" name="mnfctrCostCd" style="display:inline-block; width:40%;"></select> -->
+<!-- 													</div> -->
+													<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">eqWeight</label><!-- 중량(kg) -->
+													<div class="col-lg-3">
+														<input class="form-control" name="eqWeight" type="text" onkeypress="return isNumberKey(event)" onkeyup="return delHangle(event)" />
+													</div>
+												</div>
+
+												<div class="col-lg-12 padding-side-0" >
+													<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">horizontal</label><!-- 가로 -->
+													<div class="col-lg-3">
+														<input class="form-control" name="horizontal" type="text" onkeypress="return isNumberKey(event)" onkeyup="return delHangle(event)" />
+													</div>
+													<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">vertical</label><!-- 세로 -->
+													<div class="col-lg-3">
+														<input class="form-control" name="vertical" type="text" onkeypress="return isNumberKey(event)" onkeyup="return delHangle(event)" />
+													</div>
+													<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">높이(mm)</label><!-- 높이 -->
+													<div class="col-lg-3">
+														<input class="form-control" name="height" type="text" onkeypress="return isNumberKey(event)" onkeyup="return delHangle(event)" />
+													</div>
+												</div>
+
+												<div class="col-lg-12 padding-side-0">
+													<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">remarks</label><!-- 특기사항 -->
+													<div class="col-lg-11">
+														<textarea class="form-control" rows="4" name="remarks"></textarea>
+													</div>
+												</div>
+											</form>
+										</div>
+										<div class="box ui-sortable-handle">
+											<header>
+												<h5>규격</h5>
+												<div class="toolbar">
+													<h5>stdSpec</h5>
+													<div class="btn-group">
+														<input class="form-control" name="specNo" id="specNo" type="text" style="display:inline-block;width:20%;"/>
+														<a id="specNoBtn" href="javascript:" style="cursor:pointer;"><i class="fab fa-sistrix"></i></a>
+														<input class="form-control" name="specNm" id="specNm" type="text" readonly="readonly" style="display:inline-block;width:30%;"/>
+														<button type="button" class="btn btn-light btn-sm" id="applyBtn" style="display:contents; margin-right: 5px;">apply</button>
+													</div>
+													<div class="btn-group">
+														<button type="button" class="btn btn-light btn-sm" id="specAddRowSave">add</button>
+														<button type="button" class="btn btn-light btn-sm" id="specDelRowSave">delete</button>
+														<button type="button" class="btn btn-light btn-sm" id="specCancelBtnSave">cancel</button>
+													</div>
+												</div>
+											</header>
+										</div>
+										<div id="grid-parent1" style="position: grid;height:230px;">
+										    <div id="eq0701SpecList" data-ax5grid="eq0701SpecList" data-ax5grid-config="{ showLineNumber: true, showRowSelector: true, sortable: true, header: {align:'center'}, dsNm:'ds_EQ0701SpecList', grdNm:'스펙'}" style="height: 100%;"></div>
+										</div>
+									</div>
+									<div class="tab-pane show" id="tabs-3">
+										<div class="box ui-sortable-handle">
+											<header>
+												<h5>Serial</h5>
+												<div class="toolbar">
+													<div class="" style="text-align:right;">
+														<button type="button" class="btn btn-light btn-sm" id="insertSerial">시리얼생성</button><!-- 결재 -->
+													</div>
+<!-- 													<div class="btn-group"> -->
+<!-- 														<button type="button" class="btn btn-light btn-sm" id="serialAddRowSave" style="display: none;">add</button> -->
+<!-- 														<button type="button" class="btn btn-light btn-sm" id="serialDelRowSave" style="display: none;">delete</button> -->
+<!-- 														<button type="button" class="btn btn-light btn-sm" id="serialCancelBtnSave" style="display: none;">cancel</button> -->
+<!-- 													</div> -->
+												</div>
+											</header>
+										</div>
+										<div id="grid-parent1" style="position: grid;height:230px;">
+										    <div id="eq0701SerialList" data-ax5grid="eq0701SerialList" data-ax5grid-config="{ showLineNumber: true, showRowSelector: true, sortable: true, header: {align:'center'}, dsNm:'ds_EQ0701SList', grdNm:'Serial'}" style="height: 100%;"></div>
+										</div>
+										<div class="row">
+											<form id="eq0701SForm" action="">
+												<div class="col-lg-12 padding-side-0">
+													<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">시리얼번호</label><!-- 시리얼번호 -->
+													<div class="col-lg-3">
+														<input class="form-control" name="serialNo" type="text" disabled="disabled" style="background: rgb(220, 240, 248);"/>
+													</div>
+													<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%; ">시리얼명</label><!-- 시리얼명 -->
+													<div class="col-lg-3">
+														<input class="form-control editInput2" name="serialNm" type="text" style="background: rgb(220, 240, 248);"/>
+													</div>
+													<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">설치구분</label><!-- 설치구분 -->
+													<div class="col-lg-3">
+														<select class="form-control" name="instDiv" disabled="disabled"></select>
+													</div>
+												</div>
+
+												<div class="col-lg-12 padding-side-0">
+													<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">자산사업부</label><!-- 자산사업부-->
+													<div class="col-lg-3">
+														<select class="form-control editInput2" id="assetPlant1" name="assetPlant" style="background: rgb(220, 240, 248);"></select>
+													</div>
+													<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">자산사업장</label><!-- 자산사업장-->
+													<div class="col-lg-3">
+														<select class="form-control editInput2" id="assetFactory1" name="assetFactory" style="background: rgb(220, 240, 248);"></select>
+													</div>
+													<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">자산상태</label><!-- 자산상태 -->
+													<div class="col-lg-3">
+														<select class="form-control" name="assetSts" disabled="disabled"></select>
+													</div>
+												</div>
+
+												<div class="col-lg-12 padding-side-0">
+													<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">설치사업부</label><!-- 설치사업부-->
+													<div class="col-lg-3">
+														<select class="form-control" id="instPlant1" name="instPlant" disabled="disabled"></select>
+													</div>
+													<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">설치사업장</label><!-- 설치사업장-->
+													<div class="col-lg-3">
+														<select class="form-control" id="instFactory1" name="instFactory" disabled="disabled"></select>
+													</div>
+													<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">사외설치업체</label><!-- 사외설치업체 -->
+													<div class="col-lg-3">
+														<input class="form-control" name="instOrg" type="text" readonly="readonly" />
+													</div>
+												</div>
+
+												<div class="col-lg-12 padding-side-0">
+													<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">기본창고위치</label><!-- 구매처 -->
+													<div class="col-lg-3">
+														<input class="form-control" name="defaultWrhsLocNm" type="text" disabled="disabled" style="background: rgb(220, 240, 248); display:inline-block; width:90%;"/>
+														<input class="form-control" name="defaultWrhsLoc" type="hidden" disabled="disabled"/>
+														<input class="form-control" name="defaultRackLoc" type="hidden" disabled="disabled"/>
+														<a id="defaultWrhsBtn" href="javascript:" style="cursor:pointer;"><i class="fab fa-sistrix"></i></a>
+													</div>
+
+													<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">현재위치</label><!-- 현재위치 -->
+													<div class="col-lg-3">
+														<input class="form-control" name="currentLoc" type="text" disabled="disabled"/>
+														<input class="form-control" name="wrhsCd" type="hidden" disabled="disabled"/>
+														<input class="form-control" name="rackCd" type="hidden" disabled="disabled"/>
+													</div>
+													<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">운영상태</label><!-- 치공구운영상태-->
+													<div class="col-lg-3">
+														<select class="form-control editInput2" name="jtOperSts"></select>
+													</div>
+												</div>
+<!-- 												<div class="col-lg-12 padding-side-0"> -->
+<!-- 													<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">창고위치</label> -->
+<!-- 													<div class="col-lg-3"> -->
+<!-- 														<input class="form-control editInput" name="wrhsCd" id="wrhsCd" type="text" readonly="readonly" style="text-align:center; display:inline-block;width:40%;background: rgb(220, 240, 248);"/> -->
+<!-- 														<a id="rackLocBtn" href="javascript:" style="cursor:pointer;"><i class="fab fa-sistrix"></i></a> -->
+<!-- 														<input class="form-control" name="wrhsCdNm" id="wrhsCdNm" type="text" readonly="readonly" style="display:inline-block; width: 49%;background: rgb(220, 240, 248);"/> -->
+<!-- 													</div> -->
+<!-- 													<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">RACK위치</label> -->
+<!-- 													<div class="col-lg-3"> -->
+<!-- 														<input class="form-control editInput" name="rackCd" id="rackCd" type="text" readonly="readonly" style="text-align:center; display:inline-block;width:40%;background: rgb(220, 240, 248);"/> -->
+<!-- 														<input class="form-control" name="rackCdNm" id="rackCdNm" type="text" readonly="readonly" style="display:inline-block; width: 49%;background: rgb(220, 240, 248);"/> -->
+<!-- 													</div> -->
+<!-- 												</div> -->
+												<div class="col-lg-12 padding-side-0">
+													<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">보정횟수</label><!-- 보정횟수 -->
+													<div class="col-lg-3">
+														<input class="form-control" name="numCorrection" type="text" disabled="disabled"/>
+													</div>
+													<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">총누적수명</label><!-- 총누적수명-->
+													<div class="col-lg-3">
+														<input class="form-control" name="cumulativeLife" type="text" disabled="disabled"/>
+													</div>
+													<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">총수명</label><!-- 총수명 -->
+													<div class="col-lg-3">
+														<input class="form-control" name="totalLife" type="text" disabled="disabled"/>
+													</div>
+												</div>
+
+												<div class="col-lg-12 padding-side-0">
+													<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">구매처</label><!-- 구매처 -->
+													<div class="col-lg-3">
+														<input class="form-control" name="buyerNm" type="text" readonly="readonly" style="display:inline-block; width:90%; "/>
+														<input class="form-control" name="buyerCd" type="hidden"/>
+														<a id="buyerPopBtn" href="javascript:" style="cursor:pointer;"><i class="fab fa-sistrix"></i></a>
+													</div>
+													<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">구매금액</label><!-- 구매금액 -->
+													<div class="col-lg-3">
+														<input class="form-control editInput2" id="purchaseCost" name="purchaseCost" type="text" onkeypress="return isNumberKey(event)" onkeyup="return delHangle(event)" style="display:inline-block; width:55%;"/>
+														<select class="form-control editInput2" name="costUnit" style="display:inline-block; width:40%;" ></select>
+													</div>
+													<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">구매일자</label><!-- 구매일자 -->
+													<div class="col-lg-3">
+														<input class="form-control" name="purchaseYmd" id="purchaseYmd" type="text" readonly="readonly" placeholder="Open calendar" style="width:85%; display: inline-block;"/>
+														<label id="purchaseYmdBtn" for="purchaseYmd"><i class="far fa-calendar-alt" style="cursor:pointer;"></i></label>
+													</div>
+												</div>
+
+												<div class="col-lg-12 padding-side-0">
+
+													<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">제작사</label><!-- 제작사 -->
+													<div class="col-lg-3">
+														<input class="form-control" name="mnfctrVndrNm" type="text" readonly="readonly" style="display:inline-block; width:90%; "/>
+														<input class="form-control" name="mnfctrVndr" type="hidden"/>
+														<a id="mnfctrPopBtn" href="javascript:" style="cursor:pointer;"><i class="fab fa-sistrix"></i></a>
+													</div>
+													<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">제작금액</label><!-- 제작금액 -->
+													<div class="col-lg-3">
+														<input class="form-control editInput2" id="mnfctrCost" name="mnfctrCost" type="text" onkeypress="return isNumberKey(event)" onkeyup="return delHangle(event)" style="display:inline-block; width:55%;"/>
+														<select class="form-control editInput2" name="mnfctrUnit" style="display:inline-block; width:40%;"></select>
+													</div>
+													<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">제작일자</label><!-- 제작일자 -->
+													<div class="col-lg-3">
+														<input class="form-control" name="mnfctrYmd" id="mnfctrYmd" type="text" readonly="readonly" placeholder="Open calendar" style="width:85%; display: inline-block;"/>
+														<label id="mnfctrYmdBtn" for="mnfctrYmd"><i class="far fa-calendar-alt" style="cursor:pointer;"></i></label>
+													</div>
+												</div>
+
+												<div class="col-lg-12 padding-side-0">
+													<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">특이사항</label><!-- 특이사항 -->
+													<div class="col-lg-7">
+														<input class="form-control editInput2" name="cmmnt" type="text" />
+													</div>
+													<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">사용여부</label><!-- 사용여부-->
+													<div class="col-lg-3">
+														<select class="form-control editInput2" name="useYnSer"></select>
+													</div>
+												</div>
+
+											</form>
+										</div>
+									</div>
+									<div class="tab-pane show" id="tabs-7">
+										<div class="box ui-sortable-handle">
+											<header>
+												<h5>재고관리품정보</h5>
+											</header>
+										</div>
+<!-- 										<div id="grid-parent1" style="position: grid;height:230px;"> -->
+<!-- 										    <div id="eq0701IList" data-ax5grid="eq0701IList" data-ax5grid-config="{ showLineNumber: true, showRowSelector: false, sortable: true, header: {align:'center'}, dsNm:'ds_EQ0701List', grdNm:'재고관리품정보'}" style="height: 100%;"></div> -->
+<!-- 										</div> -->
+										<div class="row" style="height: 300px;">
+											<form id="eq0701IForm" action="">
+												<div class="col-lg-12 padding-side-0">
+													<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%; ">사업부</label>
+													<div class="col-lg-3">
+														<select class="form-control" name="plantCode" disabled="disabled" style="background: rgb(220, 240, 248);"></select>
+													</div>
+													<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">사업장</label>
+													<div class="col-lg-3">
+														<select class="form-control" name="factoryCode" disabled="disabled" style="background: rgb(220, 240, 248);"></select>
+													</div>
+													<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">구매자재품목</label>
+													<div class="col-lg-3">
+														<input class="form-control" name="partCd" type="text" disabled="disabled" />
+													</div>
+												</div>
+
+												<div class="col-lg-12 padding-side-0">
+													<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">구매처</label><!-- 구매처 -->
+													<div class="col-lg-3">
+														<input class="form-control" name="vendorNm" type="text" readonly="readonly" style="display:inline-block; width:90%; "/>
+														<input class="form-control" name="vendorCd" type="hidden"/>
+														<a id="buyer2PopBtn" href="javascript:" style="cursor:pointer;"><i class="fab fa-sistrix"></i></a>
+													</div>
+													<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">구매금액</label>
+													<div class="col-lg-3">
+														<input class="form-control" name="purchaseCost" type="text" onkeypress="return isNumberKey(event)" onkeyup="return delHangle(event)" disabled="disabled" style="display:inline-block; width:55%;"/>
+													</div>
+													<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">자재종류</label>
+													<div class="col-lg-3">
+														<select class="form-control" id="partTypeCd" name="partTypeCd" disabled="disabled"></select>
+													</div>
+												</div>
+
+												<div class="col-lg-12 padding-side-0">
+													<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">제작사</label>
+													<div class="col-lg-3">
+														<input class="form-control" name="mnfctrVndrNm" type="text" readonly="readonly" style="display:inline-block; width:90%; "/>
+														<input class="form-control" name="mnfctrVndr" type="hidden"/>
+														<a id="mnfctr2PopBtn" href="javascript:" style="cursor:pointer;"><i class="fab fa-sistrix"></i></a>
+													</div>
+													<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">창고위치</label>
+													<div class="col-lg-3">
+														<input class="form-control editInput" name="wrhsCd" id="wrhsCd" type="text" readonly="readonly" style="text-align:center; display:inline-block;width:40%;background: rgb(220, 240, 248);"/>
+														<a id="rackLocBtn" href="javascript:" style="cursor:pointer;"><i class="fab fa-sistrix"></i></a>
+														<input class="form-control" name="wrhsCdNm" id="wrhsCdNm" type="text" readonly="readonly" style="display:inline-block; width: 49%;background: rgb(220, 240, 248);"/>
+													</div>
+													<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">RACK위치</label>
+													<div class="col-lg-3">
+														<input class="form-control editInput" name="rackLoc" id="rackLoc" type="text" readonly="readonly" style="text-align:center; display:inline-block;width:40%;background: rgb(220, 240, 248);"/>
+														<input class="form-control" name="rackLocNm" id="rackLocNm" type="text" readonly="readonly" style="display:inline-block; width: 49%;background: rgb(220, 240, 248);"/>
+													</div>
+												</div>
+												<div class="col-lg-12 padding-side-0">
+													<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">박스당수량</label>
+													<div class="col-lg-3">
+														<input class="form-control" name="boxQty" type="text" onkeypress="return isNumberKey(event)" onkeyup="return delHangle(event)" style="display:inline-block; width:55%;"/>
+													</div>
+												</div>
+
+
+											</form>
+										</div>
+									</div>
+									<div class="tab-pane show" id="tabs-4" style="height: 300px;">
+										<div class="box ui-sortable-handle">
+											<header>
+												<h5>생산적용품목</h5><!-- 생산적용품목 -->
+												<div class="toolbar">
+													<div class="" style="text-align:right;">
+<!-- 														<button type="button" class="btn btn-light btn-sm" id="prodAddRowSave">add</button> -->
+<!-- 														<button type="button" class="btn btn-light btn-sm" id="prodDelRowSave">delete</button> -->
+<!-- 														<button type="button" class="btn btn-light btn-sm" id="prodCancelBtnSave">cancel</button> -->
+													</div>
+
+												</div>
+											</header>
+										</div>
+										<div id="grid-parent1" style="position: grid;height:250px;">
+										    <div id="eq0701PList" data-ax5grid="eq0701PList" data-ax5grid-config="{ showLineNumber: true, showRowSelector: false, sortable: true, header: {align:'center'}, dsNm:'ds_EQ0701PList', grdNm:'생산적용품목리스트' }" style="height: 100%;"></div>
+										</div>
+									</div>
+									<div class="tab-pane show" id="tabs-6" style="height: 300px;">
+										<div class="col-lg-12">
+											<div class="box ui-sortable-handle">
+												<header>
+													<h5>점검이력</h5><!-- 점검이력 -->
+													<div class="toolbar">
+														<div class="btn-group" style="display: inline-flex;margin:0px;">
+															<div class="input-group" data-ax5picker="basic">
+												            	<input type="text" class="form-control" placeholder="yyyy-mm-dd" id="fStartDate" name="fStartDate" style="width:130px;">
+												            	<span class="input-group-addon">~</span>
+												            	<input type="text" class="form-control" placeholder="yyyy-mm-dd" id="fEndDate" name="fEndDate" style="width:130px;">
+												            	<span class="input-group-addon"><i class="far fa-calendar-alt"></i></span>
+												        	</div>
+															<button type="button" class="btn btn-light btn-sm" style="margin-left: 1%;" id="retrievevInspBtn">retrieve</button>
+														</div>
+													</div>
+												</header>
+											</div>
+											<div style="position: grid;height:230px;">
+										    	<div id="eq0701InspList" data-ax5grid="eq0701InspList" data-ax5grid-config="{ showLineNumber: true, showRowSelector: false, sortable: true, header: {align:'center'}, dsNm:'ds_EQ0701InstList', grdNm:'점검이력' }" style="height: 100%;"></div>
+											</div>
+										</div>
+									</div>
+									<div class="tab-pane show" id="tabs-9">
+										<div class="box ui-sortable-handle">
+											<header>
+												<h5>rev</h5>
+												<div class="toolbar">
+													<div class="" style="text-align:right;">
+														<button type="button" class="btn btn-light btn-sm" id="eq0701RAppr">appr</button><!-- 결재 -->
+													</div>
+												</div>
+											</header>
+										</div>
+										<div id="grid-parent1" style="position: grid;height:180px;">
+										    <div id="eq0701RList" data-ax5grid="eq0701RList" data-ax5grid-config="{ showLineNumber: true, showRowSelector: false, sortable: true, header: {align:'center'}, dsNm:'ds_EQ0701RList', grdNm:'설비Revision 리스트' }" style="height: 100%;"></div>
+										</div>
+										<ul class="nav nav-tabs" id="revTabs">
+											<li class="nav-item">
+												<a class="nav-link active in" data-toggle="tab" href="#revTabs-1">기본정보</a><!-- 기본정보 -->
+											</li>
+											<li class="nav-item">
+												<a class="nav-link" data-toggle="tab" href="#revTabs-2">규격</a><!-- 규격 -->
+											</li>
+											<li class="nav-item" id="revTabs3">
+												<a class="nav-link" data-toggle="tab" href="#revTabs-3">개별관리품</a><!-- 개별관리품 -->
+											</li>
+											<li class="nav-item" id="revTabs4">
+												<a class="nav-link" data-toggle="tab" href="#revTabs-4">재고관리품정보</a> <!-- 재고관리품 -->
+											</li>
+										</ul>
+
+										<div class="tab-content">
+											<div class="tab-pane fade active" id="revTabs-1">
+												<form id="eq0701RForm" action="" >
+													<div class="col-lg-12 padding-side-0" >
+														<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">mngDiv</label><!-- 관리구분 -->
+														<div class="col-lg-3">
+															<select class="form-control editInput" name="mngDiv" id="mngDiv" disabled="disabled"></select>
+														</div>
+														<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;"></label><!-- 사용유무 -->
+														<div class="col-lg-3">
+														</div>
+														<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">사용유무</label> <!-- 사용유무 -->
+														<div class="col-lg-3" id="revDisableId">
+															<select class="form-control" id="useYnRev" name="useYnRev" disabled="disabled"></select>
+														</div>
+													</div>
+													<div class="col-lg-12 padding-side-0" id="revDisableId">
+														<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">공구마스터번호</label> <!-- 공구번호 -->
+														<div class="col-lg-3">
+															<input class="form-control" name="eqNo" id="eqNo" type="text" readonly="readonly"/>
+														</div>
+														<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">공구마스터명</label> <!-- 공구명 -->
+														<div class="col-lg-3">
+															<input class="form-control" id="eqNm" name="eqNm" type="text" readonly="readonly"/>
+														</div>
+														<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">치공구종류</label><!-- 치공구종류 -->
+														<div class="col-lg-3">
+															<input class="form-control" name="eqTp" type="text" readonly="readonly" style="text-align:center; display:inline-block; width:40%; "/>
+
+															<input class="form-control" name="eqTpNm" id="eqTpNm" data-toggle="tooltip" data-placement="bottom" type="text" readonly="readonly" style="display:inline-block; width:49%; "/>
+														</div>
+													</div>
+													<div class="col-lg-12 padding-side-0">
+														<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">plantCode</label><!-- 사업부 -->
+														<div class="col-lg-3" id="revDisableId">
+															<select class="form-control" id="plantCode" name="plantCode" disabled="disabled"></select>
+														</div>
+														<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">factoryCode</label><!-- 사업장 -->
+														<div class="col-lg-3" id="revDisableId">
+															<select class="form-control" id="factoryCode" name="factoryCode" disabled="disabled"></select>
+														</div>
+														<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">partCdMapping</label><!-- 치공구종류 -->
+														<div class="col-lg-3">
+															<input class="form-control" name="partCd" id="partCd" type="text" readonly="readonly" style="display:inline-block; width:40%; "/>
+															<input class="form-control" name="partNm" type="hidden"/>
+															<label class="col-lg-3 col-form-label" disabled="disabled" style="text-align:left;line-height: 250%;display:contents;">자산성공구</label><!-- 치공구종류 -->
+															<input type="checkbox" class="custom-control-input editInput" disabled="disabled" id="propertyToolYn" name="propertyToolYn" value="Y">
+														</div>
+
+													</div>
+ 													<div class="col-lg-12 padding-side-0">
+														<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">fileAtchId</label><!-- 첨부파일 -->
+														<div class="col-lg-3">
+															<input class="form-control" name="fileAtchId" type="hidden"/>
+															<a id="btnRevfileAtchPop" href="javascript:" style="cursor:pointer;"><i id="atchIcon" class="fab fa-sistrix" style="font-size:25px;"></i></a>
+														</div>
+													</div>
+													<div class="col-lg-12 padding-side-0">
+														<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">세부내용</label><!-- 비고 -->
+														<div class="col-lg-11">
+															<textarea class="form-control" rows="4" name="cmmnt" readonly="readonly"></textarea>
+														</div>
+													</div>
+
+													<div class="col-lg-12 padding-side-0">
+														<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">Rev No.</label><!-- Rev No. -->
+														<div class="col-lg-3">
+															<input class="form-control" name="eqRevNo" type="text" readonly="readonly" />
+														</div>
+														<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%; font-size: 13px;">Rev일자</label><!-- Rev일자 -->
+														<div class="col-lg-3">
+															<input class="form-control" name="eqRevStartYmd" type="text" readonly="readonly" />
+														</div>
+														<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%; font-size: 13px;">Rev상태</label><!-- Rev상태 -->
+														<div class="col-lg-3">
+															<select class="form-control" name="eqRevSts" disabled="disabled" ></select>
+														</div>
+													</div>
+
+
+
+<!-- 													<div class="col-lg-12 padding-side-0" > -->
+<!-- 														<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">공구번호</label>공구번호 -->
+<!-- 														<div class="col-lg-3"> -->
+<!-- 															<input class="form-control" name="eqNo" type="text" readonly="readonly" /> -->
+<!-- 														</div> -->
+<!-- 														<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">공구명</label>공구명 -->
+<!-- 														<div class="col-lg-3"> -->
+<!-- 															<input class="form-control" name="eqNm" type="text" readonly="readonly" /> -->
+<!-- 														</div> -->
+<!-- 														<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">금형종류</label>금형종류 -->
+<!-- 														<div class="col-lg-3"> -->
+<!-- 															<input class="form-control" name="eqTp" type="text" readonly="readonly" style="text-align:center; display:inline-block; width:40%; "/> -->
+<!-- 															<input class="form-control" name="eqTpNm" type="text" data-toggle="tooltip" data-placement="bottom" readonly="readonly" style="display:inline-block; width:55%; "/> -->
+<!-- 														</div> -->
+<!-- 													</div> -->
+
+<!-- 													<div class="col-lg-12 padding-side-0"> -->
+<!-- 														<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">관리구분</label>관리구분 -->
+<!-- 														<div class="col-lg-3"> -->
+<!-- 															<select class="form-control" name="mngDiv" disabled="disabled" ></select> -->
+<!-- 														</div> -->
+<!--  														<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">모델명</label>모델명 -->
+<!--  														<div class="col-lg-3"> -->
+<!--  															<input class="form-control" name="modelNo" type="text" readonly="readonly" /> -->
+<!--  														</div> -->
+<!--  														<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">재질</label>재질 -->
+<!--  														<div class="col-lg-3"> -->
+<!--  															<input class="form-control" name="material" type="text" readonly="readonly" /> -->
+<!--  														</div> -->
+<!-- 													</div> -->
+
+<!-- 													<div class="col-lg-12 padding-side-0"> -->
+<!-- 														<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">사업부</label>사업부 -->
+<!-- 														<div class="col-lg-3"> -->
+<!-- 															<select class="form-control" name="plantCode" disabled="disabled"></select> -->
+<!-- 														</div> -->
+<!-- 														<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">사업장</label>사업장 -->
+<!-- 														<div class="col-lg-3"> -->
+<!-- 															<select class="form-control" name="factoryCode" disabled="disabled"></select> -->
+<!-- 														</div> -->
+
+<!-- 														<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">사용유무</label>사용유무 -->
+<!-- 														<div class="col-lg-3"> -->
+<!-- 															<select class="form-control" id="useYnRev" name="useYnRev"></select> -->
+<!-- 														</div> -->
+<!-- 													</div> -->
+
+<!-- 													<div class="col-lg-12 padding-side-0"> -->
+<!-- 														<label class="col-lg-1 col-form-label" style="text-align:right; line-height: 250%;">자산성공구</label>자산성공구 -->
+<!-- 														<div class="col-lg-3"> -->
+<!-- 															<input type="checkbox" class="custom-control-input" name="propertyToolYn" disabled="disabled" value="Y"> -->
+<!-- 														</div> -->
+<!-- 														<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">fileAtchId</label>첨부파일 -->
+<!-- 														<div class="col-lg-3"> -->
+<!-- 															<input class="form-control" name="fileAtchId" type="hidden"/> -->
+<!-- 															<a id="btnRevfileAtchPop" href="javascript:" style="cursor:pointer;"><i class="fab fa-sistrix" style="font-size:25px;"></i></a> -->
+<!-- 														</div> -->
+<!-- 													</div> -->
+
+<!-- 													<div class="col-lg-12 padding-side-0"> -->
+<!--  														<label class="col-lg-1 col-form-label" style="text-align:right; line-height: 250%; font-size: 12px;">serialPassiveYn</label>시리얼수동채번여부 -->
+<!--  														<div class="col-lg-3"> -->
+<!--  															<input type="checkbox" class="custom-control-input" name="serialPassiveYn" disabled="disabled" value="Y"> -->
+<!--  														</div> -->
+<!-- 														<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">partCdMapping</label>연동자재품목 -->
+<!-- 														<div class="col-lg-3"> -->
+<!-- 															<input class="form-control" name="partCd" type="text" disabled="disabled"/> -->
+<!-- 															<input class="form-control" name="partNm" type="hidden"/> -->
+<!-- 														</div> -->
+<!-- 														<label class="col-lg-1 col-form-label" style="text-align:right; line-height: 250%;">serialMngYn</label>시리얼관리 -->
+<!-- 														<div class="col-lg-3"> -->
+<!-- 															<input type="checkbox" class="custom-control-input" name="serialMngYn" disabled="disabled" value="Y"> -->
+<!-- 														</div> -->
+<!-- 													</div> -->
+
+<!-- 													<div class="col-lg-12 padding-side-0"> -->
+<!-- 														<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">비고</label>비고 -->
+<!-- 														<div class="col-lg-11"> -->
+<!-- 															<textarea class="form-control" rows="4" name="cmmnt" readonly="readonly"></textarea> -->
+<!-- 														</div> -->
+<!-- 													</div> -->
+
+<!-- 													<div class="col-lg-12 padding-side-0"> -->
+<!-- 														<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">Rev No.</label>Rev No. -->
+<!-- 														<div class="col-lg-3"> -->
+<!-- 															<input class="form-control" name="eqRevNo" type="text" readonly="readonly" /> -->
+<!-- 														</div> -->
+<!-- 														<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%; font-size: 13px;">Rev일자</label>Rev일자 -->
+<!-- 														<div class="col-lg-3"> -->
+<!-- 															<input class="form-control" name="eqRevStartYmd" type="text" readonly="readonly" /> -->
+<!-- 														</div> -->
+<!-- 														<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%; font-size: 13px;">Rev상태</label>Rev상태 -->
+<!-- 														<div class="col-lg-3"> -->
+<!-- 															<select class="form-control" name="eqRevSts" disabled="disabled" ></select> -->
+<!-- 														</div> -->
+<!-- 													</div> -->
+												</form>
+											</div>
+											<div class="tab-pane show" id="revTabs-2">
+												<div class="box ui-sortable-handle">
+													<header>
+														<h5>commSpec</h5>
+													</header>
+												</div>
+												<div class="row">
+													<form id="eq0708RForm" action="">
+														<div class="col-lg-12 padding-side-0">
+															<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">modelNo</label>
+															<div class="col-lg-3">
+																<input class="form-control" name="modelNo" type="text" readonly="readonly"/>
+															</div>
+															<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">재질</label>
+															<div class="col-lg-3">
+																<input class="form-control" name="material" type="text" readonly="readonly"/>
+															</div>
+<!-- 															<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">제작금액</label>제작금액 -->
+<!-- 															<div class="col-lg-3"> -->
+<!-- 																<input class="form-control" name="mnfctrCost" type="text" onkeyup="numberWithCommas(event)" readonly="readonly" style="display:inline-block; width:55%;"/> -->
+<!-- 																<select class="form-control" name="mnfctrCostCd" style="display:inline-block; width:40%;" disabled="disabled"></select> -->
+<!-- 															</div> -->
+															<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">중량(kg)</label><!-- 중량(kg) -->
+															<div class="col-lg-3">
+																<input class="form-control" name="eqWeight" type="text" readonly="readonly" />
+															</div>
+														</div>
+
+
+														<div class="col-lg-12 padding-side-0" >
+															<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">가로(mm)</label><!-- 가로(mm) -->
+															<div class="col-lg-3">
+																<input class="form-control" name="horizontal" type="text" readonly="readonly"/>
+															</div>
+															<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">세로(mm)</label><!-- 세로(mm) -->
+															<div class="col-lg-3">
+																<input class="form-control" name="vertical" type="text" readonly="readonly"/>
+															</div>
+															<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">높이(mm)</label><!-- 높이(mm) -->
+															<div class="col-lg-3">
+																<input class="form-control" name="height" type="text" readonly="readonly"/>
+															</div>
+														</div>
+
+
+														<div class="col-lg-12 padding-side-0">
+															<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">특기사항</label><!-- 특기사항 -->
+															<div class="col-lg-11">
+																<textarea class="form-control" rows="4" name="remarks" readonly="readonly"></textarea>
+															</div>
+														</div>
+													</form>
+												</div>
+												<div class="box ui-sortable-handle">
+													<header>
+														<h5>spec</h5>
+													</header>
+												</div>
+												<div id="grid-parent1" style="position: grid;height:180px;">
+												    <div id="eq0702RList" data-ax5grid="eq0702RList" data-ax5grid-config="{ showLineNumber: true, showRowSelector: false, sortable: true, header: {align:'center'}, dsNm:'ds_EQ0702RList', grdNm:'스펙리비전 리스트' }" style="height: 100%;"></div>
+												</div>
+											</div>
+											<div class="tab-pane show" id="revTabs-3">
+												<div class="box ui-sortable-handle">
+													<header>
+														<h5>Serial</h5>
+													</header>
+												</div>
+												<div id="grid-parent1" style="position: grid;height:230px;">
+										    		<div id="eq0701RSerialList" data-ax5grid="eq0701RSerialList" data-ax5grid-config="{ showLineNumber: true, showRowSelector: false, sortable: true, header: {align:'center'}, dsNm:'ds_EQ0701RSList', grdNm:'Serial'}" style="height: 100%;"></div>
+												</div>
+												<div class="row">
+													<form id="eq0701RSForm" action="">
+														<div class="col-lg-12 padding-side-0">
+															<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">시리얼번호</label><!-- 시리얼번호 -->
+															<div class="col-lg-3">
+																<input class="form-control" name="serialNo" type="text" readonly="readonly"  style="background: rgb(220, 240, 248);"/>
+															</div>
+															<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%; ">시리얼명</label><!-- 시리얼명 -->
+															<div class="col-lg-3" id="revDisableId">
+																<input class="form-control" name="serialNm" type="text" readonly="readonly" style="background: rgb(220, 240, 248);"/>
+															</div>
+															<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">설치구분</label><!-- 설치구분 -->
+															<div class="col-lg-3">
+																<select class="form-control" name="instDiv" disabled="disabled"></select>
+															</div>
+														</div>
+														<div class="col-lg-12 padding-side-0">
+															<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">자산사업부</label><!-- 자산사업부-->
+															<div class="col-lg-3" id="revDisableId">
+																<select class="form-control" id="assetPlant2" name="assetPlant" disabled="disabled" style="background: rgb(220, 240, 248);"></select>
+															</div>
+															<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">자산사업장</label><!-- 자산사업장-->
+															<div class="col-lg-3" id ="revDisableId">
+																<select class="form-control" id="assetFactory2" name="assetFactory" disabled="disabled" style="background: rgb(220, 240, 248);"></select>
+															</div>
+															<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">자산상태</label><!-- 자산상태 -->
+															<div class="col-lg-3">
+																<select class="form-control" name="assetSts" disabled="disabled"></select>
+															</div>
+														</div>
+														<div class="col-lg-12 padding-side-0">
+															<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">설치사업부</label><!-- 설치사업부-->
+															<div class="col-lg-3">
+																<select class="form-control" id="instPlant2" name="instPlant" disabled="disabled" ></select>
+															</div>
+															<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">설치사업장</label><!-- 설치사업장-->
+															<div class="col-lg-3">
+																<select class="form-control" id="instFactory2" name="instFactory" disabled="disabled"></select>
+															</div>
+															<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">사외설치업체</label><!-- 사외설치업체 -->
+															<div class="col-lg-3">
+																<input class="form-control" name="instOrg" type="text" readonly="readonly" />
+															</div>
+														</div>
+														<div class="col-lg-12 padding-side-0">
+															<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">기본창고위치</label><!-- 구매처 -->
+															<div class="col-lg-3">
+																<input class="form-control" name="defaultWrhsLocNm" type="text" disabled="disabled" style="background: rgb(220, 240, 248); display:inline-block; width:90%;"/>
+																<input class="form-control" name="defaultWrhsLoc" type="hidden" disabled="disabled"/>
+																<input class="form-control" name="defaultRackLoc" type="hidden" disabled="disabled"/>
+															</div>
+
+															<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">현재위치</label><!-- 현재위치 -->
+															<div class="col-lg-3">
+																<input class="form-control" name="currentLoc" type="text" disabled="disabled"/>
+																<input class="form-control" name="wrhsCd" type="hidden" disabled="disabled"/>
+																<input class="form-control" name="rackCd" type="hidden" disabled="disabled"/>
+															</div>
+															<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">운영상태</label><!-- 치공구운영상태-->
+															<div class="col-lg-3" id="revDisableId">
+																<select class="form-control" name="jtOperSts" disabled="disabled"></select>
+															</div>
+														</div>
+														<div class="col-lg-12 padding-side-0">
+															<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">보정횟수</label><!-- 보정횟수 -->
+															<div class="col-lg-3">
+																<input class="form-control" name="numCorrection" type="text" disabled="disabled"/>
+															</div>
+															<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">총누적수명</label><!-- 총누적수명-->
+															<div class="col-lg-3">
+																<input class="form-control" name="cumulativeLife" type="text" disabled="disabled"/>
+															</div>
+															<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">총수명</label><!-- 총수명 -->
+															<div class="col-lg-3">
+																<input class="form-control" name="totalLife" type="text" disabled="disabled"/>
+															</div>
+														</div>
+														<div class="col-lg-12 padding-side-0">
+															<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">구매처</label><!-- 구매처 -->
+															<div class="col-lg-3">
+																<input class="form-control" name="buyerNm" type="text" readonly="readonly" style="display:inline-block; width:90%; "/>
+																<input class="form-control" name="buyerCd" type="hidden"/>
+															</div>
+															<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">구매금액</label><!-- 구매금액 -->
+															<div class="col-lg-3" id="revDisableId">
+																<input class="form-control" id="purchaseCost" name="purchaseCost" type="text" onkeypress="return isNumberKey(event)" onkeyup="return delHangle(event)" disabled="disabled" style="display:inline-block; width:55%;"/>
+																<select class="form-control" name="costUnit" style="display:inline-block; width:40%;" disabled="disabled"></select>
+															</div>
+															<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">구매일자</label><!-- 구매일자 -->
+															<div class="col-lg-3" id="revDisableId">
+																<input class="form-control" name="purchaseYmd" id="purchaseYmd" type="text" readonly="readonly" placeholder="Open calendar" style="width:85%; disabled="disabled" display: inline-block;"/>
+																<label for="purchaseYmd"><i class="far fa-calendar-alt" style="cursor:pointer;"></i></label>
+															</div>
+														</div>
+														<div class="col-lg-12 padding-side-0">
+
+															<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">제작사</label><!-- 제작사 -->
+															<div class="col-lg-3">
+																<input class="form-control" name="mnfctrVndrNm" type="text" readonly="readonly" style="display:inline-block; width:90%; "/>
+																<input class="form-control" name="mnfctrVndr" type="hidden"/>
+															</div>
+															<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">제작금액</label><!-- 제작금액 -->
+															<div class="col-lg-3" id="revDisableId">
+																<input class="form-control" id="mnfctrCost" name="mnfctrCost" type="text" onkeypress="return isNumberKey(event)" onkeyup="return delHangle(event)"  disabled="disabled" style="display:inline-block; width:55%;"/>
+																<select class="form-control" name="mnfctrUnit" style="display:inline-block; width:40%;" disabled="disabled"></select>
+															</div>
+															<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">제작일자</label><!-- 제작일자 -->
+															<div class="col-lg-3" id="revDisableId">
+																<input class="form-control" name="mnfctrYmd" id="mnfctrYmd" type="text" readonly="readonly" placeholder="Open calendar" style="width:85%; display: inline-block;"/>
+																<label for="mnfctrYmd"><i class="far fa-calendar-alt" style="cursor:pointer;"></i></label>
+															</div>
+														</div>
+
+														<div class="col-lg-12 padding-side-0">
+															<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">특이사항</label><!-- 특이사항 -->
+															<div class="col-lg-7" id="revDisableId">
+																<input class="form-control" name="cmmnt" type="text" disabled="disabled" />
+															</div>
+															<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">사용여부</label><!-- 사용여부-->
+															<div class="col-lg-3" id="revDisableId">
+																<select class="form-control" name="useYnSer" disabled="disabled"></select>
+															</div>
+														</div>
+													</form>
+												</div>
+											</div>  <!-- 개별관리품 -->
+											<div class="tab-pane show" id="revTabs-4">
+												<div class="box ui-sortable-handle">
+													<header>
+														<h5>재고관리품정보</h5>
+													</header>
+												</div>
+												<div class="row" style="height: 300px;">
+													<form id="eq0701RIForm" action="">
+														<div class="col-lg-12 padding-side-0">
+															<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%; ">사업부</label>
+															<div class="col-lg-3">
+																<select class="form-control" name="plantCode" disabled="disabled" style="background: rgb(220, 240, 248);"></select>
+															</div>
+															<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">사업장</label>
+															<div class="col-lg-3">
+																<select class="form-control" name="factoryCode" disabled="disabled" style="background: rgb(220, 240, 248);"></select>
+															</div>
+															<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">구매자재품목</label>
+															<div class="col-lg-3">
+																<input class="form-control" name="partCd" type="text" disabled="disabled" />
+															</div>
+														</div>
+
+														<div class="col-lg-12 padding-side-0">
+															<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">구매처</label><!-- 구매처 -->
+															<div class="col-lg-3">
+																<input class="form-control" name="vendorNm" type="text" readonly="readonly" style="display:inline-block; width:90%; "/>
+																<input class="form-control" name="vendorCd" type="hidden"/>
+																<a id="buyer2PopBtn" href="javascript:" style="cursor:pointer;"><i class="fab fa-sistrix"></i></a>
+															</div>
+															<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">구매금액</label>
+															<div class="col-lg-3">
+																<input class="form-control" name="purchaseCost" type="text" onkeypress="return isNumberKey(event)" onkeyup="return delHangle(event)" disabled="disabled" style="display:inline-block; width:55%;"/>
+															</div>
+															<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">자재종류</label>
+															<div class="col-lg-3">
+																<select class="form-control" id="partTypeCd" name="partTypeCd" disabled="disabled"></select>
+															</div>
+														</div>
+
+														<div class="col-lg-12 padding-side-0">
+															<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">제작사</label>
+															<div class="col-lg-3">
+																<input class="form-control" name="mnfctrVndrNm" type="text" readonly="readonly" style="display:inline-block; width:90%; "/>
+																<input class="form-control" name="mnfctrVndr" type="hidden"/>
+																<a id="mnfctr2PopBtn" href="javascript:" style="cursor:pointer;"><i class="fab fa-sistrix"></i></a>
+															</div>
+															<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">창고위치</label>
+															<div class="col-lg-3">
+																<input class="form-control editInput" name="wrhsCd" id="wrhsCd" type="text" readonly="readonly" style="text-align:center; display:inline-block;width:40%;background: rgb(220, 240, 248);"/>
+																<a id="rackLocBtn" href="javascript:" style="cursor:pointer;"><i class="fab fa-sistrix"></i></a>
+																<input class="form-control" name="wrhsCdNm" id="wrhsCdNm" type="text" readonly="readonly" style="display:inline-block; width: 49%;background: rgb(220, 240, 248);"/>
+															</div>
+															<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">RACK위치</label>
+															<div class="col-lg-3">
+																<input class="form-control editInput" name="rackLoc" id="rackLoc" type="text" readonly="readonly" style="text-align:center; display:inline-block;width:40%;background: rgb(220, 240, 248);"/>
+																<input class="form-control" name="rackLocNm" id="rackLocNm" type="text" readonly="readonly" style="display:inline-block; width: 49%;background: rgb(220, 240, 248);"/>
+															</div>
+														</div>
+														<div class="col-lg-12 padding-side-0">
+															<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">박스당수량</label>
+															<div class="col-lg-3" id="revDisableId">
+																<input class="form-control" name="boxQty" type="text" onkeypress="return isNumberKey(event)" readonly="readonly" onkeyup="return delHangle(event)" style="display:inline-block; width:55%;"/>
+															</div>
+														</div>
+
+
+													</form>
+												</div>
+											</div>  <!-- 재고관리품 -->
+
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div><!-- // row -->
+				</div><!-- // row -->
+			</div><!-- // row -->
+		</div><!-- // contents -->
+	</div><!-- // body -->
+	<!--Bootstrap -->
+	<ut:script src="${contextPath}/js/framework/bootstrap/public/assets/lib/bootstrap/js/bootstrap.js"></ut:script>
+</body>
+</html>

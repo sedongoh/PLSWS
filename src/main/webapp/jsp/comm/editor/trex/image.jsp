@@ -99,8 +99,8 @@
 			<div id="sorter"><!-- sorter -->
 				<!-- Button -->
 				<div class="buttons">
-					<button class="button-a s1" id="btnSave">Save</button>
-					<button class="button-a s1 cancel">Cancel</button>
+					<button class="button-a s1" id="btnSave">save</button>
+					<button class="button-a s1 cancel">cancel</button>
 				</div>
 			</div>
 

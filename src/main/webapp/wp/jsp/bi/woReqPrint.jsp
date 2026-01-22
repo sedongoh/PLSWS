@@ -37,7 +37,7 @@
    	//Class.forName("com.idr.common.db.JndiObjectFactoryBeanUtil");
    	Class.forName("oracle.jdbc.driver.OracleDriver");
    	//conn = DriverManager.getConnection(connConfig[0], connConfig[1], connConfig[2]);
-   	conn = DriverManager.getConnection("jdbc:oracle:thin:@211.32.143.121:1521:BQSPLUS", "bqsplus", "bequs123");
+   	conn = DriverManager.getConnection("jdbc:oracle:thin:@idrenvision.iptime.org:1521:BQSPLUS", "bqsplus", "bequs123");
 
    JasperReportsContext jasperReportsContext = new SimpleJasperReportsContext();
    JasperReport jasperReport = (JasperReport)JRLoader.loadObject(jasperReportsContext,reportFile);

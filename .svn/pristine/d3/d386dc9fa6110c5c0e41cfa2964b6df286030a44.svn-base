@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--************************************************************************************
+* Program Name : MsgForm
+* Description : 메시지
+* Author :
+* Created Date :
+* SQL 목록
+***************************************************************************************
+* SQLID                 설명
+***************************************************************************************
+* retrieveMsgFormList : 메시지 목록 조회
+* insertMsgForm : 메시지 목록 추가
+* updateMsgForm : 메시지 목록 수정
+* deleteMsgForm : 메시지 목록 삭제
+*************************************************************************************-->
+<mapper namespace="msgForm">
+    <select id="retrieveMsgFormList" parameterType="map" resultType="map" >
+        <![CDATA[ /* msgForm.retrieveMsgFormList */ ]]>
+        SELECT
+               SYS_CD
+             , MSG_ID
+             , LOCL_CD
+             , MSG_NM
+             , MSG_EXPL
+             , USE_YN
+             , FST_REG_DT
+             , FST_REG_USER_ID
+             , FNL_EDIT_DT
+             , FNL_EDIT_USER_ID
+          FROM SC_MSG
+         WHERE SYS_CD = #{sysCdS}
+         <if test="loclCdS != null &amp;&amp; loclCdS != ''">
+           AND LOCL_CD IN (#{loclCdS})
+         </if>
+         <if test="msgIdS != null &amp;&amp; msgIdS != ''">
+           AND UPPER(MSG_ID) LIKE '%' + UPPER(#{msgIdS}) + '%'
+         </if>
+         <if test="msgNmS != null &amp;&amp; msgNmS != ''">
+           AND UPPER(MSG_NM) LIKE '%' + UPPER(#{msgNmS}) + '%'
+         </if>
+    </select>
+
+    <insert id="insertMsgForm" parameterType="map" >
+        <![CDATA[ /* msgForm.insertMsgForm */ ]]>
+        INSERT INTO SC_MSG (
+               SYS_CD
+             , MSG_ID
+             , LOCL_CD
+             , MSG_NM
+             , MSG_EXPL
+             , USE_YN
+             , FST_REG_DT
+             , FST_REG_USER_ID
+             , FNL_EDIT_DT
+             , FNL_EDIT_USER_ID
+        )
+        VALUES (
+               #{sysCd}
+             , #{msgId}
+             , #{loclCd}
+             , #{msgNm}
+             , #{msgExpl}
+             , #{useYn}
+             , GETDATE()
+             , #{fstRegUserId}
+             , GETDATE()
+             , #{fnlEditUserId}
+        )
+    </insert>
+
+    <update id="updateMsgForm" parameterType="map" >
+        <![CDATA[ /* msgForm.updateMsgForm */ ]]>
+        UPDATE SC_MSG
+           SET MSG_NM            = #{msgNm}
+             , MSG_EXPL          = #{msgExpl}
+             , USE_YN            = #{useYn}
+             , FNL_EDIT_DT       = GETDATE()
+             , FNL_EDIT_USER_ID  = #{fnlEditUserId}
+         WHERE SYS_CD = #{sysCd}
+           AND MSG_ID = #{msgId}
+           AND LOCL_CD = #{loclCd}
+    </update>
+
+    <delete id="deleteMsgForm" parameterType="map" >
+        <![CDATA[ /* msgForm.deleteMsgForm */ ]]>
+        DELETE
+          FROM SC_MSG
+         WHERE SYS_CD = #{sysCd}
+           AND MSG_ID = #{msgId}
+           AND LOCL_CD = #{loclCd}
+    </delete>
+</mapper>

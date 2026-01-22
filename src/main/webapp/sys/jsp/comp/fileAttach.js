@@ -47,7 +47,7 @@ function cf_InitParam()
 	v_FileAttach = gf_IsNull(datas.fileAttach)? "" : datas.fileAttach;
 	v_SaveYn = gf_IsNull(datas.saveYn)? "" : datas.saveYn;
 	if(v_SaveYn == "N"){
-		$("#btnSave").hide();
+//		$("#btnSave").hide();
 		gv_Mode = "download";
 	}
 	/**
@@ -70,7 +70,6 @@ function cf_SetComponents()
 	gf_SetUploadCallback("f_fileApply");
 	// Modal 처리를 위한 공통 함수 호출
 	gf_EnableOverlayOpener(false, v_FstLvlPop, v_IsModal);
-
 }
 
 /**
@@ -110,20 +109,21 @@ function cf_InitForm()
 function cf_SetEventListener(){
 
 	// Save
-	$("#btnSave").click(function(){
-		gf_onFileUpload();
-	});
+//	$("#btnSave").click(function(){
+//		gf_onFileUpload();
+//	});
 	// Close
 	$("#btnClose").click(function(){
-		if (ds_FileAttach.size() !=0) {
+		gf_onFileUpload() ;
+//		if (ds_FileAttach.size() !=0) {
 			if ( !gf_IsNull(v_CallbackFunc) ) {
 				var	openCallbackFunc = "opener."+v_CallbackFunc;
 				eval(openCallbackFunc + "(ds_FileAttach);");
 		    }
 			self.close();
-		} else {
-			self.close();
-		}
+//		} else {
+//			self.close();
+//		}
 	});
 
 
@@ -156,5 +156,7 @@ function f_fileApply(fileAtchId){
 	ds_FileAttach.clear() ;
 	ds_FileAttach.insert(0, {
 			fileAtchId : fileAtchId
+		  , fileCount  : gds_FileList.size()
+		  , fileModify : gv_FileModify
 		});
 }

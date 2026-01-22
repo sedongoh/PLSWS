@@ -614,7 +614,8 @@
 
 [data-ax5grid] [data-ax5grid-container="root"] [data-ax5grid-container="body"] [data-ax5grid-panel] table tr td.merged
 	{
-	background: #fff
+	background: #f3f3f3
+/* 	background: #fff */
 }
 
 [data-ax5grid] [data-ax5grid-container="root"] [data-ax5grid-container="body"] [data-ax5grid-panel] table tr td

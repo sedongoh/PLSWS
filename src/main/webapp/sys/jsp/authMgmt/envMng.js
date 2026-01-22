@@ -7,9 +7,10 @@
 
 /*Code Group Dataset, Dataset rpt code */
 var ds_EnvMngMList = new DataSet(["dutyCd", "menuCd", "gridId", "sqlHead", "sqlTail", "cmmnt", "useYn", "arrayOrd", "clsDiv", "rptNm"]);
-var ds_EnvMngDList = new DataSet(["dutyCd", "menuCd", "gridId", "colSeq", "colKey", "colLabel", "colWidth", "colAlign", "colFormatter", "colOption", "colDisable", "colSortable", "colFrozen", "colColspan", "colGroup", "colSummary", "mergeCells", "colHidden", "keyYn", "useYn", "colMax", "colReqYn", "colFilter","sortSeq"]);
+var ds_EnvMngDList = new DataSet(["dutyCd", "menuCd", "gridId", "colSeq", "colKey", "colLabel", "colWidth", "colAlign", "colFormatter", "colOption", "colDisable", "colSortable", "colFrozen", "colColspan", "colGroup", "colSummary", "mergeCells", "colHidden", "keyYn", "useYn", "colMax", "colReqYn", "colFilter","sortSeq","colColor", "colIcon"]);
 var ds_EnvMngRList = new DataSet(["dutyCd", "menuCd", "rptObj", "objTitle", "rptCondition", "rptConditionTp", "useYn", "rptConditionCont", "arrayOrd", "mndtyn"]);
 var ds_EnvMngIList = new DataSet(["dutyCd", "menuCd", "gridId", "rptObj", "objTitle", "rptCondition", "rptConditionTp", "useYn", "rptConditionCont", "arrayOrd"]);
+var ds_EnvMlang   = new DataSet(["menuCd"]);
 
 /*System Dataset, Dataset subsystem */
 var ds_dutyCd = new DataSet(["code", "value"]);
@@ -45,6 +46,7 @@ $(function() {
 	cf_SetBinding();
 	cf_InitForm();
 	fn_MlangSet();
+	gf_PostSetInit();
 });
 
 /**
@@ -210,7 +212,7 @@ function cf_SetEventListener()
 		ds_EnvMngDList.set(row, "colWidth", '100');
 		ds_EnvMngDList.set(row, "colAlign", 'left');
 		ds_EnvMngDList.set(row, "colFormatter", '');
-		ds_EnvMngDList.set(row, "colSortable", 'true');
+		ds_EnvMngDList.set(row, "colSortable", '');
 		ds_EnvMngDList.set(row, "colFrozen", 'N');
 		ds_EnvMngDList.set(row, "colGroup", 'N');
 		ds_EnvMngDList.set(row, "colSummary", '');
@@ -378,6 +380,8 @@ function cf_SetEventListener()
 		body: {
 			onRowChanged: function(rowId, status, e){
 				comCdRowNum = rowId.dindex ;
+
+				if (rowId.dindex == -1) return ;
 				cf_RetrieveenvMngDList();
 				cf_RetrieveenvMngRList();
 				cf_RetrieveenvMngIList();
@@ -587,11 +591,19 @@ function cf_SaveRptMng(){
 //		return false;
 //	}
 
+
+	var row = gf_DataSetAddRow(ds_EnvMlang) ;
+
+	if(ds_EnvMngDList.getAllData().length > 0) {
+		ds_EnvMlang.set(row, "menuCd", ds_EnvMngDList.getAllData()[0].menuCd) ;
+	}
+
 	var dataSets = {
 			ds_EnvMngMList : ds_EnvMngMList.getAllData("U")
 		  , ds_EnvMngDList : ds_EnvMngDList.getAllData("U")
 		  , ds_EnvMngRList : ds_EnvMngRList.getAllData("U")
 		  , ds_EnvMngIList : ds_EnvMngIList.getAllData("U")
+		  , ds_EnvMlang : ds_EnvMlang.getAllData("U")
 	};
 	gf_Transaction("SAVE_ENV_MNG", "/sys/authmgmt/envMng/saveEnvMng.xpl", params, dataSets, "f_Callback", true);
 }

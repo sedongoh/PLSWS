@@ -2,6 +2,7 @@ var v_CallbackName; 	//callback Function
 var v_FstLvlPop = true; //Popup Level
 var v_IsModal = false; 	//Modal Popup
 var v_Name;
+var v_orgCd;
 
 var ds_UserList = new DataSet(["userId", "userNm","orgCd","orgCdNm"]);
 
@@ -61,9 +62,10 @@ function cf_SetEventListener() {
             return;
         }
 
-        userGrid.onDblClick({
-        	userId: ds_UserList.get(ds_UserList.getPosition())
-        });
+        if (!gf_IsNull(v_CallbackFunc)) {
+            opener.eval(v_CallbackFunc)(ds_UserList.get(ds_UserList.getPosition()));
+        }
+        self.close();
 
     });
     $("#btnClose").on("click", function () {
@@ -73,19 +75,28 @@ function cf_SetEventListener() {
     $("#btnRetrieve").on("click", function () {
     	cf_FindData();
     });
+
+    $("input:radio[name=userTp]").click(function(event) {
+		cf_userTpCheck();
+	});
 }
 
 function cf_InitForm() {
-	$("#userId").val(datas.userId);
-    $("#btnRetrieve").trigger("click");
+    cf_userTpCheck();
 }
 
 function cf_FindData(){
+	if(datas.openDiv == "APPR") {
+		v_orgCd = gv_BqsComm.orgCd;
+	}
     var params = {
-    		userId: $("#userId").val(),
-    		userNm: $("#userNm").val()
-        };
-        gf_Transaction("SELECT_DATA", "/pw/common/retrieveUserList.xpl", params, {}, f_Callback, true);
+		userId: $("#userId").val(),
+		userNm: $("#userNm").val(),
+		companyCd : datas.companyCd,
+		orgCd : v_orgCd
+
+    };
+    gf_Transaction("SELECT_DATA", "/pw/common/retrieveUserList.xpl", params, {}, f_Callback, true);
 }
 
 function f_Callback(strSvcId, resultData) {
@@ -101,4 +112,21 @@ function f_Callback(strSvcId, resultData) {
         default :
             break;
     }
+}
+
+
+function cf_userTpCheck(row){
+	if($("input:radio[name=userTp]:checked").val() == "T"){
+		v_orgCd = gv_BqsComm.orgCd;
+	} else{
+		v_orgCd = "";
+	}
+
+    var params = {
+		userId: $("#userId").val(),
+		userNm: $("#userNm").val(),
+		orgCd : v_orgCd
+
+    };
+    gf_Transaction("SELECT_DATA", "/pw/common/retrieveUserList.xpl", params, {}, f_Callback, true);
 }

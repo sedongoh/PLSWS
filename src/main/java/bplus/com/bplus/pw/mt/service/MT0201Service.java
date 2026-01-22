@@ -6,6 +6,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -14,6 +15,7 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
 import idr.basis.data.GridData;
+import idr.common.utils.StringUtil;
 import idr.extend.iam.UserInfo;
 import idr.extend.query.CommonDao;
 import idr.extend.query.callback.AbstractRowStatusCallback;
@@ -57,18 +59,18 @@ public class MT0201Service {
 	 */
 	public List<Map<String, Object>> retrieveMT0201(Map<String, Object> data) {
 		Map<String, Object> retrievePlanData = new HashMap<String, Object>();
-		
+
 		List<Map<String, Object>> selectYmdList = dao.queryForMapList("mt0201.retrieveMT0201Ymd", data);
 
 		String startDate = data.get("fStartDate").toString().replace("-", "");
 		String endDate = data.get("fEndDate").toString().replace("-", "");
 
 		String [] monthArray = getArrayBetweenMonth(startDate, endDate);
-		
-		data.put("selectYmdList",  selectYmdList);		
-		
+
+		data.put("selectYmdList",  selectYmdList);
+
 		List<Map<String, Object>> retrieveMT0201List = dao.queryForMapList("mt0201.retrieveMT0201", data);
-		
+
 		/*
 		retrievePlanData.put("fStartDate", data.get("fStartDate"));
 		retrievePlanData.put("fEndDate", data.get("fEndDate"));
@@ -116,7 +118,7 @@ public class MT0201Service {
 	                    else{
 	                    	planDateView[j] = planDateView[j] + "," + planStartDay+"("+planEndDay+")_"+woStatus;
 	                        break;
-	                    }	                    
+	                    }
 	                }
 	            }
 			}
@@ -191,15 +193,15 @@ public class MT0201Service {
         return resultArray;
     }
 
-    //전체일정 생성
+    // 선택된 예방정비일정 생성
     public List<Map<String, Object>> createMT0201List(Map<String, Object> data) {
-    	List<Map<String, Object>> selectYmdList = dao.queryForMapList("mt0201.retrieveMT0201Ymd", data);
+    	List<Map<String, Object>> selectYmdList = dao.queryForMapList("mt0201.retrieveMT0201Ymd", data);	// 조회조건의 start월 부터 end월까지의  리스트 출력 (ex. 202101, 202102,..., 202112)
 
 		String startDate = data.get("fStartDate").toString().replace("-", "");
 		String endDate = data.get("fEndDate").toString().replace("-", "");
 
-		data.put("selectYmdList",  selectYmdList);		
-    	
+		data.put("selectYmdList",  selectYmdList);
+
        List<Map<String, Object>> retrieveMT0201List = dao.queryForMapList("mt0201.retrieveMT0201", data);  //조회된 데이터가져오기
        Map<String, Object> findCheckData = new HashMap<String, Object>();
 
@@ -208,6 +210,7 @@ public class MT0201Service {
 
 	   findCheckData.put("fStartDate", data.get("fStartDate"));
 	   findCheckData.put("fEndDate", data.get("fEndDate"));
+	   findCheckData.put("companyCd", data.get("companyCd"));
 
        for (int i=0; i < retrieveMT0201List.size(); i++){
     	   findCheckData.put("pmNo", retrieveMT0201List.get(i).get("pmNo"));  //pmNo 세팅
@@ -245,7 +248,7 @@ public class MT0201Service {
     		    	 pmNo    = findCheckInfoList.get(j).get("pmNo").toString(); // 소요시간
      		     }
 
-    		     int ipmHour = Integer.parseInt(pmHour);
+    		     int ipmHour = (int) Float.parseFloat(pmHour);
     		     //시간을 24로 나눈다
     		     int resultPmHour = ipmHour/24;
 
@@ -261,7 +264,9 @@ public class MT0201Service {
 
 
                  // 계산된 정비계획일자와  현재 생성 년도사이의 W/O발행 안된 값은 모두 삭제한다.(다시 생성된다.)
-                 dao.update("mt0201.createBeforeDeleteMT0201List", findCheckData);
+    	         dao.update("mt0201.deleteWoSubData", findCheckData);	// 계획서의 작업, 인건비, 자재 테이블 데이터 삭제
+    	         dao.update("mt0201.deleteWO0201M", findCheckData);		// 작업계획서 삭제
+                 dao.update("mt0201.createBeforeDeleteMT0201List", findCheckData);	// 계획일정 삭제
 
     		     int checkCount = 1;
 
@@ -287,12 +292,13 @@ public class MT0201Service {
                    String pmSchdlNo = "";
                    Map<String, Object> insertDate = new HashMap<String, Object>();
                    insertDate.put("fStartDate", pmDate);
+                   insertDate.put("companyCd", UserInfo.getCompanyCd());
 
              	   // 소요일수는 1을 빼준다. 소요일수가 1일이라면 시작일자와 완료일이 같다.
             	   String planEndDate = getAfterDays(pmDate, iNeedMhr-1);
             	   insertDate.put("fEndDate", planEndDate);
 
-            	   insertDate.put("woNo", "");
+            	   insertDate.put("woNo", null);
 
             	   insertDate.put("pmNo", pmNo);
                    // 생성하려는 일자에 점검 일자가 있거나, 점검생성시작일 보다 작다면 생성하지 않는다.
@@ -305,7 +311,7 @@ public class MT0201Service {
                 	   findSequenceNo.put("seqNm", "SQMT_PM_SCHEDULE_NO");
             		   findSequenceNo.put("instcCd", "");
 
-            		   pmSchdlNo = dao.queryForObject("util.retrieveSequence",findSequenceNo, String.class);
+            		   pmSchdlNo = Integer.toString(dao.queryForInt("util.retrieveSequence", findSequenceNo));
 
             		   insertDate.put("pmSchdlNo", pmSchdlNo);
                 	   insertDate.put("fstRegUserId", UserInfo.getUserId());
@@ -313,7 +319,7 @@ public class MT0201Service {
 
                 	   //데이터 생성
                 	   dao.update("mt0201.saveMT0201AllListplan", insertDate);
-                	   
+
                    }
 
                    // 다음 일자를 계산하기 위해서.. 처리
@@ -334,11 +340,12 @@ public class MT0201Service {
     	     }//if문종료
           }//for문 종료
        }//for문 종료
-       
+
+       dao.update("mt0201.updateCycleChangeYn", data);
+
        // 점검일정 2주 이내의 W/O 생성
-       
        createMT0201MakeWoList(data);
-       
+
        return retrieveMT0201List;
     }
 
@@ -509,6 +516,7 @@ public class MT0201Service {
 
         	data.put("calCd", calCd);
         	data.put("checkDate", checkDate);
+        	data.put("companyCd", UserInfo.getCompanyCd());
 
             checkDate = dao.queryForObject("in0301.findWorkingDay",data, String.class);
         }
@@ -527,15 +535,21 @@ public class MT0201Service {
      */
     public static boolean compareDate(String fromDate, String toDate)
     {
-        int iFromdate = Integer.parseInt(fromDate);
-        int iToDate = Integer.parseInt(toDate);
+    	if(StringUtils.isNotBlank(fromDate)) {
+    		int iFromdate = Integer.parseInt(fromDate);
+            int iToDate = Integer.parseInt(toDate);
 
-        if (iFromdate <= iToDate)
-        {
-            return true;
-        }
+            if (iFromdate <= iToDate)
+            {
+                return true;
+            } else {
+            	return false;
+            }
+    	} else {
+    		return false;
+    	}
 
-        return false;
+
     }
 
 	public List<Map<String, Object>> retrieveMT0201ListPlan(Map<String, Object> data) {
@@ -545,33 +559,33 @@ public class MT0201Service {
 	//수동으로 W/O 생성
     public List<Map<String, Object>> createMT0201WoNo(Map<String, Object> data) {
     	List<Map<String, Object>> pmSchdInfo = dao.queryForMapList("mt0201.findPmScheduleInfo", data);
-    	
+
     	makeWoList(pmSchdInfo);
 
     	return dao.queryForMapList("mt0201.retrieveMT0201ListPlan", data);
     }
-    
-    //현재일 기준 2주후 정비일정에 대해서 W/O 생성(미생성분만 생성)    
+
+    //현재일 기준 2주후 정비일정에 대해서 W/O 생성(미생성분만 생성)
     public void createMT0201MakeWoList(Map<String, Object> data) {
     	List<Map<String, Object>> pmSchdInfo = dao.queryForMapList("mt0201.retrieveMT0201MakeWoList", data);
-    	
+
     	makeWoList(pmSchdInfo);
 
     	//return dao.queryForMapList("mt0201.retrieveMT0201ListPlan", data);
     }
-    
+
     //현재일 기준 2주후 정비일정에 대해서 W/O 생성(미생성분만 생성) 새벽3시에 스케쥴 통해서 생성
-    @Scheduled(cron = "0 0 3 * * *") // seconds(0~59), minutes(0~59), hours(0~23), day of month(1~31), month(1~12), day of week(1~7 : 1-Sunday, 7-Saturday), years(optional)    
+    @Scheduled(cron = "0 0 3 * * *") // seconds(0~59), minutes(0~59), hours(0~23), day of month(1~31), month(1~12), day of week(1~7 : 1-Sunday, 7-Saturday), years(optional)
     public void scheduledCreateMT0201MakeWoList() {
     	Map<String, Object> data = new HashMap<String, Object>();
     	List<Map<String, Object>> pmSchdInfo = dao.queryForMapList("mt0201.retrieveMT0201MakeWoList", data);
-    	
+
     	makeWoList(pmSchdInfo);
 
     	//return dao.queryForMapList("mt0201.retrieveMT0201ListPlan", data);
-    }    
-    
-    
+    }
+
+
     public void makeWoList(List<Map<String, Object>> pmSchdInfo){
     	for(int i=0; i<pmSchdInfo.size(); i++){
     		if (pmSchdInfo.get(i).get("pmSchdlNo") == null ) continue;
@@ -582,6 +596,7 @@ public class MT0201Service {
     		String planEndYmd = "";
     		String woNo = "";
     		String pmSchdlNo = "";
+    		String eqSts = "";
 
     		if (pmSchdInfo.get(i).get("pmNo") != null ){
     			pmNo = pmSchdInfo.get(i).get("pmNo").toString();
@@ -598,6 +613,9 @@ public class MT0201Service {
     		if (pmSchdInfo.get(i).get("pmSchdlNo") != null ){
     			pmSchdlNo = pmSchdInfo.get(i).get("pmSchdlNo").toString();
     		}
+    		if (pmSchdInfo.get(i).get("eqSts") != null ){
+    			eqSts = pmSchdInfo.get(i).get("eqSts").toString();
+    		}
 
     		ArrayList queryList = new ArrayList();
 
@@ -606,17 +624,19 @@ public class MT0201Service {
     		findSequenceNo.put("seqNm", "SQWO_NO_01");
     		findSequenceNo.put("instcCd", "");
 
-    		woNo = dao.queryForObject("util.retrieveSequence",findSequenceNo, String.class);
+    		woNo = Integer.toString(dao.queryForInt("util.retrieveSequence",findSequenceNo));
 
     		Map<String, Object> inserDate = new HashMap<String, Object>();
 
     		inserDate.put("woNo", woNo);
     		inserDate.put("pmNo", pmNo);
+    		inserDate.put("eqSts", eqSts);
     		inserDate.put("pmSchdlNo", pmSchdlNo);
     		inserDate.put("planStartYmd", planStartYmd);
     		inserDate.put("planEndYmd", planEndYmd);
     		inserDate.put("fstRegUserId", UserInfo.getUserId());
     		inserDate.put("fnlEditUserId", UserInfo.getUserId());
+    		inserDate.put("companyCd", UserInfo.getCompanyCd());
 
     		// WO0201M 입력
     		dao.update("mt0201.insertWorkOrder", inserDate);
@@ -630,12 +650,13 @@ public class MT0201Service {
             // 정비계획에 따른 소요인력 계획으로 입력
     		dao.update("mt0201.insertWorkCraft", inserDate);
 
+    		List<Map<String, Object>> lastPmYmd = dao.queryForMapList("mt0201.retrieveLastPmYmd", inserDate);
+    		inserDate.put("lastPmYmd", lastPmYmd.get(0).get("lastPmYmd"));
     		// PM 예정일 T2PREVNET_SCHEDULE 에 셋팅
     		dao.update("mt0201.updatePrePmDate", inserDate);
 
     		// 정비일정에 생성된 woNo 셋팅
     		dao.update("mt0201.updatePmSchdWoNo", inserDate);
-
     	}
 
     }
@@ -655,13 +676,13 @@ public class MT0201Service {
 
 		dao.update("mt0201.moveDayMinusMT0201", data);
 	}
-	
+
 	/* 계획일 하루후로 변경 W/O 미생성 대상만 적용 */
 	public void moveDayPlusMT0201(Map<String, Object> data) {
 		data.put("fstRegUserId", UserInfo.getUserId());
 		data.put("fnlEditUserId", UserInfo.getUserId());
 
 		dao.update("mt0201.moveDayPlusMT0201", data);
-	}	
+	}
 
 }

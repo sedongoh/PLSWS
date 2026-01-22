@@ -1,0 +1,436 @@
+﻿/**
+* @class Global variables can be used in the program as described below.
+* @author Jason
+* @since 2020-09-07
+* @version 1.0
+*/
+
+/*Organization Dataset */
+var ds_PT2201List = new DataSet(["plantCode", "factoryCode","lineNo","lineCode", "lineNm", "partCd", "partNm", "serialNo", "serialNm", "stockQty", "serialSts", "serialStsNm"]);
+
+/*Select List Dataset Declaration*/
+var picker = new ax5.ui.picker();
+
+var v_GetPisition = 0; ;
+var CdRowNum = 0 ;
+var v_outNo = "";
+var v_partCd = "";
+var v_wrhsCd = "";
+
+//var ds_RemoveTp = new DataSet([ "code", "value" ]);
+var ds_PlantCodeS = new DataSet([ "code", "value" ]); // 사업부코드
+var ds_FactoryCodeS  = new DataSet(["code", "value", "refCd1"]); // 사업장코드
+
+//작업반, 라인
+var ds_WorkTeamS = new DataSet([ "code", "value" ]);
+var ds_LineNoS = new DataSet([ "code", "value", "refCd1"]);
+var ds_SerialStsS = new DataSet([ "code", "value"]);
+
+/**
+* @class After completion of the loading screen, perform the initial work required.
+*        1. Parameters Init
+*        2. Components Setting
+*        3. Event Listener Setting
+*        4. Program Inside Form Object Init
+*        5. MultiLanguage
+* @author Jason PARK
+* @since 2020-09-07
+* @version 1.0
+*/
+$(function() {
+	cf_InitParam();
+	cf_SetComponents();
+	cf_SetEventListener();
+	cf_SetBinding();
+	cf_InitForm();
+	fn_MlangSet();
+	gf_PostSetInit();
+});
+
+/**
+* @class Parameters Init
+* @author Jason PARK
+* @since 2020-09-07
+* @version 1.0
+*/
+function cf_InitParam()
+{
+
+}
+
+/**
+* @class When Form Onload - Component Setting
+* @author Jason PARK
+* @since 2020-09-07
+* @version 1.0
+*/
+function cf_SetComponents()
+{
+
+	//purchase Request List Grid
+	pt2201List = new ax5.ui.grid({
+	      target: $('#pt2201List'),
+	      columns: [{}]
+	});
+	pt2201List = eval(gf_EnvGrid(pt2201List)) ;
+
+	$("#tabs").tabs({
+	  active : 0
+	});
+
+	picker.bind({target: $('[data-ax5picker="basic"]'), direction: "top", content: {type: 'date'}}); // Multi date
+
+}
+
+/**
+* @class When Form Onload - DataSet Binding
+* @author Jason PARK
+* @since 2020-09-07
+* @version 1.0
+*/
+function cf_SetBinding()
+{
+	/*Grid Data Binding, editType Setting.*/
+	ds_PT2201List.bind(pt2201List);
+
+//	ds_RemoveTp.bind($("#removeTp")[0], {val: "code", text: "value"});
+	parent.gds_PlantCode.bind($("#plantCodeS")[0], {val: "code", text: "value"});
+	parent.gds_FactoryCode.bind($("#factoryCodeS")[0], {val: "code", text: "value"});
+
+
+	//작업반, 라인
+	ds_WorkTeamS.bind($("#workTeamS")[0], {val: "code", text: "value"});
+	ds_LineNoS.bind($("#lineNoS")[0], {val: "code", text: "value"});
+	ds_SerialStsS.bind($("#serialStsS")[0], {val: "code", text: "value"});
+	//ds_FactoryCodeS.bind($("select[name=factoryCodeS]")[0], {val: "code", text: "value"});
+	//ds_PlantCodeS.bind($("select[name=plantCodeS]")[0], {val: "code", text: "value"});
+}
+
+/**
+* @class When Form Onload - Element/Component Event Setting.
+* @author Jason PARK
+* @since 2020-09-07
+* @version 1.0
+*/
+function cf_SetEventListener()
+{
+	/* The text inside the search box form and pressed the Enter key to execute the search. */
+	$("#searchForm").on("submit",function(){
+	  return false;
+	}).delegate("input", "keypress", function(e){
+	      code = e.keyCode ? e.keyCode : e.which;
+	      if(code.toString() == 13)
+	      $("#formRetrieve").trigger("click");
+	});
+
+	/* Purchase Request List Retrieve */
+	$("#formRetrieve").click(function(){
+		cf_RetrievePT2201List();
+	});
+
+	$("#formRepair").click(function(){
+		cf_FormRepair();
+	});
+
+	$("#formDisp").click(function(){
+		cf_FormDisp();
+	});
+
+	//Purchase Request List Grid Event
+	pt2201List.setEvents({
+		body: {
+			onRowChanged: function(obj){
+			//	if(obj.item.stockQty == '0') {		                                 //탈착수량이 0일경우에는 수리 폐기 disabled
+			//		$("#formRepair").attr("disabled", true);
+			//		$("#formDisp").attr("disabled", true);
+			//	} else {
+					$("#formRepair").attr("disabled", false);
+					$("#formDisp").attr("disabled", false);
+			//	}
+
+			}
+		}
+	});
+
+	$("#plantCodeS").on("change", function() {
+		parent.gds_FactoryCode.filter("") ;
+		parent.gds_FactoryCode.filter("refCd1 == '" + $("#plantCodeS").val() + "'") ;
+		$("#factoryCodeS").multipleSelect({width: 350});
+	});
+
+//작업반, 라인
+	$("#workTeamS").on("change", function() {
+		if($("#workTeamS").val() == "") {
+			ds_LineNoS.filter("") ;
+			ds_LineNoS.filter("refCd1 == 'NAN'") ;
+		} else {
+			ds_LineNoS.filter("") ;
+			ds_LineNoS.filter("refCd1 == '" + $("#workTeamS").val() + "'") ;
+		}
+		$("#lineNoS").multipleSelect({width: 350});
+	});
+}
+
+/**
+* @class When Form Onload - Form Init
+* @author Jason PARK
+* @since 2013-12-11
+* @version 1.0
+*/
+function cf_InitForm() {
+	gf_InitObj(pt2201List) ;
+	var CONST_FILTER_EMPTY = {code: "", value: "전체"};
+
+//	gf_GetCommCds("REMOVE_TP",  ds_RemoveTp , function () {
+//		ds_RemoveTp.insert(0, CONST_FILTER_EMPTY);
+//    });
+
+	$("#fReturnDate").val(ax5.util.date(new Date(),{ add:{d:-6}, return:'yyyy-MM-dd'}));
+	$("#tReturnDate").val(ax5.util.date(new Date(),{ return:'yyyy-MM-dd'}));
+	//$("#removeTp").multipleSelect({width: 200});
+
+	//$("#fStartDate").val(ax5.util.date(new Date(),{ return:'yyyy-MM-dd'}));
+	//$("#fEndDate").val(ax5.util.date(new Date(),{ return:'yyyy-MM-dd'}));
+//작업반,  라인
+	gf_GetUserDS(ds_WorkTeamS, "SELECT WORKTEAMCODE CODE, WORKTEAMNAME VALUE FROM SC_WORKTEAM WHERE USE_YN = 'Y' AND FACTORYCODE IN (" + gf_MultiSelectParam($("#factoryCodeS").val()) + ") ORDER BY WORKTEAMCODE", "select");			//추후에 MOM 라인코드로 변경
+	gf_GetUserDS(ds_LineNoS, "SELECT L.LINEID CODE, A.LINENAME VALUE, WORKTEAMCODE REF_CD1 FROM SC_WORKTEAM_LINE A INNER JOIN EQ0201L L ON L.LINECODE = A.LINECODE  ORDER BY L.LINEID", "select");			//추후에 MOM 라인코드로 변경
+	//작업반 선택전에는 라인정보 안보여줌
+	ds_LineNoS.filter("") ;
+	ds_LineNoS.filter("refCd1 == 'NAN'") ;
+	gf_GetCommCds("SERIAL_STS",  ds_SerialStsS);
+
+/*
+	gf_GetCommCds("PLANT_CODE",  ds_PlantCodeS);
+	gf_GetCommCds("FACTORY_CODE",  ds_FactoryCodeS);
+
+	$("#plantCodeS").multipleSelect({width: 350});
+	$("#factoryCodeS").multipleSelect({width: 350});
+
+	$("#plantCodeS").val(gv_plantCd);
+	$("#factoryCodeS").val(gv_factoryCd);
+
+	$("#plantCodeS").multipleSelect({width: 350});
+	$("#factoryCodeS").multipleSelect({width: 350});
+*/
+	$("#factoryCodeS").multipleSelect({width: 350});
+	var findRow = parent.gds_FactoryCode.get(parent.gds_FactoryCode.find("refCd2", "Y"));		//주사업장 찾야서 체크해줌
+	$("#factoryCodeS").val(findRow.code);
+	$("#factoryCodeS").multipleSelect({width: 350});
+//작업반, 라인
+	$("#lineNoS").multipleSelect({width: 350});
+	$("#serialStsS").val('10');
+	$("#serialStsS").multipleSelect({width: 350});
+
+}
+
+/**
+* @class Organization Retrieve(List).
+* @author Jason PARK
+* @since 2020-09-07
+* @version 1.0
+*/
+function cf_RetrievePT2201List(){
+	//var removeTp = gf_MultiSelectParam($("#removeTp").val());
+	//var plantCodeS = gf_MultiSelectParam($("#plantCodeS").val());
+	var factoryCodeS = gf_MultiSelectParam($("#factoryCodeS").val());
+//작업반, 라인
+	var lineNoS = gf_MultiSelectParam($("#lineNoS").val());
+	var serialStsS = gf_MultiSelectParam($("#serialStsS").val());
+
+	var params = {
+//	      removeTp : $("#removeTp").val()
+	      fReturnDate : $("#fReturnDate").val()
+	    , tReturnDate : $("#tReturnDate").val()
+	    , plantCodeS  : $("#plantCodeS").val()
+		, factoryCodeS : factoryCodeS
+		, serialStsS : serialStsS
+		, lineNoS : lineNoS		//작업반, 라인
+	};
+
+	var dataSets ={
+	};
+
+    gf_Transaction("RETRIEVE_PT2201_LIST", "/pw/pt/retrievePT2201List.xpl", params, dataSets, "f_Callback", true);
+}
+
+function cf_FormRepair(){
+	var selectRows = ds_PT2201List.getSelectedRows();
+	if (!gf_ConfirmMsg('공수 수리작업을 계속 하시겠습니까 ?')) {
+        return;
+    }
+	if(selectRows.length === 0){
+		gf_ToastMsg('bqs.inf.noSelectData', 'danger', 'N') ;
+	} else {
+		fv_RepairNo = gf_GetScSeq("PT1101");
+
+		var msg = "";
+		var errCd = false;
+		for(var i = 0; i < selectRows.length; i++){
+	    	var row =  selectRows[i];
+	    	var tmpRow = row + 1;
+
+	    	var serialSts   = ds_PT2201List.get(row, "serialSts");
+	    	if (serialSts == "10") {		//공구상태가 10.창고보관일 경우만 수리, 폐기 가능
+		    	var partCd   = ds_PT2201List.get(row, "partCd");
+		    	var stockQty = ds_PT2201List.get(row, "stockQty");
+		    	var serialNo = ds_PT2201List.get(row, "serialNo");
+		    	var plantCode = ds_PT2201List.get(row, "plantCode");
+		    	var factoryCode = ds_PT2201List.get(row, "factoryCode");
+
+				var params = {
+			     	  repairCd : fv_RepairNo
+			   		, partCd   : partCd
+			   		, serialNo : serialNo
+			   		, plantCode : plantCode
+			   		, factoryCode : factoryCode
+				};
+
+				gf_Transaction("RETRIEVE_PT2201_REPAIRD", "/pw/pt/repairPT2201D.xpl", params,  {}, "f_Callback", true);
+			} else {
+				msg = msg + '[수리요청불가] 공구상태가 ' + ds_PT2201List.get(row, "serialStsNm") + '입니다. 창고보관일 경우에만 가능합니다. [행 : ' + tmpRow + '] \n' ;
+				errCd = true;
+			}
+	    }
+
+		if ( errCd ) {
+	    	gf_AlertMsg(msg);
+	    }
+
+		var params = {
+	     	  repairCd : fv_RepairNo
+			, plantCode : plantCode
+			, factoryCode : factoryCode
+		};
+
+		gf_Transaction("RETRIEVE_PT2201_REPAIRM", "/pw/pt/repairPT2201M.xpl", params,  {}, "f_Callback", true);
+
+	}
+}
+
+function cf_FormDisp(){
+	var selectRows = ds_PT2201List.getSelectedRows();
+	if (!gf_ConfirmMsg('공수 폐기 작업을 계속 하시겠습니까 ?')) {
+        return;
+    }
+	if(selectRows.length === 0){
+		gf_ToastMsg('bqs.inf.noSelectData', 'danger', 'N') ;
+	} else {
+		fv_DispoNo = gf_GetScSeq("PT1101");
+
+		var msg = "";
+		var errCd = false;
+		for(var i = 0; i < selectRows.length; i++){
+	    	var row =  selectRows[i];
+	    	var tmpRow = row + 1;
+
+	    	var serialSts   = ds_PT2201List.get(row, "serialSts");
+	    	if (serialSts == "10") {		//공구상태가 10.창고보관일 경우만 수리, 폐기 가능
+		    	var partCd = ds_PT2201List.get(row, "partCd");
+		    	var stockQty = ds_PT2201List.get(row, "stockQty");
+		    	var serialNo = ds_PT2201List.get(row, "serialNo");
+		    	var plantCode = ds_PT2201List.get(row, "plantCode");
+		    	var factoryCode = ds_PT2201List.get(row, "factoryCode");
+
+	//			if ( stockQty > 0 ) {
+
+				var params = {
+					   	  disposalCd  : fv_DispoNo
+						, partCd      : partCd
+						, serialNo    : serialNo
+				 		, plantCode   : plantCode
+				   		, factoryCode : factoryCode
+				};
+
+				gf_Transaction("RETRIEVE_PT2201_DISPOSALD", "/pw/pt/disposalPT2201D.xpl", params,  {}, "f_Callback", true);
+
+				var params = {
+			     	          disposalCd  : fv_DispoNo
+					 		, plantCode   : plantCode
+					   		, factoryCode : factoryCode
+
+				};
+
+				gf_Transaction("RETRIEVE_PT2201_DISPOSALM", "/pw/pt/disposalPT2201M.xpl", params,  {}, "f_Callback", true);
+			} else {
+				msg = msg + '[폐기요청불가] 공구상태가 ' + ds_PT2201List.get(row, "serialStsNm") + '입니다. 창고보관일 경우에만 가능합니다. [행 : ' + tmpRow + '] \n' ;
+				errCd = true;
+			}
+	    }
+
+		if ( errCd ) {
+	    	gf_AlertMsg(msg);
+	    }
+
+	}
+}
+
+/**
+* @class Transaction Callback Function
+* @author Jason PARK
+* @since 2020-09-07
+* @version 1.0
+*/
+function f_Callback(strSvcId, resultData){
+
+  // Transaction Result Value
+    if (!gf_ChkTransaction(strSvcId, resultData, true )) {
+      return;
+    }
+
+    switch(strSvcId) {
+		case "RETRIEVE_PT2201_LIST" :
+			ds_PT2201List.clear() ;
+			ds_PT2201List.setAllData(resultData.ds_PT2201List);
+			if(ds_PT2201List.size() > 0 ) {
+				ds_PT2201List.setPosition(0);
+			}
+		break;
+		case "RETRIEVE_PT2201_REPAIRD" :  //수리
+			gf_ToastMsg('공구수리품 반출/반입요청이 완료되었습니다.', 'primary', 'N') ;
+
+			parent.$("#main").hide(0, function(){
+				parent.$("#tabMain").show(0, function(){
+				});
+			});
+
+			params = {
+				repairCd : fv_RepairNo
+			}
+			parent.f_AddTab("PT2301", params) ;
+
+		break;
+		case "RETRIEVE_PT2201_DISPOSALD" : //폐기
+			gf_ToastMsg('공구폐기 요청이 완료되었습니다.', 'primary', 'N') ;
+
+			parent.$("#main").hide(0, function(){
+				parent.$("#tabMain").show(0, function(){
+				});
+			});
+
+			params = {
+				dispoNo : fv_DispoNo
+			}
+			parent.f_AddTab("PT2401", params) ;
+		break;
+		default :
+		break;
+    }
+}
+
+//Grid환경설정후 Call Back
+function cf_GridReSet(obj) {
+	location.reload();		// 적용후 프레임 새로고침
+}
+
+/**
+* @class Close Check
+* @author
+* @since 2020-09-07
+* @version 1.0
+*/
+function cf_IsClosed(){
+	if(ds_PT2201List.isUpdate() ){
+		return gf_ConfirmMsg("bqs.cfm.tabClosed");
+	}
+}
+

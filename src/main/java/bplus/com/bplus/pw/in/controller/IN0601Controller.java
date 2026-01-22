@@ -65,6 +65,21 @@ public class IN0601Controller {
 
 	/**
 	 * <pre>
+	 *  트리에서 미점검 리스트 검색
+	 * </pre>
+	 * @param request
+	 * @param response
+	 */
+	@RequestMapping("retrieveIN0601ToTree.*")
+	public void retrieveIN0601ToTree(BqsRequest request, BqsResponse response) {
+
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		List<Map<String, Object>> ds_IN0601List = service.retrieveIN0601ToTree(map);
+		response.setList("ds_IN0601List", ds_IN0601List);
+	}
+
+	/**
+	 * <pre>
 	 *  작업계획 W/O 발행 저장
 	 * </pre>
 	 * @param request
@@ -75,6 +90,20 @@ public class IN0601Controller {
 
 		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
 		service.saveIN0601ListWo(map);
+	}
+
+	/**
+	 * <pre>
+	 *  작업결과 W/O 발행 저장
+	 * </pre>
+	 * @param request
+	 * @param response
+	 */
+	@RequestMapping("saveIN0601ListResult.*")
+	public void saveIN0601ListResult(BqsRequest request, BqsResponse response) {
+
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		service.saveIN0601ListResult(map);
 	}
 
 	/**

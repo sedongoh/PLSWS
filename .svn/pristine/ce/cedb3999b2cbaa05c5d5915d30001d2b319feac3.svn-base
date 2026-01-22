@@ -1,0 +1,108 @@
+package com.bplus.pw.pt.controller;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.RequestMapping;
+
+import com.bplus.pw.pt.service.PT0701Service;
+
+import idr.basis.data.GridData;
+import idr.common.utils.RequestUtil;
+import idr.extend.core.mvc.BqsRequest;
+import idr.extend.core.mvc.BqsResponse;
+import idr.extend.core.mvc.context.WebContext;
+
+/**2019-07-30
+ * <pre>
+ * ---------------------------------------------------------------
+ * System Class :
+ * Program Name : PT1101Controller
+ * Description : 탈착품 등록/수정/삭제를 위한 controller 클래스
+ * Author : Jun.
+ * Created Date : 2019-07-30
+ * History
+ * ---------------------------------------------------------------
+ * Updated Date          Name    Reason
+ * ---------------------------------------------------------------
+ *
+ * ---------------------------------------------------------------
+ * </pre>
+ * @author jun
+ * @version 1.0
+ */
+@Controller
+@RequestMapping("/pw/pt/*")
+public class PT0701Controller {
+	/**
+	 * log 처리를 위한 변수 선언
+	 */
+	private static final Logger logger = LoggerFactory.getLogger(PT0701Controller.class);
+
+	@Autowired
+	private PT0701Service service;
+
+	/**
+	 * <pre>
+	 *  창고 목록 조회
+	 * </pre>
+	 * @param request
+	 * @param response
+	 */
+	@RequestMapping("retrievePT0701List.*")
+	public void retrievePT0701List(BqsRequest request, BqsResponse response) {
+
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		List<Map<String, Object>> pt0701List = service.retrievePT0701List(map);
+		response.setList("ds_PT0701List", pt0701List);
+
+	}
+
+	@RequestMapping("retrievePT0701Sub01List.*")
+	public void retrievePT0701Sub01(BqsRequest request, BqsResponse response) {
+
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		List<Map<String, Object>> pt0701Sub01List = service.retrievePT0701Sub01List(map);
+		response.setList("ds_PT0701Sub01List", pt0701Sub01List);
+
+	}
+
+	@RequestMapping("savePT0701List.*")
+	public void savePT0701(BqsRequest request, BqsResponse response) {
+
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+
+		GridData<HashMap> pt0701List = request.getGridData("ds_PT0701List", HashMap.class);
+		GridData<HashMap> pt0701Sub01List = request.getGridData("ds_PT0701Sub01List", HashMap.class);
+
+		service.savePT0701(pt0701List, pt0701Sub01List);
+
+	}
+
+	@RequestMapping("apprPT0701List.*")
+	public void apprPT0701List(BqsRequest request, BqsResponse response) {
+
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+
+		//GridData<HashMap> pt0701Sub01List = request.getGridData("ds_PT0701Sub01List", HashMap.class);
+
+		service.apprPT0701List(map);
+
+	}
+
+	@RequestMapping("retrievePartList.*")
+	public void retrievePartList(BqsRequest request, BqsResponse response) {
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+
+		List<Map<String, Object>> partList = service.retrievePartList(map);
+		response.setList("ds_PartList", partList);
+
+	}
+
+
+}

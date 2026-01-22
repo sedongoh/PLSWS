@@ -14,10 +14,10 @@
     <!-- My설비 자료 조회  -->
     <select id="retrieveEQ0101P" parameterType="map" resultType="map" >
         <![CDATA[ /* myprcs.retrieveEQ0101P */ ]]>
-        SELECT 
+        SELECT
                'MY' CODE
              , 'MY 설비' AS VALUE
-             , 'EQ_MY' COMM_GRP_CD 
+             , 'EQ_MY' COMM_GRP_CD
              , 'MY 설비' REF_CD_1
              , 'N' REF_CD_2
              , 'EQ_MY' REF_CD_3
@@ -25,11 +25,10 @@
              , '' HGR_COMM_GRP_CD
              , '!' HGR_COMM_CD
              , 0 ARRAY_ORD
-          FROM DUAL
         UNION ALL
         SELECT
                P.EQ_NO CODE
-             , P.EQ_NO||' ['||M.EQ_NM||']' AS VALUE
+             , P.EQ_NO + ' [' + M.EQ_NM + ']' AS VALUE
              , 'EQ_MY' COMM_GRP_CD
              , M.EQ_NM REF_CD_1
              , 'Y' REF_CD_2
@@ -38,15 +37,17 @@
              , '' HGR_COMM_GRP_CD
              , 'MY' HGR_COMM_CD
              , 0 ARRAY_ORD
-          FROM EQ0101P P 
-         INNER JOIN EQ0101M M ON (P.EQ_NO = M.EQ_NO)
+          FROM EQ0101P P
+         INNER JOIN EQ0101M M ON (P.COMPANY_CD = M.COMPANY_CD AND P.EQ_NO = M.EQ_NO)
          WHERE USER_ID = #{userId}
+           AND COMPANY_CD = #{companyCd}
     </select>
 
     <insert id="insertEQ0101P" parameterType="map" >
         <![CDATA[ /* myprcs.insertEQ0101P */ ]]>
         INSERT INTO EQ0101P (
                USER_ID
+             , COMPANY_CD
              , EQ_NO
              , USE_YN
              , FST_REG_DT
@@ -56,11 +57,12 @@
         )
         VALUES (
                #{userId}
+             , #{companyCd}
              , #{eqNo}
              , 'Y'
-             , SYSDATE
+             , GETDATE()
              , #{fstRegUserId}
-             , SYSDATE
+             , GETDATE()
              , #{fnlEditUserId}
         )
     </insert>
@@ -69,16 +71,18 @@
         <![CDATA[ /* myprcs.updateEQ0101P */ ]]>
         UPDATE EQ0101P
           SET USE_YN           = #{useYn}
-            , FNL_EDIT_DT      = SYSDATE
+            , FNL_EDIT_DT      = GETDATE()
             , FNL_EDIT_USER_ID = #{fnlEditUserId}
-        WHERE USER_ID  = #{userId}
-          AND EQ_NO    = #{eqNo}
+        WHERE USER_ID    = #{userId}
+          AND EQ_NO      = #{eqNo}
+          AND COMPANY_CD = #{companyCd}
     </update>
 
     <delete id="deleteEQ0101P" parameterType="map" >
         <![CDATA[ /* myprcs.deleteEQ0101P */ ]]>
         DELETE EQ0101P
-         WHERE USER_ID = #{userId}
-           AND EQ_NO   = #{eqNo}
+         WHERE USER_ID    = #{userId}
+           AND EQ_NO      = #{eqNo}
+           AND COMPANY_CD = #{companyCd}
     </delete>
 </mapper>

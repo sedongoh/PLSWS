@@ -66,7 +66,7 @@
 
 								<div class="toolbar">
 									<nav style="padding: 6px;">
-										<button type="button" class="btn btn-primary" id="formRetrieve">조회</button>
+										<button type="button" class="btn btn-primary" id="formRetrieve">retrieve</button>
 									</nav>
 								</div>
 							</header>
@@ -75,8 +75,8 @@
 							<div class="row">
 								<form id="searchForm" action="" >
 									<div class="col-lg-12">
-										<div class="col-lg-5">
-											<label class="col-lg-2 col-form-label" style="text-align:right;line-height: 250%;">계획 일자</label>
+										<div class="col-lg-6">
+											<label class="col-lg-3 col-form-label" style="text-align:right;line-height: 250%;">조회기간</label>
 											<div class="col-lg-9">
 												<div class="input-group" data-ax5picker="basic">
 										            <input type="text" class="form-control" placeholder="yyyy-mm-dd" id="fStartDate" name="fStartDate">
@@ -86,41 +86,54 @@
 										        </div>
 											</div>
 										</div>
-										<div class="col-lg-5">
-											<label class="col-lg-2 col-form-label" style="text-align:right;line-height: 250%;" id="finputNm">설비번호</label>
+										<div class="col-lg-6" id="lineDiv">
+											<label class="col-lg-3 col-form-label" style="text-align:right;line-height: 250%;">라인</label>
 											<div class="col-lg-9">
-												<input class="form-control form-control-sm" name="finputNo" id="finputNo" type="text" style="display:inline-block;width:40%;"/>
+												<select class="sel_st1" name="flineCd" id="flineCd" multiple="multiple"></select>
+<!-- 													<select class="form-control" name="flineCd" id="flineCd"></select> -->
+											</div>
+										</div>
+										<div class="col-lg-6" id="reqUserDiv">
+											<label class="col-lg-3 col-form-label" style="text-align:right;line-height: 250%;" id="finputNm">요청자</label>
+											<div class="col-lg-9">
+												<input class="form-control form-control-sm" name="finputNo" id="finputNo" type="text" style="display:inline-block;width:40%;" ondblclick="inputDbclick('finputDesc');"/>
 												<a id="finputBtn" href="javascript:" style="cursor:pointer;"><i class="fab fa-sistrix"></i></a>
-												<input class="form-control form-control-sm" name="finputDesc" id="finputDesc" type="text" readonly="readonly" style="display:inline-block;width:52%;"/>
+												<input class="form-control form-control-sm" name="finputDesc" id="finputDesc" type="text" readonly="readonly" style="display:inline-block;width:52%;" ondblclick="inputDbclick('finputNo');"/>
 											</div>
 										</div>
 									</div>
 									<div class="col-lg-12">
-										<div class="col-lg-5">
-											<label class="col-lg-2 col-form-label" style="text-align:right;line-height: 250%;">검색조건</label>
+										<div class="col-lg-6">
+											<label class="col-lg-3 col-form-label" style="text-align:right;line-height: 250%;">집계조건</label>
 											<div class="col-lg-9" style="display: flex; line-height: 250%;">
+												<!-- Default inline 3-->
+												<div class="custom-control custom-checkbox custom-control-inline" style="width:20%;">
+												  <input type="radio" class="custom-control-input" name="fcon" id="fcon3" value="C" checked="checked">
+												  <label class="custom-control-label" for="fcon3">라인별</label>
+												</div>
 												<div class="custom-control custom-checkbox custom-control-inline" style="width:30%;">
-												  <input type="radio" class="custom-control-input" name="fcon" id="fcon1" value="A" checked="checked">
+												  <input type="radio" class="custom-control-input" name="fcon" id="fcon1" value="A">
 												  <label class="custom-control-label" for="fcon1">요청부서별</label>
 												</div>
 
 												<!-- Default inline 2-->
-												<div class="custom-control custom-checkbox custom-control-inline" style="width:30%;">
-												  <input type="radio" class="custom-control-input" name="fcon" id="fcon2" value="B">
-												  <label class="custom-control-label" for="fcon2">계획부서별</label>
-												</div>
+<!-- 												<div class="custom-control custom-checkbox custom-control-inline" style="width:30%;"> -->
+<!-- 												  <input type="radio" class="custom-control-input" name="fcon" id="fcon2" value="B"> -->
+<!-- 												  <label class="custom-control-label" for="fcon2">계획부서별</label> -->
+<!-- 												</div> -->
 
-												<!-- Default inline 3-->
-												<div class="custom-control custom-checkbox custom-control-inline" style="width:20%;">
-												  <input type="radio" class="custom-control-input" name="fcon" id="fcon3" value="C">
-												  <label class="custom-control-label" for="fcon3">설비별</label>
-												</div>
 												<!-- Default inline 3-->
 												<div class="custom-control custom-checkbox custom-control-inline" style="width:30%;">
 												  <input type="radio" class="custom-control-input" name="fcon" id="fcon4" value="D">
 												  <label class="custom-control-label" for="fcon4">요청자별</label>
 												</div>
 											</div>
+										</div>
+										<div class="col-lg-6">
+										    <label class="col-lg-3 col-form-label" style="text-align:right;line-height: 250%;">건수</label>
+										    <div class="col-lg-9">
+										      <input class="form-control" name="sumCntS" id="sumCntS" type="text" placeholder=""/>
+										    </div>
 										</div>
 									</div>
 
@@ -136,12 +149,12 @@
 							<div class="col-lg-12">
 								<div class="col-lg-6">
 									<div class="panel-body" style="position:grid; height:280px; padding-top: 5px; padding-right: 0px; padding-left: 0px;">
-									    <div id="st0101List" data-ax5grid="st0101List" data-ax5grid-config="{ showLineNumber: true, showRowSelector: false, autowidth:true, sortable: false, header: {align:'center'}, dsNm:'ds_ST0101List', grdNm:'작업요청서집계'}" style="height: 100%;"></div>
+									    <div id="st0101List" data-ax5grid="st0101List" data-ax5grid-config="{ showLineNumber: true, showRowSelector: false, autowidth:true, sortable: false, header: {align:'center'}, dsNm:'ds_ST0101List', grdNm:'라인별요청집계'}" style="height: 100%;"></div>
 									</div>
 								</div>
 								<div class="col-lg-6">
 									<div class="panel-body" style="position:grid; height:280px; padding-top: 5px; padding-right: 0px; padding-left: 0px;">
-									    <div id="st0101SubList" data-ax5grid="st0101SubList" data-ax5grid-config="{ showLineNumber: true, showRowSelector: false, autowidth:true, sortable: false, header: {align:'center'}, dsNm:'ds_ST0101SubList', grdNm:'작업요청서집계'}" style="height: 100%;"></div>
+									    <div id="st0101SubList" data-ax5grid="st0101SubList" data-ax5grid-config="{ showLineNumber: true, showRowSelector: false, autowidth:true, sortable: false, header: {align:'center'}, dsNm:'ds_ST0101SubList', grdNm:'설비별요청집계'}" style="height: 100%;"></div>
 									</div>
 								</div>
 							</div>

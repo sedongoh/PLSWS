@@ -1,0 +1,258 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--************************************************************************************
+* Program Name : Attachment 컴포넌트
+* Description : Attachment 컴포넌트 관련 쿼리
+* Author : Jun.
+* Created Date : 2013-03-21
+* SQL 목록
+***************************************************************************************
+* SQLID                 설명
+***************************************************************************************
+
+*************************************************************************************-->
+<mapper namespace="commonFile">
+<!--***************************************************************
+    * 설명            : 파일 마스터 정보
+    * Created Date      : 2013.03.20
+    * 작성자         : Jun.
+    ****************************************************************-->
+    <select id="retrieveMasterFileInfo" parameterType="map" resultType="map" >
+        <![CDATA[ /* commonFile.retrieveMasterFileInfo */ ]]>
+        SELECT
+               ROW_NUMBER() OVER ( ORDER BY FILE_ATCH_ID) ROWNUM
+             , FILE_ATCH_ID
+             , USE_YN
+             , CONVERT(VARCHAR, FST_REG_DT, 23) AS FST_REG_DT
+             , FST_REG_USER_ID
+             , CONVERT(VARCHAR, FNL_EDIT_DT, 23) AS FNL_EDIT_DT
+             , FNL_EDIT_USER_ID
+          FROM SC_FILE_ATCH
+         WHERE FILE_ATCH_ID = #{fileAtchId}
+           AND USE_YN = 'Y'
+    </select>
+
+    <!--***************************************************************
+    * 설명            : 파일정보의 조회
+    * Created Date      : 2013.03.20
+    * 작성자         : Jun.
+    ****************************************************************-->
+    <select id="retrieveFileList" parameterType="map" resultType="map" >
+        <![CDATA[ /* commonFile.retrieveFileList */ ]]>
+        SELECT
+               ROW_NUMBER() OVER(ORDER BY FILE_ID ASC) ROWNUM
+             , FILE_ATCH_ID
+             , FILE_ID
+             , SYS_CD
+             , FILE_PATH
+             , FILE_NM
+             , FILE_SIZE
+             , USE_YN
+             , CONVERT(VARCHAR, FST_REG_DT, 23) AS FST_REG_DT
+             , FST_REG_USER_ID
+             , CONVERT(VARCHAR, FNL_EDIT_DT, 23) AS FNL_EDIT_DT
+             , FNL_EDIT_USER_ID
+          FROM SC_FILE
+         WHERE FILE_ATCH_ID = #{fileAtchId}
+           AND USE_YN = 'Y'
+    </select>
+
+    <!--***************************************************************
+    * 설명            : 파일정보의 조회
+    * Created Date      : 2013.03.20
+    * 작성자         : Jun.
+    ****************************************************************-->
+    <select id="retrieveFileInfo" parameterType="map" resultType="map" >
+        <![CDATA[ /* commonFile.retrieveFileInfo */ ]]>
+        SELECT
+        	<if test="fileId == ''">
+               TOP 1
+            </if>
+               ROW_NUMBER() OVER(ORDER BY FILE_ID ASC) ROWNUM
+             , FILE_ATCH_ID
+             , FILE_ID
+             , SYS_CD
+             , FILE_PATH
+             , FILE_NM
+             , FILE_SIZE
+             , USE_YN
+             , CONVERT(VARCHAR, FST_REG_DT, 23) AS FST_REG_DT
+             , FST_REG_USER_ID
+             , CONVERT(VARCHAR, FNL_EDIT_DT, 23) AS FNL_EDIT_DT
+             , FNL_EDIT_USER_ID
+          FROM SC_FILE
+         WHERE FILE_ATCH_ID = #{fileAtchId}
+           AND USE_YN = 'Y'
+        <if test="fileId != null &amp;&amp; fileId != ''">
+           AND FILE_ID = #{fileId}
+        </if>
+    </select>
+
+
+<!--***************************************************************
+    * 설명            : 웹파일 업로드용 FILE_ATHC_ID 생성
+    * Created Date      : 2013.03.20
+    * 작성자         : Jun.
+    ****************************************************************-->
+    <select id="retrieveWebFileAtchId" parameterType="map" resultType="java.lang.String" >
+        <![CDATA[ /* commonFile.retrieveWebFileAtchId */ ]]>
+        SELECT CONVERT(VARCHAR, NEXT VALUE FOR DBO.SC_FILE_ATCH_SQ_01) AS FILE_ATCH_ID
+    </select>
+
+<!--***************************************************************
+    * 설명            : 웹 파일 마스터 정보 추가
+    * Created Date     : 2013.03.20
+    * 작성자        : Jun.
+    ****************************************************************-->
+    <insert id="insertWebCoFileAtch" parameterType="map">
+        <![CDATA[ /* commonFile.insertWebCoFileAtch */ ]]>
+        INSERT INTO SC_FILE_ATCH (
+               FILE_ATCH_ID
+             , USE_YN
+             , FST_REG_DT
+             , FST_REG_USER_ID
+             , FNL_EDIT_DT
+             , FNL_EDIT_USER_ID
+        )
+        VALUES (
+               #{fileAtchId}
+             , #{useYn}
+             , GETDATE()
+             , #{fstRegUserId}
+             , GETDATE()
+             , #{fstRegUserId}
+        )
+    </insert>
+
+
+<!--***************************************************************
+    * 설명            : 웹 파일 정보 추가
+    * Created Date     : 2013.03.20
+    * 작성자        : Jun.
+    ****************************************************************-->
+    <insert id="insertWebCoFile" parameterType="map">
+        <![CDATA[ /* commonFile.insertWebCoFile */ ]]>
+        INSERT INTO SC_FILE (
+               FILE_ATCH_ID
+             , FILE_ID
+             , SYS_CD
+             , FILE_PATH
+             , FILE_NM
+             , FILE_SIZE
+             , USE_YN
+             , FST_REG_DT
+             , FST_REG_USER_ID
+             , FNL_EDIT_DT
+             , FNL_EDIT_USER_ID
+        )
+        SELECT
+               #{fileAtchId}
+             , ISNULL(MAX(FILE_ID)+1, 1)
+             , #{sysCd}
+             , #{filePath}
+             , #{fileNm}
+             , #{fileSize}
+             , #{useYn}
+             , GETDATE()
+             , #{fstRegUserId}
+             , GETDATE()
+             , #{fstRegUserId}
+          FROM SC_FILE
+         WHERE FILE_ATCH_ID = #{fileAtchId}
+    </insert>
+
+<!--***************************************************************
+    * 설명            : 신규 web file Id 조회
+    * Created Date     : 2011.09.29
+    * 작성자        : Jun.
+    ****************************************************************-->
+    <select id="retrieveWebFileId" parameterType="map" resultType="java.lang.Integer" >
+        <![CDATA[ /* commonFile.retrieveWebFileId */ ]]>
+        SELECT ISNULL(MAX(FILE_ID)+1, 1) AS FILE_ID
+          FROM SC_FILE
+         WHERE FILE_ATCH_ID = #{fileAtchId}
+    </select>
+
+<!--***************************************************************
+    * 설명   : 파일 Master 정보 삭제
+    * Created Date : 2013.03.20
+    * 작성자   : Jun.
+    ****************************************************************-->
+    <delete id="deleteMasterFileInfo" parameterType="map">
+        <![CDATA[ /* commonFile.deleteMasterFileInfo */ ]]>
+        UPDATE SC_FILE_ATCH
+           SET
+               USE_YN           = 'N'
+             , FNL_EDIT_USER_ID = #{fnlEditUserId}
+         WHERE FILE_ATCH_ID     = #{fileAtchId}
+    </delete>
+
+<!--***************************************************************
+    * 설명   : 파일 정보 삭제
+    * Created Date : 2013.03.20
+    * 작성자   : Jun.
+    ****************************************************************-->
+    <delete id="deleteFileInfo" parameterType="map">
+        <![CDATA[ /* commonFile.deleteFileInfo */ ]]>
+        UPDATE SC_FILE
+           SET
+               USE_YN = 'N'
+             , FNL_EDIT_USER_ID = #{fnlEditUserId}
+         WHERE FILE_ATCH_ID     = #{fileAtchId}
+        <if test="fileId != null &amp;&amp; fileId != ''">
+           AND FILE_ID          = #{fileId}
+        </if>
+    </delete>
+
+    <insert id="copyFileAtch" parameterType="map">
+        <![CDATA[ /* commonFile.copyFileAtch */ ]]>
+        INSERT INTO SC_FILE_ATCH (
+               FILE_ATCH_ID
+             , USE_YN
+             , FST_REG_DT
+             , FST_REG_USER_ID
+             , FNL_EDIT_DT
+             , FNL_EDIT_USER_ID
+        )
+        SELECT
+               #{newFileAtchId}
+             , USE_YN
+             , FST_REG_DT
+             , FST_REG_USER_ID
+             , FNL_EDIT_DT
+             , FNL_EDIT_USER_ID
+          FROM SC_FILE_ATCH
+         WHERE FILE_ATCH_ID = #{fileAtchId}
+    </insert>
+    <insert id="copyFile" parameterType="map">
+        <![CDATA[ /* commonFile.insertWebCoFile */ ]]>
+        INSERT INTO SC_FILE (
+               FILE_ATCH_ID
+             , FILE_ID
+             , SYS_CD
+             , FILE_PATH
+             , FILE_NM
+             , FILE_SIZE
+             , USE_YN
+             , FST_REG_DT
+             , FST_REG_USER_ID
+             , FNL_EDIT_DT
+             , FNL_EDIT_USER_ID
+        )
+        SELECT
+               #{newFileAtchId}
+             , FILE_ID
+             , SYS_CD
+             , FILE_PATH
+             , FILE_NM
+             , FILE_SIZE
+             , USE_YN
+             , GETDATE()
+             , FST_REG_USER_ID
+             , GETDATE()
+             , FNL_EDIT_USER_ID
+          FROM SC_FILE
+         WHERE FILE_ATCH_ID = #{fileAtchId}
+    </insert>
+</mapper>
+

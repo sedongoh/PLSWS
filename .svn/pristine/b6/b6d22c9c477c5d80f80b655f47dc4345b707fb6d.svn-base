@@ -1,0 +1,213 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--************************************************************************************
+* Program Name : Code
+* Description : 0301업코드
+* Author :
+* Created Date :
+* SQL 목록
+***************************************************************************************
+* SQLID                 설명
+***************************************************************************************
+* retrievePT0901List : 0301업코드목록 조회
+* insertPT0901 : 0301업코드목록 추가
+* updatePT0901 : 0301업코드목록 수정
+* deletePT0901 : 0301업코드목록 삭제
+*************************************************************************************-->
+<mapper namespace="pt0901">
+    <select id="retrievePT0901MList" parameterType="map" resultType="map" >
+       <![CDATA[ /* pt0901.retrievePT0901MList */ ]]>
+       SELECT
+              PLANT_CODE
+            , FACTORY_CODE
+            , WRHS_CD
+            , WRHS_NM
+            , WRHS_DIV
+            , LOC_DESC
+            , USER_ID
+            , USE_YN
+            , CMMNT
+            , FST_REG_DT
+            , FST_REG_USER_ID
+            , FNL_EDIT_DT
+            , FNL_EDIT_USER_ID
+         FROM PT0901M
+        WHERE 1= 1
+         AND PLANT_CODE = #{plantCodeS}
+       <if test="factoryCodeS != null &amp;&amp; factoryCodeS != ''">
+         AND FACTORY_CODE IN (${factoryCodeS})
+       </if>
+       <if test="wrhsNmS != null &amp;&amp; wrhsNmS != ''">
+          AND (UPPER(WRHS_CD) LIKE '%'  +  UPPER(#{wrhsNmS})  +  '%' OR UPPER(WRHS_NM) LIKE '%'  +  UPPER(#{wrhsNmS})  +  '%' )
+       </if>
+        <if test="wrhsDivS != null &amp;&amp; wrhsDivS != ''">
+           AND WRHS_DIV = #{wrhsDivS}
+        </if>
+        ORDER BY WRHS_CD
+    </select>
+
+    <insert id="insertPT0901M" parameterType="map" >
+        <![CDATA[ /* pt0901.insertPT0901M */ ]]>
+        BEGIN TRY
+              INSERT INTO PT0901M (
+                     PLANT_CODE
+                   , FACTORY_CODE
+                   , WRHS_CD
+                   , WRHS_NM
+                   , WRHS_DIV
+                   , LOC_DESC
+                   , USER_ID
+                   , USE_YN
+                   , CMMNT
+                   , FST_REG_DT
+                   , FST_REG_USER_ID
+                   , FNL_EDIT_DT
+                   , FNL_EDIT_USER_ID
+              )
+              VALUES (
+                     #{plantCode}
+                   , #{factoryCode}
+                   , #{wrhsCd}
+                   , #{wrhsNm}
+                   , #{wrhsDiv}
+                   , #{locDesc}
+                   , #{userId}
+                   , #{useYn}
+                   , #{cmmnt}
+                   , GETDATE()
+                   , #{fstRegUserId}
+                   , GETDATE()
+                   , #{fnlEditUserId}
+              )
+          END TRY
+        BEGIN CATCH
+              IF @@TRANCOUNT > 0 ROLLBACK
+          END CATCH
+    </insert>
+
+    <update id="updatePT0901M" parameterType="map" >
+        <![CDATA[ /* pt0901.updatePT0901M */ ]]>
+        BEGIN TRY
+              UPDATE PT0901M
+                 SET
+                     WRHS_NM          = #{wrhsNm}
+                   , WRHS_DIV         = #{wrhsDiv}
+                   , LOC_DESC         = #{locDesc}
+                   , USER_ID          = #{userId}
+                   , CMMNT            = #{cmmnt}
+                   , USE_YN           = #{useYn}
+                   , FNL_EDIT_DT      = GETDATE()
+                   , FNL_EDIT_USER_ID = #{fnlEditUserId}
+               WHERE PLANT_CODE = #{plantCode}
+                 AND FACTORY_CODE = #{factoryCode}
+                 AND WRHS_CD = #{wrhsCd}
+        END TRY
+        BEGIN CATCH
+              ROLLBACK
+        END CATCH
+
+
+    </update>
+
+    <delete id="deletePT0901M" parameterType="map" >
+        <![CDATA[ /* pt0901.deletePT0901M */ ]]>
+        BEGIN TRY
+              DELETE
+                FROM PT0901M
+               WHERE PLANT_CODE = #{plantCode}
+                 AND FACTORY_CODE = #{factoryCode}
+                 AND WRHS_CD = #{wrhsCd}
+        END TRY
+        BEGIN CATCH
+              IF @@TRANCOUNT > 0 ROLLBACK
+        END CATCH
+    </delete>
+
+    <select id="retrievePT0901RList" parameterType="map" resultType="map" >
+       <![CDATA[ /* pt0901.retrievePT0901RList */ ]]>
+       SELECT
+              PLANT_CODE
+            , FACTORY_CODE
+            , WRHS_CD
+            , RACK_CD
+            , RACK_NM
+            , FST_REG_DT
+            , FST_REG_USER_ID
+            , FNL_EDIT_DT
+            , FNL_EDIT_USER_ID
+         FROM PT0901R
+        WHERE PLANT_CODE = #{plantCode}
+          AND FACTORY_CODE = #{factoryCode}
+          AND WRHS_CD = #{wrhsCd}
+        <if test="wrhsDivS != null &amp;&amp; wrhsDivS != ''">
+           AND WRHS_DIV = #{wrhsDivS}
+        </if>
+        ORDER BY RACK_CD ASC
+    </select>
+
+    <insert id="insertPT0901R" parameterType="map" >
+        <![CDATA[ /* pt0901.insertPT0901R */ ]]>
+        BEGIN TRY
+              INSERT INTO PT0901R (
+                     PLANT_CODE
+                   , FACTORY_CODE
+                   , WRHS_CD
+                   , RACK_CD
+                   , RACK_NM
+                   , FST_REG_DT
+                   , FST_REG_USER_ID
+                   , FNL_EDIT_DT
+                   , FNL_EDIT_USER_ID
+              )
+              VALUES (
+                     #{plantCode}
+                   , #{factoryCode}
+                   , #{wrhsCd}
+                   , #{rackCd}
+                   , #{rackNm}
+                   , GETDATE()
+                   , #{fstRegUserId}
+                   , GETDATE()
+                   , #{fnlEditUserId}
+              )
+        END TRY
+        BEGIN CATCH
+              IF @@TRANCOUNT > 0 ROLLBACK
+        END CATCH
+
+    </insert>
+
+    <update id="updatePT0901R" parameterType="map" >
+        <![CDATA[ /* pt0901.updatePT0901R */ ]]>
+        BEGIN TRY
+              UPDATE PT0901R
+                 SET
+                     RACK_NM          = #{rackNm}
+                   , FNL_EDIT_DT      = GETDATE()
+                   , FNL_EDIT_USER_ID = #{fnlEditUserId}
+               WHERE PLANT_CODE = #{plantCode}
+                 AND FACTORY_CODE = #{factoryCode}
+                 AND WRHS_CD = #{wrhsCd}
+                 AND RACK_CD = #{rackCd}
+        END TRY
+        BEGIN CATCH
+              ROLLBACK
+        END CATCH
+    </update>
+
+    <delete id="deletePT0901R" parameterType="map" >
+        <![CDATA[ /* pt0901.deletePT0901R */ ]]>
+        BEGIN TRY
+              DELETE
+                FROM PT0901R
+               WHERE PLANT_CODE = #{plantCode}
+                 AND FACTORY_CODE = #{factoryCode}
+                 AND WRHS_CD = #{wrhsCd}
+                 AND RACK_CD = #{rackCd}
+        END TRY
+        BEGIN CATCH
+              IF @@TRANCOUNT > 0 ROLLBACK
+        END CATCH
+    </delete>
+
+</mapper>

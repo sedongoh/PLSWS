@@ -17,14 +17,14 @@
 <mapper namespace="Post">
     <select id="retrievePostList" parameterType="map" resultType="map">
         <![CDATA[ /* Post.retrievePostList */ ]]>
-         SELECT PSTLZ ZIPCD, STATE||' '||ORT01||' '||ORT02||' '||ORT03 ZIPNM, STATE SIDO, ORT01 GUGUN, ORT02||' '||ORT03 DORO, STATECD
+         SELECT PSTLZ ZIPCD, STATE + ' ' + ORT01 + ' ' + ORT02 + ' ' + ORT03 ZIPNM, STATE SIDO, ORT01 GUGUN, ORT02 + ' ' + ORT03 DORO, STATECD
            FROM SY_POST
          <where>
            <if test="zipcd != null &amp;&amp; zipcd != ''">
-            AND PSTLZ LIKE '%'|| #{zipcd} ||'%'
+            AND PSTLZ LIKE '%' +  #{zipcd}  + '%'
            </if>
            <if test="zipnm != null &amp;&amp; zipnm != ''">
-            AND STATE||' '||ORT01||' '||ORT02||' '||ORT03 LIKE  '%'|| #{zipnm} ||'%'
+            AND STATE + ' ' + ORT01 + ' ' + ORT02 + ' ' + ORT03 LIKE  '%' +  #{zipnm}  + '%'
            </if>
          </where>
           ORDER BY PSTLZ

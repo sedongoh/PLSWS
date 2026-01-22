@@ -40,7 +40,7 @@
 			<div id="sorter"><!-- sorter -->
 				<div class="buttons">
  				<button class="button-a" id="formDownload">Print/SaveAs</button>
-					<button class="button-a" id="formRetrieve">Retrieve</button>
+					<button class="button-a" id="formRetrieve">retrieve</button>
 				</div>
 
 				<div class="table-wrapper"><!-- table-wrapper -->

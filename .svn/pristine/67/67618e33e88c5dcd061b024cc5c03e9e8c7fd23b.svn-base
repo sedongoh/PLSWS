@@ -1,0 +1,870 @@
+﻿/**
+* @class Global variables can be used in the program as described below.
+* @author Jason
+* @since 2020-09-07
+* @version 1.0
+*/
+
+
+/*Organization Dataset */
+var ds_PT1802List = new DataSet(["plantCode", "factoryCode", "lineNo", "lineCode", "lineNm", "partCd", "partNm", "serialNo", "serialNm", "itemId", "setCd", "setNm", "stockQty", "remark"]);
+var ds_PT1802Sub01List = new DataSet(["returnPartCd", "plantCode", "factoryCode", "returnPartNm", "returnPartSts", "returnPartStsNm", "returnPartUserId", "returnPartUserNm", "returnPartYmd", "remark"]);
+var ds_PT1802Sub02List = new DataSet(["returnPartCd", "plantCode", "factoryCode", "partCd", "partNm", "setCd", "setNm", "serialNo", "serialNm", "returnReqQty", "stockQty", "returnPartSts", "remark", "lineNo", "lineCode", "lineNm"]);
+
+var ds_tmpPT1802Sub01List = new DataSet(["returnPartCd", "plantCode", "factoryCode", "returnPartNm", "returnPartSts", "returnPartStsNm", "returnPartUserId", "returnPartUserNm", "returnPartYmd", "remark"]);
+var ds_tmpPT1802Sub02List = new DataSet(["returnPartCd", "plantCode", "factoryCode", "partCd", "partNm", "setCd", "setNm", "serialNo", "serialNm", "returnReqQty", "stockQty", "returnPartSts", "remark", "lineNo", "lineCode", "lineNm"]);
+
+var ds_PlantCodeS = new DataSet([ "code", "value" ]); // 사업부코드
+var ds_FactoryCodeS  = new DataSet(["code", "value", "refCd1"]); // 사업장코드
+
+/*Select List Dataset Declaration*/
+var picker = new ax5.ui.picker();
+
+var ds_ReturnPartSts = new DataSet(["code", "value"]);
+
+//작업반, 라인
+var ds_WorkTeamS = new DataSet([ "code", "value" ]);
+var ds_LineNoS = new DataSet([ "code", "value", "refCd1"]);
+
+var v_GetPosition = 0 ;
+var CdRowNum = 0 ;
+var SubRowNum = 0 ;
+
+var v_lineNo;
+var v_itemNo;
+
+var v_returnPartCd = "";
+var v_PartCd;
+var v_SReturnPartCd = '' ;		//저장전 반납코드
+/**
+* @class After completion of the loading screen, perform the initial work required.
+*        1. Parameters Init
+*        2. Components Setting
+*        3. Event Listener Setting
+*        4. Program Inside Form Object Init
+*        5. MultiLanguage
+* @author Jason PARK
+* @since 2020-09-07
+* @version 1.0
+*/
+$(function() {
+ 	cf_InitParam();
+	cf_SetComponents();
+	cf_SetEventListener();
+	cf_SetBinding();
+	cf_InitForm();
+	fn_MlangSet();
+	gf_PostSetInit();
+});
+
+/**
+* @class Parameters Init
+* @author Jason PARK
+* @since 2020-09-07
+* @version 1.0
+*/
+function cf_InitParam()
+{
+
+}
+
+/**
+* @class When Form Onload - Component Setting
+* @author Jason PARK
+* @since 2020-09-07
+* @version 1.0
+*/
+function cf_SetComponents(){
+	pt1802List = new ax5.ui.grid({
+        target: $('#pt1802List'),
+        columns: [
+		 			{key : "",	label : ""}
+        ]
+	});
+	pt1802List = eval(gf_EnvGrid(pt1802List)) ;
+
+	pt1802Sub01List = new ax5.ui.grid({
+        target: $('#pt1802Sub01List'),
+        columns: [{}]
+	});
+	pt1802Sub01List = eval(gf_EnvGrid(pt1802Sub01List)) ;
+
+	pt1802Sub02List = new ax5.ui.grid({
+        target: $('#pt1802Sub02List'),
+        columns: [{}]
+	});
+	pt1802Sub02List = eval(gf_EnvGrid(pt1802Sub02List)) ;
+
+}
+
+/**
+* @class When Form Onload - DataSet Binding
+* @author Jason PARK
+* @since 2020-09-07
+* @version 1.0
+*/
+function cf_SetBinding()
+{
+	/*Grid Data Binding, editType Setting.*/
+	ds_PT1802List.bind(pt1802List);
+	ds_PT1802Sub01List.bind(pt1802Sub01List);
+	ds_PT1802Sub02List.bind(pt1802Sub02List);
+
+	ds_ReturnPartSts.bind($("#freturnPartSts")[0], {val: "code", text: "value"});
+
+	parent.gds_PlantCode.bind($("#plantCodeS")[0], {val: "code", text: "value"});
+	parent.gds_FactoryCode.bind($("#factoryCodeS")[0], {val: "code", text: "value"});
+
+	//작업반, 라인
+	ds_WorkTeamS.bind($("#workTeamS")[0], {val: "code", text: "value"});
+	ds_LineNoS.bind($("#lineNoS")[0], {val: "code", text: "value"});
+	//ds_FactoryCodeS.bind($("select[name=factoryCodeS]")[0], {val: "code", text: "value"});
+	//ds_PlantCodeS.bind($("select[name=plantCodeS]")[0], {val: "code", text: "value"});
+}
+
+/**
+* @class When Form Onload - Element/Component Event Setting.
+* @author Jason PARK
+* @since 2020-09-07
+* @version 1.0
+*/
+function cf_SetEventListener()
+{
+	/* The text inside the search box form and pressed the Enter key to execute the search. */
+	$("#searchForm").on("submit",function(){
+		return false;
+	}).delegate("input", "keypress", function(e){
+        code = e.keyCode ? e.keyCode : e.which;
+        if(code.toString() == 13)
+    		$("#formRetrieve").trigger("click");
+	});
+
+	$("#formRetrieve").click(function(){
+		cf_RetrievePT1802List();
+		cf_RetrievePT1802Sub01List();
+	});
+
+	$("#formSave").click(function(){
+		cf_SavePT1802List();
+	});
+
+	$("#plantCodeS").on("change", function() {
+		parent.gds_FactoryCode.filter("") ;
+		parent.gds_FactoryCode.filter("refCd1 == '" + $("#plantCodeS").val() + "'") ;
+		$("#factoryCodeS").multipleSelect({width: 350});
+	});
+
+
+	$("#rightArrowBtn").click(function(){
+		var selectRows = ds_PT1802List.getSelectedRows();
+		if( ds_PT1802List.getSelectedRows().length === 0  ){
+    		gf_ToastMsg('bqs.err.noSelectedData', 'danger', 'N') ;
+    		return false;
+		} else {
+			cf_AddPT1802List();
+		}
+	});
+
+	//실사자
+	$("#returnUserIdBtn").on("click",function(event){
+		event.preventDefault();
+		var datas = {
+			 userId : $("#freturnUserId").val()
+		};
+		var newWin = gf_PostOpen("/pw/jsp/common/popup/userPop.jsp", "userPop", "toolbar=no,scrollbars=no,width=500,height=700", datas, false, true, function(data){
+			$("#freturnUserId").val(data["userId"]);
+        	$("#freturnUserNm").val(data["userNm"]);
+		});
+	});
+
+	$("#freturnUserId").on("keyup", function(){
+        if ($("#freturnUserId").val() === "") {
+            $("#freturnUserNm").val("");
+        }
+	});
+
+	$("#formReturn").click(function(){
+		var positionRow = ds_PT1802Sub01List.getPosition();
+
+		if( positionRow == -1 ){
+			gf_ToastMsg('반납요청대상이 없습니다.', 'danger', 'N') ;
+	    	return false;
+		}
+
+		if ( ds_PT1802Sub01List.get(positionRow, "returnPartSts") == '20' ){
+			gf_ToastMsg('반납요청완료 상태입니다.', 'danger', 'N') ;
+		    return false;
+		} else {
+			if ( ds_PT1802Sub01List.size === 0 ){
+				gf_ToastMsg('반납요청대상이 없습니다.', 'danger', 'N') ;
+	    		return false;
+			} else {
+				cf_FormReturn();
+			}
+		}
+
+	});
+
+	$("#addRowSub01Save").click(function(){
+		fv_returnPartCd = gf_GetScSeq("PT1802");
+
+		var row = gf_DataSetAddRow(ds_PT1802Sub01List, pt1802Sub01List) ;
+		ds_PT1802Sub01List.set(row, "plantCode", gv_plantCd);
+		ds_PT1802Sub01List.set(row, "factoryCode", gv_factoryCd);
+		ds_PT1802Sub01List.set(row, "returnPartCd", fv_returnPartCd);
+		ds_PT1802Sub01List.set(row, "returnPartNm", "반납요청");
+		ds_PT1802Sub01List.set(row, "returnPartSts", "10");
+		ds_PT1802Sub01List.set(row, "returnPartStsNm", "작업중");
+		ds_PT1802Sub01List.set(row, "returnPartUserId", gv_userId);
+		ds_PT1802Sub01List.set(row, "returnPartUserNm", gv_userNm);
+		ds_PT1802Sub01List.set(row, "returnPartYmd", ax5.util.date((new Date()),{ return:'yyyy-MM-dd'}) );
+
+		pt1802Sub01List.repaint();
+
+	});
+
+	$("#delRowSub01Save").click(function(){
+		if ( ds_PT1802Sub01List.get(CdRowNum, "returnPartSts") !== "20"){
+
+			for ( var k = 0 ; k < ds_PT1802Sub02List.size(); k++){
+				var addRow = gf_DataSetAddRow(ds_tmpPT1802Sub02List) ;
+				ds_tmpPT1802Sub02List.set(addRow, "returnPartCd", ds_PT1802Sub02List.get(k, "plantCode")) ;
+				ds_tmpPT1802Sub02List.set(addRow, "plantCode", ds_PT1802Sub02List.get(k, "plantCode")) ;
+				ds_tmpPT1802Sub02List.set(addRow, "factoryCode", ds_PT1802Sub02List.get(k, "factoryCode")) ;
+				ds_tmpPT1802Sub02List.set(addRow, "partCd", ds_PT1802Sub02List.get(k, "partCd")) ;
+				ds_tmpPT1802Sub02List.set(addRow, "partNm", ds_PT1802Sub02List.get(k, "partNm")) ;
+				ds_tmpPT1802Sub02List.set(addRow, "setCd", ds_PT1802Sub02List.get(k, "setCd")) ;
+				ds_tmpPT1802Sub02List.set(addRow, "setNm", ds_PT1802Sub02List.get(k, "setNm")) ;
+				ds_tmpPT1802Sub02List.set(addRow, "serialNo", ds_PT1802Sub02List.get(k, "serialNo")) ;
+				ds_tmpPT1802Sub02List.set(addRow, "serialNm", ds_PT1802Sub02List.get(k, "serialNm")) ;
+				ds_tmpPT1802Sub02List.set(addRow, "returnReqQty", ds_PT1802Sub02List.get(k, "stockQty")) ;
+				ds_tmpPT1802Sub02List.set(addRow, "stockQty", ds_PT1802Sub02List.get(k, "stockQty")) ;
+				ds_tmpPT1802Sub02List.set(addRow, "returnPartSts", ds_PT1802Sub02List.get(k, "returnPartSts")) ;
+				ds_tmpPT1802Sub02List.set(addRow, "remark", ds_PT1802Sub02List.get(k, "remark")) ;
+				ds_tmpPT1802Sub02List.set(addRow, "lineNo", ds_PT1802Sub02List.get(k, "lineNo")) ;
+				ds_tmpPT1802Sub02List.set(addRow, "lineCode", ds_PT1802Sub02List.get(k, "lineCode")) ;
+				ds_tmpPT1802Sub02List.set(addRow, "lineNm", ds_PT1802Sub02List.get(k, "lineNm")) ;
+
+			}
+
+			ds_PT1802Sub01List.remove(CdRowNum);
+
+    		ds_PT1802Sub01List.setPosition(0);
+
+
+
+		} else {
+			gf_ToastMsg('삭제 가능 상태가 아닙니다.', 'danger', 'N') ;
+			return false ;
+		}
+
+	});
+
+	$("#cancelBtnSub01Save").click(function(){
+		gf_InitObj(pt1802Sub01List) ;
+		gf_DataSetCancRow(ds_PT1802Sub01List) ;
+
+		ds_tmpPT1802Sub02List.clear();
+
+		//ds_PT1802Sub01List.setPosition(0);
+	});
+
+	$("#delRowBtnSub02Save").click(function(){
+		if ( ds_PT1802Sub01List.get(CdRowNum, "returnPartSts") !== "20"){
+			if ( ds_PT1802Sub02List.get(SubRowNum, "setCd") != "" ){
+				for (var i = 0, length = ds_PT1802Sub02List.size(); i < length; i++) {
+					if ( ds_PT1802Sub02List.get(SubRowNum, "setCd") == ds_PT1802Sub02List.get(i, "setCd") ){
+						ds_PT1802Sub02List.setSelected(i, true);
+					}
+				}
+				ds_PT1802Sub02List.removeAtSelectedRows();
+			} else {
+				ds_PT1802Sub02List.removeAtSelectedRows();
+			}
+
+
+
+		} else {
+			gf_ToastMsg('삭제 가능 상태가 아닙니다.', 'danger', 'N') ;
+			return false ;
+		}
+	});
+/*
+	$("#chkRowBtnSub02Save").click(function(){
+		//ds_PT1802Sub02List.setSelected(1, true) ;
+		pt1802Sub02List.data.setSelected(1, true)
+	});
+*/
+	$("#cancelBtnSub02Save").click(function(){
+		gf_InitObj(pt1802Sub02List) ;
+		gf_DataSetCancRow(ds_PT1802Sub02List) ;
+	});
+
+	pt1802List.setEvents({
+		body: {
+			onRowChanged: function(obj){
+
+			}
+		}
+	});
+
+
+	pt1802Sub01List.setEvents({
+		body: {
+			onRowChanged: function(obj){
+				CdRowNum = obj.dindex ;
+
+				v_returnPartCd = obj.item.returnPartCd;
+				var v_returnPartSts = obj.item.returnPartSts;
+
+				if(v_returnPartSts == '') {																//신규인경우 가능
+					$("#formSave").attr("disabled", false);
+					$("#formReturn").attr("disabled", true);
+				} else if (v_returnPartSts == '10' ) {													//저장인경우
+					$("#formSave").attr("disabled", false);
+					$("#formReturn").attr("disabled", false);
+				} else if (v_returnPartSts == '20') {													//반납상태
+					$("#formSave").attr("disabled", true);
+					$("#formReturn").attr("disabled", true);
+				}
+
+				ds_PT1802Sub02List.clear();
+
+				if (obj.dindex == -1) return ;
+				cf_RetrievePT1802Sub02List();
+
+			}
+		}
+
+	});
+
+	pt1802Sub02List.setEvents({
+		body: {
+			onDataChanged: function(obj){
+				SubRowNum = obj.dindex ;
+		    	if(obj.key == "returnReqQty"){
+			    	 var v_returnReqQty = obj.item.returnReqQty;
+			    	 var v_stockQty = obj.item.stockQty;
+
+			    	 if(v_returnReqQty > v_stockQty){
+						gf_AlertMsg("요청수량이 재고수량보다 많습니다.");			//There is no data to be saved.
+			    	 }
+		    	}
+			}
+			/*
+			canDataChange: function (obj) {
+                if (obj.type === "SELECT") {
+
+                	for (var i = 0, length = ds_PT1802Sub02List.size(); i < length; i++) {
+						if ( obj.item.setCd != "" ){
+							if (obj.item.setCd === ds_PT1802Sub02List.get(i, "setCd") ){
+								 ds_PT1802Sub02List.setSelected(i, true);
+
+							}
+						}
+                	}
+                }
+            }*/
+
+		}
+	});
+
+//작업반, 라인
+	$("#workTeamS").on("change", function() {
+		if($("#workTeamS").val() == "") {
+			ds_LineNoS.filter("") ;
+			ds_LineNoS.filter("refCd1 == 'NAN'") ;
+		} else {
+			ds_LineNoS.filter("") ;
+			ds_LineNoS.filter("refCd1 == '" + $("#workTeamS").val() + "'") ;
+		}
+		$("#lineNoS").multipleSelect({width: 350});
+	});
+	picker.bind({target: $('[data-ax5picker="basic"]'), direction: "top", content: {type: 'date'}}); // Multi date
+
+}
+
+
+/**
+* @class When Form Onload - Form Init
+* @author Jason PARK
+* @since 2013-12-11
+* @version 1.0
+*/
+function cf_InitForm()
+{
+	gf_InitObj(pt1802List) ;
+	gf_InitObj(pt1802Sub01List) ;
+	gf_InitObj(pt1802Sub02List) ;
+
+	gf_GetCommCds("RETURN_PART_STS",  ds_ReturnPartSts);
+
+	$("#freturnPartSts").multipleSelect({width: 300});
+
+	$("#fStartDate").val(ax5.util.date(new Date(),{ add:{d:-6}, return:'yyyy-MM-dd'}));
+	$("#fEndDate").val(ax5.util.date(new Date(),{ return:'yyyy-MM-dd'}));
+
+	gf_GetCommCds("PLANT_CODE",  ds_PlantCodeS);
+	gf_GetCommCds("FACTORY_CODE",  ds_FactoryCodeS);
+//작업반,  라인
+	gf_GetUserDS(ds_WorkTeamS, "SELECT WORKTEAMCODE CODE, WORKTEAMNAME VALUE FROM SC_WORKTEAM WHERE USE_YN = 'Y' AND FACTORYCODE IN (" + gf_MultiSelectParam($("#factoryCodeS").val()) + ") ORDER BY WORKTEAMCODE", "select");			//추후에 MOM 라인코드로 변경
+	gf_GetUserDS(ds_LineNoS, "SELECT L.LINEID CODE, A.LINENAME VALUE, WORKTEAMCODE REF_CD1 FROM SC_WORKTEAM_LINE A INNER JOIN EQ0201L L ON L.LINECODE = A.LINECODE  ORDER BY L.LINEID", "select");			//추후에 MOM 라인코드로 변경
+	//작업반 선택전에는 라인정보 안보여줌
+	ds_LineNoS.filter("") ;
+	ds_LineNoS.filter("refCd1 == 'NAN'") ;
+
+/*
+	$("#plantCodeS").multipleSelect({width: 350});
+	$("#factoryCodeS").multipleSelect({width: 350});
+
+	$("#plantCodeS").val(gv_plantCd);
+	$("#factoryCodeS").val(gv_factoryCd);
+
+	$("#plantCodeS").multipleSelect({width: 350});
+	$("#factoryCodeS").multipleSelect({width: 350});
+*/
+	//버튼 제어
+	$("#formReturn").attr("disabled", true);		//반납요청
+	$("#formSave").attr("disabled", true);			//저장
+
+	$("#factoryCodeS").multipleSelect({width: 350});
+	var findRow = parent.gds_FactoryCode.get(parent.gds_FactoryCode.find("refCd2", "Y"));		//주사업장 찾야서 체크해줌
+	$("#factoryCodeS").val(findRow.code);
+	$("#factoryCodeS").multipleSelect({width: 350});
+//작업반, 라인
+	$("#lineNoS").multipleSelect({width: 350});
+
+}
+
+
+/**
+* @class Organization Retrieve(List).
+* @author Jason PARK
+* @since 2020-09-07
+* @version 1.0
+*/
+function cf_RetrievePT1802List(){
+	//var plantCodeS = gf_MultiSelectParam($("#plantCodeS").val());
+	var factoryCodeS = gf_MultiSelectParam($("#factoryCodeS").val());
+	var fptPlanSts = gf_MultiSelectParam($("#fptPlanSts").val());
+//작업반, 라인
+	var lineNoS = gf_MultiSelectParam($("#lineNoS").val());
+
+	var params = {
+		    lineNoS : lineNoS		//작업반, 라인
+		  , plantCodeS    : $("#plantCodeS").val()
+		  , factoryCodeS  : factoryCodeS
+		  };
+	var dataSets ={
+	};
+
+	v_GetPosition = ds_PT1802List.getPosition() ;
+
+	if ( v_GetPosition == "-1" ){
+		v_GetPosition = 0;
+	}
+
+	gf_Transaction("RETRIEVE_PT1802_LIST", "/pw/pt/retrievePT1802List.xpl", params, dataSets, "f_Callback", true);
+}
+
+/**
+* @class Rack List Retrieve
+* @author
+* @since 2021-04-28
+* @version 1.0
+*/
+function cf_RetrievePT1802Sub01List(){
+	//var plantCodeS = gf_MultiSelectParam($("#plantCodeS").val());
+	var factoryCodeS = gf_MultiSelectParam($("#factoryCodeS").val());
+	var returnPartSts = gf_MultiSelectParam($("#freturnPartSts").val());
+
+	var params = {
+		    plantCodeS    : $("#plantCodeS").val()
+		  , factoryCodeS  : factoryCodeS
+		  , returnPartSts : returnPartSts
+		  , returnUserId  : $("#freturnUserId").val()
+		  , fStartDate    : $("#fStartDate").val()
+		  ,	fEndDate      : $("#fEndDate").val()
+		  ,	freturnPartCd      : $("#freturnPartCd").val()
+
+	};
+	var dataSets ={
+	};
+
+	gf_Transaction("RETRIEVE_PT1802_SUB01_LIST", "/pw/pt/retrievePT1802Sub01List.xpl", params, dataSets, "f_Callback", true);
+}
+
+function cf_RetrievePT1802Sub02List(){
+
+	var params = {
+		    returnPartCd : v_returnPartCd
+		  , plantCode    : gv_plantCd
+		  , factoryCode  : gv_factoryCd
+	};
+
+	var dataSets ={
+	};
+
+	gf_Transaction("RETRIEVE_PT1802_SUB02_LIST", "/pw/pt/retrievePT1802Sub02List.xpl", params, dataSets, "f_Callback", true);
+}
+
+function cf_SavePT1802List(){
+	if(!ds_PT1802Sub01List.isUpdate() &&  !ds_PT1802Sub02List.isUpdate()){
+		gf_AlertMsg("bqs.err.noSaveData");			//There is no data to be saved.
+		return;
+	}
+
+	if (!gf_ValChk('pt1802Sub01List, pt1802Sub02List')) {
+		return false ;
+	}
+
+	v_SReturnPartCd = ds_PT1802Sub01List.get(CdRowNum, "returnPartCd") ;
+	var params = {
+	};
+
+	v_GetPisition = ds_PT1802Sub01List.getPosition() ;
+
+	var dataSets = {
+		 ds_PT1802Sub01List : ds_PT1802Sub01List.getAllData("U")
+	   , ds_PT1802Sub02List : ds_PT1802Sub02List.getAllData("U")
+	   , ds_tmpPT1802Sub02List : ds_tmpPT1802Sub02List.getAllData("A")
+
+	};
+
+	gf_Transaction("SAVE_PT1802", "/pw/pt/savePT1802List.xpl", params, dataSets, "f_Callback", true);
+
+}
+
+function cf_FormReturn(){
+	var positionRow = ds_PT1802Sub01List.getPosition();
+
+
+	var params = {
+		 returnNm     : ds_PT1802Sub01List.get(positionRow, "returnPartNm")
+	   , returnPartCd : ds_PT1802Sub01List.get(positionRow, "returnPartCd")
+	   , plantCode    : ds_PT1802Sub01List.get(positionRow, "plantCode")
+	   , factoryCode  : ds_PT1802Sub01List.get(positionRow, "factoryCode")
+	};
+
+    for (var i = 0, length = ds_PT1802Sub02List.size(); i < length; i++) {
+    	ds_PT1802Sub02List.view()[i].setStatus("INSERT");
+    }
+
+    v_GetPisition = ds_PT1802Sub01List.getPosition() ;
+
+	var dataSets = {
+			 ds_PT1802Sub02List : ds_PT1802Sub02List.getAllData("U")
+	};
+
+	gf_Transaction("SAVE_REQ_OUT", "/pw/pt/saveReqOut.xpl", params, dataSets, "f_Callback", true);
+}
+
+function cf_AddPT1802List(){
+	var positionRow = ds_PT1802Sub01List.getPosition();
+
+	if( positionRow == -1 ){
+		gf_ToastMsg('공구반납요청을 추가 후 추가 가능합니다.', 'danger', 'N') ;
+	    return false;
+	}
+
+	if ( ds_PT1802Sub01List.get(positionRow, "returnPartSts") == '20' ){
+		gf_ToastMsg('요청완료 상태입니다.', 'danger', 'N') ;
+	    return false;
+	} else {
+		var tmpReturnSts = ds_PT1802Sub01List.get(positionRow, "returnPartCd");
+
+		for (var i = 0; i < ds_PT1802List.getSelectedRows().length; i++) {
+			var findData;
+			var selectRow = ds_PT1802List.getSelectedRows()[i];
+
+			var tmpSetCd    = ds_PT1802List.get(selectRow, "setCd");
+			var tmpSerialNo = ds_PT1802List.get(selectRow, "serialNo");
+			var tmpPartCd   = ds_PT1802List.get(selectRow, "partCd");
+			var tmpLineNo   = ds_PT1802List.get(selectRow, "lineNo");
+
+			if ( ds_PT1802List.get( selectRow, "stockQty") <= 0 ) {
+				gf_AlertMsg("라인재고수량이 없습니다.");
+				continue;
+			}
+
+			if( ds_PT1802Sub02List.size() > 0 ) {
+				if ( ds_PT1802Sub02List.find("lineNo", tmpLineNo) == -1 ){
+					gf_AlertMsg("같은 Line번호만 반납요청이 가능합니다.");
+					return;
+				}
+			}
+
+			if ( tmpSetCd !== "" ){
+				//세트일경우
+				if ( ds_PT1802Sub02List.find("setCd", tmpSetCd) == -1 ){
+					//pt1802sub01list에 해당 setCd로 데이터가 없을경우 insert 처리
+					for ( var k = 0; k < ds_PT1802List.size() ; k++){
+						if ( tmpSetCd == ds_PT1802List.get(k, "setCd") ){
+							var addRow = gf_DataSetAddRow(ds_PT1802Sub02List) ;
+							ds_PT1802Sub02List.set(addRow, "returnPartCd", tmpReturnSts) ;
+							ds_PT1802Sub02List.set(addRow, "plantCode", ds_PT1802List.get(k, "plantCode")) ;
+							ds_PT1802Sub02List.set(addRow, "factoryCode", ds_PT1802List.get(k, "factoryCode")) ;
+							ds_PT1802Sub02List.set(addRow, "lineNo", ds_PT1802List.get(k, "lineNo")) ;
+							ds_PT1802Sub02List.set(addRow, "lineCode", ds_PT1802List.get(k, "lineCode")) ;
+							ds_PT1802Sub02List.set(addRow, "lineNm", ds_PT1802List.get(k, "lineNm")) ;
+							ds_PT1802Sub02List.set(addRow, "partCd", ds_PT1802List.get(k, "partCd")) ;
+							ds_PT1802Sub02List.set(addRow, "partNm", ds_PT1802List.get(k, "partNm")) ;
+							ds_PT1802Sub02List.set(addRow, "setCd", ds_PT1802List.get(k, "setCd")) ;
+							ds_PT1802Sub02List.set(addRow, "setNm", ds_PT1802List.get(k, "setNm")) ;
+							ds_PT1802Sub02List.set(addRow, "serialNo", ds_PT1802List.get(k, "serialNo")) ;
+							ds_PT1802Sub02List.set(addRow, "serialNm", ds_PT1802List.get(k, "serialNm")) ;
+							ds_PT1802Sub02List.set(addRow, "returnReqQty", ds_PT1802List.get(k, "stockQty")) ;
+							ds_PT1802Sub02List.set(addRow, "stockQty", ds_PT1802List.get(k, "stockQty")) ;
+							ds_PT1802Sub02List.set(addRow, "remark", ds_PT1802List.get(k, "remark")) ;
+
+							pt1802Sub02List.repaint();
+						} else {
+							continue;
+						}
+					}
+				} else {
+					continue;
+				}
+			} else {
+				//세트가 아니고 공구만 있을경우
+				for ( var j = 0; j < ds_PT1802Sub02List.size() ; j++){
+		 			var sub02PartCd    = ds_PT1802Sub02List.get(j, "partCd");
+	 				var sub02SerialNo  = ds_PT1802Sub02List.get(j, "serialNo");
+
+	 				if ( tmpPartCd == sub02PartCd && tmpSerialNo == sub02SerialNo ) {
+	 					findData = 'Y';
+	 					continue;
+	 				}
+	 			}
+
+	 			if ( findData == 'Y' ){
+	 				findData = "";
+	 				continue;
+	 			}
+
+	 			var addRow = gf_DataSetAddRow(ds_PT1802Sub02List) ;
+
+				ds_PT1802Sub02List.set(addRow, "returnPartCd", tmpReturnSts) ;
+				ds_PT1802Sub02List.set(addRow, "plantCode", ds_PT1802List.get(selectRow, "plantCode")) ;
+				ds_PT1802Sub02List.set(addRow, "factoryCode", ds_PT1802List.get(selectRow, "factoryCode")) ;
+				ds_PT1802Sub02List.set(addRow, "lineNo", ds_PT1802List.get(selectRow, "lineNo")) ;
+				ds_PT1802Sub02List.set(addRow, "lineCode", ds_PT1802List.get(selectRow, "lineCode")) ;
+				ds_PT1802Sub02List.set(addRow, "lineNm", ds_PT1802List.get(selectRow, "lineNm")) ;
+				ds_PT1802Sub02List.set(addRow, "partCd", ds_PT1802List.get(selectRow, "partCd")) ;
+				ds_PT1802Sub02List.set(addRow, "partNm", ds_PT1802List.get(selectRow, "partNm")) ;
+				ds_PT1802Sub02List.set(addRow, "setCd", ds_PT1802List.get(selectRow, "setCd")) ;
+				ds_PT1802Sub02List.set(addRow, "setNm", ds_PT1802List.get(selectRow, "setNm")) ;
+				ds_PT1802Sub02List.set(addRow, "serialNo", ds_PT1802List.get(selectRow, "serialNo")) ;
+				ds_PT1802Sub02List.set(addRow, "serialNm", ds_PT1802List.get(selectRow, "serialNm")) ;
+				ds_PT1802Sub02List.set(addRow, "returnReqQty", ds_PT1802List.get(selectRow, "stockQty")) ;
+				ds_PT1802Sub02List.set(addRow, "stockQty", ds_PT1802List.get(selectRow, "stockQty")) ;
+				ds_PT1802Sub02List.set(addRow, "remark", ds_PT1802List.get(selectRow, "remark")) ;
+
+				pt1802Sub02List.repaint();
+
+			}
+		}
+	}
+};
+
+//function cf_DelPT1802List(){
+//	var positionRow = ds_PT1802Sub01List.getPosition();
+//
+//	if( positionRow == -1 ){
+//		gf_ToastMsg('공구반납요청을 추가 후 추가 가능합니다.', 'danger', 'N') ;
+//	    return false;
+//	}
+//
+//	if ( ds_PT1802Sub01List.get(positionRow, "returnPartSts") == '20' ){
+//		gf_ToastMsg('요청완료 상태입니다.', 'danger', 'N') ;
+//	    return false;
+//	} else {
+//
+//		for (var i = 0; i < ds_PT1802Sub02List.getSelectedRows().length; i++) {
+//			var findData;
+//			var selectRow = ds_PT1802Sub02List.getSelectedRows()[i];
+//
+//			var tmpSetCd    = ds_PT1802Sub02List.get(selectRow, "setCd");
+//			var tmpPartCd   = ds_PT1802Sub02List.get(selectRow, "partCd");
+//			var tmpSerialNo = ds_PT1802Sub02List.get(selectRow, "serialNo");
+//
+//			if ( tmpSetCd !== "" ){
+//				//세트일경우
+//				if ( ds_PT1802Sub02List.find("setCd", tmpSetCd) == -1 ){
+//					//pt1802sub01list에 해당 setCd로 데이터가 없을경우 insert 처리
+//					for ( var k = 0; k < ds_PT1802List.size() ; k++){
+//						if ( tmpSetCd == ds_PT1802List.get(k, "setCd") ){
+//							var addRow = gf_DataSetAddRow(ds_PT1802Sub02List) ;
+//							ds_PT1802Sub02List.set(addRow, "returnPartCd", tmpReturnSts) ;
+//							ds_PT1802Sub02List.set(addRow, "plantCode", ds_PT1802List.get(k, "plantCode")) ;
+//							ds_PT1802Sub02List.set(addRow, "factoryCode", ds_PT1802List.get(k, "factoryCode")) ;
+//							ds_PT1802Sub02List.set(addRow, "partCd", ds_PT1802List.get(k, "partCd")) ;
+//							ds_PT1802Sub02List.set(addRow, "partNm", ds_PT1802List.get(k, "partNm")) ;
+//							ds_PT1802Sub02List.set(addRow, "setCd", ds_PT1802List.get(k, "setCd")) ;
+//							ds_PT1802Sub02List.set(addRow, "setNm", ds_PT1802List.get(k, "setNm")) ;
+//							ds_PT1802Sub02List.set(addRow, "serialNo", ds_PT1802List.get(k, "serialNo")) ;
+//							ds_PT1802Sub02List.set(addRow, "returnReqQty", ds_PT1802List.get(k, "stockQty")) ;
+//							ds_PT1802Sub02List.set(addRow, "stockQty", ds_PT1802List.get(k, "stockQty")) ;
+//							ds_PT1802Sub02List.set(addRow, "remark", ds_PT1802List.get(k, "remark")) ;
+//						} else {
+//							continue;
+//						}
+//					}
+//				} else {
+//					continue;
+//				}
+//			} else {
+//				//세트가 아니고 공구만 있을경우
+//
+//			}
+//		}
+//	}
+//};
+
+function cf_AddPT1802Sub03List(){
+	for (var i = 0; i < ds_PT1802Sub03List.getSelectedRows().length; i++) {
+		var findData;
+ 		var selectRow = ds_PT1802Sub03List.getSelectedRows()[i];
+
+ 		var tmpPartSetCd = ds_PT1802Sub03List.get(selectRow, "partSetCd");
+ 		var tmpSerialNo  = ds_PT1802Sub03List.get(selectRow, "serialNo");
+
+ 		for ( var j = 0; j < ds_PT1802Sub01List.size() ; j++){
+ 			var sub01PartSetCd = ds_PT1802Sub01List.get(j, "partSetCd");
+ 			var sub01SerialNo  = ds_PT1802Sub01List.get(j, "serialNo");
+
+ 			if ( tmpPartSetCd == sub01PartSetCd && tmpSerialNo == sub01SerialNo ) {
+ 				findData = 'Y';
+ 				continue;
+ 			}
+ 		}
+
+ 		if ( findData == 'Y' ){
+ 			findData = "";
+ 			continue;
+ 		}
+
+		var addRow = gf_DataSetAddRow(ds_PT1802Sub01List) ;
+
+ 		var tmpMountQty = ds_PT1802Sub03List.get(selectRow, "mountQty");
+
+ 		ds_PT1802Sub01List.set(addRow, "plantCode", ds_PT1802Sub03List.get(selectRow, "plantCode")) ;
+ 		ds_PT1802Sub01List.set(addRow, "factoryCode", ds_PT1802Sub03List.get(selectRow, "factoryCode")) ;
+ 		ds_PT1802Sub01List.set(addRow, "inputPlanCd", v_inputPlanCd) ;
+ 		ds_PT1802Sub01List.set(addRow, "itemId", ds_PT1802Sub03List.get(selectRow, "itemId")) ;
+ 		ds_PT1802Sub01List.set(addRow, "lineNo", v_lineNo) ;
+ 		ds_PT1802Sub01List.set(addRow, "partSetDiv", ds_PT1802Sub03List.get(selectRow, "partSetDiv")) ;
+ 		ds_PT1802Sub01List.set(addRow, "partSetCd", ds_PT1802Sub03List.get(selectRow, "partSetCd")) ;
+ 		ds_PT1802Sub01List.set(addRow, "partSetNm", ds_PT1802Sub03List.get(selectRow, "partSetNm")) ;
+ 		ds_PT1802Sub01List.set(addRow, "serialNo", ds_PT1802Sub03List.get(selectRow, "serialNo")) ;
+		ds_PT1802Sub01List.set(addRow, "planQty", parseInt(tmpMountQty)) ;
+		ds_PT1802Sub01List.set(addRow, "inputWorkDiv", '20') ;
+
+		pt1802Sub02List.repaint();
+
+	}
+
+};
+
+
+/**
+* @class Transaction Callback Function
+* @author Jason PARK
+* @since 2020-09-07
+* @version 1.0
+*/
+function f_Callback(strSvcId, resultData){
+
+	// Transaction Result Value
+	  if (!gf_ChkTransaction(strSvcId, resultData, true )) {
+		  return;
+	  }
+
+	  switch(strSvcId) {
+	  	case "RETRIEVE_PT1802_LIST" :
+	  		ds_PT1802List.setAllData(resultData.ds_PT1802List);
+	  		ds_tmpPT1802Sub02List.clear();
+	  		if(ds_PT1802List.size() > 0 ) {
+	  			ds_PT1802List.setPosition(v_GetPosition);
+
+ 	  		}
+
+			break;
+	  	case "RETRIEVE_PT1802_SUB01_LIST" :
+	  		ds_PT1802Sub01List.setAllData(resultData.ds_PT1802Sub01List);
+	  		if (ds_PT1802Sub01List.size() > 0) {
+				var findRow = ds_PT1802Sub01List.find("returnPartCd", v_SReturnPartCd);
+
+				if (findRow == -1) {
+					ds_PT1802Sub01List.setPosition(0);
+				} else {
+					ds_PT1802Sub01List.setPosition(findRow);
+				}
+	  		} else {
+	  			ds_PT1802Sub02List.clear();
+	  		}
+
+			break;
+	  	case "RETRIEVE_PT1802_SUB02_LIST" :
+	  		ds_PT1802Sub02List.setAllData(resultData.ds_PT1802Sub02List);
+			break;
+		case "SAVE_PT1802" :
+			ds_PT1802Sub01List.apply();
+			ds_PT1802Sub02List.apply();
+			ds_tmpPT1802Sub02List.clear();
+			cf_RetrievePT1802Sub01List();
+
+			//ds_PT1802Sub01List.setPosition(v_GetPisition);
+			gf_ToastMsg('bqs_suc_save', 'primary', 'N') ;
+			break;
+		case "SAVE_REQ_OUT" :
+			ds_PT1802Sub01List.apply();
+			ds_PT1802Sub02List.apply();
+			//cf_RetrievePT1802List();
+			cf_RetrievePT1802Sub01List();
+
+			gf_ToastMsg('반납요청이 완료되었습니다.', 'primary', 'N') ;
+
+			break;
+	  	default :
+	  		break;
+	  }
+}
+/**
+* @class Input Data Check gf_ValChk() 함수에서 호출함 / 필수및 길이 이외의 Valildation만 체크함
+* @author
+* @since
+* @version 1.0
+*/
+function cf_dataCheck(){
+	var msg = [] ;
+	var grdNm = [] ;
+	var k = 0 ;
+	var row = 0 ;
+	for(var i=0 ; i < ds_PT1802Sub02List.size(); i++){
+		row = i + 1 ;
+		if(ds_PT1802Sub02List.getStatus(i) == 'NORMAL'||ds_PT1802Sub02List.getStatus(i) == 'DELETE') continue ;
+		if(ds_PT1802Sub02List.get(i, "returnReqQty") > ds_PT1802Sub02List.get(i, "stockQty")){
+			msg[k] = '[공구반납요청상세] 요청수량이 재고수량 보다 많습니다．[Row : ' + row + ']';
+			k++ ;
+		}
+		//k = k + i ;
+	}
+	return msg ;
+}
+//Grid환경설정후 Call Back
+function cf_GridReSet(obj) {
+	location.reload();		// 적용후 프레임 새로고침
+}
+
+/**
+* @class Close Check
+* @author
+* @since 2020-09-07
+* @version 1.0
+*/
+function cf_IsClosed(){
+    if( ds_PT1802Sub01List.isUpdate() || ds_PT1802Sub02List.isUpdate()){
+    	return gf_ConfirmMsg("bqs.cfm.tabClosed");
+    }
+}

@@ -56,7 +56,7 @@ var setting = {
 	  		treeObj.setting.view.fontCss["color"] = "" ;
 	  		treeObj.updateNode(oldTreeNode);
 			oldTreeNode = treeNode ;
-			
+
 			v_SelectedOrgCd = treeNode.orgCd;
 			v_SelectedLeaf = treeNode.isParent;
 
@@ -114,7 +114,7 @@ function cf_SetEventListener() {
 			$('#findTreeName').focus();
 		}
 	});
-	
+
 	/*  Tree 초기화 */
 	$("#treeInit").click(function(){
 		$.fn.zTree.getZTreeObj(treeName).refresh();
@@ -122,13 +122,17 @@ function cf_SetEventListener() {
 
 	//Tree다음찾기
 	$("#treeNext").on("click",function(event){
+//		if (oldFindTreeName != $("#findTreeName").val()) {
+//    		nodeList = null ;
+//			oldFindTreeName = $("#findTreeName").val();
+//		}
 		if(typeof(nodeList) == "undefined" || nodeList == null) {
 			findTreeName = $("#findTreeName").val() ;
 			var params = {
 					  treeName : treeName
 	                , findTreeName: findTreeName
 			}
-	
+
 			nodeList = findTreeNode(params) ;
 		} else {
 			if (findTreeIndx >= nodeList.length -1)  {
@@ -142,13 +146,17 @@ function cf_SetEventListener() {
 
 	//Tree이전찾기
 	$("#treePrev").on("click",function(event){
+//		if (oldFindTreeName != $("#findTreeName").val()) {
+//    		nodeList = null ;
+//			oldFindTreeName = $("#findTreeName").val();
+//		}
 		if(typeof(nodeList) == "undefined" || nodeList == null) {
 			findTreeName = $("#findTreeName").val() ;
 			var params = {
 					  treeName : treeName
 	                , findTreeName: findTreeName
 			}
-	
+
 			nodeList = findTreeNode(params) ;
 		} else {
 			if (findTreeIndx == 0)  {
@@ -189,14 +197,14 @@ function cf_SetEventListener() {
 			treeObj = $.fn.zTree.getZTreeObj(treeName);
 			rootNode = treeObj.getNodeByParam("level", 2, null);
 			treeObj.expandAll(true);
-	
+
 		} else if ($("#treeExpand").find('svg').prevObject.children().attr('class') == 'far fa-minus-square') {
 			$("#treeExpand").find('svg').prevObject.children().attr('class', 'far fa-plus-square') ;
 			treeObj = $.fn.zTree.getZTreeObj(treeName);
 			treeObj.expandAll(false);
 			rootNode = treeObj.getNodeByParam("level", 2, null);
 			treeObj.expandNode(rootNode, true, false, true);
-	
+
 		} else {
 			$("#treeExpand").find('svg').attr('class','far fa-plus-square') ;
 			treeObj = $.fn.zTree.getZTreeObj(treeName);
@@ -215,6 +223,7 @@ function cf_InitForm() {
 
 function cf_RetrieveOrgTree(){
 	var params = {
+		companyCd : datas.companyCd
 	};
 	var dataSets ={
 	};
@@ -232,9 +241,9 @@ function f_Callback(strSvcId, resultData) {
 		case "RETRIEVE_ORG_NO":
 			ds_OrgList.setAllData(resultData.ds_CommOrg);
 				f_TreeRender(null) ;
-				
+
 				if(datas.orgNm != "") {
-		    		$("#findTreeName").val(datas.orgNm);
+		    		$("#findTreeName").val(datas.orgCd);
 		        	if (oldFindTreeName != $("#findTreeName").val()) {
 			    		nodeList = null ;
 			    		$("#treeNext").trigger("click");
@@ -243,7 +252,7 @@ function f_Callback(strSvcId, resultData) {
 			    		$("#treeNext").trigger("click");
 						oldFindTreeName = $("#findTreeName").val();
 					}
-				} 
+				}
 				$('#findTreeName').focus();
 			break;
 	    default :
@@ -262,10 +271,10 @@ function f_TreeRender(oldNode){
 	$orgTree = $.fn.zTree.init($orgTree, setting, zNodes);
 
 	var treeObj = $.fn.zTree.getZTreeObj(treeName);
-	//var rootNode = treeObj.getNodeByParam("level", 0, null);
-	//treeObj.expandNode(rootNode, true, false, true);
-	treeObj.expandAll(true);
-	
+	var rootNode = treeObj.getNodeByParam("level", 0, null);
+	treeObj.expandNode(rootNode, true, false, true);
+//	treeObj.expandAll(true);
+
 	if(selectNode != null){
 		selectNode = treeObj.getNodeByParam("orgCd", selectNode.orgCd, null);
 		treeObj.selectNode(selectNode);
@@ -315,13 +324,13 @@ function findTreeNode(params) {
 	treeObj = $.fn.zTree.getZTreeObj(treeName);
 	findTreeName = $("#findTreeName").val() ;
 	var nodeList = [] ;
-	nodeList = treeObj.getNodesByParamFuzzy("orgCdNm", findTreeName);
+	nodeList = treeObj.getNodesByParamFuzzy("orgFind", findTreeName.toUpperCase());
 	if(nodeList.length == 0) {
-		gf_ToastMsg('설비 찾기에 실패 하였습니다.', 'danger', 'N') ;
+		gf_ToastMsg('존재하지 않는 부서입니다.', 'danger', 'N') ;
 		return ;
-	} else if(params.findTreeName == "") {
-		gf_ToastMsg('설비명 또는 설비코드를 입력하세요', 'danger', 'N') ;
-		return ;
+//	} else if(params.findTreeName == "") {
+//		gf_ToastMsg('부서코드 또는 부서명을 입력하세요', 'danger', 'N') ;
+//		return ;
 	} else {
 		treeObj.selectNode(nodeList[0]);
 		v_SelectedOrgCd = nodeList[0].orgCd;
@@ -335,9 +344,9 @@ function findTreeNode(params) {
 
 //Find Next Node
 function findTreeNodeNext(treeName, nodeList, indx) {
-	
+
 	if(typeof(nodeList) == "undefined") {
-		gf_ToastMsg('설비를 찾으신후 작업 하십시요.', 'danger', 'N') ;
+		gf_ToastMsg('부서를 찾으신후 작업 하십시요.', 'danger', 'N') ;
 		return ;
 	} else {
 		findIndx = indx ;

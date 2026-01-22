@@ -89,7 +89,7 @@ public class IN0401Controller {
 	public void saveIN0401ListSub(BqsRequest request, BqsResponse response) {
 		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
 		GridData<HashMap> ds_IN0401Sub01List = request.getGridData("ds_IN0401Sub01List", HashMap.class);
-		service.saveIN0401ListSub(ds_IN0401Sub01List);
+		service. saveIN0401(ds_IN0401Sub01List, map);
 
 	}
 

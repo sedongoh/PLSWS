@@ -17,42 +17,31 @@
 <mapper namespace="af0401">
     <select id="retrieveAF0401Tree" parameterType="map" resultType="map" >
        <![CDATA[ /* af0401.retrieveAF0401Tree */ ]]>
-        SELECT DISTINCT 
+        SELECT DISTINCT
                A.ORG_CD
              , A.ORG_NM
+             , A.ORG_CD + ' [' + ORG_NM + ']' AS ORG_CD_NM
              , A.HGR_ORG_CD
-             , B.LEAF
-             , B.ARRAY_ORD
+             , A.COMPANY_CD
           FROM SC_ORG A
-             , (SELECT A.ORG_CD
-                     , CONNECT_BY_ISLEAF leaf
-                     , B.ARRAY_ORD
-                  FROM SC_ORG A, SC_ORG_ATTR B
-                 WHERE A.ORG_CD = B.ORG_CD
-                   AND USE_YN = 'Y'
-                 START WITH A.ORG_CD IN (
-                              SELECT ORG_CD
-                                FROM SC_ORG
-                               WHERE USE_YN = 'Y'
-                            )
-               CONNECT BY PRIOR A.HGR_ORG_CD = A.ORG_CD
-                 ORDER SIBLINGS BY B.ARRAY_ORD) B
-         WHERE A.ORG_CD = B.ORG_CD
-         ORDER BY A.ORG_CD
+         WHERE 1=1
+           AND A.COMPANY_CD = #{companyCd}
     </select>
 
     <select id="retrieveAF0401List" parameterType="map" resultType="map" >
         <![CDATA[ /* af0401.retrieveAF0401List */ ]]>
-        SELECT 
+        SELECT
                X.USER_ID
              , X.USER_NM
-             , (X.USER_NM || ' ' || X.USER_POSIT_CD) USER_POSIT
+             , (X.USER_NM  +  ' '  +  X.USER_POSIT_CD) USER_POSIT
              , X.ORG_CD
-             , FN_NAME(X.ORG_CD, 'DEPT') ORG_CD_NM
+             , dbo.FN_NAME(X.ORG_CD, 'DEPT') ORG_CD_NM
              , X.USER_POSIT_CD
              , '' FLOW_TP
+             , X.COMPANY_CD
           FROM SC_USER X
          WHERE 1 = 1
+           AND X.COMPANY_CD = #{companyCd}
         <if test="orgCd != null &amp;&amp; orgCd != ''">
            AND X.ORG_CD = #{orgCd}
         </if>
@@ -60,7 +49,7 @@
            AND X.USER_ID = #{fUserId}
         </if>
         <if test="fUserNm != null &amp;&amp; fUserNm != ''">
-           AND UPPER(X.USER_NM) LIKE '%'||UPPER(#{fUserNm})||'%'
+           AND UPPER(X.USER_NM) LIKE '%' + UPPER(#{fUserNm}) + '%'
         </if>
          ORDER BY X.USER_ID ASC
     </select>
@@ -69,10 +58,12 @@
         <![CDATA[ /* af0401.retrieveAF0401Flow */ ]]>
         SELECT
                FLOW_NO
+             , COMPANY_CD
              , TITLE
              , FLOW_TP
           FROM AF0102M
          WHERE 1 = 1
+           AND COMPANY_CD = #{companyCd}
       <if test="flowTp != null &amp;&amp; flowTp != ''">
            AND FLOW_TP = #{flowTp}
         <if test='flowTp.equals("D")'>
@@ -89,16 +80,18 @@
         <![CDATA[ /* af0401.retrieveAF0401Line */ ]]>
         SELECT
                X.SEQ_NO
+             , X.COMPANY_CD
              , X.FLOW_NO
              , X.FLOW_DTL_NO
              , X.APPR_DIV
              , X.USER_ID
-             , X.USER_ID ||' / '|| FN_NAME(X.USER_ID, 'USER') ||' / '||
-               (SELECT FN_NAME(A.ORG_CD, 'DEPT')
+             , X.USER_ID  + ' / ' +  dbo.FN_NAME(X.USER_ID, 'USER')  + ' / ' +
+               (SELECT dbo.FN_NAME(A.ORG_CD, 'DEPT')
                   FROM SC_USER A
                  WHERE A.USER_ID = X.USER_ID) FLOW_USER_INFO
           FROM AF0102D X
          WHERE FLOW_NO = #{flowNo}
+           AND COMPANY_CD = #{companyCd}
          ORDER BY SEQ_NO ASC
     </select>
 
@@ -106,6 +99,7 @@
          <![CDATA[ /* af0401.insertAF0401Flow */ ]]>
          INSERT INTO AF0102M (
                 FLOW_NO
+              , COMPANY_CD
               , TITLE
               , FLOW_TP
               , USER_ID
@@ -115,12 +109,13 @@
          )
          VALUES (
                 #{flowNo}
+              , #{companyCd}
               , #{title}
               , #{flowTp}
               , #{userId}
               , #{orgCd}
               , #{fstRegUserId}
-              , SYSDATE
+              , GETDATE()
          )
     </insert>
 
@@ -128,11 +123,12 @@
     <update id="updateAF0401Flow" parameterType="map" >
         <![CDATA[ /* af0401.updateAF0401Flow */ ]]>
         UPDATE AF0102M
-           SET 
+           SET
                TITLE           = #{title}
-             , FNL_EDIT_DT      = SYSDATE
+             , FNL_EDIT_DT      = GETDATE()
              , FNL_EDIT_USER_ID = #{fnlEditUserId}
          WHERE FLOW_NO = #{flowNo}
+           AND COMPANY_CD = #{companyCd}
     </update>
 
     <delete id="deleteAF0401Flow" parameterType="map" >
@@ -140,12 +136,14 @@
         DELETE
           FROM AF0102M
          WHERE FLOW_NO = #{flowNo}
+           AND COMPANY_CD = #{companyCd}
     </delete>
 
     <insert id="insertAF0401Line" parameterType="map" >
         <![CDATA[ /* af0401.insertAF0401Line */ ]]>
         INSERT INTO AF0102D (
                FLOW_NO
+             , COMPANY_CD
              , FLOW_DTL_NO
              , SEQ_NO
              , APPR_DIV
@@ -155,25 +153,27 @@
          )
          VALUES (
                #{flowNo}
-             , SQFLOW_DTL_NO_01.NEXTVAL
+             , #{companyCd}
+             , NEXT VALUE FOR DBO.SQFLOW_DTL_NO_01
              , #{seqNo}
              , #{apprDiv}
              , #{userId}
              , #{fstRegUserId}
-             , SYSDATE
+             , GETDATE()
          )
     </insert>
 
     <update id="updateAF0401Line" parameterType="map" >
         <![CDATA[ /* af0401.updateAF0401Line */ ]]>
         UPDATE AF0102D
-           SET 
+           SET
                SEQ_NO           = #{seqNo}
              , APPR_DIV         = #{apprDiv}
-             , FNL_EDIT_DT      = SYSDATE
+             , FNL_EDIT_DT      = GETDATE()
              , FNL_EDIT_USER_ID = #{fnlEditUserId}
          WHERE FLOW_NO = #{flowNo}
            AND USER_ID = #{userId}
+           AND COMPANY_CD = #{companyCd}
     </update>
 
     <delete id="deleteAF0401Line" parameterType="map" >
@@ -181,5 +181,6 @@
         DELETE
           FROM AF0102D
          WHERE FLOW_DTL_NO = #{flowDtlNo}
+           AND COMPANY_CD = #{companyCd}
     </delete>
 </mapper>

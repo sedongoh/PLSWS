@@ -95,6 +95,9 @@ public class GridDataImpl<E> implements GridData<E> {
                 case UPDATE:
                     callback.update(get(i), orgList.get(i), i);
                     break;
+                case NORMAL:
+                    callback.normal(get(i), i);
+                    break;
             }
         }
     }

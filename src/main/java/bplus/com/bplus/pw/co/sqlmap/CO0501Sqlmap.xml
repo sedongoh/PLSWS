@@ -17,40 +17,46 @@
 <mapper namespace="co0501">
     <select id="retrieveCO0501List" parameterType="map" resultType="map" >
         <![CDATA[ /* co0501.retrieveCO0501List */ ]]>
-        SELECT
+        WITH EQ_TP
+        AS (
+            SELECT
+                A.PRNT_CLS_CD
+                 , CASE A.CLS_CD WHEN '!' THEN 'T' ELSE CLS_CD END CLS_CD
+                 , A.EQ_CLS
+                 , A.COMPANY_CD
+              FROM EQ0201M A
+          WHERE EQ_CLS = 'EQ_TP'
+            AND COMPANY_CD = #{companyCd}
+          <if test="fPrntActCd != null &amp;&amp; fPrntActCd != ''">
+            AND CLS_CD IN (${fPrntActCd})
+          </if>
+          UNION ALL
+            SELECT
+                A.PRNT_CLS_CD
+                 , CASE A.CLS_CD WHEN '!' THEN 'T' ELSE A.CLS_CD END CLS_CD
+                 , A.EQ_CLS
+                 , A.COMPANY_CD
+              FROM EQ0201M A
+           JOIN EQ_TP B ON A.CLS_CD = B.PRNT_CLS_CD AND A.COMPANY_CD = B.COMPANY_CD
+          WHERE A.EQ_CLS = 'EQ_TP'
+        )
+		SELECT
                X.ACT_CLS
              , X.ACT_CD
              , X.ACT_NM
              , X.PRNT_ACT_CD
              , CASE WHEN X.PRNT_ACT_CD = 'T' THEN 'ALL'
-                    ELSE FN_NAME(X.PRNT_ACT_CD, 'EQ_TP') END PRNT_ACT_NM
+                    ELSE dbo.FN_NAME(X.PRNT_ACT_CD, 'EQ_TP') END PRNT_ACT_NM
              , X.CMMNT
              , X.ARRAY_ORD
              , X.USE_YN
           FROM WO0303C X
          WHERE ACT_CLS = #{fActCls}
-        <if test="fPrntActCd != null &amp;&amp; fPrntActCd != ''">
-           AND X.PRNT_ACT_CD IN (
-                      SELECT DECODE(CLS_CD, '!', 'T') CLS_CD
-                        FROM EQ0201M
-                       WHERE EQ_CLS = 'EQ_TP'
-                         AND REV_NO = #{revNo}
-                       START WITH CLS_CD IN (${fPrntActCd})
-                     CONNECT BY PRIOR PRNT_CLS_CD = CLS_CD 
-               )
-         </if>
-         <if test="clsCdOne != null &amp;&amp; clsCdOne != ''">
-            AND X.PRNT_ACT_CD IN (
-                       SELECT DECODE(CLS_CD, '!', 'T') CLS_CD
-                         FROM EQ0201M
-                        WHERE EQ_CLS = 'EQ_TP'
-                          AND REV_NO = #{revNo}
-                        START WITH CLS_CD = #{clsCdOne}
-                      CONNECT BY PRIOR PRNT_CLS_CD = CLS_CD 
-                )
+         <if test="fPrntActCd != null &amp;&amp; fPrntActCd != ''">
+           AND PRNT_ACT_CD IN (SELECT CLS_CD FROM EQ_TP)
          </if>
          <if test="fActNm != null &amp;&amp; fActNm != ''">
-             AND UPPER(X.ACT_NM) LIKE '%' || UPPER(#{fActNm}) || '%'
+             AND UPPER(X.ACT_NM) LIKE '%'  +  UPPER(#{fActNm})  +  '%'
          </if>
          <if test="fUseYn != null &amp;&amp; fUseYn != ''">
              AND X.USE_YN = #{fUseYn}
@@ -65,7 +71,7 @@
              , X.ACT_CD
              , X.ACT_NM
              , X.PRNT_ACT_CD
-             , NVL((SELECT DISTINCT(Y.ACT_NM) FROM WO0303C Y WHERE Y.ACT_CD = X.PRNT_ACT_CD),'ALL') PRNT_ACT_NM
+             , ISNULL((SELECT DISTINCT(Y.ACT_NM) FROM WO0303C Y WHERE Y.ACT_CD = X.PRNT_ACT_CD),'ALL') PRNT_ACT_NM
              , X.CMMNT
              , X.ARRAY_ORD
              , X.USE_YN
@@ -78,7 +84,7 @@
            AND (PRNT_ACT_CD = #{fActCd} OR PRNT_ACT_CD = 'S')
         </if>
         <if test="fActNm != null &amp;&amp; fActNm != ''">
-           AND UPPER(X.ACT_NM) LIKE '%' || UPPER(#{fActNm}) || '%'
+           AND UPPER(X.ACT_NM) LIKE '%'  +  UPPER(#{fActNm})  +  '%'
         </if>
         <if test="fUseYn != null &amp;&amp; fUseYn != ''">
            AND X.USE_YN = #{fUseYn}
@@ -93,7 +99,7 @@
             , X.ACT_CD
             , X.ACT_NM
             , X.PRNT_ACT_CD
-            , NVL((SELECT DISTINCT(Y.ACT_NM) FROM WO0303C Y WHERE Y.ACT_CD = X.PRNT_ACT_CD),'ALL') PRNT_ACT_NM
+            , ISNULL((SELECT DISTINCT(Y.ACT_NM) FROM WO0303C Y WHERE Y.ACT_CD = X.PRNT_ACT_CD),'ALL') PRNT_ACT_NM
             , X.CMMNT
             , X.ARRAY_ORD
             , X.USE_YN
@@ -106,7 +112,7 @@
           AND (PRNT_ACT_CD = #{fActCd} OR PRNT_ACT_CD = 'F')
       </if>
       <if test="fActNm != null &amp;&amp; fActNm != ''">
-          AND UPPER(X.ACT_NM) LIKE '%' || UPPER(#{fActNm}) || '%'
+          AND UPPER(X.ACT_NM) LIKE '%'  +  UPPER(#{fActNm})  +  '%'
       </if>
       <if test="fUseYn != null &amp;&amp; fUseYn != ''">
           AND X.USE_YN = #{fUseYn}
@@ -138,9 +144,9 @@
              , #{arrayOrd}
              , #{useYn}
              , #{fstRegUserId}
-             , SYSDATE
+             , GETDATE()
              , #{fnlEditUserId}
-             , SYSDATE
+             , GETDATE()
         )
     </insert>
 
@@ -151,7 +157,7 @@
              , CMMNT            = #{cmmnt}
              , ARRAY_ORD        = #{arrayOrd}
              , USE_YN           = #{useYn}
-             , FNL_EDIT_DT      = SYSDATE
+             , FNL_EDIT_DT      = GETDATE()
              , FNL_EDIT_USER_ID = #{fnlEditUserId}
          WHERE ACT_CLS = #{actCls}
            AND ACT_CD = #{actCd}
@@ -169,56 +175,52 @@
 
     <select id="retrieveCO0502Tree" parameterType="map" resultType="map" >
         <![CDATA[ /* co0501.retrieveCO0502Tree */ ]]>
-        SELECT *
-          FROM (
-                SELECT
-                       'S' AS CODE
-                     , '!' AS HGR_COMM_CD
-                     , 'S[현상]' AS VALUE
-                     , '현상' AS REF_CD_1
-                     , '' AS REF_CD_2
-                     , '' AS REF_CD_3
-                  FROM DUAL
-                UNION ALL
-                SELECT
-                       ACT_CD AS CODE
-                     , ACT_CLS AS HGR_COMM_CD
-                     , ACT_CD || '[' || ACT_NM || ']' AS VALUE
-                     , ACT_NM AS REF_CD_1
-                     , '' AS REF_CD_2
-                     , PRNT_ACT_CD AS REF_CD_3
-                  FROM WO0303C
-                 WHERE ACT_CLS = 'S'
-               )
-         START WITH HGR_COMM_CD = '!'
-       CONNECT BY PRIOR CODE = HGR_COMM_CD
+        WITH WO0303
+        AS
+        (
+            SELECT
+        	       'S' AS CODE
+        	     , '!' AS HGR_COMM_CD
+        		 , 'S[현상]' AS VALUE
+                 , '현상' AS REF_CD_1
+                 , '' AS REF_CD_2
+                 , '' AS REF_CD_3
+        	 UNION ALL
+             SELECT
+                    ACT_CD AS CODE
+                  , ACT_CLS AS HGR_COMM_CD
+                  , ACT_CD  +  '['  +  ACT_NM  +  ']' AS VALUE
+                  , ACT_NM AS REF_CD_1
+                  , '' AS REF_CD_2
+                  , PRNT_ACT_CD AS REF_CD_3
+               FROM WO0303C
+              WHERE ACT_CLS = 'S'
+        ) SELECT CODE, HGR_COMM_CD, VALUE, REF_CD_1, REF_CD_2, REF_CD_3 FROM WO0303 ORDER BY CODE
     </select>
 
     <select id="retrieveCO0503Tree" parameterType="map" resultType="map" >
         <![CDATA[ /* co0501.retrieveCO0503Tree */ ]]>
-        SELECT *
-          FROM (
-                SELECT
-                       'F' AS CODE
-                     , 'S' AS HGR_COMM_CD
-                     , 'F[원인]' AS VALUE
-                     , '원인' AS REF_CD_1
-                     , '' AS REF_CD_2
-                     , '' AS REF_CD_3
-                  FROM DUAL
-                UNION ALL
-                SELECT
-                       ACT_CD AS CODE
-                     , ACT_CLS AS HGR_COMM_CD
-                     , ACT_CD || '[' || ACT_NM || ']' AS VALUE
-                     , ACT_NM AS REF_CD_1
-                     , '' AS REF_CD_2
-                     , PRNT_ACT_CD AS REF_CD_3
-                  FROM WO0303C
-                 WHERE ACT_CLS = 'F'
-               )
-         START WITH HGR_COMM_CD = 'S'
-       CONNECT BY PRIOR CODE = HGR_COMM_CD
+        WITH WO0303
+        AS
+        (
+            SELECT
+        	       'F' AS CODE
+                 , 'S' AS HGR_COMM_CD
+                 , 'F[원인]' AS VALUE
+                 , '원인' AS REF_CD_1
+                 , '' AS REF_CD_2
+                 , '' AS REF_CD_3
+        	 UNION ALL
+             SELECT
+                    ACT_CD AS CODE
+                  , ACT_CLS AS HGR_COMM_CD
+                  , ACT_CD  +  '['  +  ACT_NM  +  ']' AS VALUE
+                  , ACT_NM AS REF_CD_1
+                  , '' AS REF_CD_2
+                  , PRNT_ACT_CD AS REF_CD_3
+               FROM WO0303C
+              WHERE ACT_CLS = 'F'
+        ) SELECT CODE, HGR_COMM_CD, VALUE, REF_CD_1, REF_CD_2, REF_CD_3 FROM WO0303
     </select>
 
     <select id="retrieveCO0501PopupList" parameterType="map" resultType="map" >
@@ -227,32 +229,19 @@
                X.ACT_CD AS ACT_CD
              , X.ACT_CLS
              , X.ACT_NM
-             , X.PRNT_ACT_CD
-             , CASE WHEN X.PRNT_ACT_CD = 'T' THEN 'ALL'
-                    ELSE FN_NAME(X.PRNT_ACT_CD, 'EQ_TP') END PRNT_ACT_NM
              , X.CMMNT
              , X.ARRAY_ORD
              , X.USE_YN
           FROM WO0303C x
          WHERE ACT_CLS = 'S'
            AND USE_YN = 'Y'
-           AND X.ROWID IN (SELECT MAX(ROWID) FROM WO0303C GROUP BY ACT_CD)
-           AND X.PRNT_ACT_CD IN (
-                      SELECT DECODE(CLS_CD, '!', 'T') CLS_CD
-                        FROM EQ0201M
-                       WHERE EQ_CLS = 'EQ_TP'
-                         AND REV_NO = #{revNo}
-                       START WITH CLS_CD = #{fPrntActCd}
-                     CONNECT BY PRIOR PRNT_CLS_CD = CLS_CD
-                            AND PRIOR REV_NO = #{revNo}
-               )
         <if test="fActCd != null &amp;&amp; fActCd != ''">
-           AND UPPER(X.ACT_CD) LIKE '%' || UPPER(#{fActCd}) || '%'
+           AND UPPER(X.ACT_CD) LIKE '%'  +  UPPER(#{fActCd})  +  '%'
         </if>
         <if test="fActNm != null &amp;&amp; fActNm != ''">
-           AND UPPER(X.ACT_NM) LIKE '%' || UPPER(#{fActNm}) || '%'
+           AND UPPER(X.ACT_NM) LIKE '%'  +  UPPER(#{fActNm})  +  '%'
         </if>
-         ORDER BY X.ARRAY_ORD
+         ORDER BY X.ACT_NM, X.ARRAY_ORD
      </select>
 
      <select id="retrieveCO0502PopupList" parameterType="map" resultType="map" >
@@ -262,22 +251,21 @@
              , X.ACT_CLS
              , X.ACT_NM
              , X.PRNT_ACT_CD
-             , NVL((SELECT DISTINCT(Y.ACT_NM) FROM WO0303C Y WHERE Y.ACT_CD = X.PRNT_ACT_CD),'ALL') PRNT_ACT_NM
+             , ISNULL((SELECT DISTINCT(Y.ACT_NM) FROM WO0303C Y WHERE Y.ACT_CD = X.PRNT_ACT_CD),'ALL') PRNT_ACT_NM
              , X.CMMNT
              , X.ARRAY_ORD
              , X.USE_YN
           FROM WO0303C X
          WHERE ACT_CLS = 'F'
            AND USE_YN = 'Y'
-           AND X.ROWID IN (SELECT MAX(ROWID) FROM WO0303C GROUP BY ACT_CD)
            AND (PRNT_ACT_CD = #{fPrntActCd} OR PRNT_ACT_CD = 'S')
        <if test="fActCd != null &amp;&amp; fActCd != ''">
-           AND UPPER(X.ACT_CD) LIKE '%' || UPPER(#{fActCd}) || '%'
+           AND UPPER(X.ACT_CD) LIKE '%'  +  UPPER(#{fActCd})  +  '%'
        </if>
        <if test="fActNm != null &amp;&amp; fActNm != ''">
-           AND UPPER(X.ACT_NM) LIKE '%' || UPPER(#{fActNm}) || '%'
+           AND UPPER(X.ACT_NM) LIKE '%'  +  UPPER(#{fActNm})  +  '%'
        </if>
-         ORDER BY X.ARRAY_ORD
+         ORDER BY X.ACT_NM, X.ARRAY_ORD
      </select>
 
     <select id="retrieveCO0503PopupList" parameterType="map" resultType="map" >
@@ -287,21 +275,20 @@
              , X.ACT_CLS
              , X.ACT_NM
              , X.PRNT_ACT_CD
-             , NVL((SELECT DISTINCT(Y.ACT_NM) FROM WO0303C Y WHERE Y.ACT_CD = X.PRNT_ACT_CD),'ALL') PRNT_ACT_NM
+             , ISNULL((SELECT DISTINCT(Y.ACT_NM) FROM WO0303C Y WHERE Y.ACT_CD = X.PRNT_ACT_CD),'ALL') PRNT_ACT_NM
              , X.CMMNT
              , X.ARRAY_ORD
              , X.USE_YN
           FROM WO0303C X
          WHERE ACT_CLS = 'R'
            AND USE_YN = 'Y'
-           AND X.ROWID IN (SELECT MAX(ROWID) FROM WO0303C GROUP BY ACT_CD)
            AND (PRNT_ACT_CD = #{fPrntActCd} OR PRNT_ACT_CD = 'F')
        <if test="fActCd != null &amp;&amp; fActCd != ''">
-           AND UPPER(X.ACT_CD) LIKE '%' || UPPER(#{fActCd}) || '%'
+           AND UPPER(X.ACT_CD) LIKE '%'  +  UPPER(#{fActCd})  +  '%'
        </if>
        <if test="fActNm != null &amp;&amp; fActNm != ''">
-           AND UPPER(X.ACT_NM) LIKE '%' || UPPER(#{fActNm}) || '%'
+           AND UPPER(X.ACT_NM) LIKE '%'  +  UPPER(#{fActNm})  +  '%'
        </if>
-         ORDER BY X.ARRAY_ORD
+         ORDER BY X.ACT_NM, X.ARRAY_ORD
     </select>
 </mapper>

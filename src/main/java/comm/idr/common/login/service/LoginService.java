@@ -86,7 +86,7 @@ public class LoginService implements AuthCrypt {
 
     @Autowired
     private LocaleService localeService;
-    
+
     @Autowired
 	private EnvService envService;
 
@@ -115,7 +115,16 @@ public class LoginService implements AuthCrypt {
             String userId = StringUtil.getText(data.get("tUserId"));
 
             String password = SecurityUtil.base64Encode(StringUtil.getText(data.get("j_password")));
+            String menuSysDiv = StringUtil.getText(data.get("P2"));			//SSO로그인시 받은값
+            if(menuSysDiv.equals("")) {
+            	menuSysDiv = StringUtil.getText(data.get("menuSysDiv")) ;	//로그인창에서 받은값
+            }
+
             userInfo.setPasswd(password);
+
+            userInfo.setMenuSysDiv(menuSysDiv);
+
+            userInfo.setStageDiv(StringUtil.getText(appProperties.get("bqs.serverInfo.stage")));
 
             logger.debug("memberLogin() userId :" + userId);
             input.put("useYn", "Y");
@@ -599,9 +608,11 @@ public class LoginService implements AuthCrypt {
 
         userInfo.setEtcInfo(etcInfo);
 
-        retrieveEnvGridInfo(new HashMap<String, Object>(), userInfo);
-        retrieveEnvSearchInfo(new HashMap<String, Object>(), userInfo);
-        retrieveEnvInputInfo(new HashMap<String, Object>(), userInfo);
+        retrieveEnvGridInfo(new HashMap<String, Object>(), userInfo);				//그리드 컬럼 조회
+//        retrieveEnvSearchInfo(new HashMap<String, Object>(), userInfo);				//조회조건 조회
+//        retrieveEnvInputInfo(new HashMap<String, Object>(), userInfo);				//입력폼 조건 조회
+        retrieveEnvUserBizPlant(new HashMap<String, Object>(), userInfo);			//사업브
+        retrieveEnvUserBizFactory(new HashMap<String, Object>(), userInfo);			//사업장
 //        retrieveMyPrcs(new HashMap<String, Object>(), userInfo);
 	}
 
@@ -620,12 +631,15 @@ public class LoginService implements AuthCrypt {
     public void retrieveEnvGridInfo( Map<String, Object> input, UserDefinition userInfo )  {
         Map etcInfo = userInfo.getEtcInfo();
         input.put("userId", StringUtil.getText(UserInfo.getUserId())) ;
+        input.put("menuSysDiv", StringUtil.getText(userInfo.getMenuSysDiv())) ;
         // 그리드 환경 조회service.retrieveEnvMngP(map);
         List<Map<String, Object>> envGridInfoList = envService.retrieveEnvGridInfo(input);
         String envGridInfoJStr = makeEnvGridJSONData( envGridInfoList );  // Env Grid 정보 목록
 
-        etcInfo.put("JSONenvGridInfo", envGridInfoJStr);
-        userInfo.setEtcInfo(etcInfo);
+        userInfo.setGridInfo(envGridInfoJStr);
+//        etcInfo.put("JSONenvGridInfo", envGridInfoJStr);
+
+//        userInfo.setEtcInfo(etcInfo);
     }
 //조회자료 조회
     public void retrieveEnvSearchInfo( Map<String, Object> input, UserDefinition userInfo )  {
@@ -649,6 +663,28 @@ public class LoginService implements AuthCrypt {
         etcInfo.put("JSONenvInputInfo", envInputInfoJStr);
         userInfo.setEtcInfo(etcInfo);
     }
+
+  //사업부조회
+      public void retrieveEnvUserBizPlant( Map<String, Object> input, UserDefinition userInfo )  {
+          Map etcInfo = userInfo.getEtcInfo();
+          input.put("userId", StringUtil.getText(UserInfo.getUserId())) ;
+          List<Map<String, Object>> plantList = envService.retrieveEnvUserBizPlant(input);
+          String plantListJStr = makePlantJSONData( plantList );  // 사업부 정보 목록
+
+          etcInfo.put("JSONplant", plantListJStr);
+          userInfo.setEtcInfo(etcInfo);
+      }
+
+  //사업장조회
+      public void retrieveEnvUserBizFactory( Map<String, Object> input, UserDefinition userInfo )  {
+          Map etcInfo = userInfo.getEtcInfo();
+          input.put("userId", StringUtil.getText(UserInfo.getUserId())) ;
+          List<Map<String, Object>> factoryList = envService.retrieveEnvUserBizFactory(input);
+          String factoryListJStr = makeFactoryJSONData( factoryList );  // 사업장 정보 목록
+
+          etcInfo.put("JSONfactory", factoryListJStr);
+          userInfo.setEtcInfo(etcInfo);
+      }
     /**
 	 * <pre>
 	 *  javascript 에서 사용할 JSON 형태의 겸직 데이터 만든다. .
@@ -676,7 +712,7 @@ public class LoginService implements AuthCrypt {
  				           "\"refCd1\":\""+refCd1+"\","+
  				           "\"refCd2\":\""+refCd2+"\","+
  				           "\"refCd3\":\""+refCd3+"\","+
-        				   "\"icon\":\""+icon+"\"} " 
+        				   "\"icon\":\""+icon+"\"} "
         				 );
 
         	if ( idx ==  myPrcsJStr.size() -1 ) {
@@ -691,7 +727,7 @@ public class LoginService implements AuthCrypt {
     	}
     	return strJs.toString();
     }
-    
+
     /**
 	 * <pre>
 	 *  javascript 에서 사용할 JSON 형태의 겸직 데이터 만든다. .
@@ -710,13 +746,14 @@ public class LoginService implements AuthCrypt {
         	String objTitle = StringUtil.getText(envInputInfoList.get(idx).get("objTitle"));
         	String rptCondition = StringUtil.getText(envInputInfoList.get(idx).get("rptCondition"));
         	String rptConditionCont = StringUtil.getText(envInputInfoList.get(idx).get("rptConditionCont"));
+        	String rptConditionTp = StringUtil.getText(envInputInfoList.get(idx).get("rptConditionTp"));
 
         	strJs.append("{ \"menuCd\":\""+menuCd+"\","+
 			               "\"rptObj\":\""+rptObj+"\","+
 				           "\"objTitle\":\""+objTitle+"\","+
  				           "\"rptCondition\":\""+rptCondition+"\","+
  				           "\"rptConditionCont\":\""+rptConditionCont+"\","+
-        				   "\"rptConditionCont\":\""+rptConditionCont+"\"} " 
+        				   "\"rptConditionTp\":\""+rptConditionTp+"\"} "
         				 );
 
         	if ( idx ==  envInputInfoList.size() -1 ) {
@@ -731,7 +768,7 @@ public class LoginService implements AuthCrypt {
     	}
     	return strJs.toString();
     }
-    
+
     /**
 	 * <pre>
 	 *  javascript 에서 사용할 JSON 형태의 겸직 데이터 만든다. .
@@ -761,7 +798,7 @@ public class LoginService implements AuthCrypt {
  				           "\"rptConditionTp\":\""+rptConditionTp+"\","+
  				           "\"rptConditionCont\":\""+rptConditionCont+"\","+
  				           "\"useYn\":\""+useYn+"\","+
-        				   "\"arrayOrd\":\""+arrayOrd+"\"} " 
+        				   "\"arrayOrd\":\""+arrayOrd+"\"} "
         				 );
 
         	if ( idx ==  envSearchInfoList.size() -1 ) {
@@ -812,6 +849,8 @@ public class LoginService implements AuthCrypt {
         	String keyYn = StringUtil.getText(envGridInfoList.get(idx).get("keyYn"));
         	String colReqYn = StringUtil.getText(envGridInfoList.get(idx).get("colReqYn"));
         	String colFilter = StringUtil.getText(envGridInfoList.get(idx).get("colFilter"));
+        	String colIcon = StringUtil.getText(envGridInfoList.get(idx).get("colIcon"));
+        	String colColor = StringUtil.getText(envGridInfoList.get(idx).get("colColor"));
 
         	strJs.append("{ \"menuCd\":\""+menuCd+"\","+
         				   "\"gridId\":\""+gridId+"\","+
@@ -833,8 +872,10 @@ public class LoginService implements AuthCrypt {
         				   "\"colHidden\":\""+colHidden+"\","+
         				   "\"colMax\":\""+colMax+"\","+
         				   "\"keyYn\":\""+keyYn+"\","+
-        				   "\"colReqYn\":\""+colReqYn+"\","+        				   
-        				   "\"colFilter\":\""+colFilter+"\"} " 
+        				   "\"colReqYn\":\""+colReqYn+"\","+
+        				   "\"colIcon\":\""+colIcon+"\","+
+        				   "\"colFilter\":\""+colFilter+"\","+
+        				   "\"colColor\":\""+colColor+"\"} "
         				 );
 
         	if ( idx ==  envGridInfoList.size() -1 ) {
@@ -847,6 +888,7 @@ public class LoginService implements AuthCrypt {
     	if ( envGridInfoList.size() ==  0 ) {
     		strJs.append("\r\n ]; \r\n");
     	}
+
     	return strJs.toString();
     }
 
@@ -1022,7 +1064,77 @@ public class LoginService implements AuthCrypt {
     	}
     	return strJs.toString();
     }
+    /**
+	 * <pre>
+	 *  javascript 에서 사용할 JSON 형태의 겸직 데이터 만든다. .
+	 * </pre>
+	 * @param
+	 * @param
+	 */
+    private String makePlantJSONData( List<Map<String, Object>> plantList ) {
 
+    	StringBuffer strJs = new StringBuffer();
+        strJs.append(" [ \n");
+
+        for ( int idx = 0; idx < plantList.size(); idx++ ) {
+        	String userId = StringUtil.getText(plantList.get(idx).get("refCd2"));
+        	String plantCode = StringUtil.getText(plantList.get(idx).get("code"));
+        	String plantName = StringUtil.getText(plantList.get(idx).get("value"));
+
+        	strJs.append("{ \"refCd2\":\""+userId+"\","+
+ 				           "\"code\":\""+plantCode+"\","+
+        				   "\"value\":\""+plantName+"\"} " );
+
+        	if ( idx ==  plantList.size() -1 ) {
+        		strJs.append("\r\n ]; \r\n");
+        	}
+        	else {
+        		strJs.append(", \r\n");
+        	}
+        }
+
+        if (plantList.size() == 0) {
+        	strJs.append("\r\n ]; \r\n");
+        }
+    	return strJs.toString();
+    }
+
+
+    /**
+	 * <pre>
+	 *  javascript 에서 사용할 JSON 형태의 겸직 데이터 만든다. .
+	 * </pre>
+	 * @param
+	 * @param
+	 */
+    private String makeFactoryJSONData( List<Map<String, Object>> factoryList ) {
+
+    	StringBuffer strJs = new StringBuffer();
+        strJs.append(" [ \n");
+
+        for ( int idx = 0; idx < factoryList.size(); idx++ ) {
+        	String userId = StringUtil.getText(factoryList.get(idx).get("refCd2"));
+        	String plantCode = StringUtil.getText(factoryList.get(idx).get("refCd1"));
+        	String factoryCode = StringUtil.getText(factoryList.get(idx).get("code"));
+        	String factoryName = StringUtil.getText(factoryList.get(idx).get("value"));
+
+        	strJs.append("{ \"refCd2\":\""+userId+"\","+
+			           "\"refCd1\":\""+plantCode+"\","+
+			           "\"code\":\""+factoryCode+"\","+
+ 				       "\"value\":\""+factoryName+"\"} " );
+
+        	if ( idx ==  factoryList.size() -1 ) {
+        		strJs.append("\r\n ]; \r\n");
+        	}
+        	else {
+        		strJs.append(", \r\n");
+        	}
+        }
+        if (factoryList.size() == 0) {
+        	strJs.append("\r\n ]; \r\n");
+        }
+    	return strJs.toString();
+    }
 
 
     public List<Map<String, Object>> retrieveSession(Map<String, Object> inputData)  {

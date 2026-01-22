@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--************************************************************************************
+* Program Name :
+* Description :
+* Author :
+* Created Date :
+* SQL 목록
+***************************************************************************************
+* SQLID                 설명
+***************************************************************************************
+*************************************************************************************-->
+<mapper namespace="rptMng">
+    <select id="retrieveRptMngM" parameterType="map" resultType="map" >
+        <![CDATA[ /* rptMng.retrieveRptMngM */ ]]>
+        SELECT DUTY_CD
+             , RPT_DIV
+             , RPT_SQL_HEAD
+             , RPT_SQL_TAIL
+             , CMMNT
+          FROM SC_RPT_M
+         WHERE RPT_DIV = #{rptDiv}
+           AND USE_YN = 'Y'
+    </select>
+
+    <select id="retrieveRptMngD" parameterType="map" resultType="map" >
+       <![CDATA[ /* rptMng.retrieveRptMngD */ ]]>
+       SELECT COL_KEY
+            , ISNULL(COL_LABEL, ' ') COL_LABEL
+            , ISNULL(COL_WIDTH, '100') COL_WIDTH
+            , ISNULL(COL_ALIGN, 'center') COL_ALIGN
+            , COL_FORMATTER
+            , ISNULL(COL_SORTABLE, 'true') COL_SORTABLE
+            , ISNULL(COL_FROZEN, 'false') COL_FROZEN
+            , ISNULL(COL_COLSPAN, 'false') COL_COLSPAN
+            , ISNULL(COL_GROUP, 'false') COL_GROUP
+            , COL_SUMMARY
+            , MERGE_CELLS
+            , COL_SEQ
+            , ISNULL(COL_HIDDEN, 'false') COL_HIDDEN
+         FROM SC_RPT_D
+         WHERE RPT_DIV = #{rptDiv}
+           AND USE_YN = 'Y'
+         ORDER BY COL_SEQ
+    </select>
+
+    <select id="retrieveRptMngData" parameterType="map" resultType="map" >
+        <![CDATA[ /* rptMng.retrieveRptMngData */ ]]>
+        <if test="rptSql != null &amp;&amp; rptSql != ''">
+        ${rptSql}
+        </if>
+    </select>
+</mapper>

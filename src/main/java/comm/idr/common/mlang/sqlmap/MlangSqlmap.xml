@@ -12,9 +12,9 @@
              , MLANG_NM MLANG_ABBR_NM
              , MLANG_EXPL
              , USE_YN
-             , TO_CHAR(FST_REG_DT,'YYYY-MM-DD') AS FST_REG_DT
+             , CONVERT(VARCHAR(10), FST_REG_DT,120) AS FST_REG_DT
              , FST_REG_USER_ID
-             , TO_CHAR(FNL_EDIT_DT, 'YYYY-MM-DD') AS FNL_EDIT_DT
+             , CONVERT(VARCHAR(10), FNL_EDIT_DT,120) AS FNL_EDIT_DT
              , FNL_EDIT_USER_ID
           FROM SC_MLANG
          WHERE SYS_CD = #{sysCd}

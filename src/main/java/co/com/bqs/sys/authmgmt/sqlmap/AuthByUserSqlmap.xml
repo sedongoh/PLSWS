@@ -17,7 +17,7 @@
 <mapper namespace="authByUser">
     <select id="retrieveAuthComboList" parameterType="map" resultType="map" >
         <![CDATA[ /* authByUser.retrieveAuthComboList */ ]]>
-        SELECT 
+        SELECT
                PRIV_CD CODE
              , PRIV_NM VALUE
           FROM SC_PRIV
@@ -30,7 +30,7 @@
 
     <select id="retrieveUserList" parameterType="map" resultType="map" >
         <![CDATA[ /* authByUser.retrieveUserList */ ]]>
-        SELECT 
+        SELECT
                A.USER_ID
              , A.USER_NM
              , B.ORG_NM
@@ -38,27 +38,27 @@
          INNER JOIN SC_ORG B ON (A.ORG_CD = B.ORG_CD)
          WHERE 1=1
         <if test="userIdS != null &amp;&amp; userIdS != ''">
-           AND (UPPER(USER_ID) LIKE '%'||UPPER(#{userIdS})||'%' OR UPPER(USER_NM) LIKE '%'||UPPER(#{userIdS})||'%')
+           AND (UPPER(USER_ID) LIKE '%' + UPPER(#{userIdS}) + '%' OR UPPER(USER_NM) LIKE '%' + UPPER(#{userIdS}) + '%')
         </if>
          ORDER BY A.ORG_CD, A.USER_ID
     </select>
 
     <select id="retrievePrivList" parameterType="map" resultType="map" >
         <![CDATA[ /* authByUser.retrievePrivList */ ]]>
-        SELECT 
+        SELECT
                A.PRIV_CD
              , A.PRIV_NM
           FROM SC_PRIV A
          WHERE USE_YN = 'Y'
         <if test="privCd != null &amp;&amp; privCd != ''">
-           AND (UPPER(PRIV_CD) LIKE '%'||UPPER(#{privCd})||'%' OR UPPER(PRIV_NM) LIKE '%'||UPPER(#{privCd})||'%')
+           AND (UPPER(PRIV_CD) LIKE '%' + UPPER(#{privCd}) + '%' OR UPPER(PRIV_NM) LIKE '%' + UPPER(#{privCd}) + '%')
         </if>
         ORDER BY A.PRIV_NM
     </select>
 
     <select id="retrieveAuthByUserList" parameterType="map" resultType="map" >
         <![CDATA[ /* authByUser.retrieveAuthByUserList */ ]]>
-        SELECT 
+        SELECT
                A.SYS_CD
              , A.USER_ID
              , B.USER_NM
@@ -82,10 +82,10 @@
         </if>
          ORDER BY A.SYS_CD, A.USER_ID, A.PRIV_CD
     </select>
- 
+
     <select id="retrieveAuthByPrivList" parameterType="map" resultType="map" >
         <![CDATA[ /* authByUser.retrieveAuthByPrivList */ ]]>
-        SELECT 
+        SELECT
                A.SYS_CD
              , A.USER_ID
              , B.USER_NM
@@ -131,9 +131,9 @@
              , #{privStYmd}
              , #{privEdYmd}
              , #{rem}
-             , SYSDATE
+             , GETDATE()
              , #{fstRegUserId}
-             , SYSDATE
+             , GETDATE()
              , #{fnlEditUserId}
         )
     </insert>
@@ -144,16 +144,16 @@
            SET PRIV_ST_YMD      = #{privStYmd}
              , PRIV_ED_YMD      = #{privEdYmd}
              , REM          = #{rem}
-             , FNL_EDIT_DT    = SYSDATE
+             , PRIV_CD  = #{privCd}
+             , FNL_EDIT_DT    = GETDATE()
              , FNL_EDIT_USER_ID = #{fnlEditUserId}
          WHERE SYS_CD   = #{sysCd}
            AND USER_ID  = #{userId}
-           AND PRIV_CD  = #{privCd}
     </update>
 
     <delete id="deleteAuthByUser" parameterType="map" >
         <![CDATA[ /* authByUser.deleteAuthByUser */ ]]>
-        DELETE 
+        DELETE
           FROM SC_USER_CTG_PRIV
          WHERE SYS_CD  = #{sysCd}
            AND PRIV_CD = #{privCd}

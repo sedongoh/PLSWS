@@ -1572,7 +1572,7 @@ and rownum <= '2']]>
        SUBSTR(FN_EQ_NAME( $P{revNo}, x.EQ_NO),1,INSTR(FN_EQ_NAME($P{revNo}, x.EQ_NO),'|',1,1)-1) equipDesc,       
        Z.req_no reqNo,                                
        x.MAINT_YN isMaint,                            
-       x.RELAY_YN isRelay,                            
+       x.RELAY_YN isRelay,                                             
        x.ETC_YN isEtc,   
        z.REQ_YMD reqDate,           
        x.PTW1_YN isPtw1,                                
@@ -1606,7 +1606,7 @@ WHERE  X.EQ_NO = y.EQ_NO
  AND  X.wo_no IN  ($P!{woNo})
  ORDER BY x.wo_no desc]]>
 	</queryString>
-	<field name="EQUIP_NO" class="java.math.BigDecimal">
+	<field name="EQUIP_NO" class="java.lang.String">
 		<property name="com.jaspersoft.studio.field.label" value="EQUIP_NO"/>
 	</field>
 	<field name="DESCRIPTION" class="java.lang.String">
@@ -1615,7 +1615,7 @@ WHERE  X.EQ_NO = y.EQ_NO
 	<field name="REMARK" class="java.lang.String">
 		<property name="com.jaspersoft.studio.field.label" value="REMARK"/>
 	</field>
-	<field name="REQNO" class="java.math.BigDecimal"/>
+	<field name="REQNO" class="java.lang.String"/>
 	<field name="ISMAINT" class="java.lang.String"/>
 	<field name="ISRELAY" class="java.lang.String"/>
 	<field name="ISETC" class="java.lang.String"/>

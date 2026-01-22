@@ -24,9 +24,9 @@ $.ajax({
     {
         request.setRequestHeader("BARONET_AUTHKEY", "${userId}");
     },
-    url: "/jsp/dummy.jsp",
+    url: "/kr01/mom/ems/jsp/dummy.jsp",
     success: function(msg) {
-        window.location.href = "/jsp/frame/frame.jsp?openMenuCds=${openMenuCds}";
+        window.location.href = "/kr01/mom/ems-qa/jsp/frame/frame.jsp?openMenuCds=${openMenuCds}";
     }
 });
 </script>

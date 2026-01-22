@@ -129,6 +129,7 @@ public class MT0301Service {
 			createCalList.put("inDays", retrieveMT0301CalList.get(i).get("indays").toString());
 			createCalList.put("fnlEditUserId", UserInfo.getUserId());
 			createCalList.put("fstRegUserId", UserInfo.getUserId());
+			createCalList.put("companyCd", UserInfo.getCompanyCd());
 
 			dao.update("mt0301.insertCalDate", createCalList);
 
@@ -136,10 +137,4 @@ public class MT0301Service {
 
 		return dao.queryForMapList("mt0301.retrieveMT0301Sub", data);
 	}
-
-
-
-
-
-
 }

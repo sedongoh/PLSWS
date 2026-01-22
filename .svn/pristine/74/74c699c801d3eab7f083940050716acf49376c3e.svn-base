@@ -1,0 +1,213 @@
+package com.bplus.pw.pt.service;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.stereotype.Service;
+
+import idr.basis.data.GridData;
+import idr.common.code.CodeCache;
+import idr.extend.core.exception.BizException;
+import idr.extend.core.mvc.context.WebContext;
+import idr.extend.iam.UserInfo;
+import idr.extend.query.CommonDao;
+import idr.extend.query.callback.AbstractRowStatusCallback;
+import idr.extend.util.SpringUtil;
+
+/**
+ * <pre>
+ * ---------------------------------------------------------------
+ * System Class : 공통모듈
+ * Program Name : PT0901DService
+ * Description : 공통코드 등록/수정/삭제를 위한 @Service 클래스
+ * Author : Jun.
+ * Created Date : 2013-12-10
+ * History
+ * ---------------------------------------------------------------
+ * Updated Date          Name    Reason
+ * ---------------------------------------------------------------
+ *
+ * ---------------------------------------------------------------
+ * </pre>
+ *
+ * @version 1.0
+ */
+@Service
+public class PT1803Service {
+	/**
+	 * log 처리를 위한 변수 선언
+	 */
+	private static final Logger logger = LoggerFactory.getLogger(PT1803Service.class);
+
+	/**
+	 * DB처리를 위한 공통 dao
+	 */
+	@Autowired
+	@Qualifier("mainDB")
+	private CommonDao dao;
+
+	public List<Map<String, Object>> retrievePT1801List(Map<String, Object> data) {
+		return dao.queryForMapList("pt1803.retrievePT1801List", data);
+	}
+
+	public List<Map<String, Object>> retrievePT1801Sub01List(Map<String, Object> data) {
+		String xmlId = "";
+		if("JI".equals(data.get("partInputDiv"))) {
+			xmlId = "pt1803.retrievePT1801Sub01List";
+		} else {
+			xmlId = "pt1803.retrievePT1801Sub02List";
+		}
+		return dao.queryForMapList(xmlId, data);
+	}
+
+	public void savePT1801(Map<String, Object> map, GridData<HashMap> pt1801Sub01List) {
+		savePT1801Sub01List(pt1801Sub01List, map);
+		if ( map.get("partInputDiv").equals("JI") ) {
+			updatePT1801List(map);
+			//반납이 완료가 되면 재고에서 매각수량 마이너스 처리
+			for(int i=0; i < pt1801Sub01List.size(); i++ ) {
+				//반납수량
+				int returnQty = 0;
+				//int dsrptQtyMinus = 0;
+				Map<String, Object> data = new HashMap<String, Object>();
+
+				data.put("plantCode", pt1801Sub01List.get(i).get("plantCode").toString());
+				data.put("factoryCode", pt1801Sub01List.get(i).get("factoryCode").toString());
+				data.put("wrhsCd", pt1801Sub01List.get(i).get("wrhsCd").toString());
+				data.put("rackCd", pt1801Sub01List.get(i).get("rackCd").toString());
+				data.put("partCd", pt1801Sub01List.get(i).get("partCd").toString());
+				data.put("serialNo", pt1801Sub01List.get(i).get("serialNo").toString());
+				data.put("lineNo", pt1801Sub01List.get(i).get("lineNo").toString());
+				returnQty = Integer.parseInt(pt1801Sub01List.get(i).get("returnQty").toString());
+
+		    	data.put("returnQty", returnQty );
+		    	data.put("fnlEditUserId", UserInfo.getUserId());
+
+	    		if ( "".equals(data.get("serialNo")) ){
+	    			dao.update("pt1803.updateJiPT0201I", data);
+	    		} else {
+	    			dao.update("pt1803.updateJiPT0201ISerialNo", data);
+	    		}
+
+	    		dao.update("pt1803.updateJiJF0101L", data);
+	    		data.put("serialSts", "10");		//반납확정
+				dao.update("eq0701.updatePT0102SSts", data);
+			}
+		} else {
+			if ( map.get("returnSts").equals("30") ) {
+				updatePT1801List(map);
+				List<Map<String, Object>> pt1801Sub01Tmp = new ArrayList<Map<String, Object>>();
+				if ( map.get("partInputDiv").equals("JI")) {
+					pt1801Sub01Tmp = dao.queryForMapList("pt1803.retrievePT1801Sub01CheckList", map);
+				} else {
+					pt1801Sub01Tmp = (List<Map<String, Object>>) pt1801Sub01List;
+				}
+
+				//반납이 완료가 되면 재고에서 매각수량 마이너스 처리
+				for(int i=0; i < pt1801Sub01Tmp.size(); i++ ) {
+					//반납수량
+					int returnQty = 0;
+					//int dsrptQtyMinus = 0;
+					Map<String, Object> data = new HashMap<String, Object>();
+
+					data.put("plantCode", pt1801Sub01Tmp.get(i).get("plantCode").toString());
+					data.put("factoryCode", pt1801Sub01Tmp.get(i).get("factoryCode").toString());
+					data.put("wrhsCd", pt1801Sub01Tmp.get(i).get("wrhsCd").toString());
+					data.put("rackCd", pt1801Sub01Tmp.get(i).get("rackCd").toString());
+					data.put("partCd", pt1801Sub01Tmp.get(i).get("partCd").toString());
+					data.put("serialNo", pt1801Sub01Tmp.get(i).get("serialNo").toString());
+					data.put("lineNo", pt1801Sub01Tmp.get(i).get("lineNo").toString());
+					returnQty = Integer.parseInt(pt1801Sub01Tmp.get(i).get("returnQty").toString());
+
+			    	data.put("returnQty", returnQty );
+			    	data.put("fnlEditUserId", UserInfo.getUserId());
+
+			    	if ( map.get("partInputDiv").equals("JI")) {			//치공구일경우 라인자재 마이너스 처리
+			    		if ( "".equals(data.get("serialNo")) ){
+			    			dao.update("pt1803.updateJiPT0201I", data);
+			    		} else {
+			    			dao.update("pt1803.updateJiPT0201ISerialNo", data);
+			    		}
+
+			    		dao.update("pt1803.updateJiJF0101L", data);
+			    	} else {
+			    		dao.update("pt1803.updatePT0201I", data);
+			    	}
+
+				}
+			} else {
+				updatePT1801List(map);
+			}
+		}
+	}
+
+	private void savePT1801Sub01List(GridData<HashMap> gridData, Map<String, Object> map) {
+		gridData.forEachRow(new AbstractRowStatusCallback<HashMap>() {
+
+			public void normal(HashMap record, int index) {
+				record.put("fstRegUserId", UserInfo.getUserId());
+				record.put("fnlEditUserId", UserInfo.getUserId());
+				if("I".equals(record.get("flag"))) {
+					dao.update("pt1803.insertPT1801Sub01", record);
+				} else {
+					dao.update("pt1803.updatePT1801Sub01", record);
+				}
+			}
+
+			public void insert(HashMap record, int index) {
+				record.put("fstRegUserId", UserInfo.getUserId());
+				record.put("fnlEditUserId", UserInfo.getUserId());
+				dao.update("pt1803.insertPT1801Sub01", record);
+
+
+			}
+
+			public void update(HashMap newRecord, HashMap oldRecord, int arg2) {
+				newRecord.put("fnlEditUserId", UserInfo.getUserId());
+		    	if ( map.get("partInputDiv").equals("JI")) {
+		    		//dao.update("pt1803.updateJiPT0201I", newRecord);
+		    		dao.update("pt1803.updateJiPT1801Sub01", newRecord);
+		    	} else {
+		    		dao.update("pt1803.updatePT1801Sub01", newRecord);
+		    		//dao.update("pt1803.updatePT0201I", newRecord);
+		    	}
+
+
+			}
+
+			public void delete(HashMap record, int index) {
+				dao.update("pt1803.deletePT1801Sub01", record);
+			}
+		});
+
+	}
+
+	public void updatePT1801List(Map<String, Object> map) {
+
+		map.put("fnlEditUserId", UserInfo.getUserId());
+		dao.update("pt1803.updatePT1801MSts", map); // pt1801m 테이블 상태변경
+
+	}
+
+	public void cancelPT1801List(Map<String, Object> map, GridData<HashMap> gridData) {
+		gridData.forEachRow(new AbstractRowStatusCallback<HashMap>() {
+			public void update(HashMap newRecord, HashMap oldRecord, int arg2) {
+				newRecord.put("fnlEditUserId", UserInfo.getUserId());
+	    		dao.update("pt1803.updateCancelPT1801Sub01", newRecord);
+				dao.update("pt1803.updatePT1801MSts", map); // pt1801m 테이블 상태변경
+				newRecord.put("serialSts", "40");		//라인보관(반납요청취소 )
+
+				dao.update("eq0701.updatePT0102SSts", newRecord);
+			}
+		});
+
+	}
+
+}
+

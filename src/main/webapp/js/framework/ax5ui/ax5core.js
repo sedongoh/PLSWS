@@ -109,7 +109,7 @@ var _typeof = typeof Symbol === "function" && typeof Symbol.iterator === "symbol
          * console.log( ax5.info.weekNames[(new Date()).getDay()].label )
          * ```
          */
-        var weekNames = [{ label: "SUN" }, { label: "MON" }, { label: "TUE" }, { label: "WED" }, { label: "THU" }, { label: "FRI" }, { label: "SAT" }];
+        var weekNames = [{ label: "일" }, { label: "월" }, { label: "화" }, { label: "수" }, { label: "목" }, { label: "금" }, { label: "토" }];
 
         /**
          * 사용자 브라우저 식별용 오브젝트

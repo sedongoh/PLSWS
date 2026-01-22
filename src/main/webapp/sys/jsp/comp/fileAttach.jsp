@@ -55,7 +55,7 @@
 			<div class="col-md-12">
 				<div class="box">
 					<div class="" style="text-align:right; ">
-						<button type="button" class="btn btn-primary btn-sm" id="btnSave">저장</button>
+<!-- 						<button type="button" class="btn btn-primary btn-sm" id="btnSave">save</button> -->
 					</div>
 				</div>
 			</div>
@@ -66,7 +66,8 @@
 				<div name="fileComponent" class="upload"></div>
 			</div>
 		</div>
-		<label style="color:blue;">※ 파일 첨부 > 파일저장 > 저장 </label>
+		<label style="color:blue;">※ 파일 첨부 > 파일저장 > 저장 </label></br>
+		<label style="color:blue;">※첨부파일 확인시 파일명을 클릭하세요 </label>
 
 	</div>
 

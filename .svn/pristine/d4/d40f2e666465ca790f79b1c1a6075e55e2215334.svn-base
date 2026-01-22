@@ -1,0 +1,203 @@
+var v_CallbackName; 	//callback Function
+var v_FstLvlPop = true; //Popup Level
+var v_IsModal = false; 	//Modal Popup
+var v_Name;
+var callbackData = [];
+var v_reqTp = "";
+
+var ds_MonitoringList = new DataSet(["eqLineCd", "eqLineNm", "reqCnt", "workEndCnt", "workingCnt", "workUser", "workEndUser", "pomCnt", "cancelCnt", "planCnt"]);
+var ds_WoStatusList = new DataSet([]);
+var ds_WorkUserList = new DataSet([]);
+
+$(function () {
+    cf_InitParam();
+    cf_SetComponents();
+    cf_SetEventListener();
+    cf_SetBinding();
+    cf_InitForm();
+    fn_MlangSet();
+
+    //var timer = setInterval(function(){
+    //        window.location.href = 'https://test.mom.ctr.co.kr/kr01/mom/fmb';
+    //    }, 20000)
+});
+
+
+
+function cf_InitParam() {
+}
+
+function cf_SetComponents() {
+	woStatusList = new ax5.ui.grid({
+        target: $('#woStatusList'),
+        fixedWidth: false,
+        columns: [
+				{key: "eqNm", label: "설비명", width: 200, align: "center", sortable: true , sortSeq: "" }
+		      , {key: "eqLineNm", label: "라인명", width: 200, align: "center", sortable: true , sortSeq: "" }
+		      , {key: "eqNo", label: "설비번호", width: 100, align: "center", sortable: true , sortSeq: "" }
+		      , {key: "woSts", label: "진행상태", width: 100, align: "center", sortable: true , sortSeq: "" }
+		      , {key: "reqNo", label: "요청번호", width: 100, align: "center", sortable: true , sortSeq: "" }
+		      , {key: "symptmNm", label: "현상", width: 150, align: "center", sortable: true , sortSeq: "" }
+		      , {key: "woNo", label: "W/O No", width: 100, align: "center", sortable: true , sortSeq: "" }
+		      , {key: "workUserNm", label: "작업자", width: 100, align: "center", sortable: true , sortSeq: "" }
+		      , {key: "startDt", label: "작업시작시간", width: 180, align: "center", sortable: true , sortSeq: "" }
+		      , {key: "endDt", label: "작업종료시간", width: 180, align: "center", sortable: true , sortSeq: "" }
+		      , {key: "reqTp", label: "요청경로", width: 100, align: "center", sortable: true , sortSeq: "" }
+
+        ]
+	});
+
+	workUserList = new ax5.ui.grid({
+        target: $('#workUserList'),
+        fixedWidth: false,
+        columns: [
+				{key: "userNm", label: "작업자", width: '100%', align: "center"}
+        ]
+	});
+}
+
+function cf_SetBinding() {
+	ds_WoStatusList.bind(woStatusList);
+	ds_WorkUserList.bind(workUserList);
+}
+
+function cf_SetEventListener() {
+	$("#pomChk").click(function(){
+		if($('#pomChk').is(":checked") == true) {
+			v_reqTp = "20";
+		} else {
+			v_reqTp = "";
+		}
+		retrieveWoStatus();
+	});
+
+	$("#monitoringView").on("click", "[id^='btn_']", function() {
+		var $this = $(this).children();
+		var liveId = $this.context.id;
+		var lineId = liveId.substring(4);
+
+		var params = {
+				lineId : lineId
+		};
+		gf_Transaction("RETRIEVE_WOSTATUS", "/sys/sysMgmt/main/retrieveWoStatus.xpl", params, {}, "f_Callback", true);
+
+
+
+	});
+
+}
+
+function cf_InitForm() {
+    f_RetrieveMonitoringInterval();
+}
+function retrieveMonitoring(){
+	gf_Transaction("RETRIEVE_MONITORING", "/sys/sysMgmt/main/retrieveMonitoring.xpl", {}, {}, "f_Callback", true);
+}
+function retrieveWoStatus(){
+	var params = {
+			reqTp : v_reqTp
+	};
+	gf_Transaction("RETRIEVE_WOSTATUS", "/sys/sysMgmt/main/retrieveWoStatus.xpl", params, {}, "f_Callback", true);
+}
+function retrieveWorkUserList(){
+	gf_Transaction("RETRIEVE_WORKUSER_LIST", "/sys/sysMgmt/main/retrieveWorkUserList.xpl", {}, {}, "f_Callback", true);
+}
+
+function f_monitoringUIMake() {
+	var ds_MonitoringListSize = ds_MonitoringList.size();
+	var operation = $("#monitoringView");
+
+	var template = [];
+	template.push('				<div class="col-lg-1" id="btn_#{operationid}" style="height:70px; border: 2px solid #FFFFFF; margin:0.5% 0.5% 0.5% 0.5%; border-radius: 10px 10px 10px 10px;cursor: pointer;" >					');
+	template.push('					<div class="col-lg-12">																					');
+	template.push('						<label id="title_#{operationid}" style="font-size: 11px; color:#000000;">#{operationidNm}</label><br>					');
+	template.push('						<label id="user_#{operationid}" style="font-size: 11px; color:#000000;">#{workUser}</label>					');
+	template.push('						<label id="user_#{operationid}" style="font-size: 11px; color:#000000;">#{workEndUser}</label>					');
+	template.push('					</div>                                                                                             		');
+	template.push('				</div>                                                                                                      ');
+
+	operation = operation.find("ul");
+	$("#monitoringUI *").remove();
+
+	for(var i = 0 ; i < ds_MonitoringListSize; i++){
+		var operationid = ds_MonitoringList.get(i, "eqLineCd");
+		var operationidNm = ds_MonitoringList.get(i, "eqLineNm");
+		var reqCnt = ds_MonitoringList.get(i, "reqCnt");
+		var workEndCnt = ds_MonitoringList.get(i, "workEndCnt");
+		var workingCnt = ds_MonitoringList.get(i, "workingCnt");
+		var notWorkingCnt = reqCnt - workEndCnt - workingCnt;
+		var workUser = ds_MonitoringList.get(i, "workUser");
+		var workEndUser = ds_MonitoringList.get(i, "workEndUser");
+		var pomCnt = ds_MonitoringList.get(i, "pomCnt");
+		var cancelCnt = ds_MonitoringList.get(i, "cancelCnt");
+		var planCnt = ds_MonitoringList.get(i, "planCnt");
+
+//		if(operationidNm.length > 22) {
+//		    var replaceNm = operationidNm.replace(operationidNm.substring(22),'...');
+//		    operationidNm = replaceNm;
+//		}
+		var backgroundColor ;
+
+		var templated = template.join("");
+		templated = templated.replace( /#\{operationid\}/g, operationid ).replace( /#\{operationidNm\}/g, operationidNm ).replace( /#\{workUser\}/g, workUser ).replace( /#\{workEndUser\}/g, workEndUser );
+
+		operation.append(templated);
+
+		// 요청서 갯수와 POM작업완료의 수가 같으면 정
+		if(reqCnt == pomCnt+cancelCnt+planCnt) {
+//			$('#' +operationid).css("background","linear-gradient(#224adc, #1d40bd, #1939ad, #1939ad, #1d40bd, #224adc)");
+			$('#btn_' +operationid).css("background","#7f7fff");
+		// 작업시작
+		} else if(reqCnt != pomCnt+cancelCnt+planCnt && workingCnt > 0) {	//
+//			$('#' +operationid).css("background","linear-gradient(#a1e074,#88d84f, #7dd043, #7dd043, #88d84f, #a1e074)");
+			$('#btn_' +operationid).css("background","#ffff00");
+		// 보작작업완료
+		} else if (reqCnt != pomCnt+cancelCnt+planCnt && workEndCnt > 0 && workEndCnt > 0) {
+			$('#btn_' +operationid).css("background","#81ff81");
+		// POM 작업완료
+		// 총 요청서 개수 - (POM완료+작업완료+작업진행+취소+계획)
+		} else if (reqCnt - (pomCnt + workEndCnt + workingCnt+cancelCnt+planCnt) > 0) {
+			$('#btn_' +operationid).css("background","#ff0000");
+		}
+
+
+
+//		else if (workingCnt == 0 && reqCnt - workEndCnt > 0) {
+//			$('#' +operationid).css("background","linear-gradient(#e46767,#dd4a4a, #db3737, #db3737, #dd4a4a, #e46767)");
+//		} else if (pomCnt == 0) {
+//
+//		}
+
+	}
+}
+
+function f_Callback(strSvcId, resultData) {
+
+    if (!gf_ChkTransaction(strSvcId, resultData, true)) {
+        return;
+    }
+
+    switch (strSvcId) {
+        case "RETRIEVE_MONITORING":
+        	ds_MonitoringList.setAllData(resultData.ds_MonitoringList);
+        	f_monitoringUIMake();
+            break;
+        case "RETRIEVE_WOSTATUS":
+        	ds_WoStatusList.setAllData(resultData.ds_WoStatusList);
+            break;
+        case "RETRIEVE_WORKUSER_LIST":
+        	ds_WorkUserList.setAllData(resultData.ds_WorkUserList);
+            break;
+        default :
+            break;
+    }
+}
+
+
+function f_RetrieveMonitoringInterval() {
+	retrieveMonitoring();
+    retrieveWoStatus();
+    retrieveWorkUserList();
+
+	setTimeoutID = setTimeout("f_RetrieveMonitoringInterval()",60000);
+}

@@ -43,8 +43,8 @@
 				<span id="tempUserId" style="display:none ;width:170px; height:24px"></span>
 				<!-- Button -->
 				<div class="buttons">
-<!-- 					<button class="button-a" id="authUserSave">Save</button> -->
-					<button class="button-a" id="authUserRetrieve">Retrieve</button>
+<!-- 					<button class="button-a" id="authUserSave">save</button> -->
+					<button class="button-a" id="authUserRetrieve">retrieve</button>
 				</div>
 
 				<form id="searchForm" action="" >

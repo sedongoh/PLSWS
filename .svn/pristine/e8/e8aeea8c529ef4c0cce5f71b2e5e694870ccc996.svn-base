@@ -1,0 +1,73 @@
+package com.bplus.pw.cy.service;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.stereotype.Service;
+
+import idr.basis.data.GridData;
+import idr.common.code.CodeCache;
+import idr.extend.core.exception.BizException;
+import idr.extend.core.mvc.context.WebContext;
+import idr.extend.iam.UserInfo;
+import idr.extend.query.CommonDao;
+import idr.extend.query.callback.AbstractRowStatusCallback;
+import idr.extend.util.SpringUtil;
+import idr.extend.util.StringUtil;
+
+/**
+ * <pre>
+ * ---------------------------------------------------------------
+ * System Class : 공통모듈
+ * Program Name : PT0901DService
+ * Description : 공통코드 등록/수정/삭제를 위한 @Service 클래스
+ * Author : Jun.
+ * Created Date : 2013-12-10
+ * History
+ * ---------------------------------------------------------------
+ * Updated Date          Name    Reason
+ * ---------------------------------------------------------------
+ *
+ * ---------------------------------------------------------------
+ * </pre>
+ *
+ * @version 1.0
+ */
+@Service
+public class CY0101Service {
+	/**
+	 * log 처리를 위한 변수 선언
+	 */
+	private static final Logger logger = LoggerFactory.getLogger(CY0101Service.class);
+
+	/**
+	 * DB처리를 위한 공통 dao
+	 */
+	@Autowired
+	@Qualifier("mainDB")
+	private CommonDao dao;
+
+	public List<Map<String, Object>> retrieveCY0101List(Map<String, Object> data) {
+		return dao.queryForMapList("cy0101.retrieveCY0101List", data);
+	}
+
+	public void updateCY0101List(GridData<HashMap> gridData) {
+		gridData.forEachRow(new AbstractRowStatusCallback<HashMap>() {
+			public void update(HashMap newRecord, HashMap oldRecord, int arg2) {
+				newRecord.put("fstRegUserId", UserInfo.getUserId());
+				newRecord.put("fnlEditUserId", UserInfo.getUserId());
+				dao.update("cy0101.updateCY0101List", newRecord);
+			}
+		});
+
+	}
+
+
+
+}
+

@@ -1,0 +1,100 @@
+var v_CallbackName; 	//callback Function
+var v_FstLvlPop = true; //Popup Level
+var v_IsModal = false; 	//Modal Popup
+var v_Name;
+
+var ds_PT0801Detail = new DataSet(["stockMovCd", "stockMovNm", "stockMovStsNm", "stockMovSts", "stockMovYmd", "stockMovUserId", "stockMovUserNm", "stockMovReason"]);
+var ds_MaterialList = new DataSet([]);
+
+$(function () {
+    cf_InitParam();
+    cf_SetComponents();
+    cf_SetEventListener();
+    cf_SetBinding();
+    cf_InitForm();
+    fn_MlangSet();
+});
+
+function cf_InitParam() {
+    v_CallbackFunc = gf_IsNull(datas.callbackFunc) ? "" : datas.callbackFunc;
+    v_FstLvlPop = gf_IsNull(datas.fstLvlPop) ? v_FstLvlPop : eval(datas.fstLvlPop);
+    v_IsModal = gf_IsNull(datas.isModal) ? v_IsModal : eval(datas.isModal);
+}
+
+function cf_SetComponents() {
+	apprMaterialList = new ax5.ui.grid({
+			target : $('#apprMaterialList'),
+			columns : [ {key : "partCd", label : "자재코드",width: 100, align: "center", sortable:true},
+				        {key : "partNm", label : "자재명",width: 250, align: "center", sortable:true},
+				        {key : "scrPlantNm", label : "사업부",width: 100, align: "center", sortable:true},
+				        {key : "scrFactoryNm", label : "사업장",width: 100, align: "center", sortable:true},
+				        {key : "scrWrhsCd", label : "창고코드",width: 100, align: "center", sortable:true},
+				        {key : "scrWrhsNm", label : "창고명",width: 100, align: "center", sortable:true},
+				        {key : "scrRackCd", label : "Rack",width: 100, align: "center", sortable:true},
+				        {key : "stockQty", label : "재고수량(From)",width: 100, align: "center", formatter: "money", sortable:true},
+				        {key : "trgPlantNm", label : "이동사업부",width: 100, align: "center", sortable:true},
+				        {key : "trgFactoryNm", label : "이동사업장",width: 100, align: "center", sortable:true},
+				        {key : "trgWrhsCd", label : "이동창고코드",width: 100, align: "center", sortable:true},
+				        {key : "trgWrhsNm", label : "이동창고명",width: 100, align: "center", sortable:true},
+				        {key : "trgRackCd", label : "이동Rack",width: 100, align: "center", sortable:true},
+				        {key : "movStockQty", label : "재고수량(To)",width: 100, align: "center", formatter: "money", sortable:true},
+				        {key : "movQty", label : "이동수량",width: 100, align: "center", formatter: "money", sortable:true}
+			          ]});
+}
+
+function cf_SetBinding() {
+	ds_PT0801Detail.bind(pt0801Form);
+	ds_MaterialList.bind(apprMaterialList);
+}
+
+function cf_SetEventListener() {
+    $("#btnClose").on("click", function () {
+        self.close();
+    });
+}
+
+function cf_InitForm() {
+   	cf_RetrievePT0801Detail();
+   	cf_RetrieveMaterialList();
+}
+
+
+function f_Callback(strSvcId, resultData) {
+
+    if (!gf_ChkTransaction(strSvcId, resultData, true)) {
+        return;
+    }
+
+    switch (strSvcId) {
+    	case "RETRIEVE_PT0801DETAIL":
+    		ds_PT0801Detail.setAllData(resultData.ds_PT0801MList);
+
+    		break;
+		case "RETRIEVE_PT0801MATERIAL_LAST" :
+	  		ds_MaterialList.setAllData(resultData.ds_PT0801DList);
+		break;
+        default :
+            break;
+    }
+}
+
+function cf_RetrievePT0801Detail(){
+	var params = {
+			fstockMovCd : datas.dutyNo
+	};
+	var dataSets ={
+	};
+
+	gf_Transaction("RETRIEVE_PT0801DETAIL", "/pw/pt/retrievePT0801MList.xpl", params, dataSets, "f_Callback", true);
+}
+
+function cf_RetrieveMaterialList(){
+	var params = {
+			stockMovCd : datas.dutyNo
+	};
+	var dataSets ={
+	};
+
+	gf_Transaction("RETRIEVE_PT0801MATERIAL_LAST", "/pw/pt/retrievePT0801DList.xpl", params, dataSets, "f_Callback", true);
+}
+

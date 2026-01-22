@@ -57,4 +57,5 @@ public class CommonLinkService {
     public List<Map<String, Object>> retrieveIN0301CmplYmdList(final Map<String, Object> data) {
 		return dao.queryForMapList("commonLink.retrieveIN0301CmplYmdList", data);
     }
+
 }

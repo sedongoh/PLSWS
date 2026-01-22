@@ -64,6 +64,23 @@ public class EQ0301Service {
 	public List<Map<String, Object>> retrieveEQ0301List(Map<String, Object> data) {
 		return dao.queryForMapList("eq0301.retrieveEQ0301List", data);
 	}
+	/**
+	 * 기술문서 목록 조회
+	 *
+	 * @return List<Map<String, Object>>
+	 */
+	public List<Map<String, Object>> retrieveEQ0301ListToTree(Map<String, Object> data) {
+		return dao.queryForMapList("eq0301.retrieveEQ0301ListToTree", data);
+	}
+
+	/**
+	 * 트리에서 기술문서 목록 조회
+	 *
+	 * @return List<Map<String, Object>>
+	 */
+	public List<Map<String, Object>> retrieveEqDocListToTree(Map<String, Object> data) {
+		return dao.queryForMapList("eq0301.retrieveEqDocListToTree", data);
+	}
 
 	/**
 	 * 기술문서문서 목록 조회
@@ -148,6 +165,5 @@ public class EQ0301Service {
 			}
 		});
 	}
-
 
 }

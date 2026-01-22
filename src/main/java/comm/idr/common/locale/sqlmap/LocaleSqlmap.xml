@@ -15,7 +15,7 @@
     <!-- 로케일 조회 -->
     <select id="retrieveLocaleList" parameterType="map" resultType="hashmap" >
         <![CDATA[ /* locale.retrieveLocaleList */ ]]>
-        SELECT 
+        SELECT
                COMM_CD LOCL_CD
              , REF_CD_1 NAT_CD
              , REF_CD_2 CURR_CD
@@ -26,9 +26,9 @@
              , '' WGT_UNT
              , '' LOCL_EXPL
              , USE_YN
-             , TO_CHAR(FST_REG_DT,'YYYY-MM-DD') AS FST_REG_DT
+             , CONVERT(VARCHAR(10), FST_REG_DT,120) AS FST_REG_DT
              , FST_REG_USER_ID
-             , TO_CHAR(FNL_EDIT_DT, 'YYYY-MM-DD') AS FNL_EDIT_DT
+             , CONVERT(VARCHAR(10), FNL_EDIT_DT,120) AS FNL_EDIT_DT
              , FNL_EDIT_USER_ID
           FROM SC_COMM_CD
          WHERE SYS_CD = #{sysCd}

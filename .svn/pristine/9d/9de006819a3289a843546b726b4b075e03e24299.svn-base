@@ -1,0 +1,842 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--************************************************************************************
+* Program Name : Code
+* Description : 자재입고
+* Author :
+* Created Date :
+* SQL 목록
+***************************************************************************************
+* SQLID                 설명
+***************************************************************************************
+* retrievePT0401List : 자재입고 조회
+* insertPT0401 : 자재입고 추가
+* updatePT0401 : 자재입고 수정
+* deletePT0401 : 자재입고 삭제
+*************************************************************************************-->
+<mapper namespace="pt0402">
+    <select id="retrievePT0402OList" parameterType="map" resultType="map" >
+       <![CDATA[ /* pt0402.retrievePT0402OList */ ]]>
+       SELECT
+              X.PO_NO
+            , X.PR_NO
+            , ISNULL(Y.PR_TYPE, 'S') AS PR_TYPE
+            , DBO.FN_NAME(ISNULL(Y.PR_TYPE, 'S'), 'PR_TYPE') AS PR_TYPE_NM
+            , X.PO_STS
+            , DBO.FN_NAME(X.PO_STS, 'PO_INPUT_STS') AS PO_STS_NM
+            , X.PO_TP
+         FROM PT0401O X
+         LEFT OUTER JOIN PT0301M Y ON (X.PR_NO = Y.PR_NO)
+         LEFT OUTER JOIN PT0401S S ON (X.PO_NO = S.PO_NO)
+        WHERE 1=1
+          AND X.SYS_DIV = 'TMS'
+        <if test="fpoNo != null &amp;&amp; fpoNo != ''">
+          AND X.PO_NO LIKE '%' + #{fpoNo} + '%'
+        </if>
+        <if test="fprNo != null &amp;&amp; fprNo != ''">
+          AND X.PR_NO LIKE '%' + #{fprNo} + '%'
+        </if>
+        <if test="fpartCd != null &amp;&amp; fpartCd != ''">
+          AND X.PO_NO IN (SELECT DISTINCT PO_NO FROM PT0401P WHERE (PART_CD LIKE  '%' + #{fpartCd} + '%' OR  PART_CD IN (SELECT PART_CD FROM PT0101M WHERE PART_CD LIKE 'C%' AND PART_NM LIKE  '%' + #{fpartCd} + '%')))
+        </if>
+        <if test="fpoSts != null &amp;&amp; fpoSts != ''">
+          AND X.PO_STS IN (${fpoSts})
+        </if>
+        <if test="fserveoneShippingNo != null &amp;&amp; fserveoneShippingNo != ''">
+          AND S.SERVEONE_SHIPPING_NO = #{fserveoneShippingNo}
+        </if>
+        GROUP BY  X.PO_NO, X.PR_NO, Y.PR_TYPE, X.PO_STS, X.PO_TP
+        ORDER BY X.PO_NO DESC
+
+    </select>
+
+    <select id="retrievePT0402PList" parameterType="map" resultType="map" >
+       <![CDATA[ /* pt0402.retrievePT0402PList */ ]]>
+       SELECT
+              X.PO_NO
+            , X.PO_SEQ
+            , M.EQ_NO
+            , M.EQ_NM
+            , X.PART_CD
+            , K.PART_NM
+            , X.VENDOR_CD
+            , (SELECT TRADE_NM FROM CO0601M C WHERE C.TRADE_CD = X.VENDOR_CD) AS VENDOR_NM
+            , W.REQ_QTY
+            , ISNULL(X.PO_QTY_ORIGIN, 0) AS PO_QTY_ORIGIN
+            , ISNULL(X.PO_QTY, 0) AS PO_QTY
+            , ISNULL(X.PO_COST,0) AS UNIT_COST
+            , X.CURRENCY_CD
+            , W.REQ_USER_ID
+            , ISNULL(SUM(Y.INPUT_QTY), 0) AS INPUT_QTY
+            , CASE WHEN ISNULL(SUM(X.PO_QTY) , 0) = 0 THEN  ISNULL(X.PO_QTY_ORIGIN ,0) - ISNULL(SUM(Y.INPUT_QTY) , 0)
+                   ELSE ISNULL(SUM(X.PO_QTY) , 0) - ISNULL(SUM(Y.INPUT_QTY) , 0)
+               END LEFT_QTY
+            , ISNULL(SUM(Y.INPUT_QTY), 0) * ISNULL(X.PO_COST, 0) AS INPUT_COST
+            , ISNULL(X.PO_QTY_ORIGIN, 0) - ISNULL(SUM(Y.INPUT_QTY), 0) - ISNULL(SUM(X.PO_QTY) , 0) AS ORIGIN_LEFT_QTY
+            , ISNULL(X.PO_INPUT_STS, '10') AS PO_INPUT_STS
+            , ISNULL(X.PO_SEQ_STS, '10') AS PO_SEQ_STS
+            , X.COST_CENTER
+            , X.PR_TYPE
+            , X.PR_NO_SAP
+            , X.PR_PART_NO_SAP
+            , A.SERVEONE_SHIPPING_NO
+            , A.VAT_CD
+            , CASE WHEN (SELECT COUNT(*) FROM PT0201I WHERE PLANT_CODE = X.PLANT_CODE AND FACTORY_CODE = X.FACTORY_CODE AND PART_CD = X.PART_CD) = 1 THEN (SELECT WRHS_CD FROM PT0201I WHERE PLANT_CODE = X.PLANT_CODE AND FACTORY_CODE = X.FACTORY_CODE AND PART_CD = X.PART_CD)
+                   ELSE NULL END AS WRHS_CD
+            , CASE WHEN (SELECT COUNT(*) FROM PT0201I WHERE PLANT_CODE = X.PLANT_CODE AND FACTORY_CODE = X.FACTORY_CODE AND PART_CD = X.PART_CD) = 1 THEN (SELECT WRHS_NM FROM PT0901M WHERE WRHS_CD = (SELECT WRHS_CD FROM PT0201I WHERE PLANT_CODE = X.PLANT_CODE AND FACTORY_CODE = X.FACTORY_CODE AND PART_CD = X.PART_CD))
+                   ELSE NULL END AS WRHS_NM
+            , CASE WHEN (SELECT COUNT(*) FROM PT0201I WHERE PLANT_CODE = X.PLANT_CODE AND FACTORY_CODE = X.FACTORY_CODE AND PART_CD = X.PART_CD) = 1 THEN (SELECT RACK_CD FROM PT0201I WHERE PLANT_CODE = X.PLANT_CODE AND FACTORY_CODE = X.FACTORY_CODE AND PART_CD = X.PART_CD)
+                   ELSE NULL END AS RACK_CD
+            , DBO.FN_NAME(K.PART_TYPE_CD, 'PART_TYPE') AS PART_TYPE_NM
+            , DBO.FN_NAME(K.PART_STS, 'PART_STS') AS PART_STS_NM
+         FROM PT0401P X
+         LEFT OUTER JOIN PT0401M Y ON (X.PO_NO = Y.PO_NO AND X.PART_CD = Y.PART_CD AND X.VENDOR_CD = Y.VENDOR_CD AND Y.INPUT_STS = '30')
+         LEFT JOIN PT0401O Z ON (X.PO_NO = Z.PO_NO)
+         LEFT OUTER JOIN PT0301M V ON (Z.PR_NO = V.PR_NO)
+         LEFT OUTER JOIN PT0301P W ON (W.PART_CD = X.PART_CD AND V.PR_NO = W.PR_NO AND W.SUPPLIER = X.VENDOR_CD)
+         LEFT OUTER JOIN PT0101M K ON (K.PART_CD = X.PART_CD AND K.PLANT_CODE = X.PLANT_CODE AND K.FACTORY_CODE = X.FACTORY_CODE AND (K.PART_CD LIKE 'C%' OR K.PART_CD LIKE 'M%'))
+         LEFT OUTER JOIN PT0401S A ON (X.PO_NO = A.PO_NO AND X.PO_SEQ = A.PO_SEQ)
+         LEFT OUTER JOIN EQ0101M M ON (M.PLANT_CODE = X.PLANT_CODE AND M.FACTORY_CODE = X.FACTORY_CODE AND M.PART_CD = X.PART_CD)
+        WHERE X.PO_NO = #{poNo}
+          AND (K.PART_CD LIKE 'C%' OR K.PART_CD LIKE 'M%')
+        GROUP BY X.PO_NO, X.PO_SEQ, M.EQ_NO, M.EQ_NM, X.PART_CD, K.PART_NM, X.VENDOR_CD, W.REQ_QTY, X.PO_QTY_ORIGIN , X.PO_QTY, X.PO_COST, X.CURRENCY_CD, W.REQ_USER_ID
+            , X.PO_INPUT_STS, X.PO_SEQ_STS, X.COST_CENTER, X.PR_TYPE, X.PR_NO_SAP, X.PR_PART_NO_SAP, A.SERVEONE_SHIPPING_NO, A.VAT_CD, X.PLANT_CODE, X.FACTORY_CODE, K.PART_TYPE_CD, K.PART_STS
+    </select>
+
+    <select id="retrievePT0402MList" parameterType="map" resultType="map" >
+       <![CDATA[ /* pt0402.retrievePT0402MList */ ]]>
+       SELECT
+              X.INPUT_NO
+            , X.INPUT_SEQ
+            , X.PLANT_CODE
+            , X.FACTORY_CODE
+            , X.PO_NO
+            , X.PO_SEQ
+            , X.ORIGINAL_INPUT_NO
+            , X.ORIGINAL_INPUT_SEQ
+            , X.INPUT_TP
+            , X.INPUT_USER_ID
+            , X.INPUT_DT
+            , M.EQ_NO
+            , M.EQ_NM
+            , X.PART_CD
+            , (SELECT PART_NM FROM PT0101M A WHERE (A.PART_CD LIKE 'C%' OR A.PART_CD LIKE 'M%') AND A.PART_CD = X.PART_CD AND A.PLANT_CODE = X.PLANT_CODE AND A.FACTORY_CODE = X.FACTORY_CODE) AS PART_NM
+            , X.WRHS_CD
+            , (SELECT WRHS_NM FROM PT0901M A WHERE A.WRHS_CD = X.WRHS_CD) AS WRHS_NM
+            , X.RACK_CD
+            , X.VENDOR_CD
+            , (SELECT TRADE_NM FROM CO0601M A WHERE A.TRADE_CD = X.VENDOR_CD) AS VENDOR_NM
+            , X.INPUT_QTY
+            , X.COST_CENTER
+            , X.RETURN_INDICATOR
+            , X.SERVEONE_SHIPPING_NO
+            , X.PR_NO_SAP
+            , X.PR_PART_NO_SAP
+            , X.VAT_CD
+            , X.PART_DOC_NO
+            , PART_DOC_YYYY
+            , PART_DOC_ITEM
+            , RETURN_REASON
+            , CONVERT(VARCHAR, RETURN_DT, 23) AS RETURN_DT
+            , ISNULL(RETURN_QTY, 0) AS RETURN_QTY
+            , X.INPUT_STS
+            , dbo.FN_NAME(X.INPUT_STS, 'INPUT_STS') AS INPUT_STS_NM
+            , X.ORIGIN_INPUT_SEQ
+            , (SELECT DBO.FN_NAME(Y.PART_TYPE_CD, 'PART_TYPE') FROM PT0101M Y WHERE Y.PART_CD LIKE 'C%' AND Y.PLANT_CODE = X.PLANT_CODE AND Y.FACTORY_CODE = X.FACTORY_CODE AND Y.PART_CD = X.PART_CD) AS PART_TYPE_NM
+            , (SELECT DBO.FN_NAME(Y.PART_STS, 'PART_STS') FROM PT0101M Y WHERE Y.PART_CD LIKE 'C%' AND Y.PLANT_CODE = X.PLANT_CODE AND Y.FACTORY_CODE = X.FACTORY_CODE AND Y.PART_CD = X.PART_CD) AS PART_STS_NM
+            , X.UNIT_COST
+         FROM PT0401M X
+        INNER JOIN PT0401P Y ON (X.PO_NO = Y.PO_NO AND X.PO_SEQ = Y.PO_SEQ)
+         LEFT OUTER JOIN EQ0101M M ON (M.PLANT_CODE = X.PLANT_CODE AND M.FACTORY_CODE = X.FACTORY_CODE AND M.PART_CD = X.PART_CD)
+        WHERE X.PO_NO = #{poNo}
+          AND X.PART_CD = #{partCd}
+          AND X.VENDOR_CD = #{vendorCd}
+    </select>
+
+
+    <insert id="insertPT0402M" parameterType="map" >
+        <![CDATA[ /* pt0402.insertPT0402M */ ]]>
+        BEGIN TRY
+        INSERT INTO PT0401M (
+               INPUT_NO
+             , INPUT_SEQ
+             , PLANT_CODE
+             , FACTORY_CODE
+             , PO_NO
+             , PO_SEQ
+             , ORIGINAL_INPUT_NO
+             , ORIGINAL_INPUT_SEQ
+             , INPUT_TP
+             , INPUT_USER_ID
+             , INPUT_DT
+             , PART_CD
+             , WRHS_CD
+             , RACK_CD
+             , VENDOR_CD
+             , INPUT_QTY
+             , COST_CENTER
+             , RETURN_INDICATOR
+             , SERVEONE_SHIPPING_NO
+             , PR_NO_SAP
+             , PR_PART_NO_SAP
+             , VAT_CD
+             , INPUT_STS
+             , FST_REG_USER_ID
+             , FST_REG_DT
+             , FNL_EDIT_USER_ID
+             , FNL_EDIT_DT
+             , ORIGIN_INPUT_SEQ
+             , BEFORE_INPUT_QTY
+             , UNIT_COST
+        )
+        VALUES (
+               #{inputNo}
+             , (SELECT ISNULL(MAX(INPUT_SEQ),0)+1 FROM PT0401M WHERE INPUT_NO = #{inputNo})
+             , #{plantCode}
+             , #{factoryCode}
+             , #{poNo}
+             , #{poSeq}
+             , #{originalInputNo}
+             , #{originalInputSeq}
+             , #{inputTp}
+             , #{inputUserId}
+             , #{inputDt}
+             , #{partCd}
+             , #{wrhsCd}
+             , #{rackCd}
+             , #{vendorCd}
+             , #{inputQty}
+             , #{costCenter}
+             , #{returnIndicator}
+             , #{serveoneShippingNo}
+             , #{prNoSap}
+             , #{prPartNoSap}
+             , #{vatCd}
+             , #{inputSts}
+             , #{fstRegUserId}
+             , GETDATE()
+             , #{fnlEditUserId}
+             , GETDATE()
+             , (SELECT ISNULL(MAX(INPUT_SEQ),0)+1 FROM PT0401M WHERE INPUT_NO = #{inputNo})
+             , (SELECT SUM(STOCK_QTY) FROM PT0201I WHERE PLANT_CODE = #{plantCode} AND FACTORY_CODE = #{factoryCode} AND PART_CD = #{partCd})
+             , #{unitCost}
+        )
+        END TRY
+        BEGIN CATCH
+              IF @@TRANCOUNT > 0 ROLLBACK
+          END CATCH
+
+    </insert>
+
+    <update id="updatePT0402M" parameterType="map" >
+        <![CDATA[ /* pt0402.updatePT0402M */ ]]>
+        BEGIN TRY
+        UPDATE PT0401M
+           SET PLANT_CODE     = #{plantCode}
+             , FACTORY_CODE   = #{factoryCode}
+             , WRHS_CD        = #{wrhsCd}
+             , RACK_CD        = #{rackCd}
+             , INPUT_QTY      = #{inputQty}
+             , INPUT_USER_ID  = #{inputUserId}
+             , INPUT_DT       = #{inputDt}
+             , RETURN_REASON = #{returnReason}
+         WHERE INPUT_SEQ = #{inputSeq}
+         END TRY
+        BEGIN CATCH
+              IF @@TRANCOUNT > 0 ROLLBACK
+        END CATCH
+    </update>
+
+    <delete id="deletePT0402M" parameterType="map" >
+        <![CDATA[ /* pt0402.deletePT0402M */ ]]>
+        BEGIN TRY
+        DELETE FROM PT0401M WHERE INPUT_SEQ = #{inputSeq}
+        END TRY
+        BEGIN CATCH
+              IF @@TRANCOUNT > 0 ROLLBACK
+        END CATCH
+    </delete>
+
+    <update id="updateStockQty0402" parameterType="map" >
+        <![CDATA[ /* pt0402.updateStockQty0402 */ ]]>
+        BEGIN TRY
+        UPDATE PT0201I
+           SET STOCK_QTY = STOCK_QTY + #{inputQty}
+             , FNL_EDIT_USER_ID = #{fnlEditUserId}
+             , FNL_EDIT_DT = GETDATE()
+         WHERE PLANT_CODE = #{plantCode}
+           AND FACTORY_CODE = #{factoryCode}
+           AND PART_CD = #{partCd}
+           AND WRHS_CD = #{wrhsCd}
+           AND RACK_CD = #{rackCd}
+           AND PART_CD NOT IN (SELECT PART_CD FROM PT0101M WHERE PART_CD LIKE 'C%' AND PART_CD = #{partCd} AND PART_STS = '10' AND PLANT_CODE = #{plantCode} AND FACTORY_CODE = #{factoryCode})
+        END TRY
+        BEGIN CATCH
+              IF @@TRANCOUNT > 0 ROLLBACK
+        END CATCH
+    </update>
+
+    <insert id="insertPT0201M0402" parameterType="map" >
+        <![CDATA[ /* pt0402.insertPT0201M0402 */ ]]>
+        BEGIN TRY
+        INSERT INTO PT0201M (
+               PLANT_CODE
+             , FACTORY_CODE
+             , PART_CD
+             , WRHS_CD
+             , RESV_QTY
+             , FST_REG_USER_ID
+             , FST_REG_DT
+             , FNL_EDIT_USER_ID
+             , FNL_EDIT_DT
+        )
+        VALUES (
+               #{plantCode}
+             , #{factoryCode}
+             , #{partCd}
+             , #{wrhsCd}
+             , 0
+             , #{fstRegUserId}
+             , GETDATE()
+             , #{fnlEditUserId}
+             , GETDATE()
+        )
+        END TRY
+        BEGIN CATCH
+              IF @@TRANCOUNT > 0 ROLLBACK
+        END CATCH
+    </insert>
+
+    <insert id="insertPT0201I0402" parameterType="map" >
+        <![CDATA[ /* pt0402.insertPT0201I0402 */ ]]>
+        BEGIN TRY
+        INSERT INTO PT0201I (
+               PLANT_CODE
+             , FACTORY_CODE
+             , PART_CD
+             , WRHS_CD
+             , RACK_CD
+             , STOCK_QTY
+             , FST_REG_USER_ID
+             , FST_REG_DT
+             , FNL_EDIT_USER_ID
+             , FNL_EDIT_DT
+        )
+        VALUES (
+               #{plantCode}
+             , #{factoryCode}
+             , #{partCd}
+             , #{wrhsCd}
+             , #{rackCd}
+             , CASE WHEN (SELECT PART_STS FROM PT0101M WHERE PART_CD LIKE 'C%' AND PLANT_CODE = #{plantCode} AND FACTORY_CODE = #{factoryCode} AND PART_CD = #{partCd}) = '10' THEN 0
+               ELSE #{inputQty} END
+             , #{fstRegUserId}
+             , GETDATE()
+             , #{fnlEditUserId}
+             , GETDATE()
+        )
+        END TRY
+        BEGIN CATCH
+              IF @@TRANCOUNT > 0 ROLLBACK
+        END CATCH
+    </insert>
+
+    <update id="updateInputSts0402" parameterType="map" >
+        <![CDATA[ /* pt0402.updateInputSts0402 */ ]]>
+        BEGIN TRY
+        UPDATE PT0401M
+           SET INPUT_STS = #{inputSts}
+             , FNL_EDIT_USER_ID = #{fnlEditUserId}
+             , FNL_EDIT_DT = GETDATE()
+             , INPUT_DT = CONVERT(VARCHAR, convert(date, #{inputDt}, 23), 23) + ' ' + CONVERT(VARCHAR, GETDATE(), 8)
+         WHERE INPUT_NO = #{inputNo}
+           AND INPUT_SEQ = #{inputSeq}
+           AND INPUT_STS = '10'
+        END TRY
+        BEGIN CATCH
+              IF @@TRANCOUNT > 0 ROLLBACK
+        END CATCH
+	</update>
+
+    <update id="updatePoInputSts0402" parameterType="map" >
+        <![CDATA[ /* pt0402.updatePoInputSts0402 */ ]]>
+        BEGIN TRY
+        UPDATE PT0401P
+           SET PO_INPUT_STS = #{poInputSts}
+         WHERE PO_NO = #{poNo}
+           AND PO_SEQ = #{poSeq}
+        END TRY
+        BEGIN CATCH
+              IF @@TRANCOUNT > 0 ROLLBACK
+        END CATCH
+	</update>
+
+	<select id="retrieveInputSts0402" parameterType="map" resultType="map" >
+        <![CDATA[ /* pt0402.retrieveInputSts0402 */ ]]>
+        BEGIN TRY
+        SELECT
+               INPUT_STS
+          FROM PT0401M
+         WHERE INPUT_NO = #{inputNo}
+           AND INPUT_SEQ = #{inputSeq}
+        END TRY
+        BEGIN CATCH
+               IF @@TRANCOUNT > 0 ROLLBACK
+        END CATCH
+    </select>
+
+    <select id="retrieveCheckQty0402" parameterType="map" resultType="map" >
+        <![CDATA[ /* pt0402.retrieveCheckQty0402 */ ]]>
+        BEGIN TRY
+        SELECT
+               X.PO_QTY_ORIGIN
+             , X.PO_QTY
+             , X.PO_SEQ_STS
+             , SUM(Y.INPUT_QTY) AS INPUT_QTY
+          FROM PT0401P X
+          LEFT JOIN PT0401M Y ON (X.PO_NO = Y.PO_NO AND X.PO_SEQ = Y.PO_SEQ AND INPUT_STS IN ('30', '40'))
+         WHERE X.PO_NO = #{poNo}
+           AND X.PO_SEQ = #{poSeq}
+         GROUP BY X.PO_QTY_ORIGIN, X.PO_QTY, X.PO_SEQ_STS
+        END TRY
+        BEGIN CATCH
+               IF @@TRANCOUNT > 0 ROLLBACK
+        END CATCH
+    </select>
+
+    <select id="retrievePoInputSts0402" parameterType="map" resultType="map" >
+        <![CDATA[ /* pt0402.retrievePoInputSts0402 */ ]]>
+        BEGIN TRY
+        SELECT
+               PO_INPUT_STS
+          FROM PT0401P
+         WHERE PO_NO = #{poNo}
+        END TRY
+        BEGIN CATCH
+               IF @@TRANCOUNT > 0 ROLLBACK
+        END CATCH
+    </select>
+
+    <update id="updatePoSts0402" parameterType="map" >
+        <![CDATA[ /* pt0402.updatePoSts0402 */ ]]>
+        BEGIN TRY
+        UPDATE PT0401O
+           SET PO_STS = #{poSts}
+         WHERE PO_NO = #{poNo}
+        END TRY
+        BEGIN CATCH
+              IF @@TRANCOUNT > 0 ROLLBACK
+        END CATCH
+	</update>
+
+	<select id="retrieveSerialMngYn0402" parameterType="map" resultType="map" >
+        <![CDATA[ /* pt0402.retrieveSerialMngYn0402 */ ]]>
+        BEGIN TRY
+        SELECT
+               SERIAL_MNG_YN
+          FROM PT0101M
+         WHERE PLANT_CODE = #{plantCode}
+           AND FACTORY_CODE = #{factoryCode}
+           AND PART_CD = #{partCd}
+           AND PART_CD LIKE 'C%'
+        END TRY
+        BEGIN CATCH
+               IF @@TRANCOUNT > 0 ROLLBACK
+        END CATCH
+    </select>
+
+
+    <insert id="insertIfEmsK0040402" parameterType="map" >
+        <![CDATA[ /* pt0402.insertIfEmsK0040402 */ ]]>
+        BEGIN TRY
+        INSERT INTO IF_EMS_K004 (
+               EBELN
+             , EBELP
+             , COMP_ID
+             , SYBSN_CODE
+             , PUREQ_NO
+             , PUREQ_SEQ
+             , PUR_TYPE
+             , BANFN
+             , BNFPO
+             , MATNR
+             , KNTTP
+             , MENGE_ORIGINAL
+             , MENGE
+             , MEINS
+             , PO_DATE
+             , LIFNR
+             , NETPR
+             , CURRENCY_RATE
+             , WAERS
+             , COCTR
+             , EINDT
+             , ANLN1
+             , POSID
+             , LOEKZ
+             , AFNAM
+             , IOIACTIONFLAG_
+             , CREATE_DT_
+             , LOCK_
+        )
+        SELECT
+               X.PO_NO
+             , X.PO_SEQ
+             , X.PLANT_CODE
+             , X.FACTORY_CODE
+             , X.PR_NO
+             , X.PR_SEQ
+             , Y.PR_TYPE
+             , X.PR_NO_SAP
+             , X.PR_PART_NO_SAP
+             , X.PART_CD
+             , X.ACCOUNT_DESIGN_CTG
+             , X.PO_QTY_ORIGIN
+             , #{poQty}
+             , X.PO_UNIT
+             , X.PO_DT
+             , X.VENDOR_CD
+             , X.PO_COST
+             , X.CURRENCY_RATE
+             , X.CURRENCY_CD
+             , X.COST_CENTER
+             , X.DELIVERY_REQ_YMD
+             , NULL
+             , NULL
+             , #{delIndicator}
+             , X.REQ_USER_ID
+             , 'I'
+             , GETDATE()
+             , 'F'
+          FROM PT0401P X
+         INNER JOIN PT0301M Y ON (X.PR_NO = Y.PR_NO)
+         WHERE X.PO_NO = #{poNo} AND X.PO_SEQ = #{poSeq}
+        END TRY
+        BEGIN CATCH
+              IF @@TRANCOUNT > 0 ROLLBACK
+          END CATCH
+
+    </insert>
+
+    <update id="updatePT0402P" parameterType="map" >
+    	<![CDATA[ /* pt0402.updatePT0402P */ ]]>
+    	UPDATE PT0401P
+    	   SET PO_SEQ_STS = #{poSeqSts}
+    	     , PO_QTY = #{poQty}
+    	WHERE PO_NO = #{poNo}
+    	  AND PO_SEQ = #{poSeq}
+    </update>
+
+    <insert id="insertIfEms05050402" parameterType="map" >
+    	<![CDATA[ /* pt0402.insertIfEms05050402 */ ]]>
+        INSERT INTO IF_EMS_0505
+        (
+               PUREC_NO
+             , PUREC_SEQ
+             , COMP_ID
+             , SYBSN_CODE
+             , EBELN
+             , EBELP
+             , PUREC_NO_ORIGINAL
+             , PUREC_SEQ_ORIGINAL
+             , REC_TYPE
+             , AFNAM
+             , BUDAT
+             , MATNR
+             , TXZ01
+             , LGORT
+             , LIFNR
+             , MENGE
+             , COCTR
+             , ANLN1
+             , POSID
+             , CAN_IND
+             , SERVEONE_SHIPPING_NO
+             , BANFN
+             , BNFPO
+             , VAT_CODE
+             , MBLNR
+             , MJAHR
+             , ZEILE
+             , RETURN_REASON
+             , IOIACTIONFLAG_
+             , CREATE_DT_
+             , LOCK_
+        )
+        SELECT
+               X.INPUT_NO
+             , X.INPUT_SEQ
+             , X.PLANT_CODE
+             , X.FACTORY_CODE
+             , X.PO_NO
+             , X.PO_SEQ
+             , NULL
+             , NULL
+             , X.INPUT_TP
+             , X.INPUT_USER_ID
+             , X.INPUT_DT
+             , X.PART_CD
+             , Y.PART_NM
+             , NULL
+             , X.VENDOR_CD
+             , X.INPUT_QTY
+             , X.COST_CENTER
+             , NULL
+             , NULL
+             , 'N'
+             , X.SERVEONE_SHIPPING_NO
+             , X.PR_NO_SAP
+             , X.PR_PART_NO_SAP
+             , X.VAT_CD
+             , X.PART_DOC_NO
+             , X.PART_DOC_YYYY
+             , X.PART_DOC_ITEM
+             , NULL
+             , 'I'
+             , GETDATE()
+             , 'F'
+          FROM PT0401M X
+          LEFT OUTER JOIN PT0101M Y ON (X.PART_CD = Y.PART_CD AND X.PLANT_CODE = Y.PLANT_CODE AND X.FACTORY_CODE = Y.FACTORY_CODE AND Y.PART_CD LIKE 'C%')
+         WHERE Y.PART_CD LIKE 'C%'
+           AND X.INPUT_NO = #{inputNo}
+           AND X.ORIGIN_INPUT_SEQ = #{originInputSeq}
+    </insert>
+
+    <update id="updateInputCancel0402" parameterType="map" >
+        <![CDATA[ /* pt0402.updateInputCancel0402 */ ]]>
+        BEGIN TRY
+        UPDATE PT0401M
+           SET INPUT_SEQ = (SELECT MAX(INPUT_SEQ)+1 FROM PT0401M WHERE INPUT_NO = #{inputNo})
+             , INPUT_STS = #{inputSts}
+             , RETURN_QTY = #{returnQty}
+             , RETURN_INDICATOR = 'X'
+             , RETURN_REASON = #{returnReason}
+             , RETURN_DT = ISNULL(#{returnDt}, CONVERT(VARCHAR(10),GETDATE(),23))
+             , COST_CENTER = #{costCenter}
+             , FNL_EDIT_USER_ID = #{fnlEditUserId}
+             , FNL_EDIT_DT = GETDATE()
+         WHERE INPUT_NO = #{inputNo}
+           AND ORIGIN_INPUT_SEQ = #{originInputSeq}
+           AND INPUT_STS = '30'
+        END TRY
+        BEGIN CATCH
+              IF @@TRANCOUNT > 0 ROLLBACK
+        END CATCH
+	</update>
+
+	<insert id="insertIfEms0505Cancel0402" parameterType="map" >
+    	<![CDATA[ /* pt0402.insertIfEms0505Cancel0402 */ ]]>
+        INSERT INTO IF_EMS_0505
+        (
+               PUREC_NO
+             , PUREC_SEQ
+             , COMP_ID
+             , SYBSN_CODE
+             , EBELN
+             , EBELP
+             , PUREC_NO_ORIGINAL
+             , PUREC_SEQ_ORIGINAL
+             , REC_TYPE
+             , AFNAM
+             , BUDAT
+             , MATNR
+             , TXZ01
+             , LGORT
+             , LIFNR
+             , MENGE
+             , COCTR
+             , ANLN1
+             , POSID
+             , CAN_IND
+             , SERVEONE_SHIPPING_NO
+             , BANFN
+             , BNFPO
+             , VAT_CODE
+             , MBLNR
+             , MJAHR
+             , ZEILE
+             , RETURN_REASON
+             , IOIACTIONFLAG_
+             , CREATE_DT_
+             , LOCK_
+        )
+        SELECT
+               X.INPUT_NO
+             , X.INPUT_SEQ
+             , X.PLANT_CODE
+             , X.FACTORY_CODE
+             , X.PO_NO
+             , X.PO_SEQ
+             , X.INPUT_NO
+             , X.ORIGIN_INPUT_SEQ
+             , X.INPUT_TP
+             , X.INPUT_USER_ID
+             , #{returnDt}
+             , X.PART_CD
+             , Y.PART_NM
+             , NULL
+             , X.VENDOR_CD
+             , #{returnQty}
+             , X.COST_CENTER
+             , NULL
+             , NULL
+             , 'X'
+             , X.SERVEONE_SHIPPING_NO
+             , X.PR_NO_SAP
+             , X.PR_PART_NO_SAP
+             , X.VAT_CD
+             , X.PART_DOC_NO
+             , X.PART_DOC_YYYY
+             , X.PART_DOC_ITEM
+             , #{returnReason}
+             , 'I'
+             , GETDATE()
+             , 'F'
+          FROM PT0401M X
+          LEFT OUTER JOIN PT0101M Y ON (X.PART_CD = Y.PART_CD AND X.PLANT_CODE = Y.PLANT_CODE AND X.FACTORY_CODE = Y.FACTORY_CODE AND Y.PART_CD LIKE 'C%')
+         WHERE Y.PART_CD LIKE 'C%'
+           AND X.INPUT_NO = #{inputNo}
+           AND X.ORIGIN_INPUT_SEQ = #{originInputSeq}
+    </insert>
+
+    <update id="updateCancelStockQty0402" parameterType="map" >
+        <![CDATA[ /* pt0402.updateCancelStockQty0402 */ ]]>
+        BEGIN TRY
+        UPDATE PT0201I
+           SET STOCK_QTY = STOCK_QTY - #{returnQty}
+             , FNL_EDIT_USER_ID = #{fnlEditUserId}
+             , FNL_EDIT_DT = GETDATE()
+         WHERE PLANT_CODE = #{plantCode}
+           AND FACTORY_CODE = #{factoryCode}
+           AND PART_CD = #{partCd}
+           AND WRHS_CD = #{wrhsCd}
+           AND RACK_CD = #{rackCd}
+           AND PART_CD NOT IN (SELECT PART_CD FROM PT0101M WHERE PART_CD LIKE 'C%' AND PART_CD = #{partCd} AND PART_STS = '10' AND PLANT_CODE = #{plantCode} AND FACTORY_CODE = #{factoryCode})
+        END TRY
+        BEGIN CATCH
+              IF @@TRANCOUNT > 0 ROLLBACK
+        END CATCH
+    </update>
+
+    <insert id="insertPT0402H" parameterType="map" >
+    	<![CDATA[ /* pt0402.insertPT0402H */ ]]>
+        INSERT INTO PT0401H
+        (
+               INPUT_NO
+             , INPUT_SEQ
+             , PLANT_CODE
+             , FACTORY_CODE
+             , PO_NO
+             , PO_SEQ
+             , ORIGINAL_INPUT_NO
+             , ORIGINAL_INPUT_SEQ
+             , INPUT_TP
+             , INPUT_USER_ID
+             , INPUT_DT
+             , PART_CD
+             , WRHS_CD
+             , RACK_CD
+             , VENDOR_CD
+             , INPUT_QTY
+             , COST_CENTER
+             , RETURN_INDICATOR
+             , SERVEONE_SHIPPING_NO
+             , PR_NO_SAP
+             , PR_PART_NO_SAP
+             , VAT_CD
+             , PART_DOC_NO
+             , PART_DOC_YYYY
+             , PART_DOC_ITEM
+             , RETURN_REASON
+             , RETURN_DT
+             , INPUT_STS
+             , FST_REG_USER_ID
+             , FST_REG_DT
+             , ORIGIN_INPUT_SEQ
+        )
+        SELECT
+               INPUT_NO
+             , INPUT_SEQ
+             , PLANT_CODE
+             , FACTORY_CODE
+             , PO_NO
+             , PO_SEQ
+             , ORIGINAL_INPUT_NO
+             , ORIGINAL_INPUT_SEQ
+             , INPUT_TP
+             , INPUT_USER_ID
+             , INPUT_DT
+             , PART_CD
+             , WRHS_CD
+             , RACK_CD
+             , VENDOR_CD
+             , INPUT_QTY
+             , COST_CENTER
+             , RETURN_INDICATOR
+             , SERVEONE_SHIPPING_NO
+             , PR_NO_SAP
+             , PR_PART_NO_SAP
+             , VAT_CD
+             , PART_DOC_NO
+             , PART_DOC_YYYY
+             , PART_DOC_ITEM
+             , RETURN_REASON
+             , RETURN_DT
+             , INPUT_STS
+             , INPUT_USER_ID
+             , GETDATE()
+             , ORIGIN_INPUT_SEQ
+          FROM PT0401M
+         WHERE INPUT_NO = #{inputNo}
+           AND ORIGIN_INPUT_SEQ = #{originInputSeq}
+    </insert>
+
+    <update id="updatePT0101MUnitCost0402">
+        <![CDATA[ /* pt0402.updatePT0101MUnitCost0402 */ ]]>
+        UPDATE PT0101M
+           SET UNIT_COST = ISNULL(#{unitCost},0)
+             , CURRENCY_CD = #{currencyCd}
+             , MANUFACTURER = CASE WHEN (SELECT COUNT(MNFCTR_VNDR) FROM PT0301P WHERE PR_NO = (SELECT PR_NO FROM PT0401O WHERE PO_NO = #{poNo})) = 1 THEN (SELECT MNFCTR_VNDR FROM PT0301P WHERE PR_NO = (SELECT PR_NO FROM PT0401O WHERE PO_NO = #{poNo}))
+                                   ELSE MANUFACTURER END
+         WHERE PLANT_CODE = #{plantCode}
+           AND FACTORY_CODE = #{factoryCode}
+           AND PART_CD = #{partCd}
+    </update>
+
+    <update id="updatePT0402PStatus" parameterType="map" >
+    	<![CDATA[ /* pt0402.updatePT0402PStatus */ ]]>
+    	UPDATE PT0401P
+    	   SET PO_INPUT_STS = #{poInputSts}
+    	WHERE PO_NO = #{poNo}
+    	  AND PO_SEQ = #{poSeq}
+    </update>
+
+    <select id="retrievePT0402OStatus" parameterType="map" resultType="map" >
+        <![CDATA[ /* pt0402.retrievePT0402OStatus */ ]]>
+        SELECT
+               CASE WHEN COUNT(*) = (SELECT COUNT(*) FROM PT0401P WHERE PO_NO = #{poNo} AND PO_INPUT_STS = '10') THEN '10'
+                    WHEN COUNT(*) = (SELECT COUNT(*) FROM PT0401P WHERE PO_NO = #{poNo} AND PO_INPUT_STS = '30') THEN '30'
+                    ELSE '20' END AS PO_STS
+          FROM PT0401P
+         WHERE PO_NO = #{poNo}
+    </select>
+
+    <update id="updatePT0402OStatus" parameterType="map" >
+    	<![CDATA[ /* pt0402.updatePT0402OStatus */ ]]>
+    	UPDATE PT0401O
+    	   SET PO_STS = #{poSts}
+    	WHERE PO_NO = #{poNo}
+    </update>
+
+    <select id="retrieveInputTotalQty0402" parameterType="map" resultType="map" >
+        <![CDATA[ /* pt0402.retrieveInputTotalQty0402 */ ]]>
+        SELECT
+               FORMAT(ISNULL(SUM(Y.INPUT_QTY), 0), '##0.######')  AS INPUT_TOTAL_QTY
+          FROM PT0401P X
+          LEFT OUTER JOIN PT0401M Y ON (X.PO_NO = Y.PO_NO AND X.PART_CD = Y.PART_CD AND X.VENDOR_CD = Y.VENDOR_CD AND Y.INPUT_STS IN ('30','40'))
+         WHERE X.PO_NO = #{poNo}
+		   AND X.PO_SEQ = #{poSeq}
+
+    </select>
+
+</mapper>

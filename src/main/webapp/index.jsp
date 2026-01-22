@@ -40,7 +40,7 @@
 	int svrPort = request.getServerPort();
 	String context = request.getContextPath();
 	String centerUrl = "http://" + svrAddr + ":" + Integer.toString(svrPort) + context + "/";
-	String loginUrl = centerUrl + "login/loginPageSvc.xpl?";
+	String loginUrl = centerUrl + "/login/loginPageSvc.xpl?";
 
 
 

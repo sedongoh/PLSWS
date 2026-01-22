@@ -38,8 +38,8 @@
 				<span id="tempUserId" style="display:none ;width:170px; height:24px"></span>
 				<!-- Button -->
 				<div class="buttons">
-					<button class="button-a" id="formSave">저장</button>
-					<button class="button-a" id="formRetrieve">조회</button>
+					<button class="button-a" id="formSave">save</button>
+					<button class="button-a" id="formRetrieve">retrieve</button>
 				</div>
 			</div>
 
@@ -49,9 +49,9 @@
 			<div class="table">
 				<p class="title"><span id="msgFormTitle">Holiday</span> <span>List</span> <strong id="listCnt"></strong>
 					<span class="pull-right">
-						<a href="javascript:;" class="button-light" id="addRowSave">Add</a>
-						<a href="javascript:;" class="button-light" id="delRowSave">Delete</a>
-						<a href="javascript:;" class="button-light" id="cancelRowSave">Cancel</a>
+						<a href="javascript:;" class="button-light" id="addRowSave">add</a>
+						<a href="javascript:;" class="button-light" id="delRowSave">delete</a>
+						<a href="javascript:;" class="button-light" id="cancelRowSave">cancel</a>
 					</span>
 				</p>
 

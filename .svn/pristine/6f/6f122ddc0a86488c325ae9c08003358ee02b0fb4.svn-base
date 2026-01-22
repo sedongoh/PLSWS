@@ -1,0 +1,223 @@
+﻿﻿var ds_PT2003List      = new DataSet(["plantCode", "factoryCode", "itemId", "itemNm", "lineNo", "lineCode", "lineNm", "countTp"]);
+
+
+var pt2003RowSub01Num = "";
+var pt2003RowNum = "";
+var pt2003RowNumTmp = "";
+var ds_UseYn       = new DataSet(["code", "value"]);
+//2021.11.16 사업장권한 by 박광섭
+//var ds_PlantCode = new DataSet([ "code", "value" ]); // 사업장코드
+//var ds_FactoryCode  = new DataSet(["code", "value", "refCd1"]); // 사업부코드
+////
+var ds_LineNo = new DataSet([ "code", "value" ]);		//라인정보
+var ds_CountTp = new DataSet([ "code", "value" ]);		//실적구분
+
+/**
+* @class After completion of the loading screen, perform the initial work required.
+*        1. Parameter Init
+*        2. Component Init
+*        3. Event Listener Init
+*        4. Program Inside Form Object Init
+*        5. MultiLanguage
+* @author Jason Park
+* @since 2017-03-08
+* @version 1.0
+*/
+$(function() {
+	cf_InitParam();
+	cf_SetComponents();
+	cf_SetEventListener();
+	cf_SetBinding();
+	cf_InitForm();
+	fn_MlangSet();
+	gf_PostSetInit();
+});
+
+/**
+* @class Parameter Init
+* @author Jason Park
+* @since 2017-03-08
+* @version 1.0
+*/
+function cf_InitParam()
+{
+
+}
+
+/**
+* @class When Form Onload - Component Init
+* @author Jason Park
+* @since 2017-03-08
+* @version 1.0
+*/
+function cf_SetComponents()
+{
+	pt2003List = new ax5.ui.grid({
+        target: $('#pt2003List'),
+        fixedWidth: false,
+        columns: []
+	});
+	pt2003List = eval(gf_EnvGrid(pt2003List)) ;
+}
+
+/**
+* @class When Form Onload - DataSet Binding
+* @author Jason Park
+* @since 2017-03-08
+* @version 1.0
+*/
+function cf_SetBinding()
+{
+
+	/*Grid Dataset code groups bound to a code group as a common code Dataset bind to a common code as Grid*/
+	ds_PT2003List.bind(pt2003List);
+//2021.11.16 사업장권한 by 박광섭
+	parent.gds_PlantCode.bind($("#plantCodeS")[0], {val: "code", text: "value"});
+	parent.gds_FactoryCode.bind($("#factoryCodeS")[0], {val: "code", text: "value"});
+////
+	ds_LineNo.bind($("#lineNoS")[0], {val: "code", text: "value"});
+
+}
+
+/**
+* @class When Form Onload - Element/Component Event Init.
+* @author Jason Park
+* @since 2017-03-08
+* @version 1.0
+*/
+function cf_SetEventListener()
+{
+
+	gf_ContextMenu(pt2003List, "공구수명실적집계리스트") ;
+
+	/* The text inside the search box form and pressed the Enter key to execute the search. */
+	$("#searchForm").on("submit",function(){
+		return false;
+	}).delegate("input", "keypress", function(e){
+        code = e.keyCode ? e.keyCode : e.which;
+        if(code.toString() == 13)
+    		$("#formRetrieve").trigger("click");
+	});
+
+	/* Code group to be viewed. */
+	$("#formRetrieve").click(function(){
+		cf_RetrievePT2003List();
+	});
+	/* Code Groups / Common code for storing. */
+	$("#formSave").click(function(){
+		cf_Save();
+	});
+
+//2021.11.16 사업장권한 by 박광섭
+	$("#plantCodeS").on("change", function() {
+		parent.gds_FactoryCode.filter("") ;
+		parent.gds_FactoryCode.filter("refCd1 == '" + $("#plantCodeS").val() + "'") ;
+		$("#factoryCodeS").multipleSelect({width: 250});
+	});
+////
+
+}
+
+/**
+* @class When Form Onload - Form Init
+* @author Jason Park
+* @since 2017-03-08
+* @version 1.0
+*/
+function cf_InitForm(){
+	gf_InitObj(pt2003List) ;
+
+	gf_GetCommCds("SM009",  ds_UseYn);
+//2021.11.16 사업장권한 by 박광섭
+//	gf_GetCommCds("PLANT_CODE",  ds_PlantCode);
+//	gf_GetCommCds("FACTORY_CODE",  ds_FactoryCode);
+////
+	gf_GetUserDS(ds_LineNo, "SELECT CLS_CD CODE, CLS_NM VALUE FROM EQ0201M WHERE EQ_CLS_DIV = 'L' AND EQ_CLS = 'EQ_LOC' AND MDM_CD IS NOT NULL ORDER BY CLS_NM ", "");			//추후에 MOM 라인코드로 변경
+
+	gf_GetCommCds("COUNT_TP",  ds_CountTp, function(){
+		ds_CountTp.insert(0, {
+			code: "",
+			value : ""
+		});
+	});
+
+//2021.11.16 사업장권한 by 박광섭
+//	$("#plantCodeS").multipleSelect({width: 250});
+	$("#factoryCodeS").multipleSelect({width: 250});
+	var findRow = parent.gds_FactoryCode.get(parent.gds_FactoryCode.find("refCd2", "Y"));		//주사업장 찾야서 체크해줌
+	$("#factoryCodeS").val(findRow.code);
+	$("#factoryCodeS").multipleSelect({width: 250});
+////
+	$("#lineNoS").multipleSelect({width: 250});
+	$('.ms-parent').width('100%');
+}
+
+function cf_RetrievePT2003List(){
+
+//2021.11.16 사업장권한 by 박광섭
+//	var plantCodeS = gf_MultiSelectParam($("#plantCodeS").val());
+////
+	var factoryCodeS = gf_MultiSelectParam($("#factoryCodeS").val());
+	var lineNoS = gf_MultiSelectParam($("#lineNoS").val());
+
+//2021.11.16 사업장권한 by 박광섭
+//        WHERE R.PLANTCODE = #{plantCodeS} <<< SQL 무조건 조건에 포함되도록 해야 권한 없을시 자료 조회 안됨
+	var params = { plantCodeS : $("#plantCodeS").val()		//멀티에서 값으로 변경 SQL도 같이 변경 해줌
+////
+                 , factoryCodeS : factoryCodeS
+                 , lineNoS : lineNoS
+                 , itemNm      : $("#fitemNm").val()
+				 } ;
+
+	gf_Transaction("RETRIEVE_PT2003_LIST", "/pw/pt/retrievePT2003List.xpl", params, {}, "f_Callback", true);
+}
+
+function cf_Save(){
+	var params = {};
+	var dataSets = null;
+
+	if(!ds_PT2003List.isUpdate() ){
+		gf_ToastMsg('저장할 데이터가 없습니다', 'danger', 'N') ;
+		return;
+	}
+
+	dataSets = {
+			  ds_PT2003List : ds_PT2003List.getAllData("U")
+	};
+	gf_Transaction("SAVE_PT2003", "/pw/pt/savePT2003List.xpl", params, dataSets, "f_Callback", true);
+}
+
+function f_Callback(strSvcId, resultData){
+
+
+	  if (!gf_ChkTransaction(strSvcId, resultData, true )) {
+		  return;
+	  }
+
+	  switch(strSvcId) {
+	  	case "RETRIEVE_PT2003_LIST" :
+	  		ds_PT2003List.setAllData(resultData.ds_PT2003List);
+	  		if(ds_PT2003List.size()) ds_PT2003List.setPosition(0);
+			break;
+	  	case "SAVE_PT2003" :
+	  		pt2003RowNumTmp = pt2003RowNum;
+	  		ds_PT2003List.apply(false);
+	  		ds_PT2003List.setPosition(pt2003RowNumTmp)
+			gf_ToastMsg('저장이 완료 되었습니다.', 'primary', 'N') ;
+			break;
+	  	default :
+	  		break;
+	  }
+}
+
+/**
+* @class Close Check
+* @author Jason Park
+* @since 2017-03-08
+* @version 1.0
+*/
+function cf_IsClosed(){
+    if(ds_PT2003List.isUpdate()){
+    	return gf_ConfirmMsg("bqs.cfm.tabClosed");
+    }
+}

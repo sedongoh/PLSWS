@@ -30,7 +30,7 @@
 					<div class="icons">
 						<i class="fa fa-th-large"></i>
 					</div>
-					<h5>설비공정</h5>
+					<h5>eqPrcs</h5>
 
 					<div class="toolbar">
 						<nav style="padding: 6px;">

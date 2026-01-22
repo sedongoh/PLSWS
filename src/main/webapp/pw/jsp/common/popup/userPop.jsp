@@ -51,21 +51,29 @@
 		<div class="col-md-12">
 			<div class="box">
 				<div class="" style="text-align:right; ">
-					<button type="button" class="btn btn-primary btn-sm" id="btnRetrieve">Retrieve</button>
-					<button type="button" class="btn btn-primary btn-sm" id="btnConfirm">Confirm</button>
+					<button type="button" class="btn btn-primary btn-sm" id="btnConfirm">confirm</button>
+					<button type="button" class="btn btn-primary btn-sm" id="btnRetrieve">retrieve</button>
 				</div>
 			</div>
 			<div class="box" style="padding:5px 0px;">
 				<div class="row">
 					<form id="searchForm" action="">
 						<div class="col-md-12">
-							<label class="col-md-2 col-form-label" style="text-align:right;line-height: 250%;">사용자 ID</label>
-							<div class="col-md-4">
+							<label class="col-md-1 col-form-label" style="text-align:right;line-height: 250%;">사용자 ID</label>
+							<div class="col-md-3">
 								<input class="form-control form-control-sm" name="userId" id="userId" type="text"/>
 							</div>
 							<label class="col-md-1 col-form-label" style="text-align:right;line-height: 250%;">사용자명</label>
-							<div class="col-md-4">
+							<div class="col-md-3">
 								<input class="form-control form-control-sm" name="userNm" id="userNm" type="text"/>
+							</div>
+							<div class="col-md-3" style="margin-top: 1%;">
+								<div class="custom-control custom-checkbox custom-control-inline" style="width:40%;">
+								  <input type="radio" class="custom-control-input editInput" name="userTp" id="myTeamUser" value="T" checked="checked">
+								  <label class="custom-control-label" for="myTeamUser">부서원</label>
+								  <input type="radio" class="custom-control-input editInput" name="userTp" id="allUser" value="U">
+								  <label class="custom-control-label" for="allUser">전체</label>
+								</div>
 							</div>
 						</div>
 					</form>
@@ -76,7 +84,7 @@
 
 	<div class="row">
 		<div class="col-md-12">
-			<div style="position: grid;height:270px; margin-bottom:5px;">
+			<div style="position: grid;height:350px; margin-bottom:5px;">
 			    <div id="userGrid" data-ax5grid="userGrid" data-ax5grid-config="{ showLineNumber: true, showRowSelector: false, sortable: true, header: {align:'center'} }" style="height: 100%;"></div>
 			</div>
 		</div>

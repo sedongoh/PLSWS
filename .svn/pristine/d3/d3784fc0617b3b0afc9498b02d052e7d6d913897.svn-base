@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 메뉴관리 HELP 관리 -->
+<!--************************************************************************************
+* 프로그램 : HELP FILE
+* 설    명 : 메뉴 관리 HELP 관리
+* 작 성 자 :
+* 작성일자 :
+* SQL 목록
+***************************************************************************************
+* SQLID                 설명
+***************************************************************************************
+* updateMenu : 메뉴별 도움말 파일 등록 여부를 업데이트 한다.
+*************************************************************************************-->
+<mapper namespace="Help">
+    <insert id="cudMenuHelp" parameterType="map">
+        <![CDATA[ /* Help.cudMenuHelp */ ]]>
+        MERGE INTO SY_MENU_HELP A
+             USING (SELECT #{sysCd} SYS_CD, #{loclCd} LOCL_CD, #{menuId} MENU_ID) B
+                ON (A.SYS_CD = B.SYS_CD AND A.LOCL_CD = B.LOCL_CD AND A.MENU_ID = B.MENU_ID)
+        WHEN MATCHED THEN
+            UPDATE
+               SET
+                   MENU_HPWRD_FILE_NM = #{menuHpwrdFileNm}
+                 , FST_REG_DT = TO_DATE(#{sysDt}, 'YYYYMMDDHH24MISS')
+                 , FST_REG_USER_ID = #{fstRegUserId}
+                 , FNL_EDIT_DT = TO_DATE(#{sysDt}, 'YYYYMMDDHH24MISS')
+                 , FNL_EDIT_USER_ID = #{fnlEditUserId}
+        WHEN NOT MATCHED THEN
+            INSERT (
+                   SYS_CD
+                 , MENU_ID
+                 , LOCL_CD
+                 , MENU_HPWRD_FILE_NM
+                 , FST_REG_DT
+                 , FST_REG_USER_ID
+                 , FNL_EDIT_DT,
+                 , FNL_EDIT_USER_ID
+            )
+            VALUES (
+                 , #{sysCd}
+                 , #{menuId}
+                 , #{loclCd}
+                 , #{menuHpwrdFileNm}
+                 , TO_DATE(#{sysDt}, 'YYYYMMDDHH24MISS')
+                 , #{fstRegUserId}
+                 , TO_DATE(#{sysDt}, 'YYYYMMDDHH24MISS')
+                 , #{fstRegUserId}
+            )
+    </insert>
+
+    <insert id="insertMenuHelp" parameterType="map">
+        <![CDATA[ /* Help.insertMenuHelp */ ]]>
+        INSERT INTO SY_MENU_HELP (
+               SYS_CD
+             , MENU_ID
+             , LOCL_CD
+             , MENU_HPWRD_FILE_NM
+             , FST_REG_DT
+             , FST_REG_USER_ID
+             , FNL_EDIT_DT
+             , FNL_EDIT_USER_ID
+        )
+        VALUES (
+               #{sysCd}
+             , #{menuId}
+             , #{loclCd}
+             , #{menuHpwrdFileNm}
+             , TO_DATE(#{sysDt}, 'YYYYMMDDHH24MISS')
+             , #{fstRegUserId}
+             , #{fnlEditDt}
+             , TO_DATE(#{sysDt}, 'YYYYMMDDHH24MISS')
+        )
+    </insert>
+
+     <update id="updateMenuHelp" parameterType="map">
+         <![CDATA[ /* Help.updateMenuHelp */ ]]>
+         UPDATE SY_MENU_HELP
+            SET
+                MENU_HPWRD_FILE_NM = #{menuHpwrdFileNm}
+              , FST_REG_DT         = #{fstRegDt}
+              , FST_REG_USER_ID    = #{fstRegUserId}
+              , FNL_EDIT_DT        = #{fnlEditDt}
+              , FNL_EDIT_USER_ID   = #{fnlEditUserId}
+          WHERE SYS_CD             = #{sysCd}
+            AND LOCL_CD            = #{loclCd}
+            AND MENU_ID            = #{menuId}
+    </update>
+
+    <delete id="deleteMenuHelp" parameterType="map">
+        <![CDATA[ /* Help.deleteMenuHelp */ ]]>
+        DELETE FROM SY_MENU_HELP
+         WHERE SYS_CD  = #{sysCd}
+           AND LOCL_CD = #{loclCd}
+           AND MENU_ID = #{menuId}
+    </delete>
+</mapper>

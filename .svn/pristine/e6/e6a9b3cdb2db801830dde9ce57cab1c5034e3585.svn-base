@@ -1,0 +1,102 @@
+var v_CallbackName; 	//callback Function
+var v_FstLvlPop = true; //Popup Level
+var v_IsModal = false; 	//Modal Popup
+var v_Name;
+var paramsArr = [];
+
+var ds_CostCenterList = new DataSet(["USID", "KOSTL", "KTEXT", "DATAB", "DATBI", "DEF"]);
+
+$(function () {
+    cf_InitParam();
+    cf_SetComponents();
+    cf_SetEventListener();
+    cf_SetBinding();
+    cf_InitForm();
+    fn_MlangSet();
+});
+
+function cf_InitParam() {
+    v_CallbackFunc = gf_IsNull(datas.callbackFunc) ? "" : datas.callbackFunc;
+    v_FstLvlPop = gf_IsNull(datas.fstLvlPop) ? v_FstLvlPop : eval(datas.fstLvlPop);
+    v_IsModal = gf_IsNull(datas.isModal) ? v_IsModal : eval(datas.isModal);
+}
+
+function cf_SetComponents() {
+	costCenterList = new ax5.ui.grid({
+        target: $('#costCenterList'),
+        fixedWidth: true,
+        columns: [
+                  {key: "KOSTL", label: "코스트센터코드", width: 150, align: "center"},
+                  {key: "KTEXT", label: "코스트센터명", width: 300, align: "center"}
+        ]
+	});
+}
+
+function cf_SetBinding() {
+	ds_CostCenterList.bind(costCenterList);
+}
+
+function cf_SetEventListener() {
+	costCenterList.setEvents({
+        body: {
+            onDblClick: function (obj) {
+                if (!gf_IsNull(v_CallbackFunc)) {
+                    opener.eval(v_CallbackFunc)(obj.item);
+                }
+                self.close();
+            }
+        }
+    });
+
+    $("#searchForm").on("submit", function () {
+        return false;
+    }).delegate("input", "keypress", function (e) {
+        var code = e.keyCode ? e.keyCode : e.which;
+        if (code.toString() === '13')
+        	cf_FindData();
+    });
+
+    $("#btnClose").on("click", function () {
+        self.close();
+    });
+
+    $("#btnRetrieve").on("click", function () {
+    	cf_FindData();
+    });
+}
+
+function cf_InitForm() {
+	if(datas.userId == "emsAdmin" || datas.userId == "tmsAdmin") {
+		paramsArr.push("I_USRID,100378"); // test ID : 100049
+	} else {
+		paramsArr.push("I_USRID," + datas.userId);
+	}
+	paramsArr.push("I_DEF,X");
+	var params = {
+		 paramsArr: paramsArr
+		,systemId : "SAP"
+    };
+
+    gf_Transaction("SELECT_DATA", "/pw/pt/retrieveCostCenterList.xpl", params, {}, f_Callback, true);
+}
+
+function cf_FindData(){
+
+	ds_CostCenterList.filter("KOSTL == '" + $("#fCode").val() + "' && KTEXT == '" + $("#fName").val() + "'") ;
+}
+
+function f_Callback(strSvcId, resultData) {
+
+    if (!gf_ChkTransaction(strSvcId, resultData, true)) {
+        return;
+    }
+
+    switch (strSvcId) {
+        case "SELECT_DATA":
+        	ds_CostCenterList.setAllData(resultData.ds_CostCenterList);
+
+            break;
+        default :
+            break;
+    }
+}

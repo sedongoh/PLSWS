@@ -5,10 +5,10 @@ var v_Name;
 var v_msg;
 var v_confirmFinish = "N" ;
 
-var ds_ApprGridList = new DataSet(["seqNo", "flowNo", "apprDiv", "userId", "flowUserInfo"]);
+var ds_ApprGridList = new DataSet(["companyCd", "seqNo", "flowNo", "apprDiv", "userId", "flowUserInfo"]);
 // var ds_ApprGridList = new DataSet(["seqNo", "apprDiv", "flowUserInfo", "userId"]);
-var ds_ReqList = new DataSet(["apprNo", "apprSts", "title", "appYmd", "appUser", "apprTp", "dutyNo", "cmmnt"]);
-var ds_AF0401Flow = new DataSet(["flowNo","title","flowTp", "userId", "orgCd"]);
+var ds_ReqList = new DataSet(["companyCd", "apprNo", "apprSts", "title", "appYmd", "appUser", "apprTp", "dutyNo", "cmmnt", "reqNo", "compTime", "actionDetail", "userId"]);
+var ds_AF0401Flow = new DataSet(["companyCd", "flowNo","title","flowTp", "userId", "orgCd"]);
 
 var ds_ApprSts = new DataSet(["code", "value"]); //결재상태
 var ds_ApprTp = new DataSet(["code", "value"]); //결재유형
@@ -37,12 +37,12 @@ function cf_SetComponents() {
         columns: [
 //                  {key: "apprNo", label: "결재번호", width: 100, align: "center"},
 //                  {key: "apprSts", label: "결재상태", width: 100, align: "center"},
-                  {key: "dutyNo", label: "문서번호", width: 80, align: "center"},
-                  {key: "title", label: "제목", width: 200, align: "left"},
+                  {key: "dutyNo", label: "문서번호", width: 80, align: "center", sortable: true , sortSeq: "" },
+                  {key: "title", label: "제목", width: 200, align: "left", sortable: true , sortSeq: "" },
 //                  {key: "appYmd", label: "기안일자", width: 100, align: "center"},
 //                  {key: "appUser", label: "기안자", width: 100, align: "center"},
 //                  {key: "apprTp", label: "결재종류", width: 100, align: "center"},
-                  {key: "cmmnt", label: "내용", width: 300, align: "left", editor: { type:"text"}}
+                  {key: "cmmnt", label: "내용", width: 300, align: "left", editor: { type:"text"}, sortable: true , sortSeq: "" }
         ]
 	});
 	apprGrid = new ax5.ui.grid({
@@ -90,12 +90,15 @@ function cf_SetEventListener() {
 	$("#apprUser").on("click",function(event){
 		event.preventDefault();
 		var datas = {
+			openDiv : "APPR",
+			companyCd : datas[0].companyCd
 		};
-		var newWin = gf_PostOpen("/pw/jsp/common/popup/userPop.jsp", "userPop", "toolbar=no,scrollbars=no,width=500,height=540", datas, false, true, function(data){
+		var newWin = gf_PostOpen("/pw/jsp/common/popup/userPop.jsp", "userPop", "toolbar=no,scrollbars=no,width=500,height=700", datas, false, true, function(data){
 			if( ds_ApprGridList.find("userId", data["userId"]) === -1 ){
             	var row = gf_DataSetAddRow(ds_ApprGridList) ;
 
             	ds_ApprGridList.set(row, "seqNo", row + 1);
+            	ds_ApprGridList.set(row, "companyCd", data["companyCd"]);
             	ds_ApprGridList.set(row, "apprDiv", "AP");
             	ds_ApprGridList.set(row, "userId", data["userId"]);
             	ds_ApprGridList.set(row, "flowUserInfo", data["userId"] + " / " + data["userNm"] + " / " + data["orgCdNm"]);
@@ -111,13 +114,13 @@ function cf_SetEventListener() {
 		event.preventDefault();
 
     	var params = {
-
 		};
 
 		var newWin = gf_PostOpen("/pw/jsp/common/popup/afApprPop.jsp", "afApprPop", "toolbar=no,scrollbars=no,width=500,height=600", '', false     , true  , function(data){
 
 			var params = {
-        		flowNo : data
+        		  flowNo : data
+        		, companyCd : datas[0].companyCd
         	};
 
         	var dataSets = {
@@ -193,6 +196,10 @@ function cf_SetEventListener() {
 function cf_InitForm() {
 	ds_ReqList.setAllData(datas);		//파라메타로 받은 자료를 dataset에 넣기 (파라메터는 jsp 파일 참조 - var datas = ${param.datas};)
 
+	if ( datas[0].apprTp == "JTR" || datas[0].apprTp == "PT2401") {
+		$("#btnSelfConfirm").css('visibility', 'hidden');
+	}
+
     gf_GetCommCds("APPR_STS", ds_ApprSts);
     gf_GetCommCds("APPR_TP", ds_ApprTp);
     gf_GetCommCds("APPR_DIV", ds_ApprDiv);
@@ -218,8 +225,8 @@ function cf_ApprConfirm(){
 	}
 
 	for (var ii = 0, length = ds_ReqList.size(); ii < length; ii++) {
-	    fv_GvSingleData = gf_GetDBSequence("SQAPP_DOC_NO");
-	    ds_ReqList.set(ii, "apprNo", fv_GvSingleData);			//결재번호
+    	fv_GvSingleData = gf_GetDBSequence("SQAPP_DOC_NO");
+    	ds_ReqList.set(ii, "apprNo", fv_GvSingleData);			//결재번호
 	}
 
 	var params = {};
@@ -289,9 +296,10 @@ function f_Callback(strSvcId, resultData) {
 	        }
 			break;
         case "SAVE_SELF_APPR_REQ":
+        	var tmpMsg = "SELF";
         	if(v_confirmFinish == "Y") {
 		        if (!gf_IsNull(v_CallbackFunc)) {
-		            opener.eval(v_CallbackFunc)();
+		            opener.eval(v_CallbackFunc)(tmpMsg);
 		        }
 	        	self.close();
 	        }

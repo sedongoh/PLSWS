@@ -59,4 +59,13 @@ public class AF0201Service {
 	public List<Map<String, Object>> retrieveAF0201SubList(Map<String, Object> data) {
 		return dao.queryForMapList("af0201.retrieveAF0201SubList", data);
 	}
+
+	/**
+	 * 결재상세정보-예방정비 리비전 조회
+	 *
+	 * @return List<Map<String, Object>>
+	 */
+	public List<Map<String, Object>> retrieveMT0101Detail(Map<String, Object> data) {
+		return dao.queryForMapList("af0201.retrieveMT0101Detail", data);
+	}
 }

@@ -1,0 +1,219 @@
+package com.bplus.pw.pt.controller;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.RequestMapping;
+
+import com.bplus.pw.pt.service.PT0302Service;
+
+import idr.basis.data.GridData;
+import idr.common.utils.RequestUtil;
+import idr.extend.core.mvc.BqsRequest;
+import idr.extend.core.mvc.BqsResponse;
+import idr.extend.core.mvc.context.WebContext;
+
+/**2019-07-30
+ * <pre>
+ * ---------------------------------------------------------------
+ * System Class :
+ * Program Name : PT0302Controller
+ * Description : 구매요청 등록/수정/삭제를 위한 controller 클래스
+ * Author : Jun.
+ * Created Date : 2021-05-06
+ * History
+ * ---------------------------------------------------------------
+ * Updated Date          Name    Reason
+ * ---------------------------------------------------------------
+ *
+ * ---------------------------------------------------------------
+ * </pre>
+ * @author jun
+ * @version 1.0
+ */
+@Controller
+@RequestMapping("/pw/pt/*")
+public class PT0302Controller {
+	/**
+	 * log 처리를 위한 변수 선언
+	 */
+	private static final Logger logger = LoggerFactory.getLogger(PT0302Controller.class);
+
+	@Autowired
+	private PT0302Service service;
+
+	/**
+	 * <pre>
+	 *  구매요청 목록 조회
+	 * </pre>
+	 * @param request
+	 * @param response
+	 */
+	@RequestMapping("retrievePT0302MList.*")
+	public void retrievePT0302MList(BqsRequest request, BqsResponse response) {
+
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		List<Map<String, Object>> pt0301MList = service.retrievePT0302MList(map);
+		response.setList("ds_PT0301MList", pt0301MList);
+
+	}
+
+	/**
+	 * <pre>
+	 *  구매요청자재 목록 조회
+	 * </pre>
+	 * @param request
+	 * @param response
+	 */
+	@RequestMapping("retrievePT0302PList.*")
+	public void retrievePT0302PList(BqsRequest request, BqsResponse response) {
+
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		List<Map<String, Object>> pt0301PList = service.retrievePT0302PList(map);
+		response.setList("ds_PT0301PList", pt0301PList);
+
+	}
+
+	/**
+	 * <pre>
+	 *  구매요청 목록 추가/수정/삭제
+	 * </pre>
+	 * @param request
+	 * @param response
+	 */
+	@RequestMapping("savePT0302M.*")
+	public void savePT0302M(BqsRequest request, BqsResponse response) {
+		GridData<HashMap> pt0301MList= request.getGridData("ds_PT0301MList", HashMap.class); //구매요청 기본정보;
+		GridData<HashMap> pt0301PList= request.getGridData("ds_PT0301PList", HashMap.class); //구매요청자재 기본정보;
+		service.saveProcess(pt0301MList, pt0301PList);
+	}
+
+	/**
+	 * <pre>
+	 *  구매요청예산체크(EMS-SAP)
+	 * </pre>
+	 * @param request
+	 * @param response
+	 */
+	@RequestMapping("purchaseRequestERP0302.*")
+	public void purchaseRequestERP(BqsRequest request, BqsResponse response) {
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		List<Map<String, Object>> prSendResult = service.purchaseRequestERP(map);
+		response.setList("prSendResult", prSendResult);
+	}
+
+	/**
+	 * <pre>
+	 *  예산계정 목록 조회
+	 * </pre>
+	 * @param request
+	 * @param response
+	 */
+//	@RequestMapping("retrieveBudgetAccountList.*")
+//	public void retrieveBudgetAccountList(BqsRequest request, BqsResponse response) {
+//
+//		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+//		List<Map<String, Object>> budgetAccountList = service.retrieveBudgetAccountList(map);
+//		response.setList("ds_BudgetAccountList", budgetAccountList);
+//
+//	}
+
+	/**
+	 * <pre>
+	 *  코스트센터 목록 조회(CTR 서버에서 사용)
+	 * </pre>
+	 * @param request
+	 * @param response
+	 */
+//	@RequestMapping("retrieveCostCenterList.*")
+//	public void retrieveCostCenterList(BqsRequest request, BqsResponse response) {
+//
+//		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+//		List<Map<String, Object>> costCenterList = service.retrieveCostCenterList(map);
+//		response.setList("ds_CostCenterList", costCenterList);
+//
+//	}
+
+	/**
+	 * <pre>
+	 *  내부오더 목록 조회(CTR 서버에서 사용)
+	 * </pre>
+	 * @param request
+	 * @param response
+	 */
+//	@RequestMapping("retrieveInnerOrderList.*")
+//	public void retrieveInnerOrderList(BqsRequest request, BqsResponse response) {
+//
+//		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+//		List<Map<String, Object>> innerOrderList = service.retrieveInnerOrderList(map);
+//		response.setList("ds_InnerOrderList", innerOrderList);
+//
+//	}
+
+	/**
+	 * <pre>
+	 *  예산체크 조회(CTR 서버에서 사용)
+	 * </pre>
+	 * @param request
+	 * @param response
+	 */
+	@RequestMapping("retrieveBudgetChk0302.*")
+	public void retrieveBudgetChk(BqsRequest request, BqsResponse response) {
+
+//		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		GridData<HashMap> paramList = request.getGridData("ds_ParamList", HashMap.class); //구매요청자재 기본정보;
+		service.retrieveBudgetChk(paramList);
+		//response.setList("budgetChkRslt", budgetChkRslt);
+
+	}
+
+	/**
+	 * <pre>
+	 *  구매요청 목록 추가/수정/삭제
+	 * </pre>
+	 * @param request
+	 * @param response
+	 */
+	@RequestMapping("purchaseCancel0302.*")
+	public void purchaseCancel(BqsRequest request, BqsResponse response) {
+		GridData<HashMap> purchaseCancelList= request.getGridData("ds_PurchaseCancel", HashMap.class); //구매요청 기본정보;
+		service.purchaseCancel(purchaseCancelList);
+	}
+
+	@RequestMapping("retrieveUnitCost0302.*")
+	public void retrieveUnitCost(BqsRequest request, BqsResponse response) {
+
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		List<Map<String, Object>> unitCost = service.retrieveUnitCost(map);
+		response.setList("ds_UnitCost", unitCost);
+
+	}
+
+	@RequestMapping("censApprReq0302.*")
+	public void censApprReq(BqsRequest request, BqsResponse response) {
+
+		GridData<HashMap> apprReqlList= request.getGridData("ds_ReqList", HashMap.class); //구매요청 기본정보;
+		service.censApprReq(apprReqlList);
+
+	}
+
+	/**
+	 * 거래처별 품목 단가정보 조회
+	 * @param request
+	 * @param response
+	 */
+//	@RequestMapping("retrieveVendorListPopup.*")
+//	public void retrieveVendorListPopup(BqsRequest request, BqsResponse response) {
+//
+//		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+//		List<Map<String, Object>> pt0101CList = service.retrieveVendorListPopup(map);
+//		response.setList("ds_VendorPoupList", pt0101CList);
+//
+//	}
+
+}

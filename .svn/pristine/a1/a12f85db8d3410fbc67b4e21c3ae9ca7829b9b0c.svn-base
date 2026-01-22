@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Configuration status="WARN">
+    <properties>
+        <property name="LOG_PATTERN">%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} -%msg%n</property>
+        <property name="APP_LOG_ROOT">c:/temp</property>
+    </properties>
+    <appenders>
+        <Console name="CONSOLE" target="SYSTEM_OUT">
+            <PatternLayout pattern="${LOG_PATTERN}" />
+        </Console>
+ 
+        <RollingFile name="FILE"
+            FILEName="${APP_LOG_ROOT}/IDRFrm/log.log"
+            FILEPattern="${APP_LOG_ROOT}/IDRFrm/log-%d{yyyy-MM-dd}-%i.log">
+            <PatternLayout pattern="${LOG_PATTERN}" />
+            <Policies>
+                <SizeBasedTriggeringPolicy size="10M" />
+            </Policies>
+            <DefaultRolloverStrategy max="10" FILEIndex="min" />
+        </RollingFile>
+ 
+    </appenders>
+    <Loggers>
+
+        <Root level="error" additivity="false" >
+            <AppenderRef ref="CONSOLE" />
+        </Root>
+        
+<!-- 		<Logger name="org.springframework" level="WARN" additivity="false" > -->
+<!-- 			<AppenderRef ref="CONSOLE" /> -->
+<!-- 			<AppenderRef ref="FILE" /> -->
+<!-- 		</Logger> -->
+		
+<!-- 		<Logger name="org.apache.http" level="WARN" additivity="false" > -->
+<!-- 		 <AppenderRef ref="CONSOLE" /> -->
+<!-- 		 <AppenderRef ref="FILE" /> -->
+<!-- 		</Logger> -->
+			
+	
+<!-- 		<Logger name="idr.extend" level="DEBUG" additivity="false"> -->
+<!-- 			<AppenderRef ref="CONSOLE" /> -->
+<!-- 		</Logger> -->
+	
+<!-- 		<Logger name="idr.basis" level="INFO" additivity="false"> -->
+<!-- 			<AppenderRef ref="CONSOLE" /> -->
+<!-- 		</Logger> -->
+	
+<!-- 		<Logger name="idr.basis.core.mvc.resolver" level="DEBUG" additivity="false"> -->
+<!-- 			<AppenderRef ref="CONSOLE" /> -->
+<!-- 		</Logger> -->
+	
+<!-- 		<Logger name="idr.basis.query.loader" level="DEBUG" additivity="false"> -->
+<!-- 			<AppenderRef ref="CONSOLE" /> -->
+<!-- 		</Logger> -->
+	
+<!-- 		<Logger name="idr.basis.query.core.evaluator" level="WARN" additivity="false"> -->
+<!-- 			<AppenderRef ref="CONSOLE" /> -->
+<!-- 		</Logger> -->
+	                  
+<!-- 		<Logger name="idr.basis.query.core.mapper.CamelCaseRowMapper" level="WARN" additivity="false"> -->
+<!-- 			<AppenderRef ref="CONSOLE" /> -->
+<!-- 		</Logger> -->
+	
+<!-- 		<Logger name="idr.basis.query.core" level="DEBUG" additivity="false"> -->
+<!-- 			<AppenderRef ref="CONSOLE" /> -->
+<!-- 			<AppenderRef ref="FILE" /> -->
+<!-- 		</Logger> -->
+	
+<!-- 		<Logger name="idr.common" level="TRACE" additivity="false"> -->
+<!-- 			<AppenderRef ref="CONSOLE" /> -->
+<!-- 		</Logger> -->
+	
+<!-- 		<Logger name="com.bqs" level="TRACE" additivity="false"> -->
+<!-- 			<AppenderRef ref="CONSOLE" /> -->
+<!-- 		</Logger> -->
+	
+<!-- 		<Logger name="*" level="ERROR" additivity="false"> -->
+<!-- 			<AppenderRef ref="CONSOLE" /> -->
+<!-- 		</Logger> -->
+ 
+    </Loggers>
+</Configuration>

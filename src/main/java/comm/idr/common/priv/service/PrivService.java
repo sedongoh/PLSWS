@@ -90,7 +90,10 @@ public class PrivService {
      */
     public List<Map<String, Object>> retrieveUserMenuList(Map<String,Object> inputData) {
         String privCd = StringUtil.getText(inputData.get("privCd"));
+        String privCdPlus = privCd ;
+
         inputData.put( "seperator", "?" );
+        inputData.put( "privCdPlus", privCdPlus );
         if(!privCd.equals("")) {
             // 현장 권한 여부 확인
             if (!ObjUtil.isNull(inputData.get("privCd"))) {

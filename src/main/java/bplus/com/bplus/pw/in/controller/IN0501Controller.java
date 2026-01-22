@@ -65,6 +65,21 @@ public class IN0501Controller {
 
 	/**
 	 * <pre>
+	 *  트리에서 점검결과 목록 조회
+	 * </pre>
+	 * @param request
+	 * @param response
+	 */
+	@RequestMapping("retrieveIN0501ToTree.*")
+	public void retrieveIN0501ToTree(BqsRequest request, BqsResponse response) {
+
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		List<Map<String, Object>> ds_IN0501List = service.retrieveIN0501ToTree(map);
+		response.setList("ds_IN0501List", ds_IN0501List);
+	}
+
+	/**
+	 * <pre>
 	 *  점검결과 항목 조회
 	 * </pre>
 	 * @param request

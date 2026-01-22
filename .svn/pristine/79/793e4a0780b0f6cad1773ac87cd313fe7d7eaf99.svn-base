@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--************************************************************************************
+* 프로그램 : Sms
+* 설    명 :
+* 작 성 자 :
+* 작성일자 :
+* SQL 목록
+***************************************************************************************
+* SQLID                 설명
+***************************************************************************************
+* createSmsSend SMS 전송 INSERT
+* createSmsSend1 SMS 전송 INSERT
+*************************************************************************************-->
+<mapper namespace="Sms">
+    <!-- SMS 전송 INSERT -->
+    <insert id="createSmsSend" parameterType="map">
+        INSERT INTO SMSDATA (
+               sendid     , sendname    , rphone1     , rphone2     , rphone3
+             , recvname   , sphone1     , sphone2     , sphone3     , msg
+             , rdate      , rtime       , kind        , sys_cd      , rem1
+             , emp_no
+             , indate     , intime      , member      , result
+        )
+        VALUES (
+               ISNULL(#{sendid}, 'Def') , #{sendname}  , #{rphone1}   , #{rphone2}   , #{rphone3}
+             , #{recvname}           , #{sphone1}   , #{sphone2}   , #{sphone3}   , #{msg}
+             , #{rdate}              , #{rtime}     , 'S'          , 'ICM'        , TO_CHAR(TO_DATE(#{sysDt}, 'YYYYMMDDHH24MISS'), 'YYYY.MM.DD')
+             , #{empNo}
+             , TO_CHAR(TO_DATE(#{sysDt}, 'YYYYMMDDHH24MISS'), 'YYYYMMDD'), TO_CHAR(TO_DATE(#{sysDt}, 'YYYYMMDDHH24MISS'), 'HH24MISS'), 0, '0'
+        )
+    </insert>
+
+    <!-- SMS 전송 INSERT -->
+    <insert id="createSmsSend1" parameterType="map">
+        INSERT INTO SMSDATA (
+               sendid      , sendname    , rphone1     , rphone2     , rphone3
+             , recvname    , sphone1     , sphone2     , sphone3     , msg
+             , rdate       , rtime       , kind        , sys_cd      , rem1
+             , emp_no
+             , indate, intime, member, result
+        )
+        VALUES (
+               ISNULL(#{sendid}, 'Def') ,#{sendname}  ,#{rphone1}   ,#{rphone2}   ,#{rphone3}
+             , #{recvname}   , #{sphone1}   , #{sphone2}  , #{sphone3}  , #{msg}
+             , #{rdate}      , #{rtime}     , 'S'         , 'ICM'       , TO_CHAR(TO_DATE(#{sysDt}, 'YYYYMMDDHH24MISS'), 'YYYY.MM.DD')
+             , #{empNo}
+             , TO_CHAR(TO_DATE(#{sysDt}, 'YYYYMMDDHH24MISS'), 'YYYYMMDD'), TO_CHAR(TO_DATE(#{sysDt}, 'YYYYMMDDHH24MISS'), 'HH24MISS'), 0, '0'
+        )
+    </insert>
+    <!-- SMS 발신함/예약함 관리 -->
+    <select id="retrieveSms" parameterType="map" resultType="map">
+        <![CDATA[ /* Sms.retrieveSms */ ]]>
+        SELECT SEQNO
+             , INDATE
+             , INTIME
+             , MEMBER
+             , SENDID
+             , SENDNAME
+             , RPHONE1
+             , RPHONE2
+             , RPHONE3
+             , RECVNAME
+             , SPHONE1
+             , SPHONE2
+             , SPHONE3
+             , MSG
+             , URL
+             , RDATE
+             , RTIME
+             , RESULT
+             , KIND
+             , ERRCODE
+             , SYS_CD
+             , DEPT_CD
+             , REM1
+             , DISP_YN
+             , SUB_SYS_CD
+             , REM2
+             , EMP_NO
+             , REM3
+         FROM SMSDATA A
+        WHERE 1=1
+       <if test="sphone != null &amp;&amp; sphone != ''">
+           AND TRIM(SPHONE1) + TRIM(SPHONE2) + TRIM(SPHONE3) = REPLACE(REPLACE(#{sphone}, '-', ''),' ','')
+       </if>
+       <if test="reserve != null &amp;&amp; reserve != ''">
+           AND TRIM(ISNULL(RDATE, '00000000') + ISNULL(TRIM(RTIME), '000000')) > TO_CHAR(TO_DATE(#{sysDt}, 'YYYYMMDDHH24MISS'), 'YYYYMMDDHH24:MI:SS')
+       </if>
+         ORDER BY INDATE DESC, INTIME DESC
+    </select>
+</mapper>

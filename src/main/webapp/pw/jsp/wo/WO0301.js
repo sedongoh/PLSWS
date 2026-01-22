@@ -1,46 +1,48 @@
-﻿/**
+﻿﻿﻿﻿/**
 * @class 화면에서 사용될 전역변수를 아래에 기술함.
 * @author pochul2423
 * @since 2019-07-18
 * @version 1.0
 */
-
 /*Menu Dataset */
-var ds_WO0301List = new DataSet(["woNo", "woNm","woSts", "woStsNm", "reqOrgCdDesc","reqYmd","planOrgCd","planOrgCdDesc", "reqUserId","planUserId","planUserDesc","itemNo",
-	"eqNm","reqStartYmd","reqEndYmd","planStartYmd","planEndYmd","reqNo","eqNo","woTp","woGrd","priorCd","workCndtCd","workCndtHour","woKind","prntWoNo", "workDesc",
-	"orgCd","orgDesc","workUserId","workUserNm","planStartTime","planEndTime","cmmnt","fileAtchId","planLaborCost","planEtcCost","startYmd","endYmd","startTime","endTime", "woDiv", "woDivNm", "eqTp", "eqTpNm"]);
+var ds_WO0301List = new DataSet(["companyCd", "woNo", "woNm", "woSts", "woStsNm", "reqOrgCdDesc", "planOrgCd", "planOrgCdDesc", "reqUserId", "reqUserNm", "planUserId", "planUserDesc", "itemNo",
+	"eqNm", "planStartYmd", "planEndYmd", "reqNo", "eqNo", "woTp", "woGrd", "priorCd", "prntWoNo", "workDesc",
+	"orgCd", "orgDesc", "workUserId", "workUserNm", "planStartTime", "planEndTime", "cmmnt", "fileAtchId", "planLaborCost", "planEtcCost", "startYmd", "endYmd", "startTime", "endTime", "woDiv", "woDivNm", "eqTp", "eqTpNm", "eqSts", "fstProdChkUserId", "fstProdChkUserNm", "fstProdChk", "workDelayCmmnt", "brokenStartYmd", "brokenStartTime", "brokenEndYmd", "brokenEndTime", "inOutDiv", "receiptDt", "reqYmd", "reqTime", "reqDesc", "reqDt", "fstProdRemark", "eqLineNm", "fnlEditUserId", "fnlEditUserNm", "repairTp", "minuteDiff", "reqTp", "brokenMinuteDiff", "workMinuteDiff", "eqLine", "fileCnt", "plantCode", "factoryCode", "resultCnt", "funcLoc", "workCancelDesc", "costCntr", "reqMinuteDiff"]);
+var ds_WO0301PrcsList = new DataSet(["companyCd", "woNo", "woNm", "woSts", "woStsNm", "reqOrgCdDesc", "planOrgCd", "planOrgCdDesc", "reqUserId", "planUserId", "planUserDesc", "itemNo",
+	"eqNm", "planStartYmd", "planEndYmd", "reqNo", "eqNo", "woTp", "woGrd", "priorCd", "prntWoNo", "workDesc",
+	"orgCd", "orgDesc", "workUserId", "workUserNm", "planStartTime", "planEndTime", "cmmnt", "fileAtchId", "planLaborCost", "planEtcCost", "startYmd", "endYmd", "startTime", "endTime", "woDiv", "woDivNm", "eqTp", "eqTpNm", "eqSts", "fstProdChkUserId", "fstProdChkUserNm", "fstProdChk", "workDelayCmmnt", "brokenStartYmd", "brokenStartTime", "brokenEndYmd", "brokenEndTime", "inOutDiv", "receiptDt", "reqYmd", "reqTime", "reqDesc", "reqDt", "fstProdRemark", "eqLineNm", "fnlEditUserId", "fnlEditUserNm", "repairTp", "minuteDiff", "reqTp", "fileCnt", "plantCode", "factoryCode", "resultCnt", "funcLoc", "workCancelDesc", "costCntr", "reqMinuteDiff"]);
 
-var ds_WO0301PrcsList = new DataSet(["woNo", "woNm","woSts", "woStsNm", "reqOrgCdDesc","reqYmd","planOrgCd","planOrgCdDesc", "reqUserId","planUserId","planUserDesc","itemNo",
-	"eqNm","reqStartYmd","reqEndYmd","planStartYmd","planEndYmd","reqNo","eqNo","woTp","woGrd","priorCd","workCndtCd","workCndtHour","woKind","prntWoNo", "workDesc",
-	"orgCd","orgDesc","workUserId","workUserNm","planStartTime","planEndTime","cmmnt","fileAtchId","planLaborCost","planEtcCost","startYmd","endYmd","startTime","endTime", "woDiv", "woDivNm", "eqTp", "eqTpNm"]);
+var ds_WO0301TpList = new DataSet(["companyCd", "woNo", "woNm", "woSts", "woStsNm", "reqOrgCdDesc", "planOrgCd", "planOrgCdDesc", "reqUserId", "planUserId", "planUserDesc", "itemNo",
+	"eqNm", "planStartYmd", "planEndYmd", "reqNo", "eqNo", "woTp", "woGrd", "priorCd", "prntWoNo", "workDesc",
+	"orgCd", "orgDesc", "workUserId", "workUserNm", "planStartTime", "planEndTime", "cmmnt", "fileAtchId", "planLaborCost", "planEtcCost", "startYmd", "endYmd", "startTime", "endTime", "woDiv", "woDivNm", "eqTp", "eqTpNm", "eqSts", "fstProdChkUserId", "fstProdChkUserNm", "fstProdChk", "workDelayCmmnt", "brokenStartYmd", "brokenStartTime", "brokenEndYmd", "brokenEndTime", "inOutDiv", "receiptDt", "reqYmd", "reqTime", "reqDesc", "reqDt", "fstProdRemark", "eqLineNm", "fnlEditUserId", "fnlEditUserNm", "repairTp", "minuteDiff", "reqTp", "fileCnt", "plantCode", "factoryCode", "resultCnt", "funcLoc", "workCancelDesc", "costCntr", "reqMinuteDiff"]);
 
-var ds_WO0301TpList = new DataSet(["woNo", "woNm","woSts", "woStsNm", "reqOrgCdDesc","reqYmd","planOrgCd","planOrgCdDesc", "reqUserId","planUserId","planUserDesc","itemNo",
-	"eqNm","reqStartYmd","reqEndYmd","planStartYmd","planEndYmd","reqNo","eqNo","woTp","woGrd","priorCd","workCndtCd","workCndtHour","woKind","prntWoNo", "workDesc",
-	"orgCd","orgDesc","workUserId","workUserNm","planStartTime","planEndTime","cmmnt","fileAtchId","planLaborCost","planEtcCost","startYmd","endYmd","startTime","endTime", "woDiv", "woDivNm", "eqTp", "eqTpNm"]);
+var ds_WO0301LocList = new DataSet(["companyCd", "woNo", "woNm", "woSts", "woStsNm", "reqOrgCdDesc","planOrgCd", "planOrgCdDesc", "reqUserId", "planUserId", "planUserDesc", "itemNo",
+	"eqNm", "planStartYmd", "planEndYmd", "reqNo", "eqNo", "woTp", "woGrd", "priorCd", "prntWoNo", "workDesc",
+	"orgCd", "orgDesc", "workUserId", "workUserNm", "planStartTime", "planEndTime", "cmmnt", "fileAtchId", "planLaborCost", "planEtcCost", "startYmd", "endYmd", "startTime", "endTime", "woDiv", "woDivNm", "eqTp", "eqTpNm", "eqSts", "fstProdChkUserId", "fstProdChkUserNm", "fstProdChk", "workDelayCmmnt", "brokenStartYmd", "brokenStartTime", "brokenEndYmd", "brokenEndTime", "inOutDiv", "receiptDt", "reqYmd", "reqTime", "reqDesc", "reqDt", "fstProdRemark", "eqLineNm", "fnlEditUserId", "fnlEditUserNm", "repairTp", "minuteDiff", "reqTp", "fileCnt", "plantCode", "factoryCode", "resultCnt", "funcLoc", "workCancelDesc", "costCntr", "reqMinuteDiff"]);
 
-var ds_WO0301LocList = new DataSet(["woNo", "woNm","woSts", "woStsNm", "reqOrgCdDesc","reqYmd","planOrgCd","planOrgCdDesc", "reqUserId","planUserId","planUserDesc","itemNo",
-	"eqNm","reqStartYmd","reqEndYmd","planStartYmd","planEndYmd","reqNo","eqNo","woTp","woGrd","priorCd","workCndtCd","workCndtHour","woKind","prntWoNo", "workDesc",
-	"orgCd","orgDesc","workUserId","workUserNm","planStartTime","planEndTime","cmmnt","fileAtchId","planLaborCost","planEtcCost","startYmd","endYmd","startTime","endTime", "woDiv", "woDivNm", "eqTp", "eqTpNm"]);
+var ds_WO0301MyList = new DataSet(["companyCd", "woNo", "woNm", "woSts", "woStsNm", "reqOrgCdDesc", "planOrgCd", "planOrgCdDesc", "reqUserId", "planUserId", "planUserDesc", "itemNo",
+	"eqNm", "planStartYmd", "planEndYmd", "reqNo", "eqNo", "woTp", "woGrd", "priorCd", "prntWoNo", "workDesc",
+	"orgCd", "orgDesc", "workUserId", "workUserNm", "planStartTime", "planEndTime", "cmmnt", "fileAtchId", "planLaborCost", "planEtcCost", "startYmd", "endYmd", "startTime", "endTime", "woDiv", "woDivNm", "eqTp", "eqTpNm", "eqSts", "fstProdChkUserId", "fstProdChkUserNm", "fstProdChk", "workDelayCmmnt", "brokenStartYmd", "brokenStartTime", "brokenEndYmd", "brokenEndTime", "inOutDiv", "receiptDt", "reqYmd", "reqTime", "reqDesc", "reqDt", "fstProdRemark", "eqLineNm", "fnlEditUserId", "fnlEditUserNm", "repairTp", "minuteDiff", "reqTp", "fileCnt", "plantCode", "factoryCode", "resultCnt", "funcLoc", "workCancelDesc", "costCntr", "reqMinuteDiff"]);
+var ds_ResultCancel = new DataSet(["companyCd", "woNo", "woSts", "plantCode", "factoryCode", "returnUserId", "returnUserId", "workCancelDesc", "woNm", "reqNo", "timeStamp"]);
 
-var ds_WO0301MyList = new DataSet(["woNo", "woNm","woSts", "woStsNm", "reqOrgCdDesc","reqYmd","planOrgCd","planOrgCdDesc", "reqUserId","planUserId","planUserDesc","itemNo",
-	"eqNm","reqStartYmd","reqEndYmd","planStartYmd","planEndYmd","reqNo","eqNo","woTp","woGrd","priorCd","workCndtCd","workCndtHour","woKind","prntWoNo", "workDesc",
-	"orgCd","orgDesc","workUserId","workUserNm","planStartTime","planEndTime","cmmnt","fileAtchId","planLaborCost","planEtcCost","startYmd","endYmd","startTime","endTime", "woDiv", "woDivNm", "eqTp", "eqTpNm"]);
-var ds_ResultCancel = new DataSet(["woNo", "woSts"]);
-
-var ds_JobList = new DataSet(["seqNo", "workDesc", "cmmnt","woNo","woJobNo"]);
-var ds_CraftList = new DataSet(["woOccptNo", "seqNo", "occptCd","workUserId","workUserNm","workHour","woNo","userCost"]);
-var ds_MaterialList = new DataSet(["woNo", "partCd", "partNm", "useQty", "unitCd", "unitCost", "amount"]);
-var ds_SymList = new DataSet(["woSymptmNo", "symptmCd", "cmmnt", "woNo", "symptmDesc", "woDivNm"]);
-var ds_ResultList = new DataSet(["symptmCd", "symptmDesc", "woMngNo", "workRegionCd","failCd","reprCd", "cmmnt","woNo","failDesc","reprDesc"]);
-var ds_WoCancel = new DataSet(["woNo", "woSts"]);
+var ds_JobList = new DataSet(["companyCd", "seqNo", "workDesc", "cmmnt", "woNo", "woJobNo"]);
+var ds_CraftList = new DataSet(["companyCd", "woOccptNo", "seqNo", "occptCd", "workUserId", "workUserNm", "workHour", "woNo", "userCost", "inOutDiv", "receiptDt", "reqYmd", "fstProdRemark", "eqLineNm"]);
+var ds_MaterialList = new DataSet(["companyCd", "woNo", "partCd", "partNm", "useQty", "unitCd", "unitCost", "amount", "plantCode", "factoryCode", "spec"]);
+var ds_SymList = new DataSet(["companyCd", "woSymptmNo", "symptmCd", "cmmnt", "woNo", "symptmDesc", "woDivNm"]);
+var ds_ResultList = new DataSet(["companyCd", "symptmCd", "symptmDesc", "woMngNo", "workRegionCd", "failCd", "reprCd", "cmmnt", "woNo", "failDesc", "reprDesc", "symptmCmmnt", "reprCmmnt", "failCmmnt"]);
+var ds_WoCancel = new DataSet(["companyCd", "woNo", "woSts"]);
 
 var ds_PrcsTree = new DataSet(["code", "hgrCommCd", "value", "refCd1", "refCd2", "refCd3", "refCd4", "refCd5", "icon"]);		//new DataSet(["clsCd", "prntClsCd", "clsNm", "orgnClsNm", "eqCls"])
 var ds_TpTree = new DataSet(["code", "hgrCommCd", "value", "refCd1", "refCd2", "refCd3", "refCd4", "refCd5", "icon"]);		//new DataSet(["clsCd", "prntClsCd", "clsNm", "orgnClsNm", "eqCls"])
 var ds_LocTree = new DataSet(["code", "hgrCommCd", "value", "refCd1", "refCd2", "refCd3", "refCd4", "refCd5", "icon"]);		//new DataSet(["clsCd", "prntClsCd", "clsNm", "orgnClsNm", "eqCls"])
 var ds_MyTree = new DataSet(["code", "hgrCommCd", "value", "refCd1", "refCd2", "refCd3", "refCd4", "refCd5", "icon"]);		//new DataSet(["clsCd", "prntClsCd", "clsNm", "orgnClsNm", "eqCls"])
 
+var paramsArr = [];
+
 var newDate = new Date();
 var picker = new ax5.ui.picker();
+
+var tmpWoNo = "";
 
 
 /*System Dataset, Dataset Local */
@@ -50,12 +52,19 @@ var ds_WoTpCdDs = new DataSet(["code", "value"]);
 var ds_fWoTpCdDs = new DataSet(["code", "value"]);
 var ds_WoGrdCdDs = new DataSet(["code", "value"]);
 var ds_PriorCdDs = new DataSet(["code", "value"]);
-var ds_WorkCndtCdDs = new DataSet(["code", "value"]);
-var ds_WoKindCdDs = new DataSet(["code", "value"]);
 var ds_occptCdDs = new DataSet(["code", "value"]);
 var ds_woStsCdDs = new DataSet(["code", "value", "refCd1"]);
 var ds_fWoStsCdDs = new DataSet(["code", "value", "refCd1"]);
 //var ds_WoDivCdDs = new DataSet(["code", "value"]);
+var ds_ChkRsltCd = new DataSet(["code", "value"]);
+var ds_InOutDiv = new DataSet(["code", "value"]);
+var ds_WoDivCd = new DataSet(["code", "value"]);
+var ds_repairTp = new DataSet(["code", "value"]);
+var ds_fRepairTp = new DataSet(["code", "value"]);
+var ds_reqTp = new DataSet(["code", "value"]);
+var ds_delayReason = new DataSet(["code", "value"]);
+
+
 
 /*Selector box to be used for grid system list, a list of Local */
 var v_SysSelect;
@@ -69,6 +78,14 @@ var CdRowNumMy = -1 ;
 var eqClsDiv = "EQ_PRCS";
 var treeName = "prcsTree" ;
 var oldFindTreeName = "";		//트리서치 Text를 비교하기 위한 변수
+var v_inOutDiv = "";
+var fileAuth = "N";
+
+var v_GetPisition = 0; ;
+var v_saveDiv = "U";
+
+var v_key = "" ;		//저장 전 키 값
+var retrieveDiv = "FORM"; // 조회구분(트리 or 조회버튼)
 
 /**
 * @class After completion of the loading screen, perform the initial work required.
@@ -128,8 +145,6 @@ function cf_SetComponents()
                   {key: "planUserDesc", label: "계획자", width: 100, align: "left", sortable:true},
                   {key: "itemNo", label: "설비번호", width: 100, align: "center", sortable:true},
                   {key: "eqNm", label: "설비명", width: 150, align: "left", sortable:true},
-                  {key: "reqStartYmd", label: "요청시작일자", width: 100, align: "center", sortable:true},
-                  {key: "reqEndYmd", label: "요청종료일자", width: 100, align: "center", sortable:true},
                   {key: "planStartYmd", label: "계획시작일자", width: 100, align: "center", sortable:true},
                   {key: "planEndYmd", label: "계획종료일자", width: 100, align: "center", sortable:true},
                   {key: "reqNo", label: "요청번호", width: 100, align: "center", sortable:true},
@@ -137,11 +152,6 @@ function cf_SetComponents()
 	              {key: "planOrgCd", label: "계획부서", width: 100, align: "left", hidden:true},
 	              {key: "planUserId", label: "계획자", width: 100, align: "left", hidden:true},
 	              {key: "woTp", label: "작업구분", width: 100, align: "left", hidden:true},
-	              {key: "woGrd", label: "작업등급", width: 100, align: "left", hidden:true},
-	              {key: "priorCd", label: "우선순위코드", width: 100, align: "left", hidden:true},
-	              {key: "workCndtCd", label: "작업조건코드", width: 100, align: "left", hidden:true},
-	              {key: "workCndtHour", label: "작업조건시간", width: 100, align: "left", hidden:true},
-	              {key: "woKind", label: "작업종류", width: 100, align: "left", hidden:true},
 	              {key: "prntWoNo", label: "출력작업번호", width: 100, align: "left", hidden:true},
 	              {key: "orgCd", label: "작업부서코드", width: 100, align: "left", hidden:true},
 	              {key: "orgDesc", label: "부서비고", width: 100, align: "left", hidden:true},
@@ -185,35 +195,24 @@ function cf_SetComponents()
 
 	materialList = new ax5.ui.grid({
 		target : $('#materialList'),
-		columns : [ ]}
-        );
+		columns : [ ]
+		});
 	materialList = eval(gf_EnvGrid(materialList)) ;
 
 
 
 	symList = new ax5.ui.grid({
 		target : $('#symList'),
-		columns : [ {key : "symptmDesc", label : "현상",width: 100,formatter: "textButton"},
-		            {key : "cmmnt",	label : "비고", align : "left",width: 300, editor : { type : "text"}},
-	                {key : "reqNo", label: "작업요청번호", align: "left", hidden:true},
-	                {key : "symptmCd", label: "현상코드", align: "left", hidden:true},
-	                {key : "symptmNo", label: "요청현상번호", align: "left", hidden:true}
-		          ]});
+		columns : [ ]
+		});
 
 	symList = eval(gf_EnvGrid(symList)) ;
 
 
 	resultList = new ax5.ui.grid({
 		target : $('#resultList'),
-		columns : [ {key : "workRegionCd", label : "작업부위",width: 100, editor : { type : "text"}},
-		            {key : "failDesc",	label : "원인", align : "left",width: 200,formatter: "textButton"},
-		            {key : "reprDesc",	label : "조치", align : "left",width: 200,formatter: "textButton"},
-		            {key : "cmmnt",	label : "비고", align : "left",width: 300, editor : { type : "text"}},
-	                {key : "woNo", label: "W/O No", align: "left", hidden:true},
-	                {key : "failCd", label: "장애코드", align: "left", hidden:true},
-	                {key : "reprCd", label: "수리코드", align: "left", hidden:true},
-	                {key : "mngNo", label: "관리번호", align: "left", hidden:true}
-		          ]});
+		columns : [ ]
+		});
 
 	resultList = eval(gf_EnvGrid(resultList)) ;
 
@@ -226,8 +225,46 @@ function cf_SetComponents()
 		active : 0
 	});
 
-    $('#startYmd').ax5picker({direction: "bottom", content: {type: 'date'}});
-    $('#endYmd').ax5picker({direction: "bottom", content: {type: 'date'}});
+    $('#startYmd').ax5picker({direction: "bottom", content: {type: 'date'}, onStateChanged:function () {
+    	var sDate = $("#startYmd").val();
+    	var eDate = $("#endYmd").val();
+    	sDate = new Date(sDate);
+    	eDate = new Date(eDate);
+    	if(sDate > eDate) {
+    		gf_AlertMsg('bqs.err.stratDateGTendDate', 'danger', 'N') ;
+    		ds_WO0301List.set(CdRowNum,"startYmd","");
+    	}
+    }});
+    $('#endYmd').ax5picker({direction: "bottom", content: {type: 'date'}, onStateChanged:function () {
+    	var sDate = $("#startYmd").val();
+    	var eDate = $("#endYmd").val();
+    	sDate = new Date(sDate);
+    	eDate = new Date(eDate);
+    	if(sDate > eDate) {
+    		gf_AlertMsg('bqs.err.stratDateGTendDate', 'danger', 'N') ;
+    		ds_WO0301List.set(CdRowNum,"endYmd","");
+    	}
+    }});
+    $('#brokenStartYmd').ax5picker({direction: "bottom", content: {type: 'date'}, onStateChanged:function () {
+    	var sDate = $("#brokenStartYmd").val();
+    	var eDate = $("#brokenEndYmd").val();
+    	sDate = new Date(sDate);
+    	eDate = new Date(eDate);
+    	if(sDate > eDate) {
+    		gf_ToastMsg('bqs.err.stratDateGTendDate', 'danger', 'N') ;
+    		ds_WO0301List.set(CdRowNum,"brokenStartYmd","");
+    	}
+    }});
+    $('#brokenEndYmd').ax5picker({direction: "bottom", content: {type: 'date'}, onStateChanged:function () {
+    	var sDate = $("#brokenStartYmd").val();
+    	var eDate = $("#brokenEndYmd").val();
+    	sDate = new Date(sDate);
+    	eDate = new Date(eDate);
+    	if(sDate > eDate) {
+    		gf_ToastMsg('bqs.err.stratDateGTendDate', 'danger', 'N') ;
+    		ds_WO0301List.set(CdRowNum,"brokenEndYmd","");
+    	}
+    }});
 	picker.bind({target: $('[data-ax5picker="basic"]'), direction: "top", content: {type: 'date'}}); // Multi date
 }
 
@@ -246,26 +283,26 @@ function cf_SetBinding()
 {
 	/*Grid (the Menu) in the data set (Menu) to bind to.*/
 	ds_WO0301List.bind(wo0301List);
+	ds_WO0301List.bind(wo0301Form);
 	ds_JobList.bind(jobList);
 	ds_CraftList.bind(craftList);
 	ds_MaterialList.bind(materialList);
 	ds_SymList.bind(symList);
 	ds_ResultList.bind(resultList);
-	//ds_WO0301List.bind(wo0301Form);
 
-	ds_WO0301List.bind($("#wo0301Form")[0]);
+//	ds_WO0301List.bind($("#wo0301Form")[0]);
 
 	/*Selector box (System) to the data set (the system) and to bind. Selector box (Local) in the data set (Local) to bind to.*/
 	ds_WoTpCdDs.bind($("#woTp")[0], {val: "code", text: "value"});
 	ds_fWoTpCdDs.bind($("#fWoTp")[0], {val: "code", text: "value"});
-	ds_WoGrdCdDs.bind($("#woGrd")[0], {val: "code", text: "value"});
-	ds_PriorCdDs.bind($("#priorCd")[0], {val: "code", text: "value"});
-	ds_WorkCndtCdDs.bind($("#workCndtCd")[0], {val: "code", text: "value"});
-	ds_WoKindCdDs.bind($("#woKind")[0], {val: "code", text: "value"});
 	ds_fWoStsCdDs.bind($("#fWoSts")[0], {val: "code", text: "value"});
 	ds_woStsCdDs.bind($("#woSts")[0], {val: "code", text: "value"});
-	//ds_techTpCdDs.bind($("#techTp")[0], {val: "code", text: "value"});
-	//ds_WoDivCdDs.bind($("#woDiv")[0], {val: "code", text: "value"});
+	ds_ChkRsltCd.bind($("#fstProdChk")[0], {val: "code", text: "value"});
+	ds_WoDivCd.bind($("#woDiv")[0], {val: "code", text: "value"});
+	ds_repairTp.bind($("#repairTp")[0], {val: "code", text: "value"});
+	ds_fRepairTp.bind($("#fRepairTp")[0], {val: "code", text: "value"});
+	ds_reqTp.bind($("#reqTp")[0], {val: "code", text: "value"});
+	ds_delayReason.bind($("#workDelayCmmnt")[0], {val: "code", text: "value"});
 
 }
 
@@ -288,22 +325,21 @@ function cf_SetEventListener()
 
 	});
 	// ContextMenu 생성 및 엑셀 제목
-	   gf_ContextMenu(wo0301List, "설비리스트") ;
-
-	   // ContextMenu 생성 및 엑셀 제목
-	   gf_ContextMenu(jobList, "스펙리스트") ;
+   gf_ContextMenu(wo0301List, "작업결과서") ;
+   // ContextMenu 생성 및 엑셀 제목
+   gf_ContextMenu(jobList, "작업내역") ;
+   // ContextMenu 생성 및 엑셀 제목
+   gf_ContextMenu(craftList, "인건비내역") ;
+   // ContextMenu 생성 및 엑셀 제목
+   gf_ContextMenu(materialList, "자재내역") ;
+   // ContextMenu 생성 및 엑셀 제목
+   gf_ContextMenu(resultList, "조치결과내역") ;
 
 	$("#tabs").tabs({
 		activate : function(event, ui) {
 			jobList.repaint();
 			craftList.repaint();
 			materialList.repaint();
-		}
-	});
-
-	$('#startTime, #endTime').mouseleave(function() {
-		if(this.value == '') {
-			this.value = '00:00';
 		}
 	});
 
@@ -318,6 +354,7 @@ function cf_SetEventListener()
 
 	/* Menu to be viewed. */
 	$("#wo0301Retrieve").click(function(){
+		v_key = "";
 		cf_RetrieveWO0301List();
 	});
 	/* Menu for storing. */
@@ -327,70 +364,97 @@ function cf_SetEventListener()
 	});
 
 	$("#wo0301Approval").click(function(){
-		cf_ApprWO0301();
+		var selectRows = ds_WO0301List.getSelectedRows();
+
+		event.preventDefault();
+		if( ds_WO0301List.getSelectedRows().length === 0  ){
+			gf_ToastMsg('bqs.err.noSelectedData', 'danger', 'N') ;
+		} else {
+			var msg = "";
+			var row = 0 ;
+
+			for(var i = 0; i < selectRows.length; i++) {
+				if ( ds_WO0301List.get(selectRows[i],"minuteDiff") >= 20 && ds_WO0301List.get(selectRows[i],"reqMinuteDiff") >= 20){
+					//20분 이상인 경우 수리지연사유 입력(요청-접수시간 차이 20분이상 이고 요청-작업시작시간 차이 20분 이상)
+					if(ds_WO0301List.get(selectRows[i],"workDelayCmmnt") == "") {
+						msg = msg + '[요청일시 대비 접수일시가 20분 이상 경과된 데이터는 수리지연사유의 입력이 필요합니다.] [W/O : ' + ds_WO0301List.get(selectRows[i],"woNo") + '] \n' ;
+					}
+				}
+			}
+
+			if (msg != "") {
+	    		gf_AlertMsg(msg);
+	    		return false ;
+	    	}
+
+	    	cf_ApprWO0301();
+
+		}
 	});
 
-
-	/* Menu for storing. */
-	$("#wo0301WoCancel").click(function(){
-		cf_WoCancelWO0301();
-	});
 
 	$("#wo0301Print").click(function(){
 		cf_wo0301Print();
 	});
 
-	$("#wo0301PlanCancel").click(function(){
-		var selectRows = ds_WO0301List.getSelectedRows();
 
-    	if( ds_WO0301List.getSelectedRows().length === 0  ){
-    		gf_ToastMsg('선택된 데이터가 없습니다', 'danger', 'N') ;
-    	} else {
-    		if (ds_WO0301List.get(selectRows, "woSts") === 'CA'){
+	// 작업결과취소(작업수행상태인 경우)
+	$("#wo0301WorkCancel").click(function(){
+		var row = ds_WO0301List.getPosition();
+
+		if(ds_WO0301List.size() > 0 ) {
+			if (ds_WO0301List.get(row, "woSts") === 'CA'){
+    			if(!gf_ConfirmMsg("작업을 취소하시겠습니까?" + "\n※작업취소시 불출된 자재는 자동반납 됩니다.\n[W/O No : " + ds_WO0301List.get(row, "woNo") + "]")) {
+	    			return;
+	    		}
     			cf_ResultCancelWO0301();
     		} else {
-    			gf_ToastMsg('결과취소 대상이 아닙니다.', 'danger', 'N');
+    			gf_ToastMsg('bqs.warm.cantCancelData', 'danger', 'N');
     		}
-    	}
+		} else {
+			gf_ToastMsg('bqs.err.noSelectedData', 'danger', 'N') ;
+		}
+
 	});
 
 	/* Add a row to the Menu. */
 	$("#addRowSave").click(function(){
+		fv_GvSingleData = gf_GetDBSequence("SQWO_NO_01");
 
-			fv_GvSingleData = gf_GetDBSequence("SQWO_NO_01");
+		var row = gf_DataSetAddRow(ds_WO0301List) ;
+		ds_WO0301List.set(row, "woNo", fv_GvSingleData);
+		ds_WO0301List.set(row, "companyCd", gv_companyCd);
+		ds_WO0301List.set(row, "workUserId", gv_userId);
+		ds_WO0301List.set(row, "workUserNm", gv_userNm);
+		ds_WO0301List.set(row, "plantCode", gv_plantCd);
+		ds_WO0301List.set(row, "factoryCode", gv_factoryCd);
+		ds_WO0301List.set(row, "orgCd", gv_orgCd);
+		ds_WO0301List.set(row, "orgDesc", gv_orgNm);
+		ds_WO0301List.set(row, "woTp", "WT01");
+		ds_WO0301List.set(row, "woSts", "YR");
+		ds_WO0301List.set(row, "woDiv", "WO0301");
 
-			var row = gf_DataSetAddRow(ds_WO0301List) ;
-			ds_WO0301List.set(row, "woNo", fv_GvSingleData);
-			ds_WO0301List.set(row, "workUserId", gv_userId);
-			ds_WO0301List.set(row, "workUserNm", gv_userNm);
-			ds_WO0301List.set(row, "orgCd", gv_orgCd);
-			ds_WO0301List.set(row, "orgDesc", gv_orgNm);
-			ds_WO0301List.set(row, "woTp", "WT01");
-			ds_WO0301List.set(row, "woGrd", "B");
-			ds_WO0301List.set(row, "priorCd", "P02");
-			ds_WO0301List.set(row, "workCndtCd", "C01");
-			ds_WO0301List.set(row, "woSts", "CA");
+		ds_WO0301List.set(row, "startYmd", ax5.util.date((new Date()),{ return:'yyyy-MM-dd'}) );
+		ds_WO0301List.set(row, "endYmd", ax5.util.date((new Date()),{ return:'yyyy-MM-dd'}) );
+		ds_WO0301List.set(row, "startTime", "00:00");
+		ds_WO0301List.set(row, "endTime", "23:59");
 
-			ds_WO0301List.set(row, "startYmd", ax5.util.date((new Date()),{ return:'yyyy-MM-dd'}) );
-			ds_WO0301List.set(row, "endYmd", ax5.util.date((new Date()),{ return:'yyyy-MM-dd'}) );
-			ds_WO0301List.set(row, "startTime", "00:00");
-			ds_WO0301List.set(row, "endTime", "00:00");
+		ds_WO0301List.set(row, "brokenStartYmd", ax5.util.date((new Date()),{ return:'yyyy-MM-dd'}) );
+		ds_WO0301List.set(row, "brokenEndYmd", ax5.util.date((new Date()),{ return:'yyyy-MM-dd'}) );
+		ds_WO0301List.set(row, "brokenStartTime", "00:00");
+		ds_WO0301List.set(row, "brokenEndTime", "23:59");
 
-			$("#wo0301Form :input").removeAttr('disabled');
-			$("#woSts").attr('disabled',true);
-			$("#planStartYmd").attr('disabled',true);
-			$("#planStartTime").attr('disabled',true);
-			$("#planEndYmd").attr('disabled',true);
-			$("#planEndTime").attr('disabled',true);
-
-			$("#eqNoBtn").show() ;
-			$("#workUserCdBtn").show() ;
-			$("#orgCdBtn").show() ;
+		$(".editInput").removeAttr('disabled');
+		$(".editBtn").removeAttr('disabled');
+		$("#eqNoBtn, #workUserCdBtn, #orgCdBtn, #stdNoBtn, #applyBtn").show() ;
+		fileAuth = "Y";
+		v_saveDiv = "I";
 
 	});
 
 	/* To undo the work of the Menu. */
 	$("#cancelBtnSave").click(function(){
+		v_saveDiv = "U";
 		gf_DataSetCancRow(ds_WO0301List) ;
 	});
 
@@ -401,34 +465,37 @@ function cf_SetEventListener()
 
 
 	//검색 부서 버튼이벤트
-	$("#forgCdBtn").on("click",function(event){
+	$("#fuserBtn").on("click",function(event){
 		event.preventDefault();
 		var datas = {
-			orgCd : $("#fOrgCd").val(),
-			orgNm : $("#fOrgCdDesc").val()
+			userId : $("#fUserId").val(),
+			userNm : $("#fUserNm").val(),
+			companyCd : gv_companyCd
 		};
 
-		var newWin = gf_PostOpen("/sys/jsp/comp/orgPop.jsp", "orgPop", "toolbar=no,scrollbars=no,width=500,height=450", datas, false, true, function(data){
-			$("#fOrgCd").val(data["orgCd"]);
-        	$("#fOrgCdDesc").val(data["orgNm"]);
+		var newWin = gf_PostOpen("/pw/jsp/common/popup/userPop.jsp", "userPop", "toolbar=no,scrollbars=no,width=500,height=700", datas, false, true, function(data){
+			$("#fUserId").val(data["userId"]);
+        	$("#fUserNm").val(data["userNm"]);
 		});
 	});
 
 	/* 작업  */
 	$("#jobAddRowSave").click(function(){
 		if (ds_WO0301List.size() === 0) {
-			gf_ToastMsg('선택된 데이터가 없습니다', 'danger', 'N');
+			gf_ToastMsg('bqs.err.noSelectedData', 'danger', 'N');
 			return false;
 		}else{
 			var row = gf_DataSetAddRow(ds_JobList) ;
 			ds_JobList.set(row, "woNo", ds_WO0301List.get(CdRowNum, "woNo"));
+			ds_JobList.set(row, "companyCd", ds_WO0301List.get(CdRowNum, "companyCd"));
+			ds_JobList.set(row, "seqNo", (row+1)*10);
 		}
 	});
 
 	/* Delete Row Item. */
 	$("#jobDelRowSave").click(function(){
 		if (ds_WO0301List.size() === 0) {
-			gf_ToastMsg('선택된 데이터가 없습니다', 'danger', 'N');
+			gf_ToastMsg('bqs.err.noSelectedData', 'danger', 'N');
 			return false;
 		}else{
 			ds_JobList.removeAtSelectedRows();
@@ -442,7 +509,7 @@ function cf_SetEventListener()
 	/* 인건비  */
 	$("#craftAddRowSave").click(function(){
 		if (ds_WO0301List.size() === 0) {
-			gf_ToastMsg('선택된 데이터가 없습니다', 'danger', 'N');
+			gf_ToastMsg('bqs.err.noSelectedData', 'danger', 'N');
 			return false;
 		}else{
 			if( $("#toggleBtn1").attr("aria-expanded") == "false" ) {
@@ -450,13 +517,29 @@ function cf_SetEventListener()
 			}
 			var row = gf_DataSetAddRow(ds_CraftList) ;
 			ds_CraftList.set(row, "woNo", ds_WO0301List.get(CdRowNum, "woNo"));
+			ds_CraftList.set(row, "companyCd", ds_WO0301List.get(CdRowNum, "companyCd"));
+			ds_CraftList.set(row, "seqNo", (row+1)*10);
+			if (ds_CraftList.size() === 1) {
+				v_inOutDiv = "IN";
+				ds_CraftList.set(row, "inOutDiv", "1");
+				ds_CraftList.set(row, "workUserId", gv_userId);
+				ds_CraftList.set(row, "workUserNm", gv_userNm);
+				ds_CraftList.set(row, "workHour", ds_WO0301List.get(CdRowNum, "workMinuteDiff"));
+			} else if (ds_CraftList.size() > 1) {
+				v_inOutDiv = "IN";
+				ds_CraftList.set(row, "inOutDiv", "1");
+				ds_CraftList.set(row, "workHour", ds_CraftList.get(0, "workHour"));
+				ds_CraftList.set(row, "userCost", ds_CraftList.get(0, "userCost"));
+
+			}
+
 		}
 	});
 
 	/* Delete Row Item. */
 	$("#craftDelRowSave").click(function(){
 		if (ds_WO0301List.size() === 0) {
-			gf_ToastMsg('선택된 데이터가 없습니다', 'danger', 'N');
+			gf_ToastMsg('bqs.err.noSelectedData', 'danger', 'N');
 			return false;
 		}else{
 			ds_CraftList.removeAtSelectedRows();
@@ -465,7 +548,7 @@ function cf_SetEventListener()
 	/* Cancel Item. */
 	$("#craftCancelBtnSave").click(function(){
 		if (ds_WO0301List.size() === 0) {
-			gf_ToastMsg('선택된 데이터가 없습니다', 'danger', 'N');
+			gf_ToastMsg('bqs.err.noSelectedData', 'danger', 'N');
 			return false;
 		}else{
 			gf_DataSetCancRow(ds_CraftList) ;
@@ -475,7 +558,7 @@ function cf_SetEventListener()
 	/* 자재비  */
 	$("#materialAddRowSave").click(function(){
 		if (ds_WO0301List.size() === 0) {
-			gf_ToastMsg('선택된 데이터가 없습니다', 'danger', 'N');
+			gf_ToastMsg('bqs.err.noSelectedData', 'danger', 'N');
 			return false;
 		}else{
 			if( $("#toggleBtn2").attr("aria-expanded") == "false" ) {
@@ -483,46 +566,20 @@ function cf_SetEventListener()
 			}
 			var row = gf_DataSetAddRow(ds_MaterialList) ;
 			ds_MaterialList.set(row, "woNo", ds_WO0301List.get(CdRowNum, "woNo"));
-			ds_MaterialList.set(row, "useQty", 1);
+			ds_MaterialList.set(row, "companyCd", ds_WO0301List.get(CdRowNum, "companyCd"));
+			ds_MaterialList.set(row, "useQty", 0);
 		}
-	});
-
-	/* 현상  */
-	$("#symAddRowSave").click(function(){
-		if (ds_WO0301List.size() === 0) {
-			gf_ToastMsg('선택된 데이터가 없습니다', 'danger', 'N');
-			return false;
-		}else{
-			var row = gf_DataSetAddRow(ds_SymList) ;
-			ds_SymList.set(row, "woNo", ds_WO0301List.get(CdRowNum, "woNo"));
-		}
-	});
-
-	/* Delete Row Item. */
-	$("#symDelRowSave").click(function(){
-		if (ds_WO0301List.size() === 0) {
-			gf_ToastMsg('선택된 데이터가 없습니다', 'danger', 'N');
-			return false;
-		}else{
-			ds_SymList.removeAtSelectedRows();
-		}
-	});
-	/* Cancel Item. */
-	$("#symCancelBtnSave").click(function(){
-		gf_DataSetCancRow(ds_SymList) ;
-		gf_DataSetCancRow(ds_ResultList) ;
 	});
 
 	/* 조치  */
 	$("#resultAddRowSave").click(function(){
-		if (ds_WO0301List.size() === 0 || ds_SymList.size() === 0) {
-			gf_ToastMsg('선택된 데이터가 없습니다', 'danger', 'N');
+		if (ds_WO0301List.size() === 0) {
+			gf_ToastMsg('bqs.err.noSelectedData', 'danger', 'N');
 			return false;
 		}else{
 			var row = gf_DataSetAddRow(ds_ResultList) ;
 			ds_ResultList.set(row, "woNo", ds_WO0301List.get(CdRowNum, "woNo"));
-			ds_ResultList.set(row, "symptmCd", ds_SymList.get(SymptmRowNum, "symptmCd"));
-			ds_ResultList.set(row, "symptmDesc", ds_SymList.get(SymptmRowNum, "symptmDesc"));
+			ds_ResultList.set(row, "companyCd", ds_WO0301List.get(CdRowNum, "companyCd"));
 		}
 
 	});
@@ -530,7 +587,7 @@ function cf_SetEventListener()
 	/* Delete Row Item. */
 	$("#resultDelRowSave").click(function(){
 		if (ds_WO0301List.size() === 0) {
-			gf_ToastMsg('선택된 데이터가 없습니다', 'danger', 'N');
+			gf_ToastMsg('bqs.err.noSelectedData', 'danger', 'N');
 			return false;
 		}else{
 			ds_ResultList.removeAtSelectedRows();
@@ -543,9 +600,9 @@ function cf_SetEventListener()
 
 
 	/* Delete Row Item. */
-	$("#material").click(function(){
+	$("#materialDelRowSave").click(function(){
 		if (ds_WO0301List.size() === 0) {
-			gf_ToastMsg('선택된 데이터가 없습니다', 'danger', 'N');
+			gf_ToastMsg('bqs.err.noSelectedData', 'danger', 'N');
 			return false;
 		}else{
 			ds_MaterialList.removeAtSelectedRows();
@@ -559,13 +616,13 @@ function cf_SetEventListener()
 
 	$("#btnfileAtchPop").click(function(){
 		if(ds_WO0301List.size() === 0){
-			gf_ToastMsg('선택된 데이터가 없습니다', 'danger', 'N');
+			gf_ToastMsg('bqs.err.noSelectedData', 'danger', 'N');
 	        return false;
 		}
 		var pos = ds_WO0301List.getPosition();
 		var param = {
 					fileAttach : ds_WO0301List.get(pos, "fileAtchId")
-					, saveYn : gf_IsPriv("SAVE") ? "Y" : "N"	//권한에 따라 저장과 다운로드를 못하도록 설정함
+					, saveYn : fileAuth	//권한에 따라 저장과 다운로드를 못하도록 설정함
 				};
 				gf_OpenFileAttachPop(true, true, param, "f_gridFilePopCallback");
 	});
@@ -573,7 +630,7 @@ function cf_SetEventListener()
 	//상세정보 설비 버튼 이벤트
 	$("#eqNoBtn").on("click",function(event){
 		if(ds_WO0301List.size() === 0){
-			gf_ToastMsg('선택된 데이터가 없습니다', 'danger', 'N');
+			gf_ToastMsg('bqs.err.noSelectedData', 'danger', 'N');
 	        return false;
 		}
 
@@ -583,12 +640,13 @@ function cf_SetEventListener()
 		var datas = {
 			eqNo : ds_WO0301List.get(position,"eqNo")
 		  , revNo : gv_revNo
+		  , companyCd : gv_companyCd
+		  , treeOrgCd : gv_treeOrgCd
 		};
 		var newWin = gf_PostOpen("/pw/jsp/common/popup/equipNoPop.jsp", "equipNoPop", "toolbar=no,scrollbars=no,width=500,height=450", datas, false, true, function(data){
         	ds_WO0301List.set(position, "eqNm", data["eqNm"]);
         	ds_WO0301List.set(position, "eqNo", data["eqNo"]);
-        	ds_WO0301List.set(position, "eqTp", data["eqTp"]);
-        	$("#eqTp").text("> 설비종류 : " + data["eqTp"] +"["+data["eqTpNm"]+"]");
+        	ds_WO0301List.set(position, "eqLineNm", data["eqLineNm"]);
 		});
 	});
 
@@ -596,7 +654,7 @@ function cf_SetEventListener()
 	//작업자 버튼 이벤트
 	$("#workUserCdBtn").on("click",function(event){
 		if(ds_WO0301List.size() === 0){
-			gf_ToastMsg('선택된 데이터가 없습니다', 'danger', 'N');
+			gf_ToastMsg('bqs.err.noSelectedData', 'danger', 'N');
 	        return false;
 		}
 
@@ -604,17 +662,20 @@ function cf_SetEventListener()
 
 		var position = ds_WO0301List.getPosition();
 		var datas = {
-			 userId : ds_WO0301List.get(position,"workUserId")
+			 userId : ds_WO0301List.get(position,"workUserId"),
+			 companyCd : ds_WO0301List.get(position,"companyCd")
 		};
-		var newWin = gf_PostOpen("/pw/jsp/common/popup/userPop.jsp", "userPop", "toolbar=no,scrollbars=no,width=500,height=540", datas, false, true, function(data){
+		var newWin = gf_PostOpen("/pw/jsp/common/popup/userPop.jsp", "userPop", "toolbar=no,scrollbars=no,width=500,height=700", datas, false, true, function(data){
 			ds_WO0301List.set(position, "workUserId", data["userId"]);
         	ds_WO0301List.set(position, "workUserNm", data["userNm"]);
+        	ds_WO0301List.set(position, "orgCd", data["orgCd"]);
+			ds_WO0301List.set(position, "orgDesc", data["orgCdNm"]);
 		});
 	});
 	//계획자 버튼 이벤트
 	$("#planUserCdBtn").on("click",function(event){
 		if(ds_WO0301List.size() === 0){
-			gf_ToastMsg('선택된 데이터가 없습니다', 'danger', 'N');
+			gf_ToastMsg('bqs.err.noSelectedData', 'danger', 'N');
 	        return false;
 		}
 
@@ -622,30 +683,53 @@ function cf_SetEventListener()
 
 		var position = ds_WO0301List.getPosition();
 		var datas = {
-			 userId : ds_WO0301List.get(position,"planUserId")
+			 userId : ds_WO0301List.get(position,"planUserId"),
+			 companyCd : ds_WO0301List.get(position,"companyCd")
 		};
-		var newWin = gf_PostOpen("/pw/jsp/common/popup/userPop.jsp", "userPop", "toolbar=no,scrollbars=no,width=500,height=540", datas, false, true, function(data){
+		var newWin = gf_PostOpen("/pw/jsp/common/popup/userPop.jsp", "userPop", "toolbar=no,scrollbars=no,width=500,height=700", datas, false, true, function(data){
 			ds_WO0301List.set(position, "planUserId", data["userId"]);
 			ds_WO0301List.set(position, "planUserDesc", data["userNm"]);
 		});
 	});
 
+	//첫생산품 확인자 버튼 이벤트
+	$("#chkUserCdBtn").on("click",function(event){
+		if(ds_WO0301List.size() === 0){
+			gf_ToastMsg('bqs.err.noSelectedData', 'danger', 'N');
+	        return false;
+		}
+		event.preventDefault();
 
+		var position = ds_WO0301List.getPosition();
+		if(ds_WO0301List.get(position, "woDiv") == "WO0101") {
+			gf_AlertMsg('bqs.err.noUpdateWorkReqStatus');
+	        return false;
+		}
+
+		var datas = {
+			companyCd : ds_WO0301List.get(position,"companyCd")
+		};
+		var newWin = gf_PostOpen("/pw/jsp/common/popup/userPop.jsp", "userPop", "toolbar=no,scrollbars=no,width=500,height=700", datas, false, true, function(data){
+			ds_WO0301List.set(position, "fstProdChkUserId", data["userId"]);
+        	ds_WO0301List.set(position, "fstProdChkUserNm", data["userNm"]);
+		});
+	});
 
 	$("#orgCdBtn").click(function(){
 		if(ds_WO0301List.size() === 0){
-			gf_ToastMsg('선택된 데이터가 없습니다', 'danger', 'N');
+			gf_ToastMsg('bqs.err.noSelectedData', 'danger', 'N');
 	        return false;
 		}
 
 		var pos = ds_WO0301List.getPosition();
 		if(pos < 0)
 			return;
-			
+
 		event.preventDefault();
 		var datas = {
-			 orgCd : ds_WO0301List.get(pos, "orgCd")
-			,orgNm : ds_WO0301List.get(pos, "orgDesc")
+			  orgCd : ds_WO0301List.get(pos, "orgCd")
+			, orgNm : ds_WO0301List.get(pos, "orgDesc")
+			, companyCd : ds_WO0301List.get(pos,"companyCd")
 		};
 
 		var newWin = gf_PostOpen("/sys/jsp/comp/orgPop.jsp", "orgPop", "toolbar=no,scrollbars=no,width=500,height=450", datas, false, true, function(data){
@@ -653,10 +737,10 @@ function cf_SetEventListener()
 			ds_WO0301List.set(pos, "orgDesc", data["orgNm"]);
 		});
 	});
-	
+
 	$("#PlanOrgCdBtn").click(function(){
 		if(ds_WO0301List.size() === 0){
-			gf_ToastMsg('선택된 데이터가 없습니다', 'danger', 'N');
+			gf_ToastMsg('bqs.err.noSelectedData', 'danger', 'N');
 	        return false;
 		}
 
@@ -665,8 +749,9 @@ function cf_SetEventListener()
 			return;
 
 		var param = {
-				orgCd : ds_WO0301List.get(pos, "planOrgCd")
+				  orgCd : ds_WO0301List.get(pos, "planOrgCd")
 				, orgNm : ds_WO0301List.get(pos, "planOrgCdDesc")
+				, companyCd : ds_WO0301List.get(pos,"companyCd")
 		};
 		gf_CommOrgPop(true, true, param, "f_PlanorgPopCallback");
 	});
@@ -676,6 +761,8 @@ function cf_SetEventListener()
 		var datas = {
 			eqNo : $("#feqNo").val()
 		  , revNo : gv_revNo
+		  , companyCd : gv_companyCd
+		  , treeOrgCd : gv_treeOrgCd
 		};
 		var newWin = gf_PostOpen("/pw/jsp/common/popup/equipNoPop.jsp", "equipNoPop", "toolbar=no,scrollbars=no,width=500,height=450", datas, false, true, function(data){
 			$("#feqNo").val(data["eqNo"]);
@@ -689,102 +776,13 @@ function cf_SetEventListener()
         datas = {
         	dutyNo : dutyNo,
         	userId : gv_userId,
+        	companyCd : gv_companyCd,
         	apprTp : 'WOC'
 
         };
 		var newWin = gf_PostOpen("/pw/jsp/common/popup/afStsPop.jsp", "afStsPop", "toolbar=no,scrollbars=no,width=900,height=500", datas, false     , true  , function(data){});
 	});
 
-
-	//작업요청서 버튼 클릭시 작업요청서로 이동
-	$("#wo0301WorkReq").on("click",function(event){
-
-		event.preventDefault();
-
-    	if( ds_WO0301List.getSelectedRows().length === 0  ){
-    		gf_ToastMsg('선택된 데이터가 없습니다', 'danger', 'N') ;
-    		return false;
-    	}
-
-    	var selectRows = ds_WO0301List.getSelectedRows();
-		var woNo = '';
-		var params = '';
-		var woDiv = '';
-		var pmNo = '';
-
-    	for(var i=0; i < selectRows.length; i++){
-        	if ( ds_WO0301List.get(selectRows[i],"woDiv") === 'WO0301'){
-        		gf_ToastMsg('W/O생성구분이 작업결과서 입니다. 다른 생성구분을 선택해주세요.', 'danger', 'N') ;
-        		return false;
-        	}
-
-    		if ( ds_WO0301List.get(selectRows[0],"woDiv") != ds_WO0301List.get(selectRows[i],"woDiv") ) {
-        		gf_ToastMsg('같은 종류의 W/O생성구분만 선택이 가능합니다.', 'danger', 'N') ;
-        		return false;
-    		} else if ( ds_WO0301List.get(selectRows[i],"woDiv") === 'MT0401') {
-        		pmNo = pmNo + "'"+ds_WO0301List.get(selectRows[i],"pmNo")+"'";
-        		if(i+1 != selectRows.length){
-        			pmNo = pmNo + ",";
-        		}
-    		} else if ( ds_WO0301List.get(selectRows[i],"woDiv") === 'MT0201') {
-        		pmNo = pmNo + "'"+ds_WO0301List.get(selectRows[i],"pmNo")+"'";
-        		if(i+1 != selectRows.length){
-        			pmNo = pmNo + ",";
-        		}
-    		}else {
-        		woNo = woNo + "'"+ds_WO0301List.get(selectRows[i],"woNo")+"'";
-        		if(i+1 != selectRows.length){
-        			woNo = woNo + ",";
-        		}
-    		}
-    	}
-
-		parent.$("#main").hide(0, function(){
-			parent.$("#tabMain").show(0, function(){
-			});
-		});
-
-		params = {
-				woNo:woNo,
-				pmNo:pmNo
-		}
-
-		//parent.f_AddTab("WO0301", params) ;
-		parent.f_AddTab(ds_WO0301List.get(selectRows[0],"woDiv"), params) ;
-
-	});
-
-	//작업계획서 버튼 클릭시 작업계획서로 이동
-	$("#wo0301WorkPlan").on("click",function(event){
-		event.preventDefault();
-
-    	if( ds_WO0301List.getSelectedRows().length === 0  ){
-    		gf_ToastMsg('선택된 데이터가 없습니다', 'danger', 'N') ;
-    		return false;
-    	}
-
-    	var selectRows = ds_WO0301List.getSelectedRows();
-		var woNo = '';
-		var params = '';
-
-    	for(var i=0; i < selectRows.length; i++){
-    		woNo = woNo + "'"+ds_WO0301List.get(selectRows[i],"woNo")+"'";
-    		if(i+1 != selectRows.length){
-    			woNo = woNo + ",";
-    		}
-    	}
-
-		parent.$("#main").hide(0, function(){
-			parent.$("#tabMain").show(0, function(){
-			});
-		});
-
-		params = {
-				woNo:woNo
-		}
-		parent.f_AddTab("WO0201", params) ;
-
-	});
 
 	//트리리스트 collapse
 	$('#treeListId').on('show.bs.collapse', function () {
@@ -809,21 +807,20 @@ function cf_SetEventListener()
             	 if(obj.key == "fileAtchId") {	//첨부파일
 	   					var param = {
 	  	   						fileAttach : obj.item.fileAtchId
-	  	   						, saveYn : gf_IsPriv("SAVE") ? "Y" : "N"	//권한에 따라 저장과 다운로드를 못하도록 설정함
+	  	   						, saveYn : fileAuth	//권한에 따라 저장과 다운로드를 못하도록 설정함
 	  	   					};
 	  	   					gf_OpenFileAttachPop(true, true, param, "f_gridFilePopCallback");
             	}
-            	 if(obj.key == "eqTpNm") {	//자료종류 팝업
-  	            	var datas = {
-  	        		};
-  	        		var newWin = gf_PostOpen("/pw/jsp/common/popup/equipTpPop.jsp", "equipTpPop", "toolbar=no,scrollbars=no,width=500,height=450", datas, false, true, function(data){
-  	        			ds_WO0301List.set(obj.dindex, "eqTp", data.clsCd);
-  	        			ds_WO0301List.set(obj.dindex, "eqTpNm", data.clsNm);
-  	        		});
-              	}
             },
 			//Row 변경시 이벤트
 			onRowChanged: function(obj){
+				ds_JobList.clear();
+				ds_CraftList.clear();
+				ds_MaterialList.clear();
+				ds_SymList.clear();
+				ds_ResultList.clear();
+				$("#stdNo, #stdNm").val("");
+
 				if(obj.dindex == -1) {
 					if(eqClsDiv == "EQ_PRCS") {
 						if(CdRowNumPrcs > -1) {
@@ -845,12 +842,7 @@ function cf_SetEventListener()
 				}
 				CdRowNum = obj.dindex ;
 				parent.gv_eqNo = obj.list[obj.dindex].eqNo ;	//전역변수에 설비번호 넣기
-
-				if(ds_WO0301List.get(CdRowNum, "eqTp") == "" ) {
-					$("#eqTp").text("") ;
-				} else {
-					$("#eqTp").text("> 설비종류 : " + ds_WO0301List.get(CdRowNum, "eqTp")+"["+ds_WO0301List.get(CdRowNum, "eqTpNm")+"]");
-				}
+				tmpWoNo = obj.item.woNo;
 
 				if(eqClsDiv == "EQ_PRCS") {
 					CdRowNumPrcs = CdRowNum ;
@@ -872,75 +864,47 @@ function cf_SetEventListener()
 				cf_RetrieveJobList();
 				cf_RetrieveCraftList();
 				cf_RetrieveMaterialList();
-
 				cf_RetrieveSymList();
 				cf_RetrieveResultList();
 
-
-				if(obj.list[obj.dindex].woSts == 'BS' || obj.list[obj.dindex].woSts == 'CS' || obj.list[obj.dindex].woSts == 'YZ') {	// 작업상태가 계획결재, 작업결재, 작업완료 인 경우 수정 불가능
-					$("#wo0301Form :input").attr('disabled',true);
-					$("#eqNoBtn").hide() ;
-					$("#workUserCdBtn").hide() ;
-					$("#orgCdBtn").hide() ;
+				if (obj.dindex == -1) return ;
+				if(obj.list[obj.dindex].woSts == 'BS' || obj.list[obj.dindex].woSts == 'CS' || obj.list[obj.dindex].woSts == 'YZ' || obj.list[obj.dindex].woSts == 'CX') {	// 작업상태가 계획결재, 작업결재, 작업완료 인 경우 수정 불가능
+					$(".editInput").attr('disabled',true);
+					$(".editBtn").attr('disabled',true);
+					$("#eqNoBtn, #workUserCdBtn, #orgCdBtn, #stdNoBtn, #applyBtn").hide() ;
+					fileAuth = "N";
 				} else {
-					if(obj.list[obj.dindex].workUserId == "") {
-						if(obj.list[obj.dindex].orgCd == gv_orgCd) {
 
-							$("#wo0301Form :input").removeAttr('disabled');
-							$("#woSts").attr('disabled',true);
-							$("#planStartYmd").attr('disabled',true);
-							$("#planStartTime").attr('disabled',true);
-							$("#planEndYmd").attr('disabled',true);
-							$("#planEndTime").attr('disabled',true);
-							$("#eqNoBtn").show() ;
-							$("#workUserCdBtn").show() ;
-							$("#orgCdBtn").show() ;
-
-						} else {
-							$("#wo0301Form :input").attr('disabled',true);
-							$("#eqNoBtn").hide() ;
-							$("#workUserCdBtn").hide() ;
-							$("#orgCdBtn").hide() ;
-						}
-
-					} else {
-						if(obj.list[obj.dindex].workUserId == gv_userId) {
-
-							$("#wo0301Form :input").removeAttr('disabled');
-							$("#woSts").attr('disabled',true);
-							$("#planStartYmd").attr('disabled',true);
-							$("#planStartTime").attr('disabled',true);
-							$("#planEndYmd").attr('disabled',true);
-							$("#planEndTime").attr('disabled',true);
-							$("#eqNoBtn").show() ;
-							$("#workUserCdBtn").show() ;
-							$("#orgCdBtn").show() ;
-
-						} else {
-							$("#wo0301Form :input").attr('disabled',true);
-							$("#eqNoBtn").hide() ;
-							$("#workUserCdBtn").hide() ;
-							$("#orgCdBtn").hide() ;
-						}
-					}
+					$(".editInput").removeAttr('disabled');
+					$(".editBtn").removeAttr('disabled');
+					$("#eqNoBtn, #workUserCdBtn, #orgCdBtn, #stdNoBtn, #applyBtn").show() ;
+					fileAuth = "Y";
 				}
 
-				if(obj.list[obj.dindex].woSts != 'CA') {
-					if(obj.list[obj.dindex].orgCd == gv_orgCd) {
+				if(obj.list[obj.dindex].woDiv == 'WO0101' && obj.list[obj.dindex].reqTp == "20" ) {
+					if(obj.list[obj.dindex].woSts != 'CA' && obj.list[obj.dindex].woSts != 'CZ' && obj.list[obj.dindex].woSts != 'YR') {
 						$("#wo0301ApprovalStatus").show();
 					} else {
 						$("#wo0301ApprovalStatus").hide();
 					}
-					$("#wo0301PlanCancel").hide();
 				} else {
-					$("#wo0301ApprovalStatus").hide();
-					$("#wo0301PlanCancel").show();
+					if(obj.list[obj.dindex].woSts != 'CA' && obj.list[obj.dindex].woSts != 'CZ') {
+						$("#wo0301ApprovalStatus").show();
+					} else {
+						$("#wo0301ApprovalStatus").hide();
+					}
 				}
 
+				if(obj.list[obj.dindex].woSts == 'CA') {
+					$("#wo0301WorkCancel").show();
+				}
+
+				$("#fstProdChk").removeAttr("disabled");
 				if(obj.list[obj.dindex].woDiv == 'WO0101'){
 					$("#wo0301WorkReq").text("작업요청서");
 					$("#wo0301WorkReq").show();
-				}else if(obj.list[obj.dindex].woDiv == 'WO0201'){
+					$("#fstProdChk").attr("disabled", true);
+				}else if(obj.list[obj.dindex].woDiv == 'wo0301'){
 					$("#wo0301WorkReq").text("작업계획서");
 					$("#wo0301WorkReq").hide();
 				}else if(obj.list[obj.dindex].woDiv == 'WO0301'){
@@ -956,6 +920,15 @@ function cf_SetEventListener()
 					$("#wo0301WorkReq").text("이상점검");
 					$("#wo0301WorkReq").show();
 				}
+
+				if(obj.list[obj.dindex].minuteDiff >= 20) {
+					$("#workDelayCmmnt").removeAttr("disabled");
+					$("#workDelayCmmnt").css("background", "rgb(220, 240, 248)");
+				} else {
+					$("#workDelayCmmnt").attr('disabled',true);
+					$("#workDelayCmmnt").css("background", "rgb(238, 238, 238)");
+				}
+
 	    	}
 		}
 	});
@@ -966,7 +939,9 @@ function cf_SetEventListener()
 			onExtendClick : function(obj){
             	 if(obj.key == "eqNo") {	//설비 팝업
             		 var datas = {
-		  				revNo : gv_revNo
+		  				  revNo : gv_revNo
+		  				, treeOrgCd : gv_treeOrgCd
+		  				, companyCd : gv_companyCd
   	        		};
   	        		var newWin = gf_PostOpen("/pw/jsp/common/popup/equipNoPop.jsp", "equipNoPop", "toolbar=no,scrollbars=no,width=500,height=450", datas, false, true, function(data){
   	        			ds_JobList.set(obj.dindex, "eqNm", data.eqNm);
@@ -981,15 +956,80 @@ function cf_SetEventListener()
 	craftList.setEvents({
 		body: {
 			onExtendClick : function(obj){
-            	 if(obj.key == "workUserId") {	//설비 팝업
-            		 var datas = {
-  	        		};
-  	        		var newWin = gf_PostOpen("/pw/jsp/common/popup/tradePop.jsp", "tradePop", "toolbar=no,scrollbars=no,width=1000,height=660", datas, false, true, function(data){
-						  ds_CraftList.set(obj.dindex, "workUserId", data.tradeCd);
-						  ds_CraftList.set(obj.dindex, "workUserNm", data.tradeNm);
-					  });
-              	}
+				if(obj.key == "workUserNm") {	// 인력,업체 코드
+					var datas = {
+						companyCd : gv_companyCd
+					};
+					if(v_inOutDiv == "IN") {
+						var newWin = gf_PostOpen("/pw/jsp/common/popup/userPop.jsp", "userPop", "toolbar=no,scrollbars=no,width=500,height=700", datas, false, true, function(data){
+							var dupleChk = "Y";
+							for(var i = 0; i < ds_CraftList.size(); i++ ) {
+								if(i != ds_CraftList.getPosition()){
+									if(ds_CraftList.get(i, "workUserId") == data.userId) {
+		  	        					dupleChk = "N";
+		  	        					gf_AlertMsg("이미 작업자가 존재합니다.");
+		  	        					break;
+		  	        				}
+
+								}
+	  	        			}
+							if(dupleChk == "Y") {
+		  	        			ds_CraftList.set(obj.dindex, "workUserId", data.userId);
+								ds_CraftList.set(obj.dindex, "workUserNm", data.userNm);
+							}
+
+						});
+					} else if(v_inOutDiv == "OUT") {
+						var newWin = gf_PostOpen("/pw/jsp/common/popup/tradePop.jsp", "tradePop", "toolbar=no,scrollbars=no,width=1000,height=660", datas, false, true, function(data){
+							var dupleChk = "Y";
+							for(var i = 0; i < ds_CraftList.size(); i++ ) {
+								if(i != ds_CraftList.getPosition()){
+		  	        				if(ds_CraftList.get(i, "workUserId") == data.tradeCd) {
+		  	        					dupleChk = "N";
+		  	        					gf_AlertMsg("이미 해당 업체가 존재합니다.");
+		  	        					break;
+		  	        				}
+	  	        				}
+	  	        			}
+	  	        			if(dupleChk == "Y") {
+		  	        			ds_CraftList.set(obj.dindex, "workUserId", data.tradeCd);
+								ds_CraftList.set(obj.dindex, "workUserNm", data.tradeNm);
+	  	        			}
+
+						});
+					} else {
+						gf_AlertMsg("bqs.err.inoutselect");
+					}
+				}
             },
+            onDataChanged : function (obj) {
+				if(obj.key == "inOutDiv") {
+					if(obj.value == "1") {	// 사내인경우
+						v_inOutDiv = "IN" ;
+					} else if(obj.value == "2") {	// 사외인경우
+						v_inOutDiv = "OUT" ;
+					} else v_inOutDiv = "" ;
+
+					ds_CraftList.set(obj.dindex, "workUserId", null);
+					ds_CraftList.set(obj.dindex, "workUserNm", null);
+					ds_CraftList.set(obj.dindex, "userCost", 0);
+					ds_CraftList.set(obj.dindex, "workHour", 0);
+
+				}
+				if(obj.key == "workHour") {
+					if(obj.item.inOutDiv == "1") {	// 사내인경우
+						ds_CraftList.set(obj.dindex, "userCost", Number(obj.item.workHour) * 400 );
+					}
+				}
+			},
+			onRowChanged: function(obj){
+			$("#userCost").attr('disabled',true);
+				if(obj.list[obj.dindex].inOutDiv == "1") {	// 사내인경우
+					v_inOutDiv = "IN" ;
+				} else if(obj.list[obj.dindex].inOutDiv == "2") {	// 사외인경우
+					v_inOutDiv = "OUT" ;
+				} else v_inOutDiv = "" ;
+			}
 		}
 	});
 
@@ -997,22 +1037,49 @@ function cf_SetEventListener()
 	materialList.setEvents({
 		body: {
 			onExtendClick : function(obj){
-				 if(obj.key == "partCd") {	//설비 팝업
-					 var datas = {
-					  };
-					  var newWin = gf_PostOpen("/pw/jsp/common/popup/materialPop.jsp", "materialPop", "toolbar=no,scrollbars=no,width=1000,height=660", datas, false, true, function(data){
-						  ds_MaterialList.set(obj.dindex, "partCd", data.partCd);
-						  ds_MaterialList.set(obj.dindex, "partNm", data.partNm);
-						  ds_MaterialList.set(obj.dindex, "unitCd", data.unitCd);
-						  ds_MaterialList.set(obj.dindex, "unitCost", data.unitCost);
-						  ds_MaterialList.set(obj.dindex, "amount", ds_MaterialList.getAllData()[obj.dindex].useQty * data.unitCost);
-					  });
-				  }
+				if(obj.key == "partCd") {	//설비 팝업
+
+					var orginData = [] ;
+					var cnt = ds_MaterialList.size() ;
+
+					for( var i = 0; i < cnt - 1; i++ ) {
+						orginData.push(ds_MaterialList.getAllData()[i].partCd) ;
+					}
+
+					var datas = {
+						  orginData : orginData
+						, companyCd : gv_companyCd
+					};
+					var newWin = gf_PostOpen("/pw/jsp/common/popup/materialPop.jsp", "materialPop", "toolbar=no,scrollbars=no,width=1400,height=660", datas, false, true, function(data){
+
+						var sindex = obj.dindex ;
+						var rowLength = data.length ;
+
+						for( var i = 0 ; i < rowLength; i++ ) {
+							ds_MaterialList.set(sindex, "partCd", data[i].partCd);
+							ds_MaterialList.set(sindex, "partNm", data[i].partNm);
+							ds_MaterialList.set(sindex, "unitCd", data[i].unitCd);
+							ds_MaterialList.set(sindex, "unitCost", data[i].unitCost);
+							ds_MaterialList.set(sindex, "amount", ds_MaterialList.getAllData()[obj.dindex].useQty * data[i].unitCost);
+
+							if(i < rowLength - 1) {
+								var row = gf_DataSetAddRow(ds_MaterialList) ;
+								ds_MaterialList.set(row, "woNo", ds_WO0301List.get(CdRowNum, "woNo"));
+								ds_MaterialList.set(row, "companyCd", ds_WO0301List.get(CdRowNum, "companyCd"));
+								ds_MaterialList.set(row, "useQty", 1);
+								sindex = sindex + 1 ;
+							}
+						}
+					});
+				}
 			},
 			onDataChanged: function(obj){
-				if(obj.key == "useQty") {
-					ds_MaterialList.set(obj.dindex, "amount", ds_MaterialList.getAllData()[obj.dindex].useQty * ds_MaterialList.getAllData()[obj.dindex].unitCost);
+				if(obj.key == "useQty" || obj.key == "unitCost") {
+					ds_MaterialList.set(obj.dindex, "amount", ds_MaterialList.get(obj.dindex,"useQty") * ds_MaterialList.get(obj.dindex,"unitCost"));
+
 				}
+			},
+			onRowChanged: function(obj){
 			}
 		}
 	});
@@ -1022,18 +1089,12 @@ function cf_SetEventListener()
 		body: {
 			onExtendClick : function(obj){
             	 if(obj.key == "symptmDesc") {	//설비 팝업
-            	 	if(ds_WO0301List.get(CdRowNum, "eqTp")!= "") {	// [결과상세]탭의 설비번호 선택 여부 확인(설비번호 선택 시 같이 넘어온 설비종류 데이터를 비교)
-						var datas = {
-							 prntActCd : ds_WO0301List.get(CdRowNum, "eqTp"),
-							 revNo : gv_revNo
-	  	        		};
-	  	        		var newWin = gf_PostOpen("/pw/jsp/common/popup/co0501Pop.jsp", "symptmPop", "toolbar=no,scrollbars=no,width=1000,height=660", datas, false, true, function(data){
-	  	        			ds_SymList.set(obj.dindex, "symptmCd", data.actCd);
-	  	        			ds_SymList.set(obj.dindex, "symptmDesc", data.actNm);
-	  	        		});
-  	        		} else {
-  	        			gf_ToastMsg('선택된 설비가 없습니다.', 'danger', 'N') ;
-  	        		}
+					var datas = {
+  	        		};
+  	        		var newWin = gf_PostOpen("/pw/jsp/common/popup/co0501Pop.jsp", "symptmPop", "toolbar=no,scrollbars=no,width=1000,height=660", datas, false, true, function(data){
+  	        			ds_SymList.set(obj.dindex, "symptmCd", data.actCd);
+  	        			ds_SymList.set(obj.dindex, "symptmDesc", data.actNm);
+  	        		});
               	}
             },
             onRowChanged: function(obj){
@@ -1046,17 +1107,25 @@ function cf_SetEventListener()
 	resultList.setEvents({
 		body: {
 			onExtendClick : function(obj){
+				if(obj.key == "symptmDesc") {	//설비 팝업
+					var datas = {
+  	        		};
+  	        		var newWin = gf_PostOpen("/pw/jsp/common/popup/co0501Pop.jsp", "symptmPop", "toolbar=no,scrollbars=no,width=1000,height=660", datas, false, true, function(data){
+  	        			ds_ResultList.set(obj.dindex, "symptmCd", data.actCd);
+  	        			ds_ResultList.set(obj.dindex, "symptmDesc", data.actNm);
+  	        		});
+              	}
 				if(obj.key == "failDesc") {	//원인 팝업
-					if(ds_SymList.get(SymptmRowNum, "symptmCd")!= "") {	// [결과상세]탭의 설비번호 선택 여부 확인(설비번호 선택 시 같이 넘어온 설비종류 데이터를 비교)
+					if(ds_ResultList.get(obj.dindex, "symptmCd")!= "") {	// [결과상세]탭의 설비번호 선택 여부 확인(설비번호 선택 시 같이 넘어온 설비종류 데이터를 비교)
 						var datas = {
-							prntActCd : ds_SymList.get(SymptmRowNum, "symptmCd")
+							prntActCd : ds_ResultList.get(obj.dindex, "symptmCd")
 	  	        		};
 	  	        		var newWin = gf_PostOpen("/pw/jsp/common/popup/co0502Pop.jsp", "causePop", "toolbar=no,scrollbars=no,width=1000,height=660", datas, false, true, function(data){
 	  	        			ds_ResultList.set(obj.dindex, "failCd", data.actCd);
 	  	        			ds_ResultList.set(obj.dindex, "failDesc", data.actNm);
 	  	        		});
   	        		} else {
-  	        			gf_ToastMsg('선택된 현상이 없습니다.', 'danger', 'N') ;
+  	        			gf_AlertMsg('선택된 현상이 없습니다.') ;
   	        		}
               	}
 
@@ -1068,12 +1137,19 @@ function cf_SetEventListener()
 	  	        		var newWin = gf_PostOpen("/pw/jsp/common/popup/co0503Pop.jsp", "causePop", "toolbar=no,scrollbars=no,width=1000,height=660", datas, false, true, function(data){
 	  	        			ds_ResultList.set(obj.dindex, "reprCd", data.actCd);
 	  	        			ds_ResultList.set(obj.dindex, "reprDesc", data.actNm);
+	  	        			ds_WO0301List.set(ds_WO0301List.getPosition(), "woNm", ds_ResultList.get(obj.dindex, "workRegionCd") + " " + ds_ResultList.get(obj.dindex, "reprDesc"));
 	  	        		});
   	        		} else {
-  	        			gf_ToastMsg('선택된 원인이 없습니다.', 'danger', 'N') ;
+  	        			gf_AlertMsg('선택된 원인이 없습니다.') ;
   	        		}
               	}
             },
+            onDataChanged: function(obj){
+            	if(obj.key == "workRegionCd") {	//조치 팝업
+            		ds_WO0301List.set(ds_WO0301List.getPosition(), "woNm", ds_ResultList.get(obj.dindex, "workRegionCd") + " " + ds_ResultList.get(obj.dindex, "reprDesc") + "[" + ds_ResultList.get(obj.dindex, "reprCd") + "]");
+            	}
+
+            }
 		}
 	});
 
@@ -1185,6 +1261,35 @@ function cf_SetEventListener()
 		}
 	});
 	//=================== Tree 찾기 기능 끝==============================//
+
+	//작업표준서 검색버튼
+	$("#stdNoBtn").on("click",function(event){
+		if(ds_WO0301List.size() === 0){
+			gf_ToastMsg('bqs.err.noSelectedData', 'danger', 'N');
+	        return false;
+		}
+		event.preventDefault();
+
+		var position = ds_WO0301List.getPosition();
+		var datas = {
+			companyCd : gv_companyCd
+		};
+		var newWin = gf_PostOpen("/pw/jsp/common/popup/stdNoPop.jsp", "stdNoPop", "toolbar=no,scrollbars=no,width=1000,height=660", datas, false, true, function(data){
+			$("#stdNo").val(data["stdNo"]);
+        	$("#stdNm").val(data["stdNm"]);
+		});
+	});
+
+	//작업표준 적용버튼 이벤트
+	$("#applyBtn").on("click", function(event){
+		if(ds_WO0301List.size() === 0){
+			gf_ToastMsg('bqs.err.noSelectedData', 'danger', 'N');
+	        return false;
+		}
+
+		cf_ApplyStd();
+	});
+
 }
 
 function f_PlanorgPopCallback(ds_SelOrgList){
@@ -1199,7 +1304,19 @@ function f_PlanorgPopCallback(ds_SelOrgList){
 * @version 1.0
 */
 function f_gridFilePopCallback(ds_FileAttach){
-	ds_WO0301List.set(ds_WO0301List.getPosition(), "fileAtchId", ds_FileAttach.get(0,"fileAtchId"));
+	var rowPos = ds_WO0301List.getPosition() ;
+	if(ds_FileAttach.get(0,"fileCount") == 0) {		//파일수가 없을경우 fileAtchId 초기화
+		$("#atchIcon").attr('class', 'fab fa-sistrix') ;
+		ds_WO0301List.set(rowPos, "fileAtchId", "");
+	} else {
+		$("#atchIcon").attr('class', 'fas fa-save') ;
+		ds_WO0301List.set(rowPos, "fileAtchId", ds_FileAttach.get(0,"fileAtchId"));
+	}
+	if(ds_FileAttach.get(0,"fileModify") == "Y") {		//파일을 수정했을 경우
+		if(ds_WO0301List._rows[rowPos]._rowStatus == "NORMAL") {
+			ds_WO0301List._rows[rowPos]._rowStatus = "UPDATE" ;
+		}
+	}
 }
 
 /**
@@ -1215,24 +1332,8 @@ function cf_InitForm()
 	//Sub System Code
 	gf_GetCommCds("bpls",  ds_SubSysCd);
 
-	/*
-	gf_GetCommCds("WO_DIV",  ds_WoDivCdDs, function(){
-		ds_WoDivCdDs.insert(0, {
-			   code: "",
-			   value : ""
-		    });
-		});
-*/
-
-	gf_GetCommCds("WO_TP",  ds_WoTpCdDs, function(){
-		ds_WoTpCdDs.insert(0, {
-		   code: "",
-		   value : ""
-	    });
-	});
-
+	gf_GetCommCds("WO_TP",  ds_WoTpCdDs);
 	gf_GetCommCds("WO_TP",  ds_fWoTpCdDs);
-
 
 	gf_GetCommCds("WO_GRD",  ds_WoGrdCdDs, function(){
 		ds_WoGrdCdDs.insert(0, {
@@ -1243,28 +1344,17 @@ function cf_InitForm()
 
 	gf_GetCommCds("PRIOR_CD",  ds_PriorCdDs,  function(){
 		ds_PriorCdDs.insert(0, {
-			   code: "",
-			   value : ""
-		    });
-		});
-	gf_GetCommCds("WORK_CNDT_CD",  ds_WorkCndtCdDs,  function(){
-		ds_WorkCndtCdDs.insert(0, {
-			   code: "",
-			   value : ""
-		    });
-		});
-	gf_GetCommCds("WO_KIND",  ds_WoKindCdDs,  function(){
-		ds_WoKindCdDs.insert(0, {
-			   code: "",
-			   value : ""
-		    });
-		});
+		   code: "",
+		   value : ""
+	    });
+	});
+
 	gf_GetCommCds("OCCPT_CD",  ds_occptCdDs,  function(){
 		ds_occptCdDs.insert(0, {
-			   code: "",
-			   value : ""
-		    });
-		});
+		   code: "",
+		   value : ""
+	    });
+	});
 
 
 	gf_GetCommCds("WO_STS",  ds_fWoStsCdDs, function(){
@@ -1277,17 +1367,52 @@ function cf_InitForm()
 			   code: "",
 			   value : ""
 	    });
+	});
+	gf_GetCommCds("WO_STS",  ds_woStsCdDs, function(){
+		ds_woStsCdDs.filter("refCd1=='W'") ;
+		ds_woStsCdDs.insert(0, {
+			   code: "",
+			   value : ""
+	    });
+	});
 
+	gf_GetCommCds("CHK_RSLT",  ds_ChkRsltCd, function(){
+		ds_ChkRsltCd.insert(0, {
+			   code: "",
+			   value : ""
+	    });
+	});
+
+	gf_GetCommCds("IN_OUT",  ds_InOutDiv);
+	gf_GetCommCds("WO_DIV",  ds_WoDivCd);
+
+	gf_GetCommCds("REPAIR_TP",  ds_fRepairTp);
+	gf_GetCommCds("REPAIR_TP",  ds_repairTp, function(){
+		ds_repairTp.insert(0, {
+			   code: "",
+			   value : ""
+	    });
+	});
+
+	gf_GetCommCds("REQ_TP",  ds_reqTp, function(){
+		ds_reqTp.insert(0, {
+			   code: "",
+			   value : ""
+	    });
+	});
+
+	gf_GetCommCds("DELAY_REASON",  ds_delayReason, function(){
+		ds_delayReason.insert(0, {
+			   code: "",
+			   value : ""
+	    });
 	});
 
 	//$("#fWoSts").val("CA");
 	$('#fWoSts').multipleSelect({width: 200});
 	$('#fWoTp').multipleSelect({width: 200});
-	$("#fStartYmd").val(ax5.util.date((new Date()), {add:{d:-7}, return:'yyyy-MM-dd'}));
-	$("#fEndYmd").val(ax5.util.date((new Date()),{ return:'yyyy-MM-dd'}));
+	$('#fRepairTp').multipleSelect({width: 200});
 
-	$("#fOrgCd").val(gv_orgCd);
-	$("#fOrgCdDesc").val(gv_orgNm);
 
 	//설비공정 Tree값	gf_GetCommCds("EQ_PRCS",  ds_PrcsTree);
 	//설비종류 Tree값	gf_GetCommCds("EQ_TP",  ds_TpTree);
@@ -1305,57 +1430,48 @@ function cf_InitForm()
 	$('#treeTabs-Loc').attr('class','tab-pane');
 	$('#treeTabs-My').attr('class','tab-pane');
 
-
-	$('#startTimeGrp1').datetimepicker({
+/*
+	$('#planStartTimeGrp').datetimepicker({
 		format: 'HH:mm'
     });
-	$('#endTimeGrp1').datetimepicker({
+	$('#planEndTimeGrp').datetimepicker({
 		format: 'HH:mm'
 	});
-
+	$('#startTimeGrp').datetimepicker({
+		format: 'HH:mm'
+    });
+	$('#endTimeGrp').datetimepicker({
+		format: 'HH:mm'
+	});
+	$('#brokenStartTimeGrp').datetimepicker({
+		format: 'HH:mm'
+    });
+	$('#brokenEndTimeGrp').datetimepicker({
+		format: 'HH:mm'
+	});
+*/
 	$('a[href="#tabs-1"]').tab('show');
 	$('#tabs-2').attr('class','tab-pane');
 	$('#tabs-3').attr('class','tab-pane');
 
-	if(v_woNo != ''){
-
-		$("#fOrgCd").val('');
-		$("#fOrgCdDesc").val('');
-		$("#fStartYmd").val('1900-01-01');
-		$("#fEndYmd").val('9999-12-31');
-
-		cf_RetrieveWO0301List();
-
-		$("#fStartYmd").val(ax5.util.date((new Date()), {add:{d:-7}, return:'yyyy-MM-dd'}));
-		$("#fEndYmd").val(ax5.util.date((new Date()),{ return:'yyyy-MM-dd'}));
-
-		$("#fOrgCd").val(gv_orgCd);
-		$("#fOrgCdDesc").val(gv_orgNm);
-	}
-
 	//대쉬보드 작업정보(작업진행중에서 이동할때)
 	if(v_woSts != '' && v_orgCd != ''){
-		$("#fOrgCd").val(v_orgCd);
-		$("#fOrgCdDesc").val(v_orgCdDesc);
-		$("#fWoSts").val(v_woSts);
+		if(v_woSts == "YZ") {
+			$("#fStartYmd").val(ax5.util.date((new Date()),{ return:'yyyy-MM-dd'}));
+			$("#fEndYmd").val(ax5.util.date((new Date()),{ return:'yyyy-MM-dd'}));
+		}
+		$("#fWoNo").val(v_woNo);
+		$("#fWoSts").val(v_woSts.split(","));
+
 		$('#fWoSts').multipleSelect({width: 200});
 
-		$("#fStartYmd").val('1900-01-01');
-		$("#fEndYmd").val('9999-12-31');
-
-		cf_RetrieveWO0301List();
-
-		$("#fStartYmd").val(ax5.util.date((new Date()), {add:{d:-7}, return:'yyyy-MM-dd'}));
-		$("#fEndYmd").val(ax5.util.date((new Date()),{ return:'yyyy-MM-dd'}));
-
-		$("#fWoSts").val('');
-		$('#fWoSts').multipleSelect({width: 200});
+	} else {
+		if(v_woNo == ''){
+			$("#fStartYmd").val(ax5.util.date((new Date()),{ return:'yyyy-MM-dd'}));
+			$("#fEndYmd").val(ax5.util.date((new Date()),{ return:'yyyy-MM-dd'}));
+		}
 	}
-
-	$("#defaultTable1").attr('class','body collapse');
-	$("#toggleBtn1").attr("aria-expanded","false");
-	$("#defaultTable2").attr('class','body collapse');
-	$("#toggleBtn2").attr("aria-expanded","false");
+	cf_RetrieveWO0301List();
 
 }
 
@@ -1374,7 +1490,7 @@ function cf_RetrieveWO0301Tree(){
 	                , dataSetArr: treeDataset
 	                , oldNode : null
 	                , listDataSet : ds_WO0301List
-	                , funcName : cf_RetrieveWO0301List
+	                , funcName : cf_RetrieveWO0301ListToTree
 	                , root : ""
 	                  }
 	cf_treeRender(treeParams);
@@ -1387,7 +1503,7 @@ function cf_RetrieveWO0301Tree(){
 	                , dataSetArr: treeDataset
 	                , oldNode : null
 	                , listDataSet : ds_WO0301List
-	                , funcName : cf_RetrieveWO0301List
+	                , funcName : cf_RetrieveWO0301ListToTree
 	                , root : ""
 	                , checkBtnBl : true
 	                , rClickYn : "Y"
@@ -1403,24 +1519,15 @@ function cf_RetrieveWO0301Tree(){
 * @version 1.0
 */
 function cf_RetrieveWO0301List(){
-
-
-	if (clsCd == 'N') return ;
-
-//	if(clsCd == '' && clsCdOne == '') {
-//		ds_WO0301List.clearData();
-//		return false;
-//	}
-
-
+	retrieveDiv = "FORM";
+	clsCd = "";
 	var fWoSts = gf_MultiSelectParam($("#fWoSts").val());
 	var fWoTp = gf_MultiSelectParam($("#fWoTp").val());
+	var fRepairTp = gf_MultiSelectParam($("#fRepairTp").val());
 
 	var params = {
 			revNo     : gv_revNo,
-			eqNo      : clsCd,
-			eqClsDiv  : eqClsDiv,
-			clsCdOne  : clsCdOne,				//Tree 클릭했을떄의 설비번호
+			companyCd : gv_companyCd,
 			userId    : gv_userId,
 			fWoNo     : $("#fWoNo").val(),
 			fWoNm     : $("#fWoNm").val(),
@@ -1428,16 +1535,38 @@ function cf_RetrieveWO0301List(){
 			feqNoDesc : $("#feqNoDesc").val(),
 			fWoTp     : fWoTp,
 			fWoSts    : fWoSts,
-			fOrgCd    : $("#fOrgCd").val(),
+			fUserId   : $("#fUserId").val(),
+			fOrgCd    : v_orgCd,
 			fStartYmd : $("#fStartYmd").val(),
 			fEndYmd   : $("#fEndYmd").val(),
-			fOrgCd    : $("#fOrgCd").val(),
+			fRepairTp : fRepairTp,
 			pwoNo     : v_woNo
 	};
 	var dataSets ={
 	};
 
 	gf_Transaction("RETRIEVE_EQ_LIST", "/pw/wo/retrieveWO0301List.xpl", params, dataSets, "f_Callback", true);
+}
+
+function cf_RetrieveWO0301ListToTree(){
+	retrieveDiv = "TREE";
+
+	if (clsCd == 'N') return ;
+
+	var params = {
+			revNo     : gv_revNo,
+			companyCd : gv_companyCd,
+			eqNo      : clsCd,
+			eqClsDiv  : eqClsDiv,
+			clsCdOne  : clsCdOne,				//Tree 클릭했을떄의 설비번호
+			fStartYmd : $("#fStartYmd").val(),
+			fEndYmd   : $("#fEndYmd").val(),
+			userId    : gv_userId
+	};
+	var dataSets ={
+	};
+
+	gf_Transaction("RETRIEVE_EQ_LIST", "/pw/wo/retrieveWO0301ListToTree.xpl", params, dataSets, "f_Callback", true);
 }
 
 /**
@@ -1452,10 +1581,12 @@ function cf_RetrieveJobList(){
 	if(ds_WO0301List.get(CdRowNum, "woNo")!=null)
 	{
 		woNo=ds_WO0301List.get(CdRowNum, "woNo");
+		companyCd=ds_WO0301List.get(CdRowNum, "companyCd");
 	}
 
 	var params = {
 			revNo : gv_revNo,
+			companyCd : companyCd,
 			woNo : woNo
 	};
 	var dataSets ={
@@ -1475,11 +1606,13 @@ function cf_RetrieveCraftList(){
 	var woNo="";
 	if(ds_WO0301List.get(CdRowNum, "woNo")!=null)
 	{
-		woNo=ds_WO0301List.get(CdRowNum, "woNo");
+		woNo = ds_WO0301List.get(CdRowNum, "woNo");
+		companyCd = ds_WO0301List.get(CdRowNum, "companyCd");
 	}
 
 	var params = {
 			revNo : gv_revNo,
+			companyCd : companyCd,
 			woNo : woNo
 	};
 	var dataSets ={
@@ -1499,11 +1632,13 @@ function cf_RetrieveMaterialList(){
 	var woNo="";
 	if(ds_WO0301List.get(CdRowNum, "woNo")!=null)
 	{
-		woNo=ds_WO0301List.get(CdRowNum, "woNo");
+		woNo = ds_WO0301List.get(CdRowNum, "woNo");
+		companyCd = ds_WO0301List.get(CdRowNum, "companyCd");
 	}
 
 	var params = {
 			revNo : gv_revNo,
+			companyCd : companyCd,
 			woNo : woNo
 	};
 	var dataSets ={
@@ -1524,11 +1659,13 @@ function cf_RetrieveSymList(){
 	var woNo="";
 	if(ds_WO0301List.get(CdRowNum, "woNo")!=null)
 	{
-		woNo=ds_WO0301List.get(CdRowNum, "woNo");
+		woNo = ds_WO0301List.get(CdRowNum, "woNo");
+		companyCd = ds_WO0301List.get(CdRowNum, "companyCd");
 	}
 
 	var params = {
 			revNo : gv_revNo,
+			companyCd : companyCd,
 			woNo : woNo
 	};
 	var dataSets ={
@@ -1549,10 +1686,12 @@ function cf_RetrieveResultList(){
 	if(ds_WO0301List.get(CdRowNum, "woNo")!=null)
 	{
 		woNo=ds_WO0301List.get(CdRowNum, "woNo");
+		companyCd = ds_WO0301List.get(CdRowNum, "companyCd");
 	}
 
 	var params = {
 			revNo : gv_revNo,
+			companyCd : companyCd,
 			woNo : woNo
 	};
 	var dataSets ={
@@ -1569,13 +1708,12 @@ function cf_RetrieveResultList(){
 */
 function cf_SaveWO0301(){
 
-	if(!ds_WO0301List.isUpdate()&& !ds_JobList.isUpdate() &&!ds_CraftList.isUpdate() &&!ds_MaterialList.isUpdate()
-			&&!ds_SymList.isUpdate()&&!ds_ResultList.isUpdate()){
+	if(!ds_WO0301List.isUpdate()&& !ds_JobList.isUpdate() && !ds_CraftList.isUpdate() && !ds_MaterialList.isUpdate() && !ds_SymList.isUpdate()&&!ds_ResultList.isUpdate()){
 		gf_AlertMsg("bqs.err.noSaveData");
 		return;
 	}
 	//필수 항목 및 자릿수 체크 + cf_dataCheck() Validation을 Check함
-	if (!gf_ValChk('wo0301List, jobList, craftList, materialList, symList, resultList')) {
+	if (!gf_ValChk('wo0301List,jobList,craftList,materialList,symList,resultList')) {
 		return false ;
 	}
 
@@ -1592,38 +1730,64 @@ function cf_SaveWO0301(){
 			,ds_ResultList : ds_ResultList.getAllData("U")
 	};
 
+	if(v_saveDiv == "I") {
+		v_GetPisition = 0;
+		v_saveDiv = "U";
+	} else {
+		v_GetPisition = ds_WO0301List.getPosition() ;
+	}
+	v_key = ds_WO0301List.get(CdRowNum, "woNo") ;
+
 	gf_Transaction("SAVE_WOP_FORM", "/pw/wo/saveWO0301.xpl", params, dataSets, "f_Callback", true);
 }
 
 //결재
 function cf_ApprWO0301(){
+	var selectRows = ds_WO0301List.getSelectedRows();
 
 	//필수 항목 및 자릿수 체크 + cf_dataCheck() Validation을 Check함
-	if (!gf_ValChk('wo0301List, jobList, craftList, materialList, symList, resultList')) {
+	if (!gf_ApprChk('wo0301List',selectRows)) {
 		return false ;
 	}
 
 	event.preventDefault();
-	var selectRows = ds_WO0301List.getSelectedRows();
-	var ds_ReqList = new DataSet(["apprNo", "apprSts", "title", "appYmd", "appUser", "apprTp", "dutyNo", "cmmnt", "userId", "orgCd"]);
+	var ds_ReqList = new DataSet(["companyCd", "apprNo", "apprSts", "title", "appYmd", "appUser", "apprTp", "dutyNo", "cmmnt", "userId", "orgCd", "eqNo", "reqNo", "compTime", "actionDetail"]);
 	var validMsg ;
 	ds_ReqList.clearData() ;
 
 	if( ds_WO0301List.getSelectedRows().length === 0  ){
-		gf_ToastMsg('선택된 데이터가 없습니다', 'danger', 'N') ;
+		gf_ToastMsg('bqs.err.noSelectedData', 'danger', 'N') ;
 	} else {
 		var msg = "";
 		var row = 0 ;
+
 		for (var i = 0; i < selectRows.length; i++) {
 			row = i + 1 ;
-       		if ( ds_WO0301List.get(selectRows[i],"woSts") == "CA" ){
-       		   if (ds_WO0301List.get(selectRows[i],"orgCd") != gv_orgCd){
-					msg = msg + '[결재요청불가 - 로그인자 부서와 결재부서가 다름니다.] [' + ds_WO0301List.get(selectRows[i],"woStsNm") + '] [' + ds_WO0301List.get(selectRows[i],"woNm") + '] [Row : ' + row + '] \n' ;
+			if ( ds_WO0301List.get(selectRows[i],"woDiv") == "WO0101" ){
+				if ( ds_WO0301List.get(selectRows[i],"woSts") == "YR" ){
+					if (ds_WO0301List.get(selectRows[i],"orgCd") != gv_orgCd){
+						msg = msg + '[결재요청불가] - 로그인자 부서와 작업자부서가 다름니다.] [' + ds_WO0301List.get(selectRows[i],"woStsNm") + '] [' + ds_WO0301List.get(selectRows[i],"woNo") + '] \n' ;
+					}
+				} else {
+					// POM에서 요청한 내용중 계획서를 거치지 않고 즉시조치하는 경우만 요청자확인완료를 해야 결재가능
+					if(ds_WO0301List.get(selectRows[i],"reqTp") == "20" && ds_WO0301List.get(selectRows[i],"planUserId") == "") {
+						msg = msg + '[결재요청불가] - '  + ds_WO0301List.get(selectRows[i],"woStsNm") + ' 입니다 [' + ds_WO0301List.get(selectRows[i],"woNo") + '] \n' ;
+					}
+				}
+			} else {
+				if ( ds_WO0301List.get(selectRows[i],"woSts") == "YR" ){
+					if (ds_WO0301List.get(selectRows[i],"orgCd") != gv_orgCd){
+						msg = msg + '[결재요청불가] - 로그인자 부서와 작업자부서가 다름니다.] [' + ds_WO0301List.get(selectRows[i],"woStsNm") + '] [' + ds_WO0301List.get(selectRows[i],"woNo") + '] \n' ;
+					}
+				} else {
+					msg = msg + '[결재요청불가] - '  + ds_WO0301List.get(selectRows[i],"woStsNm") + ' 입니다] [' + ds_WO0301List.get(selectRows[i],"woNo") + '] \n' ;
+				}
+			}
 
-       		   }
-             } else {
-					msg = msg + '[결재요청불가 - '  + ds_WO0301List.get(selectRows[i],"woStsNm") + ' 입니다] [' + ds_WO0301List.get(selectRows[i],"woNm") + '] [Row : ' + row + '] \n' ;
-         	}
+			if ( ds_WO0301List.get(selectRows[i],"resultCnt") == "0" ){
+				msg = msg + '[결재요청불가] - 조치결과가 입력되지 않았습니다. [W/O No : ' + ds_WO0301List.get(selectRows[i],"woNo") + '] \n' ;
+			}
+
     	}
     	if (msg != "") {
     		gf_AlertMsg(msg);
@@ -1631,14 +1795,21 @@ function cf_ApprWO0301(){
     	}
 
  		for (var k = 0; k < selectRows.length; k++) {
+ 			v_key = ds_WO0301List.get(selectRows[k], "woNo") ;
 	    	dutyNo = ds_WO0301List.get(selectRows[k], "woNo") ;
+	    	companyCd = ds_WO0301List.get(selectRows[k], "companyCd") ;
+	    	eqNo = ds_WO0301List.get(selectRows[k], "eqNo") ;
 	    	apprTp = "WOC" ;
 	    	title = ds_WO0301List.get(selectRows[k], "woNm") ;
-	    	cmmnt = ds_WO0301List.get(selectRows[k], "cmmnt") ;
+	    	cmmnt = ds_WO0301List.get(selectRows[k], "workDesc") ;
+	    	reqNo = ds_WO0301List.get(selectRows[k], "reqNo");
+	    	compTime = ds_WO0301List.get(selectRows[k], "endYmd") + " " + ds_WO0301List.get(selectRows[k], "endTime");
+	    	actionDetail = ds_WO0301List.get(selectRows[k], "woNm");
 
 	    	var apprRow = gf_DataSetAddRow(ds_ReqList) ;
 
 			ds_ReqList.set(apprRow, "apprNo", "");			//결재번호
+			ds_ReqList.set(apprRow, "companyCd", companyCd);	// 회사코드
 			ds_ReqList.set(apprRow, "apprSts", "APP01");	//결재상태
 			ds_ReqList.set(apprRow, "title", title);		//제목
 			ds_ReqList.set(apprRow, "appYmd", ax5.util.date((new Date()),{ return:'yyyy-MM-dd'}));		//결재일자
@@ -1648,20 +1819,15 @@ function cf_ApprWO0301(){
 			ds_ReqList.set(apprRow, "cmmnt", cmmnt);
 			ds_ReqList.set(apprRow, "userId", gv_userId);
 			ds_ReqList.set(apprRow, "orgCd", gv_orgCd);
-			/*
-       		if ( ds_WO0301List.get(selectRows[k],"woSts") == "CA" ){
-       		   if ( ds_WO0301List.get(selectRows[k],"planOrgCd") == gv_orgCd  ){
-       		      gf_ToastMsg('계획부서가 [' + ds_WO0301List.get(selectRows[k],"woStsNm") + '] 다릅니다.' , 'danger', 'N') ;
-       		   }
-             } else {
-         	   gf_ToastMsg('진행 상태가 [' + ds_WO0301List.get(selectRows[k],"woStsNm") + ']이라서 요청을 할 수 없습니다.' , 'danger', 'N') ;
-         	}
-         	*/
+			ds_ReqList.set(apprRow, "cmmnt", cmmnt);
+			ds_ReqList.set(apprRow, "eqNo", eqNo);
+			ds_ReqList.set(apprRow, "reqNo", reqNo);
+			ds_ReqList.set(apprRow, "compTime", compTime);
+			ds_ReqList.set(apprRow, "actionDetail", actionDetail);
 
         }
         datas = ds_ReqList.getAllData() ;
 		var newWin = gf_PostOpen("/pw/jsp/common/popup/afReqPop.jsp", "afReqPop", "toolbar=no,scrollbars=no,width=900,height=940", datas, false     , true  , function(data){
- 		      cf_RetrieveWO0301List();
  		      gf_ToastMsg("결재요청이 완료되었습니다.", 'primary', 'N') ;
 		});
 	}
@@ -1676,16 +1842,21 @@ function cf_ApprWO0301(){
 function cf_WoCancelWO0301(){
 
 	var woNo = ds_WO0301List.get(CdRowNum, "woNo");
+	var companyCd = ds_WO0301List.get(CdRowNum, "companyCd");
 
 	var params = {
-			woNo:woNo
+		  woNo : woNo
+		, companyCd : companyCd
 	};
 	var row = gf_DataSetAddRow(ds_WoCancel) ;
 	ds_WoCancel.set(row, "woNo", woNo);
+	ds_WoCancel.set(row, "companyCd", companyCd);
 	ds_WoCancel.set(row, "woSts", "CX");
 	var dataSets = {
 			ds_WoCancel : ds_WoCancel.getAllData("U")
 	};
+
+	v_key = ds_WO0301List.get(CdRowNum, "woNo") ;
 
 	gf_Transaction("SAVE_WO_CANCEL", "/pw/wo/saveWoCancelWO0301.xpl", params, dataSets, "f_Callback", true);
 }
@@ -1696,7 +1867,7 @@ function cf_wo0301Print(){
 	var param = "";
 
 	if(ds_WO0301List.getSelectedRows().length === 0){
-		gf_ToastMsg('선택된 데이터가 없습니다', 'danger', 'N') ;
+		gf_ToastMsg('bqs.err.noSelectedData', 'danger', 'N') ;
 		return;
 	} else {
 		for(var i = 0; i < selectRows.length; i++){
@@ -1704,7 +1875,7 @@ function cf_wo0301Print(){
 		}
 	}
 
-	var url = gv_ContextPath + "/pw/jsp/common/report/wo/wo0301Print.jsp" + "?woNo=" + param + "&revNo=" + gv_revNo;
+	var url = gv_ContextPath + "/pw/jsp/common/report/wo/wo0301Print.jsp" + "?woNo=" + param + "&revNo=" + gv_revNo + "&stageDiv=" + gv_stageDiv;
 
 	var popWidth = 1600;
 	var popHeight = 800;
@@ -1722,24 +1893,40 @@ function cf_wo0301Print(){
 }
 
 function cf_ResultCancelWO0301(){
-	var rows = [];
+	var rows;
 	var params = {};
 	var row ;
 	var woNo ;
-	rows = ds_WO0301List.getSelectedRows() ;
+	var woNm ;
+	var reqNo ;
+	rows = ds_WO0301List.getPosition();
+	if(ds_WO0301List.get(rows, "workCancelDesc") == "") {
+		gf_ToastMsg('작업취소사유를 입력하십시요', 'danger', 'N') ;
+		return;
+	}
 
-    for (var i = 0, length = rows.length; i < length; i++) {
-      	woNo = ds_WO0301List.get(rows[i], "woNo");
-        row = gf_DataSetAddRow(ds_ResultCancel) ;
-        ds_ResultCancel.set(row, "woNo", woNo);
-        ds_ResultCancel.set(row, "woSts", "CX");
-    }
+  	woNo = ds_WO0301List.get(rows, "woNo");
+  	woNm = ds_WO0301List.get(rows, "woNm");
+  	reqNo = ds_WO0301List.get(rows, "reqNo");
+    row = gf_DataSetAddRow(ds_ResultCancel) ;
+    ds_ResultCancel.set(row, "woNo", woNo);
+    ds_ResultCancel.set(row, "woSts", "CX");
+    ds_ResultCancel.set(row, "returnUserId", gv_userId);
+    ds_ResultCancel.set(row, "plantCode", gv_plantCd);
+    ds_ResultCancel.set(row, "factoryCode", gv_factoryCd);
+    ds_ResultCancel.set(row, "workCancelDesc", ds_WO0301List.get(rows, "workCancelDesc"));
+    ds_ResultCancel.set(row, "companyCd", ds_WO0301List.get(rows, "companyCd"));
+    ds_ResultCancel.set(row, "woNm", woNm);
+    ds_ResultCancel.set(row, "reqNo", reqNo);
+    ds_ResultCancel.set(row, "timeStamp", ax5.util.date((new Date()),{ return:'yyyy-MM-dd'}));
 
   	var dataSets = {
-   	    ds_ResultCancel : ds_ResultCancel.getAllData("U")
+   	    ds_ResultCancel : ds_ResultCancel.getAllData("A")
   	};
 
    	gf_Transaction("SAVE_RESULT_CANCEL", "/pw/wo/saveWoCancelWO0301.xpl", params, dataSets, "f_Callback", true);
+
+
 }
 
 
@@ -1758,6 +1945,15 @@ function f_Callback(strSvcId, resultData){
 
 	  switch(strSvcId) {
 	  	case "RETRIEVE_EQ_LIST" :
+	  		ds_JobList.clear();
+			ds_CraftList.clear();
+			ds_MaterialList.clear();
+			ds_SymList.clear();
+			ds_ResultList.clear();
+	  		//넘겨온 param값 다시 초기화
+	  		v_orgCd = '';
+	  		v_woNo  = '';
+	  		v_woSts  = '';
 	  		ds_WO0301List.setAllData(resultData.ds_WO0301List);
 	  		if(eqClsDiv == "EQ_PRCS") {
 	  			ds_WO0301PrcsList.setAllData(resultData.ds_WO0301List);
@@ -1770,17 +1966,19 @@ function f_Callback(strSvcId, resultData){
 	  		}
 	  		gf_SetSort(wo0301List) ;
 	  		if (ds_WO0301List.size() > 0) {
-	  			ds_WO0301List.setPosition(0);
-
+	  			var findRow = ds_WO0301List.find("woNo", v_key);
+				if (findRow == -1) {
+					ds_WO0301List.setPosition(0);
+				} else {
+					ds_WO0301List.setPosition(findRow);
+				}
 				$("#wo0301WorkPlan").show();
 				$("#wo0301WorkReq").show();
-	        }else {
+	  		} else {
 				$("#wo0301WorkPlan").hide();
 				$("#wo0301WorkReq").hide();
 	        }
 
-	  		//넘겨온 param값 다시 초기화
-	  		v_woNo  = '';
 			break;
 	  	case "RETRIEVE_WOJOB" :
 	  		ds_JobList.setAllData(resultData.ds_JobList);
@@ -1789,10 +1987,14 @@ function f_Callback(strSvcId, resultData){
 	  	case "RETRIEVE_WOCRAFT" :
 	  		ds_CraftList.setAllData(resultData.ds_CraftList);
 	  		gf_SetSort(craftList) ;
+	  		if (ds_CraftList.size() == 0) {
+	  			$("#craftAddRowSave").trigger("click");
+	  		}
 			break;
 	  	case "RETRIEVE_WOMATERIAL" :
 	  		ds_MaterialList.setAllData(resultData.ds_MaterialList);
 	  		gf_SetSort(materialList) ;
+
 			break;
 	  	case "RETRIEVE_WOSYM" :
 	  		ds_SymList.setAllData(resultData.ds_SymList);
@@ -1807,7 +2009,11 @@ function f_Callback(strSvcId, resultData){
 			break;
 	  	case "SAVE_WO_CANCEL" :
 	  		ds_WoCancel.clear() ;
-	  		cf_RetrieveWO0301List();
+	  		if(retrieveDiv == "FORM") {
+				cf_RetrieveWO0301List();
+			} else {
+				cf_RetrieveWO0301ListToTree();
+			}
 		    gf_ToastMsg('bqs.suc.work', 'primary', 'N') ;
 			break;
 	  	case "SAVE_WOP_FORM" :
@@ -1818,16 +2024,55 @@ function f_Callback(strSvcId, resultData){
 			ds_MaterialList.apply();
 			ds_SymList.apply();
 			ds_ResultList.apply();
+			if(retrieveDiv == "FORM") {
+				cf_RetrieveWO0301List();
+			} else {
+				cf_RetrieveWO0301ListToTree();
+			}
 
-//	  		ds_WO0301List.clear();
-//	  		f_TreeRender(selectNode);
 		    gf_ToastMsg('bqs.suc.work', 'primary', 'N') ;
 			break;
 	  	case "SAVE_RESULT_CANCEL" :
-	  		ds_ResultCancel.clear() ;
-	  		cf_RetrieveWO0301List();
-		    gf_ToastMsg('bqs.suc.work', 'primary', 'N') ;
 	  		break;
+	  	case "SELECT_STDNO_DATA2":
+			ds_JobList.setAllData(resultData.ds_StNoListGrid2);
+			for (var i = 0, length = ds_JobList.size(); i < length; i++) {
+				ds_JobList.set(i, "woNo", tmpWoNo);
+
+				ds_JobList.view()[i].setStatus("INSERT");
+			}
+			var wo0301ListSubJobSize = ds_JobList.size();
+			if ( wo0301ListSubJobSize > 0){
+				ds_JobList.setPosition(0);
+			}
+			break;
+		case "SELECT_STDNO_DATA3":
+			ds_CraftList.setAllData(resultData.ds_StNoListGrid3);
+			for (var i = 0, length = ds_CraftList.size(); i < length; i++) {
+				ds_CraftList.set(i, "woNo", tmpWoNo);
+
+				ds_CraftList.view()[i].setStatus("INSERT");
+			}
+			var wo0301ListSubCraftSize = ds_CraftList.size();
+			if ( wo0301ListSubCraftSize > 0){
+				ds_CraftList.setPosition(0);
+			}
+			break;
+		case "SELECT_STDNO_DATA4":
+			ds_MaterialList.setAllData(resultData.ds_StNoListGrid4);
+			for (var i = 0, length = ds_MaterialList.size(); i < length; i++) {
+				ds_MaterialList.set(i, "woNo", tmpWoNo);
+
+				ds_MaterialList.view()[i].setStatus("INSERT");
+			}
+			var wo0301ListSubCraftSize = ds_MaterialList.size();
+			if ( wo0301ListSubCraftSize > 0){
+				ds_MaterialList.setPosition(0);
+			}
+			break;
+		case "SAVE_COST_CENTER":
+			cf_ApprWO0301();
+			break;
 	  	default :
 	  		break;
 	  }
@@ -1840,22 +2085,6 @@ function cf_dataCheck(){
 	for (var i = 0, length = ds_WO0301List.size(); i < length; i++) {
 		row = i + 1;
 		if (ds_WO0301List.getStatus(i) === 'NORMAL' || ds_WO0301List.getStatus(i) === 'DELETE') continue;
-
-		if (ds_JobList.size() === 0){
-			msg[k] = '[결과내역] 작업은 필수 입력 자료입니다. [행 : ' + row + ']';
-			k++;
-		}
-
-		if (ds_SymList.size() === 0){
-			msg[k] = '[조치결과]  현상은 필수 입력 자료입니다. [행 : ' + row + ']';
-			k++;
-		}
-
-		if (ds_ResultList.size() === 0){
-			msg[k] = '[조치결과]  조치내역은 필수 입력 자료입니다. [행 : ' + row + ']';
-			k++;
-		}
-
 
 		//일자/시간 체크
 		var startYmd = ds_WO0301List.get(i, "startYmd") ;				//결과작업시작일자
@@ -1873,12 +2102,9 @@ function cf_dataCheck(){
 		var endTime = ds_WO0301List.get(i, "endTime") ;				//결과작업종료시간
 
 		if(startTime != "" &&  endTime !="") {						//시간이 둘다 널이 아닐경우
-			if(startTime == endTime) {								//일자가 같을경우
-				rtnMsg = gf_valid2Time(startTime, endTime) ;
-				if (rtnMsg != "" ){
-					msg[k] = '결과작업 ' + rtnMsg + ' [행 : ' + row + ']';
-					k++;
-				}
+			if(startTime.length != 5 || endTime.length != 5) {
+				msg[k] = '작업일시 시간이 올바르지 않습니다. [행 : ' + row + ']';
+				k++;
 			}
 		}
 
@@ -1905,6 +2131,91 @@ function cf_IsClosed(){
 
 
 function f_apprCallBack() {
-	cf_RetrieveWO0301List();
+	if(retrieveDiv == "FORM") {
+		cf_RetrieveWO0301List();
+	} else {
+		cf_RetrieveWO0301ListToTree();
+	}
 	gf_ToastMsg("결재요청이 완료되었습니다.", 'primary', 'N') ;
+}
+
+function cf_ApplyStd(){
+	if (ds_WO0301List.size() === 0) {
+		gf_ToastMsg('bqs.err.noSelectedData', 'danger', 'N');
+		return false;
+	}
+
+	if($("#stdNo").val() != ''){
+		var params = {
+	            revNo : gv_revNo,
+	            companyCd : gv_companyCd,
+				stdNo : $("#stdNo").val()
+		};
+
+		gf_Transaction("SELECT_STDNO_DATA2", "/pw/wo/retrieveStNo2.xpl", params, {}, f_Callback, true);
+		gf_Transaction("SELECT_STDNO_DATA3", "/pw/wo/retrieveStNo3.xpl", params, {}, f_Callback, true);
+		gf_Transaction("SELECT_STDNO_DATA4", "/pw/wo/retrieveStNo4.xpl", params, {}, f_Callback, true);
+
+	} else {
+		gf_ToastMsg('작업표준서를 먼저 선택해 주세요', 'danger', 'N');
+        return false;
+	}
+
+}
+function f_outCallBack() {
+	cf_RetrieveMaterialList();
+	gf_ToastMsg("불출완료 되었습니다.", 'primary', 'N');
+}
+
+function workTimeValidate(sYmd,sTime,eYmd,eTime) {
+	var sTimeVal = $("#"+sTime).val().replaceAll(":","");
+	var eTimeVal = $("#"+eTime).val().replaceAll(":","");
+	var sYmdVal = $("#"+sYmd).val().replaceAll("-","");
+	var eYmdVal = $("#"+eYmd).val().replaceAll("-","");
+
+	if(sYmdVal.length == 8 && eYmdVal.length == 8) {
+		if(sTimeVal.length == 4 && eTimeVal.length == 4) {
+			if( eYmdVal == sYmdVal) {
+				if( sTimeVal > eTimeVal) {
+					alert("시작시간이 종료시간보다 큽니다");
+					$("#"+eTime).val("");
+					return;
+				} else {
+					var sDate = new Date($("#"+sYmd).val()+" "+$("#"+sTime).val()+":00");
+					var eDate = new Date($("#"+eYmd).val()+" "+$("#"+eTime).val()+":00");
+					var diffTimeMin = (eDate.getTime()-sDate.getTime())/1000/60;
+					$("#workMinuteDiff").val(diffTimeMin);
+
+					for(var i=0; i<ds_CraftList.size(); i++) {
+						ds_CraftList.set(i, "workHour", diffTimeMin);
+						ds_CraftList.set(i, "userCost", diffTimeMin*400);
+					}
+
+					return;
+				}
+			} else if( eYmdVal > sYmdVal) {
+				var sDate = new Date($("#"+sYmd).val()+" "+$("#"+sTime).val()+":00");
+				var eDate = new Date($("#"+eYmd).val()+" "+$("#"+eTime).val()+":00");
+				var diffTimeMin = (eDate.getTime()-sDate.getTime())/1000/60;
+				$("#workMinuteDiff").val(diffTimeMin);
+
+				for(var i=0; i<ds_CraftList.size(); i++) {
+					ds_CraftList.set(i, "workHour", diffTimeMin);
+					ds_CraftList.set(i, "userCost", diffTimeMin*400);
+				}
+
+				return;
+			} else {
+				alert("시작일이 종료일보다 큽니다");
+				$("#"+eYmdVal).val("");
+				$("#"+eTimeVal).val("");
+				return;
+			}
+		}
+	} else if(sYmdVal.length != 8) {
+		$("#"+sTime).val("");
+	} else if(eYmdVal.length != 8) {
+		$("#"+eTime).val("");
+	}
+
 }

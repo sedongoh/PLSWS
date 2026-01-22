@@ -1,13 +1,14 @@
-﻿﻿var ds_IN0701List = new DataSet([ "actlYmd", "itemNo", "eqNm", "chkNo", "chkNm", "chkTp", "orgCd", "orgCdDesc", "cycleCd", "cycleTp", "cycleDesc", "chkSchdNo", "eqNo"]);
+﻿﻿var ds_IN0701List = new DataSet(["companyCd", "actlYmd", "itemNo", "eqNm", "chkNo", "chkNm", "chkTp", "orgCd", "orgCdDesc", "cycleCd", "cycleTp", "cycleDesc", "chkSchdNo", "eqNo", "cmmnt"]);
 
-﻿var ds_IN0701PrcsList = new DataSet([ "actlYmd", "itemNo", "eqNm", "chkNo", "chkNm", "chkTp", "orgCd", "orgCdDesc", "cycleCd", "cycleTp", "cycleDesc", "chkSchdNo", "eqNo"]);
-﻿var ds_IN0701TpList = new DataSet([ "actlYmd", "itemNo", "eqNm", "chkNo", "chkNm", "chkTp", "orgCd", "orgCdDesc", "cycleCd", "cycleTp", "cycleDesc", "chkSchdNo", "eqNo"]);
-﻿var ds_IN0701LocList = new DataSet([ "actlYmd", "itemNo", "eqNm", "chkNo", "chkNm", "chkTp", "orgCd", "orgCdDesc", "cycleCd", "cycleTp", "cycleDesc", "chkSchdNo", "eqNo"]);
-﻿var ds_IN0701MyList = new DataSet([ "actlYmd", "itemNo", "eqNm", "chkNo", "chkNm", "chkTp", "orgCd", "orgCdDesc", "cycleCd", "cycleTp", "cycleDesc", "chkSchdNo", "eqNo"]);
+﻿var ds_IN0701PrcsList = new DataSet(["companyCd",  "actlYmd", "itemNo", "eqNm", "chkNo", "chkNm", "chkTp", "orgCd", "orgCdDesc", "cycleCd", "cycleTp", "cycleDesc", "chkSchdNo", "eqNo", "cmmnt"]);
+﻿var ds_IN0701TpList = new DataSet(["companyCd",  "actlYmd", "itemNo", "eqNm", "chkNo", "chkNm", "chkTp", "orgCd", "orgCdDesc", "cycleCd", "cycleTp", "cycleDesc", "chkSchdNo", "eqNo", "cmmnt"]);
+﻿var ds_IN0701LocList = new DataSet(["companyCd",  "actlYmd", "itemNo", "eqNm", "chkNo", "chkNm", "chkTp", "orgCd", "orgCdDesc", "cycleCd", "cycleTp", "cycleDesc", "chkSchdNo", "eqNo", "cmmnt"]);
+﻿var ds_IN0701MyList = new DataSet(["companyCd",  "actlYmd", "itemNo", "eqNm", "chkNo", "chkNm", "chkTp", "orgCd", "orgCdDesc", "cycleCd", "cycleTp", "cycleDesc", "chkSchdNo", "eqNo", "cmmnt"]);
 
 var fds_ChkTp = new DataSet(["code", "value"]);   //점검구분
 
 var ds_ChkTp = new DataSet(["code", "value"]);   //점검구분
+var ds_UnchkYn = new DataSet(["code", "value"]);   //미점검확인여부
 var newDate = new Date();
 var picker = new ax5.ui.picker();
 
@@ -76,11 +77,11 @@ function cf_SetComponents() {
 		          ]});
 
 	in0701List = eval(gf_EnvGrid(in0701List)) ;
-	
+
 	picker.bind({target: $('[data-ax5picker="basic"]'), direction: "top", content: {type: 'date'}}); // Multi date
 
 	$('#checkDate').ax5picker({direction: "top", content: {type: 'date'}});
-	
+
 	$("#treeTabs").tabs({
 		active : 0
 	});
@@ -98,6 +99,7 @@ function cf_SetBinding() {
 	ds_IN0701List.bind(in0701List);
 
 	fds_ChkTp.bind($("#fchkTp")[0], {val: "code", text: "value"});
+	ds_UnchkYn.bind($("#funchkYn")[0], {val: "code", text: "value"});
 
 }
 
@@ -115,19 +117,19 @@ function cf_SetEventListener() {
 		if (code.toString() == 13)
 			$("#formRetrieve").trigger("click");
 	});
-	
+
 	//트리리스트 collapse
 	$('#treeListId').on('show.bs.collapse', function () {
 		$('#toggleBtn').removeClass("fa fa-angle-right").addClass("fa fa-angle-left");
 		$('#toggleId').attr("class", "col-lg-9");
-		
+
 		in0701List.repaint();
 	});
-	
-	$('#treeListId').on('hidden.bs.collapse', function () {		
+
+	$('#treeListId').on('hidden.bs.collapse', function () {
 		$('#toggleBtn').removeClass("fa fa-angle-left").addClass("fa fa-angle-right");
 		$('#toggleId').attr("class", "col-lg-12");
-		
+
 		in0701List.repaint();
 	});
 
@@ -135,10 +137,11 @@ function cf_SetEventListener() {
 	$("#forgCdBtn").on("click",function(event){
 		event.preventDefault();
 		var datas = {
+			companyCd : gv_companyCd,
 			orgCd : $("#forgCd").val(),
 			orgNm : $("#forgCdDesc").val()
 		};
-		
+
 		var newWin = gf_PostOpen("/sys/jsp/comp/orgPop.jsp", "orgPop", "toolbar=no,scrollbars=no,width=500,height=450", datas, false, true, function(data){
 			$("#forgCd").val(data["orgCd"]);
         	$("#forgCdDesc").val(data["orgNm"]);
@@ -158,6 +161,8 @@ function cf_SetEventListener() {
 		var datas = {
 			 eqNo : $("#feqNo").val()
 		   , revNo : gv_revNo
+		   , companyCd : gv_companyCd
+		   , treeOrgCd : gv_treeOrgCd
 		};
 		var newWin = gf_PostOpen("/pw/jsp/common/popup/equipNoPop.jsp", "equipNoPop", "toolbar=no,scrollbars=no,width=500,height=450", datas, false, true, function(data){
 			$("#feqNo").val(data["eqNo"]);
@@ -190,7 +195,7 @@ function cf_SetEventListener() {
 
 	//엑셀 다운로드
 	gf_ContextMenu(in0701List, "미점검_리스트_목록") ;
-	
+
 	//점검항목작성 그리드 이벤트
 	in0701List.setEvents({
 		body: {
@@ -208,12 +213,12 @@ function cf_SetEventListener() {
 					} else if(eqClsDiv == "EQ_LOC") {
 						if(CdRowNumLoc > -1) {
 							obj.dindex = CdRowNumLoc ;
-						}						
+						}
 					} else if(eqClsDiv == "EQ_MY") {
 						if(CdRowNumMy > -1) {
 							obj.dindex = CdRowNumMy ;
 						}
-					}	
+					}
 				}
 				CdRowNum = obj.dindex ;
 				parent.gv_eqNo = obj.list[obj.dindex].eqNo ;	//전역변수에 설비번호 넣기
@@ -229,13 +234,13 @@ function cf_SetEventListener() {
 	    	},
 		}
 	});
-	
+
 	/*  Tree Expand */
 	$("#treeExpand").click(function(){
 		cf_treeExpand(treeName) ;
 	});
-	
-	
+
+
 	$(".nav-link").click(function(){
 		if($(this).attr("href") == "#treeTabs-Prcs") {
 			eqClsDiv = "EQ_PRCS";
@@ -243,7 +248,7 @@ function cf_SetEventListener() {
 			ds_IN0701List.setPosition(CdRowNumPrcs);
 			treeName = 'prcsTree' ;
 		} else if($(this).attr("href") == "#treeTabs-Tp") {
-			eqClsDiv = "EQ_TP";		
+			eqClsDiv = "EQ_TP";
 			ds_IN0701List.setAllData(ds_IN0701TpList.getAllData());
 			ds_IN0701List.setPosition(CdRowNumTp);
 			treeName = 'tpTree' ;
@@ -260,9 +265,9 @@ function cf_SetEventListener() {
 		}
 		oldFindTreeName = "" ;
 	    nodeList = null ;
-		
+
 	});
-	
+
 	//=================== Tree 찾기 기능 시작==============================//
 	// 관련변수선언 : var findTreeIndx = 0;
 	var findTreeIndx = 0;
@@ -298,7 +303,7 @@ function cf_SetEventListener() {
 			$('#findTreeName').focus();
 		}
 	});
-	
+
 	/*  Tree 초기화 */
 	$("#treeInit").click(function(){
 		$.fn.zTree.getZTreeObj(treeName).refresh();
@@ -312,7 +317,7 @@ function cf_SetEventListener() {
 					  treeName : treeName
 	                , findTreeName: findTreeName
 			}
-	
+
 			nodeList = findTreeNode(params) ;
 		} else {
 			if (findTreeIndx >= nodeList.length -1)  {
@@ -332,7 +337,7 @@ function cf_SetEventListener() {
 					  treeName : treeName
 	                , findTreeName: findTreeName
 			}
-	
+
 			nodeList = findTreeNode(params) ;
 		} else {
 			if (findTreeIndx == 0)  {
@@ -356,15 +361,21 @@ function cf_InitForm() {
 	var date1 = new Date();
 	date1.setDate(date1.getDate() - 30);
 
-	$("#fStartDate").val(ax5.util.date(date1,{ return:'yyyy-MM-dd'}));
+	$("#fStartDate").val(ax5.util.date(new Date(),{ return:'yyyy-MM-dd'}));
 	$("#fEndDate").val(ax5.util.date(new Date(),{ return:'yyyy-MM-dd'}));
 
 	gf_GetCommCds("CHECK_TYPE",  fds_ChkTp);
+	gf_GetCommCds("UNCHK_YN",  ds_UnchkYn, function(){
+		ds_UnchkYn.insert(0, {
+			code: "",
+			value : "전체"
+		});
+	});
 
 	gf_GetCommCds("CHECK_TYPE",  ds_ChkTp);
 
 	$('#fchkTp').multipleSelect({width: 200});
-	
+
 	//설비공정 Tree값	gf_GetCommCds("EQ_PRCS",  ds_PrcsTree);
 	//설비종류 Tree값	gf_GetCommCds("EQ_TP",  ds_TpTree);
 	//설비위치 Tree값	gf_GetCommCds("EQ_LOC",  ds_LocTree);
@@ -373,13 +384,16 @@ function cf_InitForm() {
 	ds_LocTree = parent.gds_LocTree ;
 	//My설비 Tree값
 	ds_MyTree = parent.gds_MyPrcs // gf_GetCommCds("EQ_MY",  ds_MyTree);
-	
+
 	cf_RetrieveIN0701Tree();
-	
+
 	$('a[href="#treeTabs-Prcs"]').tab('show');
 	$('#treeTabs-Tp').attr('class','tab-pane');
 	$('#treeTabs-Loc').attr('class','tab-pane');
 	$('#treeTabs-My').attr('class','tab-pane');
+
+	cf_RetrieveIN0701();
+
 }
 
 function cf_RetrieveIN0701Tree(){
@@ -388,22 +402,22 @@ function cf_RetrieveIN0701Tree(){
 	var treeDataset = [ds_PrcsTree, ds_TpTree, ds_LocTree];
 
 	var treeParams = {treeIdArr : treeId
-	                , dataSetArr: treeDataset 
+	                , dataSetArr: treeDataset
 	                , oldNode : null
 	                , listDataSet : ds_IN0701List
-	                , funcName : cf_RetrieveIN0701
+	                , funcName : cf_RetrieveIN0701ToTree
 	                , root : ""
 	                  }
 	cf_treeRender(treeParams);
-	
+
 	// My설비 트리 : 체크버튼 미사용, 우클릭 사용
 	treeId = ['myTree'];
 	treeDataset = [ds_MyTree];
 	treeParams = {treeIdArr : treeId
-	                , dataSetArr: treeDataset 
+	                , dataSetArr: treeDataset
 	                , oldNode : null
 	                , listDataSet : ds_IN0701List
-	                , funcName : cf_RetrieveIN0701
+	                , funcName : cf_RetrieveIN0701ToTree
 	                , root : ""
 	                , checkBtnBl : true
 	                , rClickYn : "Y"
@@ -412,21 +426,35 @@ function cf_RetrieveIN0701Tree(){
 }
 
 function cf_RetrieveIN0701() {
-	if (clsCd == 'N') return ;
-	
+
 	var fchkTp = gf_MultiSelectParam($("#fchkTp").val());
+	var funchkYn = $("#funchkYn").val();
 
 	var params =  $.extend(
 			$("#searchForm").serializeObject(),
+			{revNo : gv_revNo},
+			{companyCd : gv_companyCd},
+			{fchkTp : fchkTp},
+			{funchkYn : funchkYn}
+	);
+
+	gf_Transaction("RETRIEVE_IN0701", "/pw/in/retrieveIN0701.xpl", params, {}, "f_Callback", true);
+}
+
+function cf_RetrieveIN0701ToTree() {
+	if (clsCd == 'N') return ;
+
+
+	var params =  $.extend(
 			{revNo : gv_revNo},
 			{eqNo : clsCd},
 			{eqClsDiv : eqClsDiv},
 			{clsCdOne : clsCdOne},
 			{userId : gv_userId},
-			{fchkTp : fchkTp}
+			{companyCd : gv_companyCd}
 	);
 
-	gf_Transaction("RETRIEVE_IN0701", "/pw/in/retrieveIN0701.xpl", params, {}, "f_Callback", true);
+	gf_Transaction("RETRIEVE_IN0701", "/pw/in/retrieveIN0701ToTree.xpl", params, {}, "f_Callback", true);
 }
 
 /**
@@ -450,10 +478,10 @@ function f_Callback(strSvcId,  resultData) {
   		} else if(eqClsDiv == "EQ_TP") {
   			ds_IN0701TpList.setAllData(resultData.ds_IN0701List);
   		} else if(eqClsDiv == "EQ_LOC") {
-  			ds_IN0701LocList.setAllData(resultData.ds_IN0701List);  
+  			ds_IN0701LocList.setAllData(resultData.ds_IN0701List);
   		} else if(eqClsDiv == "EQ_MY") {
   			ds_IN0701MyList.setAllData(resultData.ds_IN0701List);
-  		}   
+  		}
   		gf_SetSort(in0701List) ;
         if (ds_IN0701List.size() > 0) {
         	ds_IN0701List.setPosition(0);
@@ -488,6 +516,7 @@ function cf_checkDateConfirm(){
 
 	         var params = {
 	                    revNo : gv_revNo,
+	                    companyCd : gv_companyCd,
 	        		    actlYmd : $("#checkDate").val(),
 	        		    chkSchdNo : chkSchdNo
    			              };
@@ -513,6 +542,7 @@ function cf_checkBtn(){
 
 	         var params = {
 	                    revNo : gv_revNo,
+	                    companyCd : gv_companyCd,
 	        		    cmmnt : $("#cmmnt").val(),
 	        		    chkSchdNo : chkSchdNo
    			              };

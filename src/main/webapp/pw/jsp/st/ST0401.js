@@ -7,7 +7,7 @@ var ds_ST0401ListChart = new DataSet([ "chartNm", "count1", "count2", "count3",
 	"count9", "count10", "count11", "count12"]);
 var ds_ST0401SubList = new DataSet([ "woNo", "woNm", "woTp", "woSts", "reqOrgNm",
 	"reqYmd", "planOrgNm", "reqUserNm", "planUserNm", "eqNo",
-	"eqNm", "reqStartYmd", "planStartYmd", "planEndYmd", "outsrcYn"]);
+	"eqNm", "planStartYmd", "planEndYmd", "outsrcYn"]);
 
 /* Selector box to be used for grid system list, a list of Local */
 var v_SysSelect;
@@ -91,8 +91,6 @@ function cf_SetComponents() {
             {key : "planUserNm", label : "계획자", width: 100, align : "center" },
             {key : "eqNo", label : "설비번호", width: 100, align : "center" },
             {key : "eqNm", label : "설비명", width: 100, align : "center" },
-            {key : "reqStartYmd", label : "요청작업기간", width: 100, align : "center" },
-            {key : "reqEndYmd", label : "요청작업기간", width: 100, align : "center" },
             {key : "planStartYmd", label : "계획작업기간", width: 100, align : "center" },
             {key : "planEndYmd", label : "계획작업기간", width: 100, align : "center" },
             {key : "outsrcYn", label : "외주", width: 100, align : "center" }
@@ -196,6 +194,7 @@ function cf_SetEventListener() {
 		var datas = {
         	eqNo : $("#feqNo").val()
 		  , revNo : gv_revNo
+		  , treeOrgCd : gv_treeOrgCd
 		};
 		var newWin = gf_PostOpen("/pw/jsp/common/popup/equipNoPop.jsp", "equipNoPop", "toolbar=no,scrollbars=no,width=500,height=450", datas, false, true, function(data){
 			$("#feqNo").val(data["eqNo"]);
@@ -206,7 +205,7 @@ function cf_SetEventListener() {
 	gf_ContextMenu(st0401List, "점검마스터");
 
 	$("#fEndDate").on("change", function(){
-		$("#fStartDate").val(ax5.util.date($("#fEndDate").val(), {add:{y:-1},  return:'yyyy-MM'}));
+		$("#fStartDate").val(ax5.util.date($("#fEndDate").val(), {add:{m:-11},  return:'yyyy-MM'}));
 	});
 }
 
@@ -239,7 +238,7 @@ function cf_InitForm() {
 //	$("#fEndDate").val(fEndDate);
 //	var fStartDate = date.getFullYear() -1 + "-" + ("0"+(date.getMonth()+1)).slice(-2);
 //	$("#fStartDate").val(fStartDate);
-    $("#fStartDate").val(ax5.util.date(new Date(), {add:{y:-1},  return:'yyyy-MM'}));
+    $("#fStartDate").val(ax5.util.date(new Date(), {add:{m:-11},  return:'yyyy-MM'}));
     $("#fEndDate").val(ax5.util.date(new Date(),{ return:'yyyy-MM'}));
 
 	gf_GetCommCds("WO_TP", ds_WoTpCdDs, function () {
@@ -406,7 +405,7 @@ function f_Callback(strSvcId, resultData) {
 
 			   });
 			} else {
-				gf_ToastMsg('선택된 데이터가 없습니다', 'danger', 'N') ;
+				gf_ToastMsg('bqs.err.noSelectedData', 'danger', 'N') ;
 			}
 
 			if(_dataResult != null ) {
@@ -436,6 +435,7 @@ function cf_makeChartGrid(categoryList, seriesVal, month){
 		title: {
 			text: ''
 		},
+		exporting: { enabled: false },
 		credits: {
             enabled: false
         },

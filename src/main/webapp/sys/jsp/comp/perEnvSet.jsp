@@ -34,7 +34,7 @@
 				<!-- Button -->
 				<div class="buttons">
 <!-- 					<button class="button-a s1" id="formReset">Reset</button> -->
-<!-- 					<button class="button-a s1" id="formSave">Save</button> -->
+<!-- 					<button class="button-a s1" id="formSave">save</button> -->
 				</div>
 			</div>
 
@@ -74,7 +74,7 @@
 						<br>
 						<div class="title"><span>Language Setting</span>
 							<span class="pull-right">
-								<a href="javascript:;" class="button-light" id="localSave">Save</a>
+								<a href="javascript:;" class="button-light" id="localSave">save</a>
 							</span>
 						</div>
 						<table width="100%" border="0" cellspacing="3" cellpadding="0" class="box_s2">
@@ -93,7 +93,7 @@
 						<br>
 						<div class="title"><span>Alert Setting</span>
 							<span class="pull-right">
-								<a href="javascript:;" class="button-light" id="alertSave">Save</a>
+								<a href="javascript:;" class="button-light" id="alertSave">save</a>
 							</span>
 						</div>
 						<table width="100%" border="0" cellspacing="3" cellpadding="0" class="box_s2">
@@ -117,7 +117,7 @@
 						<br>
 						<div id="substituterTitle" class="title"><span>Substituter Setting</span>
 							<span class="pull-right">
-								<a href="javascript:;" class="button-light" id="subSave">Save</a>
+								<a href="javascript:;" class="button-light" id="subSave">save</a>
 							</span>
 						</div>
 						<table id="substituterTable" width="100%" border="0" cellspacing="3" cellpadding="0" class="box_s2">

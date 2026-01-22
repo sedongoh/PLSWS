@@ -310,7 +310,7 @@ daumEditorConfig["${param.id}"] = {
 					</li>
 					<li class="tx-list">
 						<div unselectable="on" class="tx-btn-rbg tx-deletecells" id="tx_deletecells">
-							<a href="javascript:;" class="tx-icon2" title="Delete">Delete</a>
+							<a href="javascript:;" class="tx-icon2" title="Delete">delete</a>
 						</div>
 						<div id="tx_deletecells_menu" class="tx-deletecells-menu tx-menu" unselectable="on"></div>
 					</li>

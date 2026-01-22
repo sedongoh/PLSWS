@@ -1,0 +1,215 @@
+package com.bplus.pw.eaicall;
+
+import java.io.StringWriter;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Map;
+import java.util.Map.Entry;
+import java.util.Set;
+
+import javax.xml.parsers.DocumentBuilder;
+import javax.xml.parsers.DocumentBuilderFactory;
+import javax.xml.parsers.ParserConfigurationException;
+import javax.xml.transform.OutputKeys;
+import javax.xml.transform.Transformer;
+import javax.xml.transform.TransformerException;
+import javax.xml.transform.TransformerFactory;
+import javax.xml.transform.dom.DOMSource;
+import javax.xml.transform.stream.StreamResult;
+
+import org.apache.commons.lang.StringUtils;
+import org.w3c.dom.Document;
+import org.w3c.dom.Element;
+
+public class ControlPlanEAICall
+{
+
+    public List<Map<String, Object>> execute(String interfaceID, String sessionName, Object[] parameter, String systemId) {
+        try {
+            //채널시스템 구분(고정)
+            String systemID = systemId;
+            //처리할 시간 설정
+            long ttl = 30000;
+
+            //EaiCall eai = new EaiCall();
+            EaiCall eai = new EaiCall();
+
+            //XML변환
+            String data = toXml(interfaceID, parameter);
+            //String data = "<?xml version=\"1.0\" encoding=\"UTF-8\"?><EAI_REQUEST><I_BUKRS>1100</I_BUKRS><I_KTEXT></I_KTEXT></EAI_REQUEST>";
+
+            //EAI연동
+            List<Map<String, Object>> result = eai.sendMessage(sessionName, systemID, interfaceID, data, ttl);
+
+            System.err.println(result);
+
+
+            return result;
+        } catch (Exception ex) {
+            ex.printStackTrace();
+        }
+
+        return null;
+    }
+
+    public List<Map<String, Object>> executeArray(String interfaceID, String sessionName, List<HashMap> parameter, String systemId) {
+
+        try {
+            //채널시스템 구분(고정)
+            String systemID = systemId;
+            //처리할 시간 설정
+            long ttl = 30000;
+
+            //EaiCall eai = new EaiCall();
+            EaiCall eai = new EaiCall();
+
+            //XML변환
+            String data = toXmlArray(interfaceID, parameter);
+            //String data = "<?xml version=\"1.0\" encoding=\"UTF-8\"?><EAI_REQUEST><I_BUKRS>1100</I_BUKRS><I_KTEXT></I_KTEXT></EAI_REQUEST>";
+
+            //EAI연동
+            List<Map<String, Object>> result = eai.sendMessage(sessionName, systemID, interfaceID, data, ttl);
+
+            System.err.println(result);
+
+
+            return result;
+        } catch (Exception ex) {
+            ex.printStackTrace();
+        }
+
+        return null;
+    }
+
+
+    private static String toXml(String interfaceID, Object[] parameter) throws TransformerException {
+
+    	try
+		{
+			DocumentBuilderFactory dbFactory = DocumentBuilderFactory.newInstance();
+			DocumentBuilder dBuilder = dbFactory.newDocumentBuilder();
+			Document xmlDoc = dBuilder.newDocument();
+
+			Element rootElement = xmlDoc.createElement("EAI_REQUEST");
+			xmlDoc.appendChild(rootElement);
+
+			if(interfaceID == "ZMM_NORMALMAT_PURREQ") {
+				Element subElement = xmlDoc.createElement("T_TAB_IN");
+				rootElement.appendChild(subElement);
+				for (int i = 0; i < parameter.length; i++) {
+					String[] str = parameter[i].toString().split(",");
+
+					Element name = xmlDoc.createElement(str[0]);
+		            name.appendChild(xmlDoc.createTextNode(str[1]));
+		            subElement.appendChild(name);
+				}
+			} else {
+				for (int i = 0; i < parameter.length; i++) {
+					String[] str = parameter[i].toString().split(",");
+
+					Element name = xmlDoc.createElement(str[0]);
+		            name.appendChild(xmlDoc.createTextNode(str[1]));
+		            rootElement.appendChild(name);
+				}
+			}
+
+			TransformerFactory tf = TransformerFactory.newInstance();
+			Transformer transformer = tf.newTransformer();
+			transformer.setOutputProperty(OutputKeys.OMIT_XML_DECLARATION, "no");
+			transformer.setOutputProperty(OutputKeys.METHOD, "xml");
+			transformer.setOutputProperty(OutputKeys.ENCODING, "UTF-8");
+			transformer.setOutputProperty(OutputKeys.INDENT, "yes");
+			StringWriter writer = new StringWriter();
+			transformer.transform(new DOMSource(xmlDoc), new StreamResult(writer));
+			String output = writer.getBuffer().toString();
+
+			return output;
+		}
+		catch (ParserConfigurationException e)
+		{
+			e.printStackTrace();
+		}
+
+		return null;
+    }
+
+    private static String toXmlArray(String interfaceID, List<HashMap> parameter) throws TransformerException {
+
+    	try
+		{
+			DocumentBuilderFactory dbFactory = DocumentBuilderFactory.newInstance();
+			DocumentBuilder dBuilder = dbFactory.newDocumentBuilder();
+			Document xmlDoc = dBuilder.newDocument();
+
+			Element rootElement = xmlDoc.createElement("EAI_REQUEST");
+			xmlDoc.appendChild(rootElement);
+
+			if(interfaceID == "ZMM_NORMALMAT_PURREQ") {
+				Element subElement;
+				for(int k=0; k < parameter.size(); k++) {
+					subElement = xmlDoc.createElement("T_TAB_IN");
+					rootElement.appendChild(subElement);
+					Set set2 = parameter.get(k).entrySet();
+					Iterator iterator = set2.iterator();
+					while (iterator.hasNext()) {
+						Entry<String, Object> entry = (Entry) iterator.next();
+						String key = entry.getKey();
+						Object value = entry.getValue();
+						String val = "";
+						if(value instanceof Integer) {
+							val = String.valueOf(value);
+						} else if(value instanceof Double) {
+							val = String.valueOf(value);
+						} else {
+							val = (String) value;
+						}
+
+						if(StringUtils.isNotBlank(val) ) {
+							Element name = xmlDoc.createElement(key);
+				            name.appendChild(xmlDoc.createTextNode(val));
+				            subElement.appendChild(name);
+						}
+					}
+
+				}
+
+			}
+
+			TransformerFactory tf = TransformerFactory.newInstance();
+			Transformer transformer = tf.newTransformer();
+			transformer.setOutputProperty(OutputKeys.OMIT_XML_DECLARATION, "no");
+			transformer.setOutputProperty(OutputKeys.METHOD, "xml");
+			transformer.setOutputProperty(OutputKeys.ENCODING, "UTF-8");
+			transformer.setOutputProperty(OutputKeys.INDENT, "yes");
+			StringWriter writer = new StringWriter();
+			transformer.transform(new DOMSource(xmlDoc), new StreamResult(writer));
+			String output = writer.getBuffer().toString();
+
+
+			System.out.println("xml문서:"+output);
+
+			return output;
+		}
+		catch (ParserConfigurationException e)
+		{
+			e.printStackTrace();
+		}
+
+		return null;
+    }
+
+    public static void main(String[] args)
+    {
+    	ControlPlanEAICall call = new ControlPlanEAICall();
+//    	call.execute("ZCO_IF_IO_INFO", "SAP_EAI_CALL", new String[]{"I_BUKRS,1100","I_KTEXT,123"}, "SAP");
+//    	call.execute("SAP_FI_0001", "SAP_EAI_CALL", new String[]{"I_USRID,100049", "I_DEF,X"}, "SAP");
+//    	call.execute("SAP_CM_COST_WBS_INFO", "SAP_EAI_CALL", new String[]{"I_TYPE,C", "I_BUKRS,1100"}, "SAP");
+    	call.execute("ZMM_NORMALMAT_PURREQ", "SAP_EAI_CALL", new String[]{"PDOCN,9202104010021", "PDOCP,1", "PTYPE,S", "WERKS,1100", "MATNR,B00015130", "MFRPN,5773741"
+    			, "TXZ01,폴리플렉스벨트" ,"MSPEC,3/5M1360JB;1360mm;UR", "MENGE,3.00", "MEINS,EA", "PREIS,24840.0000", "WAERS,KRW", "WLIEF, 105211"
+    			, "LFDAT,2019-04-23 00:00:00.000", "SAKTO,0005145130", "KOSTL,1210150002"
+    			, "BADAT,2019-04-01 00:00:00.000", "AFNAM,100581"}, "SAP");
+
+    }
+}

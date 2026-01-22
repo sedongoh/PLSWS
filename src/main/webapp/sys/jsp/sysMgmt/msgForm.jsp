@@ -46,15 +46,18 @@
 					<div class="col-lg-12">
 						<div class="box">
 							<header>
-								<div class="icons">
-									<i class="fa fa-th-large"></i>
+								<div class="icons" id="menuFavorites">
+									<img id=menuFavoritesImg src="${contextPath}/images/common/favorOff.png"">
+								</div>
+								<div class="icons" id="menuHelp">
+									<img id=menuHelpImg src="${contextPath}/images/common/help.png">
 								</div>
 								<h5 id="menuPath">시스템관리 > 시스템관리 > 메시지</h5>
 								<div class="toolbar">
 									<nav style="padding: 6px;">
 										<button type="button" class="btn btn-primary" id="msgFormRefresh">Refresh</button>
-										<button type="button" class="btn btn-primary" id="msgFormSave">저장</button>
-										<button type="button" class="btn btn-primary" id="msgFormRetrieve">조회</button>
+										<button type="button" class="btn btn-primary" id="msgFormSave">save</button>
+										<button type="button" class="btn btn-primary" id="msgFormRetrieve">retrieve</button>
 									</nav>
 								</div>
 							</header>
@@ -97,9 +100,9 @@
 							<div class="col-lg-12">
 								<div class="box">
 									<div class="" style="text-align:right;">
-										<button type="button" class="btn btn-light btn-sm" id="addRowSave">Add</button>
-										<button type="button" class="btn btn-light btn-sm" id="delRowSave">Delete</button>
-										<button type="button" class="btn btn-light btn-sm" id="cancelBtnSave">Cancel</button>
+										<button type="button" class="btn btn-light btn-sm" id="addRowSave">add</button>
+										<button type="button" class="btn btn-light btn-sm" id="delRowSave">delete</button>
+										<button type="button" class="btn btn-light btn-sm" id="cancelBtnSave">cancel</button>
 										<button type="button" class="btn btn-light btn-sm" id="transBtnSave">번역</button>
 									</div>
 								</div>

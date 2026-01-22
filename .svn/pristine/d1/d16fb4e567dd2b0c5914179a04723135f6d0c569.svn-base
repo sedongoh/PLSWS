@@ -1,0 +1,198 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--************************************************************************************
+* Program Name : MenuForm
+* Description : 메뉴
+* Author :
+* Created Date :
+* SQL 목록
+***************************************************************************************
+* SQLID                 설명
+***************************************************************************************
+* retrieveMenuFormList : 메뉴 목록 조회
+* insertMenuForm : 메뉴 목록 추가
+* updateMenuForm : 메뉴 목록 수정
+* deleteMenuForm : 메뉴 목록 삭제
+*************************************************************************************-->
+<mapper namespace="menuForm">
+    <select id="retrieveEQ0101TreeTemp" parameterType="map" resultType="map" >
+        <![CDATA[ /* menuForm.retrieveEQ0101TreeTemp */ ]]>
+        SELECT EQ_NO
+             , EQ_PRCS
+             , EQ_NM
+             , REPLACE(SYS_CONNECT_BY_PATH(TREE_PATH, '／'), '／／' ,'／') TREE_PATH
+         FROM (
+               SELECT 0 EQ_NO
+                    , 999999 EQ_PRCS
+                    , '위치' EQ_NM
+                    ,  '' TREE_PATH
+               UNION ALL
+               SELECT EQ_NO
+                    , EQ_PRCS
+                    , EQ_NM
+                    , EQ_NM TREE_PATH
+                 FROM EQ0101M
+              )
+        START WITH EQ_NO = 999999
+      CONNECT BY PRIOR EQ_NO = EQ_PRCS
+        ORDER SIBLINGS BY EQ_PRCS, EQ_NO
+    </select>
+
+    <select id="retrieveMenuFormTree" parameterType="map" resultType="map" >
+        <![CDATA[ /* menuForm.retrieveMenuFormTree */ ]]>
+        SELECT
+               MENU_ID AS CODE
+             , HGR_MENU_ID AS HGR_COMM_CD
+             , MENU_NM + '[' +  MENU_CD  +  ']' AS VALUE
+             , MENU_NM AS REF_CD_1
+             , '' AS REF_CD_2
+             , '' AS REF_CD_3
+             , SYS_CD
+             , DUTY_SYS_CD SUB_SYS_CD
+             , MENU_CD
+             , MENU_LVL
+             , MENU_ID
+             , HGR_MENU_ID
+             , MENU_NM
+             , MENU_SYS_DIV
+          FROM SC_MENU
+         WHERE SYS_CD = #{sysCdS}
+         ORDER BY ARRAY_ORD ASC
+    </select>
+
+    <select id="retrieveMenuFormList" parameterType="map" resultType="map" >
+        <![CDATA[ /* menuForm.retrieveMenuFormList */ ]]>
+        SELECT MENU_ID
+             , HGR_MENU_ID
+             , SYS_CD
+             , DUTY_SYS_CD SUB_SYS_CD
+             , MENU_NM
+             , MENU_CD
+             , MENU_LVL
+             , ARRAY_ORD
+             , QRY_YN
+             , USE_YN
+             , MENU_TP
+             , MENU_VAR
+             , MENU_URL
+             , MENU_EXPL
+             , HELP_URI
+             , MENU_SYS_DIV
+             , FST_REG_DT
+             , FST_REG_USER_ID
+             , FNL_EDIT_DT
+             , FNL_EDIT_USER_ID
+          FROM SC_MENU
+         WHERE SYS_CD = #{sysCd}
+        <if test="menuId != null &amp;&amp; menuId != ''">
+           AND HGR_MENU_ID IN (${menuId})
+        </if>
+         ORDER BY ARRAY_ORD ASC
+    </select>
+
+    <insert id="insertMenuForm" parameterType="map" >
+        <![CDATA[ /* menuForm.insertMenuForm */ ]]>
+        INSERT INTO SC_MENU (
+               MENU_ID
+             , HGR_MENU_ID
+             , SYS_CD
+             , DUTY_SYS_CD
+             , MENU_NM
+             , MENU_CD
+             , MENU_LVL
+             , ARRAY_ORD
+             , QRY_YN
+             , USE_YN
+             , MENU_TP
+             , MENU_VAR
+             , MENU_URL
+             , MENU_EXPL
+             , HELP_URI
+             , MENU_SYS_DIV
+             , FST_REG_DT
+             , FST_REG_USER_ID
+             , FNL_EDIT_DT
+             , FNL_EDIT_USER_ID
+        )
+        VALUES (
+               NEXT VALUE FOR SC_MENU_SQ_01
+             , #{hgrMenuId}
+             , #{sysCd}
+             , #{subSysCd}
+             , #{menuNm}
+             , #{menuCd}
+             , #{menuLvl}
+             , #{arrayOrd}
+             , #{qryYn}
+             , #{useYn}
+             , #{menuTp}
+             , #{menuVar}
+             , #{menuUrl}
+             , #{menuExpl}
+             , #{helpUri}
+             , #{menuSysDiv}
+             , GETDATE()
+             , #{fstRegUserId}
+             , GETDATE()
+             , #{fnlEditUserId}
+        )
+    </insert>
+
+    <update id="updateMenuForm" parameterType="map" >
+        <![CDATA[ /* menuForm.updateMenuForm */ ]]>
+        UPDATE SC_MENU
+           SET
+               HGR_MENU_ID       = #{hgrMenuId}
+             , MENU_NM           = #{menuNm}
+             , MENU_CD           = #{menuCd}
+             , MENU_LVL          = #{menuLvl}
+             , ARRAY_ORD         = #{arrayOrd}
+             , QRY_YN            = #{qryYn}
+             , USE_YN            = #{useYn}
+             , MENU_VAR          = #{menuVar}
+             , MENU_TP           = #{menuTp}
+             , MENU_URL          = #{menuUrl}
+             , MENU_EXPL         = #{menuExpl}
+             , HELP_URI          = #{helpUri}
+             , MENU_SYS_DIV      = #{menuSysDiv}
+             , FNL_EDIT_DT       = GETDATE()
+             , FNL_EDIT_USER_ID  = #{fnlEditUserId}
+         WHERE MENU_ID = #{menuId}
+           AND SYS_CD = #{sysCd}
+           AND DUTY_SYS_CD = #{subSysCd}
+    </update>
+
+    <delete id="deleteMenuForm" parameterType="map" >
+        <![CDATA[ /* menuForm.deleteMenuForm */ ]]>
+            WITH MENU_CONN AS
+			(
+			       SELECT A.SYS_CD
+					   , A.MENU_ID
+					   , A.MENU_NM
+					   , A.MENU_LVL
+			       FROM SC_MENU A
+			       WHERE A.MENU_ID = #{menuId}
+			       UNION ALL
+			       SELECT M.SYS_CD
+					   , M.MENU_ID
+					   , M.MENU_NM
+					   , M.MENU_LVL
+			       FROM SC_MENU M
+				   INNER JOIN MENU_CONN N ON M.HGR_MENU_ID = N.MENU_ID
+			)
+			DELETE SC_MENU FROM MENU_CONN
+			 WHERE SC_MENU.MENU_ID = MENU_CONN.MENU_ID
+			   AND MENU_CONN.SYS_CD  = #{sysCd}
+    </delete>
+
+    <delete id="deleteSubMenuForm" parameterType="map" >
+        <![CDATA[ /* menuForm.deleteSubMenuForm */ ]]>
+        DELETE
+          FROM SC_MENU
+         WHERE SYS_CD = #{sysCd}
+           AND DUTY_SYS_CD = #{subSysCd}
+           AND MENU_ID != #{menuId}
+         START WITH MENU_ID = #{menuId}
+       CONNECT BY PRIOR MENU_ID = HGR_MENU_ID
+    </delete>
+</mapper>

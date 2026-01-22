@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--************************************************************************************
+* Program Name : 구매요청현황
+* Description : 구매요청현황
+* Author :
+* Created Date :
+* SQL 목록
+***************************************************************************************
+* SQLID                 설명
+***************************************************************************************
+* retrievePT3101List : 0301재고 조회
+*************************************************************************************-->
+<mapper namespace="pt3101">
+    <select id="retrievePT3101List" parameterType="map" resultType="map" >
+        <![CDATA[ /* pt3101.retrievePT3101List */ ]]>
+        SELECT
+               B.PR_NO
+             , B.PR_NM
+             , B.PR_TYPE
+             , dbo.FN_NAME(B.PR_TYPE, 'PR_TYPE') PR_TYPE_NM
+             , B.PROGRESS_STS
+             , dbo.FN_NAME(B.PROGRESS_STS, 'PROGRESS_STS') PROGRESS_STS_NM
+             , B.AUTO_ORDER_YN
+             , X.PART_CD
+             , Y.PART_NM
+             , X.SUPPLIER
+             , (SELECT TRADE_NM FROM CO0601M WHERE SUPPLIER = TRADE_CD) AS SUPPLIER_NM
+             , X.REQ_QTY
+             , Y.UNIT_CD
+             , X.REQ_UNIT_COST
+             , (X.REQ_QTY * X.REQ_UNIT_COST) AS AMOUNT
+             , X.CURRENCY_CD
+             , CONVERT(VARCHAR, X.PR_REQ_YMD, 23) AS PR_REQ_YMD
+             , CONVERT(VARCHAR, X.DELIVERY_REQ_YMD, 23) AS DELIVERY_REQ_YMD
+             , X.CMMNT
+             , Y.SPEC
+             , X.REQ_USER_ID
+             , DBO.FN_NAME(X.REQ_USER_ID, 'USER') AS REQ_USER_NM
+             , X.REQ_ORG_CD
+             , DBO.FN_NAME(X.REQ_ORG_CD, 'DEPT') AS REQ_ORG_NM
+             , X.REQ_STS
+             , DBO.FN_NAME(X.REQ_STS, 'REQ_STS') AS REQ_STS_NM
+             , X.APPROVAL_FLAG
+             , DBO.FN_NAME(X.APPROVAL_FLAG, 'APPROVAL_FLAG') AS APPROVAL_FLAG_NM
+             , X.APPROVAL_REQUEST_DATE
+             , X.APPROVAL_DATE
+             , Y.MATERIAL_TP
+             , DBO.FN_NAME(Y.MATERIAL_TP, 'MATERIAL_TP') AS MATERIAL_TP_NM
+             , X.MOVE_TP
+             , X.COST_CENTER
+             , X.COST_CENTER_NM
+             , X.BUDGET_ACCOUNT
+             , X.BUDGET_ACCOUNT_NM
+             , X.MOVE_TP_NM
+             , X.PR_NO
+             , X.SEQ
+             , X.PR_NO_SAP
+             , X.PR_PART_NO_SAP
+             , X.MNFCTR_VNDR
+             , X.CONTACT_PHONE
+             , X.CONTACT_MAIL
+             , Y.PART_TYPE_CD
+             , Z.COMM_CD_NM PART_TYPE_NM
+             , X.INNER_ORDER
+             , Y.SERVE_ONE_CD
+             , X.SERVEONE_PUREQ_NO
+             , X.SERVEONE_PUREQ_SEQ
+             , Y.SERVE_ONE_CD AS SERVE_ONE_PART_NO
+             , X.SERVEONE_PUR_TP
+             , DBO.FN_NAME(X.SERVEONE_PUR_TP, 'SERVEONE_PUR_TP') AS SERVEONE_PUR_TP_NM
+             , B.FACTORY_CODE
+             , B.PLANT_CODE
+             , X.EQP_REQ_TYPE
+             , X.CANCEL_DT
+             , X.CANCEL_REASON
+             , X.SAP_BUDGET_CHECK_DT
+             , X.SAP_BUDGET_CHECKT_MESSGAE
+          FROM PT0301P X
+         INNER JOIN PT0301M B ON (X.PR_NO = B.PR_NO)
+         LEFT OUTER JOIN PT0101M Y ON (X.PART_CD = Y.PART_CD AND B.PLANT_CODE = Y.PLANT_CODE AND B.FACTORY_CODE = Y.FACTORY_CODE)
+         LEFT OUTER JOIN SC_COMM_CD Z ON (Z.COMM_CD = Y.PART_TYPE_CD AND COMM_GRP_CD = 'PART_TYPE')
+         LEFT OUTER JOIN SAP_BUDGET_ACCOUNT A ON (X.MOVE_TP = A.MOVE_TP AND Y.MATERIAL_TP = A.MATERIAL_TP AND X.BUDGET_ACCOUNT = A.GL_ACCOUNT_NO)
+         WHERE 1=1
+         <if test="plantCodeS != null &amp;&amp; plantCodeS != ''">
+           AND B.PLANT_CODE = #{plantCodeS}
+         </if>
+         <if test="factoryCodeS != null &amp;&amp; factoryCodeS != ''">
+           AND B.FACTORY_CODE IN (${factoryCodeS})
+         </if>
+        <if test="fPrReqYmd != null &amp;&amp; fPrReqYmd != '' &amp;&amp; tPrReqYmd != null &amp;&amp; tPrReqYmd != ''">
+           AND CONVERT(VARCHAR, X.PR_REQ_YMD, 23) BETWEEN   #{fPrReqYmd} AND  #{tPrReqYmd}
+        </if>
+         <if test="prNoS != null &amp;&amp; prNoS != ''">
+           AND (UPPER(B.PR_NO) LIKE '%'  +  UPPER(#{prNoS})  +  '%' OR UPPER(B.PR_NM) LIKE '%'  +  UPPER(#{prNoS})  +  '%' )
+         </if>
+         <if test="partCdS != null &amp;&amp; partCdS != ''">
+           AND (UPPER(Y.PART_CD) LIKE '%'  +  UPPER(#{partCdS})  +  '%' OR UPPER(Y.PART_NM) LIKE '%'  +  UPPER(#{partCdS})  +  '%' )
+         </if>
+         <if test="progressStsS != null &amp;&amp; progressStsS != ''">
+           AND B.PROGRESS_STS IN (${progressStsS})
+         </if>
+         <if test="prTypeS != null &amp;&amp; prTypeS != ''">
+           AND B.PR_TYPE IN (${prTypeS})
+         </if>
+         ORDER BY X.PR_REQ_YMD, Y.PART_CD
+    </select>
+</mapper>

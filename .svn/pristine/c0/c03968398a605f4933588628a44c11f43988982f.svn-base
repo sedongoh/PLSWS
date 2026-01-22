@@ -1,0 +1,711 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--************************************************************************************
+* Program Name : 예방정비마스터
+* Description : 예방정비마스터
+* Author : jit13
+* Created Date :
+* SQL 목록
+***************************************************************************************
+* SQLID                 설명
+***************************************************************************************
+* retrieveTI1001M     : 예방정비마스터
+*************************************************************************************-->
+<mapper namespace="ti1001">
+    <!-- 예방정비마스터 조회 -->
+    <select id="retrieveTI1001M" parameterType="map" resultType="map" >
+        <![CDATA[ /* ti1001.retrieveTI1001M */ ]]>
+        SELECT PLANT_CODE
+             , FACTORY_CODE
+             , CHK_NO
+             , CHK_NM
+             , USE_YN
+             , CMMNT
+          FROM TI1001M M
+        WHERE M.PLANT_CODE = #{plantCodeS}
+       <if test="factoryCodeS != null &amp;&amp; factoryCodeS != ''">
+         AND M.FACTORY_CODE IN (${factoryCodeS})
+       </if>
+       <if test="chkNmS != null &amp;&amp; chkNmS != ''">
+          AND UPPER(CHK_NM) LIKE '%'  +  UPPER(#{chkNmS})  +  '%'
+       </if>
+       <if test="chkNoS != null &amp;&amp; chkNoS != ''">
+          AND UPPER(CHK_NO) LIKE '%'  +  UPPER(#{chkNoS})  +  '%'
+       </if>
+       <if test="useYnS != null &amp;&amp; useYnS != ''">
+          AND M.USE_YN = #{useYnS}
+       </if>
+        ORDER BY CONVERT(FLOAT, CHK_NO) ASC
+    </select>
+
+    <insert id="insertTI1001M" parameterType="map" >
+        <![CDATA[ /* ti1001.insertTI1001M */ ]]>
+        INSERT INTO TI1001M (
+               PLANT_CODE
+             , FACTORY_CODE
+             , CHK_NO
+             , CHK_NM
+             , USE_YN
+             , CMMNT
+             , FST_REG_DT
+             , FST_REG_USER_ID
+             , FNL_EDIT_DT
+             , FNL_EDIT_USER_ID
+        )
+        VALUES (
+               #{plantCode}
+             , #{factoryCode}
+             , #{chkNo}
+             , #{chkNm}
+             , #{useYn}
+             , #{cmmnt}
+             , GETDATE()
+             , #{fstRegUserId}
+             , GETDATE()
+             , #{fnlEditUserId}
+        )
+    </insert>
+
+    <update id="updateTI1001M" parameterType="map" >
+        <![CDATA[ /* ti1001.updateTI1001M */ ]]>
+        UPDATE TI1001M
+          SET
+               CHK_NM           = #{chkNm}
+             , USE_YN           = #{useYn}
+             , CMMNT            = #{cmmnt}
+             , FNL_EDIT_DT      = GETDATE()
+             , FNL_EDIT_USER_ID = #{fnlEditUserId}
+        WHERE PLANT_CODE = #{plantCode}
+          AND FACTORY_CODE = #{factoryCode}
+          AND CHK_NO = #{chkNo}
+    </update>
+
+    <delete id="deleteTI1001M" parameterType="map" >
+        <![CDATA[ /* ti1001."deleteTI1001M" */ ]]>
+        DELETE
+          FROM TI1001M
+        WHERE PLANT_CODE = #{plantCode}
+          AND FACTORY_CODE = #{factoryCode}
+          AND CHK_NO = #{chkNo}
+    </delete>
+
+    <!-- 예방정비정항목조회 -->
+    <select id="retrieveTI1001D" parameterType="map" resultType="map" >
+        <![CDATA[ /* ti1001.retrieveTI1001D */ ]]>
+        SELECT
+               PLANT_CODE
+             , FACTORY_CODE
+             , CHK_NO
+             , SEQ_NO
+             , PM_TP
+             , CYCLE_TP
+             , CHK_DTL_NM
+             , CHK_PART_DESC
+             , CHK_METHOD
+             , ABNORMAL_METHOD
+             , FILE_ATCH_ID
+             , INPUT_TP
+             , CHK_STD_VAL
+             , CHK_MIN_VAL
+             , CHK_MAX_VAL
+             , UNIT_CD
+             , (SELECT UNIT_NM FROM CO0401M WHERE UNIT_CD = D.UNIT_CD) UNIT_NM
+             , UBM_CYCLE_CD
+             , UBM_CYCLE_TP
+             , UBM_CREATE_PER
+             , USE_YN
+             , CMMNT
+          FROM TI1001D D
+        WHERE CHK_NO = #{chkNo}
+    </select>
+
+    <insert id="insertTI1001D" parameterType="map" >
+        <![CDATA[ /* ti1001.insertTI1001D */ ]]>
+        INSERT INTO TI1001D (
+               PLANT_CODE
+             , FACTORY_CODE
+             , CHK_NO
+             , SEQ_NO
+             , PM_TP
+             , CYCLE_TP
+             , CHK_DTL_NM
+             , CHK_PART_DESC
+             , CHK_METHOD
+             , ABNORMAL_METHOD
+             , FILE_ATCH_ID
+             , INPUT_TP
+             , CHK_STD_VAL
+             , CHK_MIN_VAL
+             , CHK_MAX_VAL
+             , UNIT_CD
+             , UBM_CYCLE_CD
+             , UBM_CYCLE_TP
+             , UBM_CREATE_PER
+             , USE_YN
+             , CMMNT
+             , FST_REG_DT
+             , FST_REG_USER_ID
+             , FNL_EDIT_DT
+             , FNL_EDIT_USER_ID
+        )
+        VALUES (
+               #{plantCode}
+             , #{factoryCode}
+             , #{chkNo}
+             , #{seqNo}
+             , #{pmTp}
+             , #{cycleTp}
+             , #{chkDtlNm}
+             , #{chkPartDesc}
+             , #{chkMethod}
+             , #{abnormalMethod}
+             , #{fileAtchId}
+             , #{inputTp}
+             , #{chkStdVal}
+             , #{chkMinVal}
+             , #{chkMaxVal}
+             , #{unitCd}
+             , #{ubmCycleCd}
+             , #{ubmCycleTp}
+             , #{ubmCreatePer}
+             , #{useYn}
+             , #{cmmnt}
+             , GETDATE()
+             , #{fstRegUserId}
+             , GETDATE()
+             , #{fnlEditUserId}
+        )
+    </insert>
+
+    <update id="updateTI1001D" parameterType="map" >
+        <![CDATA[ /* ti1001.updateTI1001D */ ]]>
+        UPDATE TI1001D
+          SET
+               PM_TP            = #{pmTp}
+             , CYCLE_TP         = #{cycleTp}
+             , CHK_DTL_NM       = #{chkDtlNm}
+             , CHK_PART_DESC    = #{chkPartDesc}
+             , CHK_METHOD       = #{chkMethod}
+             , ABNORMAL_METHOD  = #{abnormalMethod}
+             , FILE_ATCH_ID     = #{fileAtchId}
+             , INPUT_TP         = #{inputTp}
+             , CHK_STD_VAL      = #{chkStdVal}
+             , CHK_MIN_VAL      = #{chkMinVal}
+             , CHK_MAX_VAL      = #{chkMaxVal}
+             , UNIT_CD          = #{unitCd}
+             , UBM_CYCLE_CD     = #{ubmCycleCd}
+             , UBM_CYCLE_TP     = #{ubmCycleTp}
+             , UBM_CREATE_PER   = #{ubmCreatePer}
+             , USE_YN           = #{useYn}
+             , CMMNT            = #{cmmnt}
+             , FNL_EDIT_DT      = GETDATE()
+             , FNL_EDIT_USER_ID = #{fnlEditUserId}
+        WHERE PLANT_CODE   = #{plantCode}
+          AND FACTORY_CODE = #{factoryCode}
+          AND CHK_NO       = #{chkNo}
+          AND SEQ_NO       = #{seqNo}
+    </update>
+
+    <delete id="deleteTI1001D" parameterType="map" >
+        <![CDATA[ /* ti1001."deleteTI1001D" */ ]]>
+        DELETE
+          FROM TI1001D
+        WHERE PLANT_CODE   = #{plantCode}
+          AND FACTORY_CODE = #{factoryCode}
+          AND CHK_NO       = #{chkNo}
+          AND SEQ_NO       = #{seqNo}
+    </delete>
+
+    <!-- 예방정비정공구맵핑조회 -->
+    <select id="retrieveTI1001E" parameterType="map" resultType="map" >
+        <![CDATA[ /* ti1001.retrieveTI1001E */ ]]>
+        SELECT
+               PLANT_CODE
+             , FACTORY_CODE
+             , CHK_NO
+             , EQ_NO
+             , (SELECT EQ_NM FROM EQ0101M A WHERE A.PLANT_CODE = B.PLANT_CODE AND A.FACTORY_CODE = B.FACTORY_CODE AND A.EQ_NO = B.EQ_NO) EQ_NM
+             , WEEK_DAYWEEK
+             , MONTH_WEEK_DEGREE
+             , MONTH_DAYWEEK
+             , YEAR_MONTHLY
+             , YEAR_WEEK_DEGREE
+             , YEAR_DAYWEEK
+             , USE_YN
+             , CMMNT
+          FROM TI1001E B
+        WHERE CHK_NO = #{chkNo}
+    </select>
+
+    <insert id="insertTI1001E" parameterType="map" >
+        <![CDATA[ /* ti1001.insertTI1001E */ ]]>
+        INSERT INTO TI1001E (
+               PLANT_CODE
+             , FACTORY_CODE
+             , CHK_NO
+             , EQ_NO
+             , WEEK_DAYWEEK
+             , MONTH_WEEK_DEGREE
+             , MONTH_DAYWEEK
+             , YEAR_MONTHLY
+             , YEAR_WEEK_DEGREE
+             , YEAR_DAYWEEK
+             , CMMNT
+             , USE_YN
+             , FST_REG_DT
+             , FST_REG_USER_ID
+             , FNL_EDIT_DT
+             , FNL_EDIT_USER_ID
+        )
+        VALUES (
+               #{plantCode}
+             , #{factoryCode}
+             , #{chkNo}
+             , #{eqNo}
+             , #{weekDayweek}
+             , #{monthWeekDegree}
+             , #{monthDayweek}
+             , #{yearMonthly}
+             , #{yearWeekDegree}
+             , #{yearDayweek}
+             , #{cmmnt}
+             , #{useYn}
+             , GETDATE()
+             , #{fstRegUserId}
+             , GETDATE()
+             , #{fnlEditUserId}
+        )
+    </insert>
+
+    <update id="updateTI1001E" parameterType="map" >
+        <![CDATA[ /* ti1001.updateTI1001E */ ]]>
+        UPDATE TI1001E
+          SET
+               PLANT_CODE        = #{plantCode}
+             , FACTORY_CODE      = #{factoryCode}
+             , CHK_NO            = #{chkNo}
+             , EQ_NO             = #{eqNo}
+             , WEEK_DAYWEEK      = #{weekDayweek}
+             , MONTH_WEEK_DEGREE = #{monthWeekDegree}
+             , MONTH_DAYWEEK     = #{monthDayweek}
+             , YEAR_MONTHLY      = #{yearMonthly}
+             , YEAR_WEEK_DEGREE  = #{yearWeekDegree}
+             , YEAR_DAYWEEK      = #{yearDayweek}
+             , CMMNT             = #{cmmnt}
+             , USE_YN            = #{useYn}
+             , FNL_EDIT_DT       = GETDATE()
+             , FNL_EDIT_USER_ID  = #{fnlEditUserId}
+        WHERE PLANT_CODE         = #{plantCode}
+          AND FACTORY_CODE       = #{factoryCode}
+          AND CHK_NO             = #{chkNo}
+          AND EQ_NO              = #{eqNo}
+    </update>
+
+    <delete id="deleteTI1001E" parameterType="map" >
+        <![CDATA[ /* ti1001."deleteTI1001E" */ ]]>
+        DELETE
+          FROM TI1001E
+        WHERE PLANT_CODE         = #{plantCode}
+          AND FACTORY_CODE       = #{factoryCode}
+          AND CHK_NO             = #{chkNo}
+          AND EQ_NO              = #{eqNo}
+    </delete>
+
+    <!-- 예방정비정계획조회 -->
+    <select id="retrieveTI1001S" parameterType="map" resultType="map" >
+        <![CDATA[ /* ti1001.retrieveTI1001S */ ]]>
+        SELECT
+               PLANT_CODE
+             , FACTORY_CODE
+             , CHK_NO
+             , CHK_PLAN_YMD
+             , WORK_YMD
+             , WORK_USER_ID
+             , CMMNT
+          FROM TI1001S
+        WHERE PLANT_CODE = #{plantCode}
+          AND FACTORY_CODE = #{factoryCode}
+          AND CHK_NO = #{chkNo}
+        ORDER BY WORK_YMD DESC
+    </select>
+
+    <insert id="insertTI1001S" parameterType="map" >
+        <![CDATA[ /* ti1001.insertTI1001S */ ]]>
+        INSERT INTO TI1001S (
+               PLANT_CODE
+             , FACTORY_CODE
+             , CHK_NO
+             , CHK_PLAN_YMD
+             , WORK_YMD
+             , WORK_USER_ID
+             , CMMNT
+             , FST_REG_DT
+             , FST_REG_USER_ID
+             , FNL_EDIT_DT
+             , FNL_EDIT_USER_ID
+        )
+        VALUES (
+               #{plantCode}
+             , #{factoryCode}
+             , #{chkNo}
+             , #{chkPlanYmd}
+             , #{workYmd}
+             , #{workUserId}
+             , #{cmmnt}
+             , GETDATE()
+             , #{fstRegUserId}
+             , GETDATE()
+             , #{fnlEditUserId}
+        )
+    </insert>
+
+    <update id="updateTI1001S" parameterType="map" >
+        <![CDATA[ /* ti1001.updateTI1001S */ ]]>
+        UPDATE TI1001S
+          SET
+               WORK_USER_ID      = #{workUserId}
+             , CMMNT             = #{cmmnt}
+             , FNL_EDIT_DT       = GETDATE()
+             , FNL_EDIT_USER_ID  = #{fnlEditUserId}
+        WHERE PLANT_CODE         = #{plantCode}
+          AND FACTORY_CODE       = #{factoryCode}
+          AND CHK_NO             = #{chkNo}
+          AND CHK_PLAN_YMD       = #{chkPlanYmd}
+          AND WORK_YMD           = #{workYmd}
+    </update>
+
+    <delete id="deleteTI1001S" parameterType="map" >
+        <![CDATA[ /* ti1001."deleteTI1001S" */ ]]>
+        DELETE
+          FROM TI1001S
+        WHERE PLANT_CODE         = #{plantCode}
+          AND FACTORY_CODE       = #{factoryCode}
+          AND CHK_NO             = #{chkNo}
+          AND CHK_PLAN_YMD       = #{chkPlanYmd}
+          AND WORK_YMD           = #{workYmd}
+    </delete>
+
+    <!-- 예방정비정계획 이력조회 -->
+    <select id="retrieveTI1001H" parameterType="map" resultType="map" >
+        <![CDATA[ /* ti1001.retrieveTI1001H */ ]]>
+        SELECT
+               WORK_DT
+             , PLANT_CODE
+             , FACTORY_CODE
+             , CHK_NO
+             , CHK_PLAN_YMD
+             , WORK_YMD
+             , WORK_USER_ID
+             , DBO.FN_NAME(WORK_USER_ID, 'USER') AS WORK_USER_NM
+             , CMMNT
+          FROM TI1001H
+        WHERE CHK_NO = #{chkNo}
+        ORDER BY WORK_DT DESC
+    </select>
+
+    <insert id="insertTI1001H" parameterType="map" >
+        <![CDATA[ /* ti1001.insertTI1001H */ ]]>
+        INSERT INTO TI1001H (
+               WORK_DT
+             , PLANT_CODE
+             , FACTORY_CODE
+             , CHK_NO
+             , CHK_PLAN_YMD
+             , WORK_YMD
+             , WORK_USER_ID
+             , CMMNT
+             , FST_REG_DT
+             , FST_REG_USER_ID
+             , FNL_EDIT_DT
+             , FNL_EDIT_USER_ID
+        )
+        VALUES (
+               GETDATE()
+             , #{plantCode}
+             , #{factoryCode}
+             , #{chkNo}
+             , #{chkYmd}
+             , #{workYmd}
+             , #{fstRegUserId}
+             , #{cmmnt}
+             , GETDATE()
+             , #{fstRegUserId}
+             , GETDATE()
+             , #{fnlEditUserId}
+        )
+    </insert>
+
+    <update id="updateTI1001H" parameterType="map" >
+        <![CDATA[ /* ti1001.updateTI1001H */ ]]>
+        UPDATE TI1001H
+          SET
+               WORK_USER_ID      = #{workUserId}
+             , CMMNT             = #{cmmnt}
+             , FNL_EDIT_DT       = GETDATE()
+             , FNL_EDIT_USER_ID  = #{fnlEditUserId}
+        WHERE WORK_DT            = #{workDt}
+          AND PLANT_CODE         = #{plantCode}
+          AND FACTORY_CODE       = #{factoryCode}
+          AND CHK_NO             = #{chkNo}
+          AND CHK_PLAN_YMD       = #{chkPlanYmd}
+          AND WORK_YMD           = #{workYmd}
+    </update>
+
+    <delete id="deleteTI1001H" parameterType="map" >
+        <![CDATA[ /* ti1001."deleteTI1001H" */ ]]>
+        DELETE
+          FROM TI1001H
+        WHERE WORK_DT            = #{workDt}
+          AND PLANT_CODE         = #{plantCode}
+          AND FACTORY_CODE       = #{factoryCode}
+          AND CHK_NO             = #{chkNo}
+          AND CHK_PLAN_YMD       = #{chkPlanYmd}
+          AND WORK_YMD           = #{workYmd}
+    </delete>
+
+    <!-- 일자별 주차와 요일 조회 -->
+    <update id="retrieveDayWeek" parameterType="map" >
+        <![CDATA[ /* ti1001.retrieveDayWeek */ ]]>
+        WITH NUMS (NUM)
+        AS
+        (
+         SELECT ROW_NUMBER() OVER ( ORDER BY ( SELECT NULL ) ) -1
+          FROM SYS.ALL_COLUMNS
+        )
+        , DLIST ( DAYS )
+        AS
+        (
+         SELECT TOP 365 DATEADD( DAY, NUM * -1, #{chkPlanEndYmd})
+          FROM NUMS
+        )
+		INSERT INTO TI1001T (TARGET_YMD, TARGET_YEAR, TARGET_MONTH, TARGET_WEEK, TARGET_DAY_WEEK, TARGET_DAY_WEEK_NM)
+        SELECT CONVERT(VARCHAR, DAYS,23) AS TARGET_YMD
+        , DATEPART( YEAR, DATEADD( DAY, ( ( 8 - DATEPART( WEEKDAY, DAYS ) ) % 7 ) - 3, DAYS ) ) AS TARGET_YEAR
+        , DATEPART( MONTH, DATEADD( DAY, ( ( 8 - DATEPART( WEEKDAY, DAYS ) ) % 7 ) - 3, DAYS ) ) AS TARGET_MONTH
+        , (DATEPART( DAY, DATEADD( DAY, ( ( 8 - DATEPART( WEEKDAY, DAYS ) ) % 7 ) - 3, DAYS ) ) - 1 ) / 7 + 1 AS TARGET_WEEK
+        , DATEPART(DW, DAYS) AS TARGET_DAY_WEEK
+        , DATENAME(DW, DAYS) AS TARGET_DAY_WEEK_NM
+        FROM DLIST
+    </update>
+
+    <!-- 예방정비정계획을위한 작업 자료 조회 -->
+    <select id="selectTI1001PList" parameterType="map" resultType="map" >
+        <![CDATA[ /* ti1001.selectTI1001PList */ ]]>
+        SELECT E.PLANT_CODE, E.FACTORY_CODE, E.CHK_NO, D.SEQ_NO, E.EQ_NO, S.SERIAL_NO, D.CYCLE_TP, E.WEEK_DAYWEEK, E.MONTH_WEEK_DEGREE
+             , E.MONTH_DAYWEEK, E.YEAR_MONTHLY, E.YEAR_WEEK_DEGREE, E.YEAR_DAYWEEK
+          FROM TI1001E E
+         INNER JOIN TI1001D D ON D.PLANT_CODE = E.PLANT_CODE AND D.FACTORY_CODE = E.FACTORY_CODE AND D.CHK_NO = E.CHK_NO
+         INNER JOIN EQ0101M A ON E.PLANT_CODE = A.PLANT_CODE AND E.FACTORY_CODE = A.FACTORY_CODE AND E.EQ_NO = A.EQ_NO
+          LEFT OUTER JOIN PT0102S S ON S.PLANT_CODE = A.PLANT_CODE AND S.FACTORY_CODE = A.FACTORY_CODE AND S.PART_CD = A.PART_CD
+         WHERE E.CHK_NO = #{chkNo}
+           AND ISNULL(E.USE_YN, 'N') = 'Y'
+           AND ISNULL(D.USE_YN, 'N') = 'Y'
+           AND D.PM_TP = 'T'
+    </select>
+
+    <delete id="createBeforeDeleteTI1001W" parameterType="map" >
+        <![CDATA[ /* ti1001."createBeforeDeleteTI1001W" */ ]]>
+        DELETE
+          FROM TI1001W
+        WHERE PLANT_CODE         = #{plantCode}
+          AND FACTORY_CODE       = #{factoryCode}
+          AND CHK_NO             = #{chkNo}
+          AND CHK_YMD <![CDATA[ >= ]]> #{chkYmd}
+          AND CHK_YMD <![CDATA[ <= ]]> #{targetYmd}
+          AND ISNULL(CMPLT_YN, 'N') = 'N'
+    </delete>
+
+	<!-- 일간 -->
+    <insert id="insertTI1001WD" parameterType="map" >
+        <![CDATA[ /* ti1001.insertTI1001WD */ ]]>
+        INSERT INTO TI1001W (
+               PLANT_CODE
+             , FACTORY_CODE
+             , CHK_YMD
+             , CHK_NO
+             , SEQ_NO
+             , EQ_NO
+             , SERIAL_NO
+             , FST_REG_DT
+             , FST_REG_USER_ID
+             , FNL_EDIT_DT
+             , FNL_EDIT_USER_ID
+        )
+        SELECT #{plantCode}
+             , #{factoryCode}
+             , TARGET_YMD
+             , #{chkNo}
+             , #{seqNo}
+             , #{eqNo}
+             , ISNULL(#{serialNo}, '')
+             , GETDATE()
+             , #{fstRegUserId}
+             , GETDATE()
+             , #{fnlEditUserId}
+          FROM TI1001T T
+         WHERE TARGET_YMD  <![CDATA[ >= ]]> #{chkYmd}
+           AND TARGET_YMD  <![CDATA[ <= ]]> #{targetYmd}
+           AND TARGET_YMD NOT IN (
+                           SELECT CHK_YMD FROM TI1001W
+                            WHERE PLANT_CODE = #{plantCode}
+                              AND FACTORY_CODE = #{factoryCode}
+                              AND CHK_YMD = T.TARGET_YMD
+                              AND CHK_NO = #{chkNo}
+                              AND SEQ_NO = #{seqNo}
+                              AND EQ_NO = #{eqNo}
+                              AND SERIAL_NO = #{serialNo}
+                              AND ISNULL(CMPLT_YN, 'N') = 'Y'
+                           )
+           AND TARGET_DAY_WEEK NOT IN ('1', '7')
+    </insert>
+
+	<!-- 주간 -->
+    <insert id="insertTI1001WW" parameterType="map" >
+        <![CDATA[ /* ti1001.insertTI1001WW */ ]]>
+        INSERT INTO TI1001W (
+               PLANT_CODE
+             , FACTORY_CODE
+             , CHK_YMD
+             , CHK_NO
+             , SEQ_NO
+             , EQ_NO
+             , SERIAL_NO
+             , FST_REG_DT
+             , FST_REG_USER_ID
+             , FNL_EDIT_DT
+             , FNL_EDIT_USER_ID
+        )
+        SELECT #{plantCode}
+             , #{factoryCode}
+             , TARGET_YMD
+             , #{chkNo}
+             , #{seqNo}
+             , #{eqNo}
+             , ISNULL(#{serialNo}, '')
+             , GETDATE()
+             , #{fstRegUserId}
+             , GETDATE()
+             , #{fnlEditUserId}
+          FROM TI1001T T
+         WHERE TARGET_YMD  <![CDATA[ >= ]]> #{chkYmd}
+           AND TARGET_YMD  <![CDATA[ <= ]]> #{targetYmd}
+           AND TARGET_YEAR = #{targetYear}
+        <if test="weekDayweek != null &amp;&amp; weekDayweek != ''">
+           AND TARGET_DAY_WEEK = #{weekDayweek}
+        </if>
+           AND TARGET_YMD NOT IN (
+                           SELECT CHK_YMD FROM TI1001W
+                            WHERE PLANT_CODE = #{plantCode}
+                              AND FACTORY_CODE = #{factoryCode}
+                              AND CHK_YMD = T.TARGET_YMD
+                              AND CHK_NO = #{chkNo}
+                              AND SEQ_NO = #{seqNo}
+                              AND EQ_NO = #{eqNo}
+                              AND SERIAL_NO = #{serialNo}
+                              AND ISNULL(CMPLT_YN, 'N') = 'Y'
+                           )
+    </insert>
+
+	<!-- 월간 -->
+    <insert id="insertTI1001WM" parameterType="map" >
+        <![CDATA[ /* ti1001.insertTI1001WM */ ]]>
+        INSERT INTO TI1001W (
+               PLANT_CODE
+             , FACTORY_CODE
+             , CHK_YMD
+             , CHK_NO
+             , SEQ_NO
+             , EQ_NO
+             , SERIAL_NO
+             , FST_REG_DT
+             , FST_REG_USER_ID
+             , FNL_EDIT_DT
+             , FNL_EDIT_USER_ID
+        )
+        SELECT #{plantCode}
+             , #{factoryCode}
+             , TARGET_YMD
+             , #{chkNo}
+             , #{seqNo}
+             , #{eqNo}
+             , ISNULL(#{serialNo}, '')
+             , GETDATE()
+             , #{fstRegUserId}
+             , GETDATE()
+             , #{fnlEditUserId}
+          FROM TI1001T T
+         WHERE TARGET_YMD  <![CDATA[ >= ]]> #{chkYmd}
+           AND TARGET_YMD  <![CDATA[ <= ]]> #{targetYmd}
+           AND TARGET_YEAR = #{targetYear}
+        <if test="monthWeekDegree != null &amp;&amp; monthWeekDegree != ''">
+           AND TARGET_WEEK = #{monthWeekDegree}
+        </if>
+        <if test="monthDayweek != null &amp;&amp; monthDayweek != ''">
+           AND TARGET_DAY_WEEK = #{monthDayweek}
+        </if>
+           AND TARGET_YMD NOT IN (
+                           SELECT CHK_YMD FROM TI1001W
+                            WHERE PLANT_CODE = #{plantCode}
+                              AND FACTORY_CODE = #{factoryCode}
+                              AND CHK_YMD = T.TARGET_YMD
+                              AND CHK_NO = #{chkNo}
+                              AND SEQ_NO = #{seqNo}
+                              AND EQ_NO = #{eqNo}
+                              AND SERIAL_NO = #{serialNo}
+                              AND ISNULL(CMPLT_YN, 'N') = 'Y'
+                           )
+    </insert>
+
+    <insert id="insertTI1001WY" parameterType="map" >
+        <![CDATA[ /* ti1001.insertTI1001WY */ ]]>
+        INSERT INTO TI1001W (
+               PLANT_CODE
+             , FACTORY_CODE
+             , CHK_YMD
+             , CHK_NO
+             , SEQ_NO
+             , EQ_NO
+             , SERIAL_NO
+             , FST_REG_DT
+             , FST_REG_USER_ID
+             , FNL_EDIT_DT
+             , FNL_EDIT_USER_ID
+        )
+        SELECT #{plantCode}
+             , #{factoryCode}
+             , TARGET_YMD
+             , #{chkNo}
+             , #{seqNo}
+             , #{eqNo}
+             , ISNULL(#{serialNo}, '')
+             , GETDATE()
+             , #{fstRegUserId}
+             , GETDATE()
+             , #{fnlEditUserId}
+          FROM TI1001T T
+         WHERE TARGET_YMD  <![CDATA[ >= ]]> #{chkYmd}
+           AND TARGET_YMD  <![CDATA[ <= ]]> #{targetYmd}
+           AND TARGET_YEAR = #{targetYear}
+        <if test="chkMM != null &amp;&amp; chkMM != ''">
+           AND TARGET_MONTH = #{chkMM}
+        </if>
+        <if test="yearWeekDegree != null &amp;&amp; yearWeekDegree != ''">
+           AND TARGET_WEEK = #{yearWeekDegree}
+        </if>
+        <if test="yearDayweek != null &amp;&amp; yearDayweek != ''">
+           AND TARGET_DAY_WEEK = #{yearDayweek}
+        </if>
+           AND TARGET_YMD NOT IN (
+                           SELECT CHK_YMD FROM TI1001W
+                            WHERE PLANT_CODE = #{plantCode}
+                              AND FACTORY_CODE = #{factoryCode}
+                              AND CHK_YMD = T.TARGET_YMD
+                              AND CHK_NO = #{chkNo}
+                              AND SEQ_NO = #{seqNo}
+                              AND EQ_NO = #{eqNo}
+                              AND SERIAL_NO = #{serialNo}
+                              AND ISNULL(CMPLT_YN, 'N') = 'Y'
+                           )
+    </insert>
+
+</mapper>

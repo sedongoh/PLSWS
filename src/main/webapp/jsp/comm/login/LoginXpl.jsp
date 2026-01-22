@@ -26,7 +26,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <!-- The above 3 meta tags *must* come first in the head; any other head content must come *after* these tags -->
     <jsp:include page="/jsp/comm/include/clientLib.jsp">
-		<jsp:param value=":::: Plus-Works ::::" name="title"/>
+		<jsp:param value="PLUS-WORKS" name="title"/>
     </jsp:include>
 
     <meta name="msapplication-TileColor" content="#5bc0de" />
@@ -43,7 +43,7 @@
 	<div class="form-signin">
 	<div class="text-center">
 		<div class="box">
-			<img src="${contextPath}/images/login/plusworksLogo.png" alt="Plus-Works" style="width: 90%;" />
+			<img id="loginLogo" src="${contextPath}/images/login/plusworksLogo.png" alt="Plus-Works" style="width: 90%;" />
 		</div>
 	</div>
     <hr>
@@ -51,12 +51,17 @@
         <div id="login" class="tab-pane active">
             <form id='loginFormNew' method='post'>
 				<input type='hidden' name='type' />
-				<input type="hidden" name="rdoLan" value="ko_KR"/>
+<!-- 				<input type="hidden" name="rdoLan" value="en_US"/> -->
                 <p class="text-muted text-center">
                     Enter your User ID and Password
                 </p>
                 <input type="text" placeholder="Username" class="form-control top" name="userId" id="userId" value="idrAdmin" />
-                <input type="password" placeholder="Password" class="form-control bottom" name="userPwd" id="userPwd" value="idr!23" />
+                <input type="password" placeholder="Password" class="form-control bottom" name="userPwd" id="userPwd" value="idr!23"/>
+                <select class="form-control form-control-sm" name="rdoLan" id="rdoLan" style="margin-bottom: 10px;">
+                	<option value="ko_KR">한국어</option>
+                	<option value="en_US">English</option>
+                </select>
+
                 <div class="checkbox">
 				  <label>
 				    <input type="checkbox" name="rememberId" id="rememberId"> Remember Me
@@ -70,6 +75,7 @@
     <div class="text-center">
     	<div class="box">
 			<img src="${contextPath}/images/login/companyLogo.png" alt="companyLogo" style="width: 80%;" />
+<%-- 			<img src="${contextPath}/images/login/companyLogo.png" alt="companyLogo" style="width: 80%;" /> --%>
 		</div>
 	</div>
 	</div>
@@ -78,7 +84,9 @@
 	<div>
 		<input type="hidden" id="j_username" name="j_username" value="" />
 		<input type="hidden" id="j_password" name="j_password" value="" />
-		<input type="hidden" id="loclCd" name="loclCd" value="en_US" />
+		<input type="hidden" id="loclCd" name="loclCd" value="" />
+
+		<input type="hidden" id="menuSysDiv" name="menuSysDiv" value="" />
 		<input type="hidden" id="centerUrl" name="centerUrl" value="<%=centerUrl%>" />
 		<input type="hidden" id="publicKeyModulus" name="publicKeyModulus" value="<%=request.getAttribute("publicKeyModulus")%>" />
 		<input type="hidden" id="publicKeyExponent" name="publicKeyExponent" value="<%=request.getAttribute("publicKeyExponent")%>" />
@@ -97,6 +105,7 @@
 	<script type="text/javascript">
 	$(function() {
 		var userId = gf_GetCookie('userId');
+
 		if (userId != null && $.trim(userId) !== "") {
 			$('#userId').val(userId);
 		}
@@ -133,18 +142,22 @@
 
 	        			if (!login.method.checkPassword(userId.value, userPwd.value)) { return; }
 
+//	        			if (!login.method.checkPriv(userId.value)){ return; }
+
 	       				var sfm = login.sfm;
 	       				var loclCd = lfm.rdoLan.value;
+	       				var menuSysDiv = "EMS";
 	       				var rememberId = lfm.rememberId.checked;
 
 	       				lfm.type.value = type;
 	       				sfm.loclCd.value = loclCd;
+	       				sfm.menuSysDiv.value = menuSysDiv;
 
 	       				gf_SetCookie('rememberId', rememberId);
 	       				gf_SetCookie('userId', rememberId ? userId.value : '');
 	       				gf_SetCookie('loclCd', loclCd);
 
-	       				gf_EncryptedLogin(userId.value ,userPwd.value, sfm, loclCd);
+	       				gf_EncryptedLogin(userId.value ,userPwd.value, sfm, loclCd, menuSysDiv);
 	        		},
 	        		checkUserNm : function(userId) {
 
@@ -170,7 +183,7 @@
 		        			    	if (data && data.success) {
 		        			    		flag = true;
 		        			    	} else {
-		        			    		gf_AlertMsg("bqs.err.noUserId");
+		        			    		gf_AlertMsg("사용자 ID가 존재하지 않습니다.");
 		        			    	}
 		        			    },
 		        				error: function (xhr, ajaxOptions, thrownError) {
@@ -222,6 +235,43 @@
 	            				}
 	            			});
 
+	        			}
+	        			return flag;
+	        		},
+	        		checkPriv : function(userId) {
+
+	        			var flag = false;
+
+	        			if (userId !== undefined && userId !== '') {
+
+		        			var params = {
+		        				params : {
+		        					qId : "loginXP.checkPriv",
+		        					userId : userId
+		        				}
+		        			};
+
+		        			$.ajax({
+		        			    type: "post",
+		        			    url: '<%= request.getContextPath() %>/login/existUserId.xpl',
+		        			    data: JSON.stringify(params),
+		        			    datatype: "json",
+		        			    contentType: "application/json+core; charset=utf-8",
+		        			    async : false,
+		        			    success: function(data){
+		        			    	if (data && data.success) {
+		        			    		flag = true;
+		        			    	} else {
+		        			    		gf_AlertMsg("사용자 권한이 존재하지 않습니다.");
+		        			    	}
+		        			    },
+		        				error: function (xhr, ajaxOptions, thrownError) {
+		        					if (xhr.status != 0){
+		        						gf_AlertMsg(xhr.status);
+		        						gf_AlertMsg(thrownError);
+		        					}
+		        				}
+		        			});
 	        			}
 	        			return flag;
 	        		}

@@ -51,7 +51,7 @@
 
     <select id="codeValueAllList" parameterType="map" resultType="map" >
          <![CDATA[ /* code.codeValueAllList */ ]]>
-          SELECT * 
+          SELECT *
             FROM (
                   SELECT C.COMM_CD AS CODE
                        , CASE WHEN B.MLANG_NM IS NULL THEN C.COMM_CD_NM ELSE B.MLANG_NM END AS VALUE
@@ -74,9 +74,9 @@
                   <if test="commGrpCd != null &amp;&amp; commGrpCd != ''">
                      AND C.COMM_GRP_CD IN <foreach item="item" collection="commGrpCd" open="(" close=")" separator=",">#{item}</foreach>
                   </if>
-                  <if test="sortCodeNotnull != null &amp;&amp; sortCodeNotnull != ''">
-                     AND C.ARRAY_ORD IS NOT NULL
-                  </if>
+<!--                   <if test="sortCodeNotnull != null &amp;&amp; sortCodeNotnull != ''"> -->
+<!--                      AND C.ARRAY_ORD IS NOT NULL -->
+<!--                   </if> -->
                   UNION ALL
                   SELECT RPT_DIV CODE, CMMNT VALUE, 'RPT_DIV' COMM_GRP_CD
                        , '' REF_CD_1, '' REF_CD_2, '' REF_CD_3, '' REF_CD_4, '' HGR_COMM_GRP_CD, '' HGR_COMM_CD, 0 ARRAY_ORD
@@ -89,12 +89,14 @@
                   SELECT DUTY_SYS_CD CODE, DUTY_SYS_NM VALUE, #{sysCd} COMM_GRP_CD
                        , '' REF_CD_1, '' REF_CD_2, '' REF_CD_3, '' REF_CD_4, '' HGR_COMM_GRP_CD, '' HGR_COMM_CD, ARRAY_ORD
                     FROM SC_SYS_DUTY WHERE USE_YN = 'Y' AND SYS_CD = #{sysCd}
-                  UNION ALL
-                  SELECT TRADE_CD CODE, TRADE_NM VALUE, 'SC_TRADE' COMM_GRP_CD
-                       , '' REF_CD_1, '' REF_CD_2, '' REF_CD_3, '' REF_CD_4, '' HGR_COMM_GRP_CD, '' HGR_COMM_CD, TO_NUMBER(TRADE_CD) ARRAY_ORD
-                    FROM SC_TRADE WHERE USE_YN = 'Y' 
-                  )
-           ORDER BY COMM_GRP_CD, DECODE(COMM_GRP_CD, 'EQ_PRCS_M', CODE, 'EQ_TP_M', CODE, 'EQ_LOC_M', CODE, 'EQ_PRCS', CODE, 'EQ_TP', CODE, 'EQ_LOC', CODE, ARRAY_ORD) 
+                  ) COMM
+           ORDER BY COMM_GRP_CD, CASE WHEN COMM_GRP_CD = 'EQ_PRCS_M' THEN CODE
+                                      WHEN COMM_GRP_CD = 'EQ_TP_M' THEN CODE
+                                      WHEN COMM_GRP_CD = 'EQ_LOC_M' THEN CODE
+                                      WHEN COMM_GRP_CD = 'EQ_PRCS' THEN CODE
+                                      WHEN COMM_GRP_CD = 'EQ_TP' THEN CODE
+                                      WHEN COMM_GRP_CD = 'EQ_LOC' THEN CODE
+                                      ELSE ARRAY_ORD END
     </select>
 
     <select id="codeValueList" parameterType="map" resultType="map" >

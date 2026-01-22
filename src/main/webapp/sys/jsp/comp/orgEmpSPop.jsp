@@ -36,7 +36,7 @@
 				<!-- Button -->
 				<div class="buttons">
 					<button class="button-a s1" id="btnConfirm">확인</button>
-					<button class="button-a s1" id="btnRetrieve">조회</button>
+					<button class="button-a s1" id="btnRetrieve">retrieve</button>
 				</div>
 
 		<!--Retrieve Condition-->

@@ -94,6 +94,29 @@ public class EnvService {
 	}
 
 	public List<Map<String, Object>> retrieveEqClsTree(Map<String, Object> data) {
+		data.put("factoryCd",UserInfo.getTitleInfo().get("factoryCd"));
 		return dao.queryForMapList("env.retrieveEqClsTree", data);
 	}
+
+	/**
+	 * 사업부 목록 조회
+	 *
+	 * @return List<Map<String, Object>>
+	 */
+    @SuppressWarnings({ "rawtypes", "unused" })
+	public List<Map<String, Object>> retrieveEnvUserBizPlant(Map<String, Object> data) {
+		List<Map<String, Object>> userPlant = dao.queryForMapList("env.retrieveEnvUserBizPlant", data);
+		return userPlant ;
+	}
+	/**
+	 * 사업장 목록 조회
+	 *
+	 * @return List<Map<String, Object>>
+	 */
+    @SuppressWarnings({ "rawtypes", "unused" })
+	public List<Map<String, Object>> retrieveEnvUserBizFactory(Map<String, Object> data) {
+		List<Map<String, Object>> userFactory = dao.queryForMapList("env.retrieveEnvUserBizFactory", data);
+		return userFactory ;
+	}
+
 }

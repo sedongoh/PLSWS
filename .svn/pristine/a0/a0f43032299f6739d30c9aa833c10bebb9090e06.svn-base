@@ -1,0 +1,181 @@
+# serverInfo #
+bqs.serverInfo.sysCd=bpls
+bqs.serverInfo.systemNm=Plus-Works
+# -DinstcId=100
+bqs.serverInfo.instcId=104
+bqs.serverInfo.defaultInstcId=104
+bqs.serverInfo.docRoot=C:/IDRCloud-IDE/workspace/idrCloud/src/main/webapp
+bqs.serverInfo.cacheRoot=C:/IDRCloud-IDE/workspace/idrCloud/src/main/webapp
+bqs.serverInfo.appRoot=C:/temp/IDRCloud-IDE
+bqs.serverInfo.working=C:/temp/IDRCloud-IDE
+bqs.serverInfo.upload.default=C:/temp/upload
+bqs.serverInfo.upload.mail=C:/temp/upload/mail
+# -Durl=http://localhost:8080
+bqs.serverInfo.url=http://localhost:8080
+bqs.serverInfo.url.context=http://localhost:8080
+bqs.serverInfo.center.url=http://localhost:8080
+# company portal url
+bqs.serverInfo.company.url=http://localhost:8080
+bqs.serverInfo.company_en.url=http://localhost:8080
+
+# app version : LOCAL/DEV/STAGE/PROD
+bqs.serverInfo.stage=L
+# auto login user setting
+
+bqs.tempUser.userId=
+bqs.tempUser.password=
+bqs.sign.tempUserUse=false
+
+#file
+bqs.file.image.noImg=#docRoot/images/dwe/blank.gif
+bqs.file.download.encoding=ISO-8859-1
+bqs.file.default.maxSize=100000000
+bqs.file.DM.maxSize=5000000000
+bqs.file.templet.maxSize=100000000
+bqs.file.mail.maxSize=100000000
+bqs.file.ecm.useYn=true
+bqs.file.ecm.port=2104
+
+# menu
+bqs.menu.cache.useYn=true
+bqs.menu.helpPath=/common/help
+
+# commCd
+bqs.commCd.cache.useYn=false
+bqs.commCd.cache.jQuery.useYn=true
+bqs.commCd.cache.jQuery=/js/cache/commCd.js
+bqs.commCd.cache.xPlatform.useYn=true
+bqs.commCd.cache.xPlatform=/xui/dat/dwe_commCd.xfdl
+
+# multiInstance
+bqs.multiInstance.request.useYn=true
+
+# mLang
+bqs.mLang.useYn=true
+bqs.mLang.defaultLoclCd=en_US
+bqs.mLang.cache.useYn=false
+bqs.mLang.jQuery=/js/cache/mlang.js
+bqs.mLang.xPlatform=/xui/dat/dwe_mLang.xfdl
+
+# accessLog
+bqs.accessLog.useYn=true
+bqs.accessLog.sumTableUseYn=true
+bqs.accessLog.sumTableExeType=insert
+# menu,open,db,cmd,ui
+#bqs.accessLog.types=menu,open,db,cmd,ui
+bqs.accessLog.types=open
+bqs.accessLog.directory=#appRoot/logs/AccessLog
+bqs.accessLog.maxCallCnt=2
+bqs.accessLog.maxCallCntLog.useYn=true
+# screen open -> onload
+#bqs.accessLog.filter.include=menu_Open,btn_Save,btn_Retrieve,btn_Delete,btn_Update
+bqs.accessLog.filter.include=menu_Open
+bqs.accessLog.filter.exclude=common/code/retrieveCommCdComboList, \
+	sys/coa/d01/site/changeSite, \
+	sys/common/site/changeSite, \
+	sys/common/syscd/retrieveDutySysCdDrop, \
+	sys/common/util, \
+	sys/common/file, \
+	sys/common/accessLog, \
+	sys/common/notice/chkNotiUser
+bqs.accessLog.manual.useYn=false
+bqs.accessLog.clusteringInstCId=104
+bqs.accessLog.ipForward=true
+bqs.accessLog.download.url=/accessLog/downloadAccessLog.xpl
+bqs.accessLog.hq.instance.id=100
+bqs.accessLog.download.retry=0
+bqs.accessLog.site.filename.pattern=(^(...)(_)(........)(\\.(?i)(txt))$)
+bqs.accessLog.hq.filename.pattern=(^(...)(_)(.+)(_)(........)(\\.(?i)(txt))$)
+bqs.accessLog.hq.infix.command=ps:-ef,grep:$$processId,grep:WebSphere
+bqs.accessLog.hq.server.infos=localhost:8080
+bqs.accessLog.makeRemoteLog.url=/coa/coa04/coa0403/makeRemoteLog.xpl
+bqs.accessLog.hq.server.encoding=UTF-8
+
+# empInfo
+bqs.empInfo.useYn=true
+
+# report
+bqs.report.url=http://192.168.10.121
+bqs.report.port=7101
+bqs.report.path=/reports
+
+# initPage
+#bqs.initPage.loginId.useYN=true
+#bqs.initPage.superPasswd=dwesuper
+#bqs.initPage.ssoUrl=/jsp/common/install/install.jsp
+#bqs.initPage.pwdExpired=false
+# hash / encode
+bqs.initPage.encodingType=hash
+
+# xp
+bqs.xp.useYn=hash
+bqs.xp.adlFile=bqs.xadl
+bqs.xp.cabVer=2012,5,2,1
+bqs.xp.cacheClear=true
+bqs.xp.setDomain.useYn=true
+bqs.xp.cachelevel.useYn=false
+# incremental / full
+bqs.xp.cachelevel.type=incremental
+bqs.xp.cachelevel.warDir=C:/IDRCloud-IDE/workspace/admin/src/main/resources/common/build/deploy/bpls
+bqs.xp.transaction.binary=true
+bqs.xp.transaction.zip=true
+
+#bqs.message.xPlatform=/xui/dat/dwe_msg.xfdl
+bqs.message.jQuery=/js/cache/message.js
+
+# access by referer
+bqs.referer.useYn=false
+bqs.referer.list=http://localhost\*, \
+	http://localhost:8080\*, \
+	http://bplsdev.idr.com\*, \
+	http://bplsdev.idr.com/bqs/*
+
+bqs.file.policy.default.pattern=*
+bqs.file.policy.default.renamePattern={fileName}[{date:yyyyMMddHHmmssSSS}].{extension}
+bqs.file.policy.default.denied=*.java
+bqs.file.policy.default.allowed=*
+bqs.file.policy.default.overriding=false
+bqs.file.policy.default.maxSize=83886080
+bqs.file.policy.default.subDirectory=bpls
+
+bqs.file.policy.excel.pattern=excel
+bqs.file.policy.excel.renamePattern={fileName}[{date:yyyyMMddHHmmssSSS}].{extension}
+bqs.file.policy.excel.denied=*.java
+bqs.file.policy.excel.allowed=*.xls
+bqs.file.policy.excel.overriding=false
+bqs.file.policy.excel.maxSize=83886080
+bqs.file.policy.excel.subDirectory=bpls
+
+bqs.file.policy.mailUpload.pattern=mailUpload
+bqs.file.policy.mailUpload.renamePattern={fileName}[{date:yyyyMMddHHmmssSSS}].{extension}
+bqs.file.policy.mailUpload.denied=*.java
+bqs.file.policy.mailUpload.allowed=*.eml
+bqs.file.policy.mailUpload.overriding=false
+bqs.file.policy.mailUpload.maxSize=83886080
+bqs.file.policy.mailUpload.subDirectory=bpls
+
+bqs.file.policy.mail.pattern=mail
+bqs.file.policy.mail.renamePattern={fileName}[{date:yyyyMMddHHmmssSSS}].{extension}
+bqs.file.policy.mail.denied=*.java
+bqs.file.policy.mail.allowed=*
+bqs.file.policy.mail.overriding=false
+bqs.file.policy.mail.maxSize=83886080
+bqs.file.policy.mail.subDirectory=bpls
+
+bqs.file.policy.image.pattern=image
+bqs.file.policy.image.renamePattern={fileName}[{date:yyyyMMddHHmmssSSS}].{extension}
+bqs.file.policy.image.denied=*.java
+bqs.file.policy.image.allowed=*.jpg;*.png;*.gif
+bqs.file.policy.image.overriding=false
+bqs.file.policy.image.maxSize=83886080
+bqs.file.policy.image.subDirectory=bpls
+
+
+# sap
+#bqs.sap.asHost=192.168.10.121
+#bqs.sap.sysnr=00
+#bqs.sap.client=400
+#bqs.sap.user=rfcusr
+#bqs.sap.password=09020902
+#bqs.sap.gwHost=192.168.10.121
+#bqs.sap.gui=

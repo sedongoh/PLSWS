@@ -326,6 +326,11 @@ public class SessionService {
                 orgCdMap =  MapUtil.setNullString(orgCdMap) ;
                 orgCd = orgCdMap.get("orgCd").toString() ;
             }
+            if (privCd.equals("")) {
+                Map<String, Object> privCdMap = result.get(0);
+                privCdMap =  MapUtil.setNullString(privCdMap) ;
+                privCd = privCdMap.get("code").toString() ;
+            }
             // 해당 권한의 현장 세션화
             if (WebContext.getRequest().getAttribute("auth") != null) {
                 privCd = (String) WebContext.getRequest().getAttribute("auth");
@@ -343,6 +348,7 @@ public class SessionService {
             String source = StringUtil.getText(inputData.get("source"));
 
             // 메뉴 Program Name 정보 세션화
+            inputData.put("orgCd", orgCd);
             inputData.put("privCd", privCd);
             inputData.put("userId", UserInfo.getUserId());
             inputData.put("today", DateUtil.getCurrentDateString());

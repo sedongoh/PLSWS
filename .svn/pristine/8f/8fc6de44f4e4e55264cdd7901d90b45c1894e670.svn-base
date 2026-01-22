@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--************************************************************************************
+* Program Name : locale
+* Description :
+* Author :
+* Created Date :
+* SQL 목록
+***************************************************************************************
+* SQLID                 설명
+***************************************************************************************
+* retrieveLocaleList 로케일 1 조회
+*************************************************************************************-->
+<mapper namespace="locale">
+    <!-- 로케일 조회 -->
+    <select id="retrieveLocaleList" parameterType="map" resultType="hashmap" >
+        <![CDATA[ /* locale.retrieveLocaleList */ ]]>
+        SELECT
+               COMM_CD LOCL_CD
+             , REF_CD_1 NAT_CD
+             , REF_CD_2 CURR_CD
+             , COMM_CD_NM LOCL_NM
+             , ARRAY_ORD
+             , '' TIMEBD
+             , '' LEN_UNT
+             , '' WGT_UNT
+             , '' LOCL_EXPL
+             , USE_YN
+             , CONVERT(VARCHAR(10), FST_REG_DT,120) AS FST_REG_DT
+             , FST_REG_USER_ID
+             , CONVERT(VARCHAR(10), FNL_EDIT_DT,120) AS FNL_EDIT_DT
+             , FNL_EDIT_USER_ID
+          FROM SC_COMM_CD
+         WHERE SYS_CD = #{sysCd}
+           AND COMM_GRP_CD = 'SM001'
+        <if test="loclCd != null &amp;&amp; loclCd != ''">
+           AND COMM_CD = #{loclCd}
+         </if>
+         ORDER BY ARRAY_ORD
+    </select>
+    <!--  co MDM 단위 수정 -->
+    <update id="updateUserLocl" parameterType="map">
+        <![CDATA[ /* locale.updateUserLocl */ ]]>
+        UPDATE CO_USER
+           SET LOCL_CD = #{loclCd}
+         WHERE USER_ID = #{userId}
+    </update>
+</mapper>

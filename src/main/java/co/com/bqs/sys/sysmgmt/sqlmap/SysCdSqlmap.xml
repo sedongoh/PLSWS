@@ -24,14 +24,14 @@
         <![CDATA[ /* sysCd.retrieveSysCdList */ ]]>
         SELECT SYS_CD
              , SYS_NM
-             , SYS_NM||'(', SYS_CD, ')' AS SYS_NM2
+             , SYS_NM + '(', SYS_CD, ')' AS SYS_NM2
              , ARRAY_ORD
              , USE_YN
              , REM
           FROM SC_SYS A
          WHERE 1=1
         <if test="sysNm != null &amp;&amp; sysNm != ''">
-           AND UPPER(SYS_NM) LIKE '%'||UPPER(#{sysNm})||'%'
+           AND UPPER(SYS_NM) LIKE '%' + UPPER(#{sysNm}) + '%'
         </if>
         <if test="sysCd != null &amp;&amp; sysCd != ''">
            AND SYS_CD = #{sysCd}
@@ -66,9 +66,9 @@
              , #{arrayOrd}
              , #{useYn}
              , #{rem}
-             , SYSDATE
+             , GETDATE()
              , #{fstRegUserId}
-             , SYSDATE
+             , GETDATE()
              , #{fnlEditUserId}
         )
     </insert>
@@ -80,14 +80,14 @@
              , ARRAY_ORD        = #{arrayOrd}
              , USE_YN           = #{useYn}
              , REM              = #{rem}
-             , FNL_EDIT_DT      = SYSDATE
+             , FNL_EDIT_DT      = GETDATE()
              , FNL_EDIT_USER_ID = #{fnlEditUserId}
          WHERE SYS_CD = #{sysCd}
     </update>
 
     <delete id="deleteSysCd" parameterType="map">
         <![CDATA[ /* sysCd.deleteSysCd */ ]]>
-        DELETE 
+        DELETE
           FROM SC_SYS
          WHERE SYS_CD = #{sysCd}
     </delete>
@@ -107,13 +107,13 @@
         </if>
          ORDER BY ARRAY_ORD
     </select>
-   
+
     <select id="retrieveSubSysCdDrop" parameterType="map" resultType="map">
         <![CDATA[ /* sysCd.retrieveSubSysCdDrop */ ]]>
-        SELECT 
+        SELECT
                DUTY_SYS_CD SYS_CD
              , DUTY_SYS_NM SYS_NM
-             , DUTY_SYS_NM||'(' , DUTY_SYS_CD , ')')  AS SYS_NM2
+             , DUTY_SYS_NM + '(' , DUTY_SYS_CD , ')')  AS SYS_NM2
              , ARRAY_ORD
              , USE_YN
              , REM
@@ -128,7 +128,7 @@
         </if>
          ORDER BY ARRAY_ORD
     </select>
-   
+
     <insert id="insertSubSysCd" parameterType="map">
         <![CDATA[ /* sysCd.insertSubSysCd */ ]]>
         INSERT INTO SC_SYS_DUTY (
@@ -150,22 +150,22 @@
              , #{arrayOrd}
              , #{useYn}
              , #{rem}
-             , SYSDATE
+             , GETDATE()
              , #{fstRegUserId}
-             , SYSDATE
+             , GETDATE()
              , #{fnlEditUserId}
         )
     </insert>
-   
+
     <update id="updateSubSysCd" parameterType="map">
         <![CDATA[ /* sysCd.updateSubSysCd */ ]]>
         UPDATE SC_SYS_DUTY
-           SET 
+           SET
                DUTY_SYS_NM      = #{dutySysNm}
              , ARRAY_ORD        = #{arrayOrd}
              , USE_YN           = #{useYn}
              , REM              = #{rem}
-             , FNL_EDIT_DT      = SYSDATE
+             , FNL_EDIT_DT      = GETDATE()
              , FNL_EDIT_USER_ID = #{fnlEditUserId}
          WHERE SYS_CD = #{sysCd}
            AND DUTY_SYS_CD = #{dutySysCd}
@@ -173,7 +173,7 @@
 
     <delete id="deleteSubSysCd" parameterType="map">
         <![CDATA[ /* sysCd.deleteSubSysCd */ ]]>
-        DELETE 
+        DELETE
           FROM SC_SYS_DUTY
          WHERE SYS_CD = #{sysCd}
         <if test="dutySysCd != null &amp;&amp; dutySysCd != ''">

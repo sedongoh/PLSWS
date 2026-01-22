@@ -1,0 +1,96 @@
+var v_CallbackName; 	//callback Function
+var v_FstLvlPop = true; //Popup Level
+var v_IsModal = false; 	//Modal Popup
+var v_Name;
+
+var ds_PT1201Detail = new DataSet(["repairCd", "repairNm", "repairReqUserId", "repairReqUserNm", "outYmd", "inOutDiv", "repairCompanyCd", "repairCompanyNm", "inOutSts", "remark", "inOutStsNm", "inOutNm"]);
+var ds_MaterialList = new DataSet([]);
+
+$(function () {
+    cf_InitParam();
+    cf_SetComponents();
+    cf_SetEventListener();
+    cf_SetBinding();
+    cf_InitForm();
+    fn_MlangSet();
+});
+
+function cf_InitParam() {
+    v_CallbackFunc = gf_IsNull(datas.callbackFunc) ? "" : datas.callbackFunc;
+    v_FstLvlPop = gf_IsNull(datas.fstLvlPop) ? v_FstLvlPop : eval(datas.fstLvlPop);
+    v_IsModal = gf_IsNull(datas.isModal) ? v_IsModal : eval(datas.isModal);
+}
+
+function cf_SetComponents() {
+	apprMaterialList = new ax5.ui.grid({
+			target : $('#apprMaterialList'),
+			columns : [ {key : "repairCd", label : "수리코드",width: 100, align: "center", sortable:true},
+				        {key : "partCd", label : "자재코드",width: 100, align: "center", sortable:true},
+				        {key : "partNm", label : "자재명",width: 200, align: "center", sortable:true},
+				        {key : "serialNo", label : "시리얼번호",width: 80, align: "center", sortable:true},
+				        {key : "repairReqQty", label : "수리요청수량",width: 80, align: "right", formatter: "money", sortable:true},
+				        {key : "repairQty", label : "반입수량",width: 80, align: "right", formatter: "money", sortable:true},
+				        {key : "disposalQty", label : "폐기수량",width: 80, align: "right", formatter: "money", sortable:true},
+				        {key : "inYmd", label : "반입일자",width: 100, align: "center", sortable:true},
+				        {key : "repairStsNm", label : "상태",width: 80, align: "center", sortable:true},
+				        {key : "serialDesc", label : "시리얼정보",width: 80, align: "center", sortable:true},
+				        {key : "remark", label : "비고",width: 200, align: "left", sortable:true}
+			          ]});
+}
+
+function cf_SetBinding() {
+	ds_PT1201Detail.bind(pt1201Form);
+	ds_MaterialList.bind(apprMaterialList);
+}
+
+function cf_SetEventListener() {
+    $("#btnClose").on("click", function () {
+        self.close();
+    });
+}
+
+function cf_InitForm() {
+   	cf_RetrievePT1201Detail();
+	cf_RetrieveMaterialList();
+
+}
+
+
+function f_Callback(strSvcId, resultData) {
+
+    if (!gf_ChkTransaction(strSvcId, resultData, true)) {
+        return;
+    }
+
+    switch (strSvcId) {
+    	case "RETRIEVE_PT1201DETAIL":
+    		ds_PT1201Detail.setAllData(resultData.ds_PT1201List);
+
+    		break;
+		case "RETRIEVE_PT1201MATERIAL_LAST" :
+	  		ds_MaterialList.setAllData(resultData.ds_PT1201Sub01List);
+		break;
+        default :
+            break;
+    }
+}
+
+function cf_RetrievePT1201Detail(){
+	var params = {
+			saleNm : datas.dutyNo
+	};
+	var dataSets ={
+	};
+
+	gf_Transaction("RETRIEVE_PT1201DETAIL", "/pw/pt/retrievePT1201List.xpl", params, dataSets, "f_Callback", true);
+}
+
+function cf_RetrieveMaterialList(){
+	var params = {
+			repairCd : datas.dutyNo
+	};
+	var dataSets ={
+	};
+
+	gf_Transaction("RETRIEVE_PT1201MATERIAL_LAST", "/pw/pt/retrievePT1201Sub01List.xpl", params, dataSets, "f_Callback", true);
+}

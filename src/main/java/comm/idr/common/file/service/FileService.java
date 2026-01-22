@@ -309,7 +309,9 @@ public class FileService {
 		dao.update("commonFile.deleteFileInfo", param);
 	}
 
-
+	public void uploadCO0401M(Map<String, Object> data) {
+		dao.update("commonFile.uploadWO0401M", data);
+	}
 
 
 	/**

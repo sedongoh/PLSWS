@@ -1,0 +1,94 @@
+package com.bplus.pw.pt.controller;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.RequestMapping;
+
+import com.bplus.pw.pt.service.PT0801Service;
+
+import idr.basis.data.GridData;
+import idr.common.utils.RequestUtil;
+import idr.extend.core.mvc.BqsRequest;
+import idr.extend.core.mvc.BqsResponse;
+import idr.extend.core.mvc.context.WebContext;
+
+/**2019-07-30
+ * <pre>
+ * ---------------------------------------------------------------
+ * System Class :
+ * Program Name : PT0801Controller
+ * Description : 자재이동 등록/수정/삭제를 위한 controller 클래스
+ * Author : Jun.
+ * Created Date : 2021-09-02
+ * History
+ * ---------------------------------------------------------------
+ * Updated Date          Name    Reason
+ * ---------------------------------------------------------------
+ *
+ * ---------------------------------------------------------------
+ * </pre>
+ * @author jun
+ * @version 1.0
+ */
+@Controller
+@RequestMapping("/pw/pt/*")
+public class PT0801Controller {
+	/**
+	 * log 처리를 위한 변수 선언
+	 */
+	private static final Logger logger = LoggerFactory.getLogger(PT0801Controller.class);
+
+	@Autowired
+	private PT0801Service service;
+
+	/**
+	 * <pre>
+	 *  자재이동마스터 목록 조회
+	 * </pre>
+	 * @param request
+	 * @param response
+	 */
+	@RequestMapping("retrievePT0801MList.*")
+	public void retrievePT0801MList(BqsRequest request, BqsResponse response) {
+
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		List<Map<String, Object>> pt0801MList = service.retrievePT0801MList(map);
+		response.setList("ds_PT0801MList", pt0801MList);
+	}
+
+	/**
+	 * <pre>
+	 *  자재이동품목 리스트 조회
+	 * </pre>
+	 * @param request
+	 * @param response
+	 */
+	@RequestMapping("retrievePT0801DList.*")
+	public void retrievePT0801DList(BqsRequest request, BqsResponse response) {
+
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		List<Map<String, Object>> pt0801DList = service.retrievePT0801DList(map);
+		response.setList("ds_PT0801DList", pt0801DList);
+	}
+
+	/**
+	 * <pre>
+	 *  자재이동마스터 목록 추가/수정/삭제
+	 * </pre>
+	 * @param request
+	 * @param response
+	 */
+	@RequestMapping("savePT0801.*")
+	public void savePT0801(BqsRequest request, BqsResponse response) {
+		GridData<HashMap> pt0801MList= request.getGridData("ds_PT0801MList", HashMap.class); //자재이동마스터정보;
+		GridData<HashMap> pt0801DList= request.getGridData("ds_PT0801DList", HashMap.class); //RACK정보;
+		service.saveProcess(pt0801MList, pt0801DList);
+	}
+
+}

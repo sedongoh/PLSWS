@@ -17,7 +17,7 @@
 <mapper namespace="org">
     <select id="retrieveOrgTree" parameterType="map" resultType="map" >
         <![CDATA[ /* org.retrieveOrgTree */ ]]>
-        SELECT 
+        SELECT
                A.ORG_CD AS CODE
              , A.ORG_NM AS VALUE
              , A.HGR_ORG_CD AS HGR_COMM_CD
@@ -26,16 +26,18 @@
              , '' AS REF_CD_3
           FROM SC_ORG A
          WHERE A.USE_YN = 'Y'
+           AND A.COMPANY_CD = #{companyCd}
         <if test="orgCdS != null &amp;&amp; orgCdS != ''">
-           AND (UPPER(A.ORG_CD) LIKE '%'||UPPER(#{orgCdS})||'%' OR UPPER(A.ORG_NM) LIKE '%'||UPPER(#{orgNmS})||'%')
+           AND (UPPER(A.ORG_CD) LIKE '%' + UPPER(#{orgCdS}) + '%' OR UPPER(A.ORG_NM) LIKE '%' + UPPER(#{orgNmS}) + '%')
         </if>
          ORDER BY A.ORG_CD
     </select>
 
     <select id="retrieveOrgList" parameterType="map" resultType="map" >
         <![CDATA[ /* org.retrieveOrgList */ ]]>
-        SELECT 
+        SELECT
                A.ORG_CD
+             , A.COMPANY_CD
              , A.ORG_NM
              , A.HGR_ORG_CD
              , A.USE_YN
@@ -43,9 +45,11 @@
              , B.DEPT_TP
              , B.NAT_CD
              , B.ADDR
-          FROM SC_ORG A, SC_ORG_ATTR B
-         WHERE A.ORG_CD = B.ORG_CD
+          FROM SC_ORG A
+		  LEFT OUTER JOIN SC_ORG_ATTR B ON (A.ORG_CD = B.ORG_CD AND A.COMPANY_CD = B.COMPANY_CD)
+         WHERE 1=1
            AND A.USE_YN = 'Y'
+           AND A.COMPANY_CD = #{companyCd}
         <if test="orgCd != null &amp;&amp; orgCd != ''">
            AND HGR_ORG_CD  IN (${orgCd})
         </if>
@@ -56,6 +60,7 @@
         <![CDATA[ /* org.insertOrg */ ]]>
         INSERT INTO SC_ORG (
                ORG_CD
+             , COMPANY_CD
              , ORG_NM
              , HGR_ORG_CD
              , USE_YN
@@ -66,12 +71,13 @@
         )
         VALUES (
                #{orgCd}
+             , #{companyCd}
              , #{orgNm}
              , #{hgrOrgCd}
              , #{useYn}
-             , SYSDATE
+             , GETDATE()
              , #{fstRegUserId}
-             , SYSDATE
+             , GETDATE()
              , #{fnlEditUserId}
         )
     </insert>
@@ -82,14 +88,15 @@
            SET ORG_NM           = #{orgNm}
              , HGR_ORG_CD       = #{hgrOrgCd}
              , USE_YN           = #{useYn}
-             , FNL_EDIT_DT      = SYSDATE
+             , FNL_EDIT_DT      = GETDATE()
              , FNL_EDIT_USER_ID = #{fnlEditUserId}
          WHERE ORG_CD  = #{orgCd}
+           AND COMPANY_CD = #{companyCd}
     </update>
 
     <delete id="deleteOrg" parameterType="map" >
         <![CDATA[ /* org.deleteOrg */ ]]>
-        DELETE 
+        DELETE
           FROM SC_ORG
          WHERE ORG_CD  = #{orgCd}
     </delete>
@@ -98,6 +105,7 @@
         <![CDATA[ /* org.insertOrgD */ ]]>
         INSERT INTO SC_ORG_ATTR (
                ORG_CD
+             , COMPANY_CD
              , ORG_TP
              , DEPT_TP
              , NAT_CD
@@ -109,13 +117,14 @@
         )
         VALUES (
                #{orgCd}
+             , #{companyCd}
              , 'D'
              , NULL
              , #{natCd}
              , #{addr}
-             , SYSDATE
+             , GETDATE()
              , #{fstRegUserId}
-             , SYSDATE
+             , GETDATE()
              , #{fnlEditUserId}
         )
     </insert>
@@ -126,16 +135,18 @@
              , DEPT_TP          = #{deptTp}
              , NAT_CD           = #{natCd}
              , ADDR             = #{addr}
-             , FNL_EDIT_DT      = SYSDATE
+             , FNL_EDIT_DT      = GETDATE()
              , FNL_EDIT_USER_ID = #{fnlEditUserId}
          WHERE ORG_CD  = #{orgCd}
+           AND COMPANY_CD = #{companyCd}
     </update>
 
     <delete id="deleteOrgD" parameterType="map" >
         <![CDATA[ /* org.deleteOrgD */ ]]>
-        DELETE 
+        DELETE
           FROM SC_ORG_ATTR
          WHERE ORG_CD  = #{orgCd}
+           AND COMPANY_CD = #{companyCd}
     </delete>
 
 </mapper>

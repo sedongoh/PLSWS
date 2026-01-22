@@ -20,9 +20,9 @@ import ch.qos.logback.core.net.SyslogOutputStream;
 /**
  * <pre>
  * ---------------------------------------------------------------
- * System Class : 점검데이터 작성
+ * System Class : 예방정비UBM 작성
  * Program Name : MT0401Service
- * Description : 점검데이터 등록/수정/삭제를 위한 @Service 클래스
+ * Description : 예방정비UBM 등록/수정/삭제를 위한 @Service 클래스
  * Author : jit13
  * Created Date : 2019-07-12
  * History
@@ -50,12 +50,21 @@ public class MT0401Service {
 	private CommonDao dao;
 
 	/**
-	 * 점검작성 목록 조회
+	 * 예방정비UBM 목록 조회
 	 *
 	 * @return List<Map<String, Object>>
 	 */
 	public List<Map<String, Object>> retrieveMT0401(Map<String, Object> data) {
 		return dao.queryForMapList("mt0401.retrieveMT0401", data);
+	}
+
+	/**
+	 * 트리에서 예방정비UBM 목록 조회
+	 *
+	 * @return List<Map<String, Object>>
+	 */
+	public List<Map<String, Object>> retrieveMT0401ToTree(Map<String, Object> data) {
+		return dao.queryForMapList("mt0401.retrieveMT0401ToTree", data);
 	}
 
 	public List<Map<String, Object>> retrieveMT0401Sub(Map<String, Object> data) {
@@ -88,12 +97,13 @@ public class MT0401Service {
      	    findSequenceNo.put("seqNm", "SQMT_UBM_NO");
  		    findSequenceNo.put("instcCd", "");
 
- 		    ubmNo = dao.queryForObject("util.retrieveSequence",findSequenceNo, String.class);
+ 		    ubmNo = Integer.toString(dao.queryForInt("util.retrieveSequence",findSequenceNo));
 
 			inseertMT0401ListPop.put("pmNo", saveMT0401Pop.get(i).get("pmNo").toString());
 			inseertMT0401ListPop.put("useYmd", data.get("useYmd"));
 			inseertMT0401ListPop.put("totSum", data.get("totSum"));
 			inseertMT0401ListPop.put("ubmNo", ubmNo);
+			inseertMT0401ListPop.put("eqSts", data.get("eqSts"));
 			inseertMT0401ListPop.put("fstRegUserId", UserInfo.getUserId());
       	    inseertMT0401ListPop.put("fnlEditUserId", UserInfo.getUserId());
 
@@ -131,6 +141,7 @@ public class MT0401Service {
 
  		    updateMT0401ListPop.put("useYmd", data.get("useYmd"));
  		    updateMT0401ListPop.put("totSum", data.get("totSum"));
+ 		    updateMT0401ListPop.put("eqSts", data.get("eqSts"));
  		    updateMT0401ListPop.put("ubmNo", updateMT0401Pop.get(i).get("ubmNo").toString());
  		    updateMT0401ListPop.put("fstRegUserId", UserInfo.getUserId());
  		    updateMT0401ListPop.put("fnlEditUserId", UserInfo.getUserId());
@@ -157,9 +168,11 @@ public class MT0401Service {
 		findSequenceNo.put("seqNm", "SQWO_NO_01");
 		findSequenceNo.put("instcCd", "");
 
-		woNo = dao.queryForObject("util.retrieveSequence",findSequenceNo, String.class);
+		woNo = Integer.toString(dao.queryForInt("util.retrieveSequence",findSequenceNo));
 
 		inseertMT0401ListPop.put("woNo", woNo);
+		inseertMT0401ListPop.put("fstRegUserId", UserInfo.getUserId());
+		inseertMT0401ListPop.put("fnlEditUserId", UserInfo.getUserId());
 
 		dao.update("mt0401.insertMT0401Wo", inseertMT0401ListPop);
 		dao.update("mt0401.insertMT0401Parts", inseertMT0401ListPop);
@@ -167,6 +180,11 @@ public class MT0401Service {
 		dao.update("mt0401.insertMT0401WorkJob", inseertMT0401ListPop);
 
 		dao.update("mt0401.updateMT0401WoUbmNo", inseertMT0401ListPop);
+
+
+		dao.update("mt0401.insertMT0201M", inseertMT0401ListPop);
+
+
 	}
 
 }

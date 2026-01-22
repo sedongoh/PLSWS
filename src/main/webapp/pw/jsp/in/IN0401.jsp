@@ -66,9 +66,9 @@
 
 								<div class="toolbar">
 									<nav style="padding: 6px;">
-										<button type="button" class="btn btn-primary" id="formPrint">인쇄</button>
-										<button type="button" class="btn btn-primary" id="saveBtnSave">저장</button>
-										<button type="button" class="btn btn-primary" id="formRetrieve">조회</button>
+<!-- 										<button type="button" class="btn btn-primary" id="formPrint">인쇄</button> -->
+										<button type="button" class="btn btn-primary" id="formSave">save</button>
+										<button type="button" class="btn btn-primary" id="formRetrieve">retrieve</button>
 									</nav>
 								</div>
 							</header>
@@ -103,7 +103,7 @@
 										<div class="col-lg-4">
 											<label class="col-lg-3 col-form-label" style="text-align:right;line-height: 250%;">설비번호</label>
 											<div class="col-lg-9">
-												<input class="form-control form-control-sm" name="feqNo" id="feqNo" type="text" style="display:inline-block;width:40%;"/>
+												<input class="form-control form-control-sm" name="feqNo" id="feqNo" type="text" style="display:inline-block;width:40%;"ondblclick="inputDbclick('feqNoDesc');"/>
 												<a id="feqNoBtn" href="javascript:" style="cursor:pointer;"><i class="fab fa-sistrix"></i></a>
 												<input class="form-control form-control-sm" name="feqNoDesc" id="feqNoDesc" type="text" readonly="readonly" style="display:inline-block;width:52%;"/>
 											</div>
@@ -113,7 +113,7 @@
 										<div class="col-lg-4">
 											<label class="col-lg-3 col-form-label" style="text-align:right;line-height: 250%;">점검부서</label>
 											<div class="col-lg-9">
-												<input class="form-control form-control-sm" name="forgCd" id="forgCd" type="text" style="display:inline-block;width:40%;"/>
+												<input class="form-control form-control-sm" name="forgCd" id="forgCd" type="text" style="display:inline-block;width:40%;"ondblclick="inputDbclick('forgCdDesc');"/>
 												<a id="forgCdBtn" href="javascript:" style="cursor:pointer;"><i class="fab fa-sistrix"></i></a>
 												<input class="form-control form-control-sm" name="forgCdDesc" id="forgCdDesc" type="text" readonly="readonly" style="display:inline-block;width:52%;"/>
 											</div>
@@ -168,13 +168,14 @@
 										<h5>예방점검결과상세</h5>
 										<div class="toolbar">
 											<div class="" style="text-align:right;">
-												<button type="button" class="btn btn-light btn-sm" id="cancelBtnSave">Cancel</button>
+												<button type="button" class="btn btn-light btn-sm" id="allRegBtnSave">일괄입력</button>
+												<button type="button" class="btn btn-light btn-sm" id="cancelBtnSave">cancel</button>
 											</div>
 										</div>
 									</header>
 								</div>
 								<div class="panel-body" style="position:grid; height:270px; padding-top: 5px; padding-right: 0px; padding-left: 0px;">
-								    <div id="in0401Sub01List" data-ax5grid="in0401Sub01List" data-ax5grid-config="{ showLineNumber: true, showRowSelector: true, autowidth:true, sortable: false, header: {align:'center'}, dsNm:'ds_IN0401Sub01List', grdNm:'설비별 점검마스터 상세내역'}" style="height: 100%;"></div>
+								    <div id="in0401Sub01List" data-ax5grid="in0401Sub01List" data-ax5grid-config="{ showLineNumber: true, showRowSelector: false, autowidth:true, sortable: false, header: {align:'center'}, dsNm:'ds_IN0401Sub01List', grdNm:'설비별 점검마스터 상세내역'}" style="height: 100%;"></div>
 								</div>
 							</div>
 						</div>

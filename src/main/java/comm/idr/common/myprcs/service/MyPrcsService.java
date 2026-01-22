@@ -22,11 +22,11 @@ import idr.extend.util.StringUtil;
 /**
  * <pre>
  * ---------------------------------------------------------------
- * System Class : 
+ * System Class :
  * Program Name : Service
- * Description : 
- * Author : 
- * Created Date : 
+ * Description :
+ * Author :
+ * Created Date :
  * History
  * ---------------------------------------------------------------
  * Updated Date          Name    Reason
@@ -52,6 +52,8 @@ public class MyPrcsService {
 	private CommonDao dao;
 
 	public List<Map<String, Object>> retrieveEQ0101P(Map<String, Object> data) {
+		// TODO : 사용자 세션값에 회사코드를 추가하여 해당 값을 가져오도록 변경 필요(SDS_221207)
+		data.put("companyCd", "IDR");
 		return dao.queryForMapList("myprcs.retrieveEQ0101P", data);
 	}
 
@@ -70,6 +72,9 @@ public class MyPrcsService {
 			public void insert(HashMap record, int index) {
 				record.put("fstRegUserId", UserInfo.getUserId());
 				record.put("fnlEditUserId", UserInfo.getUserId());
+
+				// TODO : 사용자 세션값에 회사코드를 추가하여 해당 값을 가져오도록 변경 필요(SDS_221207)
+				record.put("companyCd", "IDR");
 
 				dao.update("myprcs.insertEQ0101P", record);
 			}

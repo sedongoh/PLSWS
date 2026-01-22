@@ -1,0 +1,473 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--************************************************************************************
+* Program Name : Code
+* Description : 자재반납
+* Author :
+* Created Date :
+* SQL 목록
+***************************************************************************************
+* SQLID                 설명
+***************************************************************************************
+* retrievePT3301List : 자재반납 목록 조회
+* insertWO0901 : 자재반납 목록 추가
+* updateWO0901 : 자재반납 목록 수정
+* deleteWO0901 : 자재반납 목록 삭제
+*************************************************************************************-->
+<mapper namespace="pt3301">
+    <select id="retrievePT3301List" parameterType="map" resultType="map" >
+       <![CDATA[ /* pt3301.retrievePT3301List */ ]]>
+       SELECT A.PLANT_CODE
+            , A.PLANT_NM
+            , A.FACTORY_CODE
+            , A.FACTORY_NM
+            , A.LINE_WRHS_NO
+            , A.LINE_WRHS_NM
+            , A.INPUT_PART_LOC
+            , A.SERIAL_STS
+            , A.SERIAL_STS_NM
+            , A.PART_CD
+            , A.PART_NM
+            , A.SERIAL_NO
+            , A.SERIAL_NM
+            , A.STOCK_QTY
+            , A.WRHS_CD
+         FROM
+       (
+       SELECT
+              S.PLANT_CODE
+            , DBO.FN_NAME(S.PLANT_CODE, 'PLANT_CODE') AS PLANT_NM
+            , S.FACTORY_CODE
+            , DBO.FN_NAME(S.FACTORY_CODE, 'FACTORY_CODE') AS FACTORY_NM
+            , CASE S.SERIAL_STS
+                   WHEN '10' THEN S.WRHS_CD
+                   WHEN '20' THEN S.WRHS_CD
+                   WHEN '30' THEN S.WRHS_CD
+                   WHEN '40' THEN (SELECT LINE_NO FROM JF0101L WHERE SERIAL_NO = S.SERIAL_NO AND STOCK_QTY > 0)
+                   WHEN '50' THEN (SELECT LINE_NO FROM JF0101M WHERE SERIAL_NO = S.SERIAL_NO AND MOUNT_QTY > 0)
+                   WHEN '60' THEN (SELECT LINE_NO FROM JF0101L WHERE SERIAL_NO = S.SERIAL_NO AND STOCK_QTY > 0)
+                   WHEN '70' THEN (SELECT LINE_NO FROM JF0101L WHERE SERIAL_NO = S.SERIAL_NO AND STOCK_QTY > 0)
+                   WHEN '80' THEN S.WRHS_CD
+                   WHEN '90' THEN (SELECT MAX(Y.REPAIR_COMPANY_CD)
+                                      FROM PT1201D X
+                                     INNER JOIN PT1201M Y ON (X.PLANT_CODE = Y.PLANT_CODE AND X.FACTORY_CODE = Y.FACTORY_CODE AND X.REPAIR_CD = Y.REPAIR_CD AND Y.PART_INPUT_DIV = 'JI' AND Y.IN_OUT_DIV = '1')
+                                    WHERE X.PLANT_CODE = S.PLANT_CODE AND X.FACTORY_CODE = S.FACTORY_CODE AND X.SERIAL_NO = S.SERIAL_NO
+									  AND X.REPAIR_CD = (SELECT MAX(REPAIR_CD) FROM  PT1201M WHERE PLANT_CODE = X.PLANT_CODE AND FACTORY_CODE = X.FACTORY_CODE AND PART_INPUT_DIV = 'JI' AND IN_OUT_DIV = '1' )
+                                    )
+                   WHEN '100' THEN (SELECT MAX(Y.REPAIR_COMPANY_CD)
+                                      FROM PT1201D X
+                                     INNER JOIN PT1201M Y ON (X.PLANT_CODE = Y.PLANT_CODE AND X.FACTORY_CODE = Y.FACTORY_CODE AND X.REPAIR_CD = Y.REPAIR_CD AND Y.PART_INPUT_DIV = 'JI' AND Y.IN_OUT_DIV = '2')
+                                    WHERE X.PLANT_CODE = S.PLANT_CODE AND X.FACTORY_CODE = S.FACTORY_CODE AND X.SERIAL_NO = S.SERIAL_NO
+									  AND X.REPAIR_CD = (SELECT MAX(REPAIR_CD) FROM  PT1201M WHERE PLANT_CODE = X.PLANT_CODE AND FACTORY_CODE = X.FACTORY_CODE AND PART_INPUT_DIV = 'JI' AND IN_OUT_DIV = '2' )
+                                    )
+                   WHEN '110' THEN S.WRHS_CD
+                   WHEN '120' THEN ''
+                   WHEN '130' THEN S.WRHS_CD
+                   WHEN '140' THEN ''
+                   ELSE ''
+              END LINE_WRHS_NO
+            , CASE S.SERIAL_STS
+                   WHEN '10' THEN (SELECT WRHS_NM FROM PT0901M WHERE WRHS_CD = S.WRHS_CD)
+                   WHEN '20' THEN (SELECT WRHS_NM FROM PT0901M WHERE WRHS_CD = S.WRHS_CD)
+                   WHEN '30' THEN (SELECT WRHS_NM FROM PT0901M WHERE WRHS_CD = S.WRHS_CD)
+                   WHEN '40' THEN (SELECT E.LINENAME
+                                    FROM JF0101L L
+                                   INNER JOIN EQ0201L E ON L.FACTORY_CODE = E.FACTORYCODE AND L.LINE_NO = E.LINEID
+                                   WHERE L.PLANT_CODE = S.PLANT_CODE AND L.FACTORY_CODE = S.FACTORY_CODE AND L.SERIAL_NO = S.SERIAL_NO
+								     AND L.STOCK_QTY > 0
+                                   )
+                   WHEN '50' THEN (SELECT E.LINENAME
+                                    FROM JF0101M L
+                                   INNER JOIN EQ0201L E ON L.FACTORY_CODE = E.FACTORYCODE AND L.LINE_NO = E.LINEID
+                                   WHERE L.PLANT_CODE = S.PLANT_CODE AND L.FACTORY_CODE = S.FACTORY_CODE AND L.SERIAL_NO = S.SERIAL_NO
+								     AND L.MOUNT_QTY > 0
+                                  )
+                   WHEN '60' THEN (SELECT E.LINENAME
+                                    FROM JF0101L L
+                                   INNER JOIN EQ0201L E ON L.FACTORY_CODE = E.FACTORYCODE AND L.LINE_NO = E.LINEID
+                                   WHERE L.PLANT_CODE = S.PLANT_CODE AND L.FACTORY_CODE = S.FACTORY_CODE AND L.SERIAL_NO = S.SERIAL_NO
+								     AND L.STOCK_QTY > 0
+                                   )
+                   WHEN '70' THEN (SELECT E.LINENAME
+                                    FROM JF0101L L
+                                   INNER JOIN EQ0201L E ON L.FACTORY_CODE = E.FACTORYCODE AND L.LINE_NO = E.LINEID
+                                   WHERE L.PLANT_CODE = S.PLANT_CODE AND L.FACTORY_CODE = S.FACTORY_CODE AND L.SERIAL_NO = S.SERIAL_NO
+								     AND L.STOCK_QTY > 0
+                                   )
+                   WHEN '80' THEN (SELECT WRHS_NM FROM PT0901M WHERE WRHS_CD = S.WRHS_CD)
+                   WHEN '90' THEN (SELECT Z.TRADE_NM
+                                      FROM PT1201D X
+                                     INNER JOIN PT1201M Y ON (X.PLANT_CODE = Y.PLANT_CODE AND X.FACTORY_CODE = Y.FACTORY_CODE AND X.REPAIR_CD = Y.REPAIR_CD AND Y.PART_INPUT_DIV = 'JI' AND Y.IN_OUT_DIV = '1')
+                                     INNER JOIN CO0601M Z ON (Y.REPAIR_COMPANY_CD = Z.TRADE_CD)
+                                    WHERE X.PLANT_CODE = S.PLANT_CODE AND X.FACTORY_CODE = S.FACTORY_CODE AND X.SERIAL_NO = S.SERIAL_NO
+                                    )
+                   WHEN '100' THEN (SELECT Z.TRADE_NM
+                                      FROM PT1201D X
+                                     INNER JOIN PT1201M Y ON (X.PLANT_CODE = Y.PLANT_CODE AND X.FACTORY_CODE = Y.FACTORY_CODE AND X.REPAIR_CD = Y.REPAIR_CD AND Y.PART_INPUT_DIV = 'JI' AND Y.IN_OUT_DIV = '2')
+                                     INNER JOIN CO0601M Z ON (Y.REPAIR_COMPANY_CD = Z.TRADE_CD)
+                                    WHERE X.PLANT_CODE = S.PLANT_CODE AND X.FACTORY_CODE = S.FACTORY_CODE AND X.SERIAL_NO = S.SERIAL_NO
+                                    )
+                   WHEN '110' THEN (SELECT DISTINCT WRHS_NM FROM PT0901M WHERE WRHS_CD = S.WRHS_CD)
+                   WHEN '120' THEN ''
+                   WHEN '130' THEN (SELECT DISTINCT WRHS_NM FROM PT0901M WHERE WRHS_CD = S.WRHS_CD)
+                   WHEN '140' THEN ''
+                   ELSE ''
+              END LINE_WRHS_NM
+            , CASE S.SERIAL_STS
+                   WHEN '10' THEN S.RACK_CD
+                   WHEN '20' THEN S.RACK_CD
+                   WHEN '30' THEN S.RACK_CD
+                   WHEN '80' THEN S.RACK_CD
+                   WHEN '110' THEN S.RACK_CD
+                   WHEN '130' THEN S.RACK_CD
+                   ELSE ''
+              END INPUT_PART_LOC
+            , S.SERIAL_STS
+            , DBO.FN_NAME(S.SERIAL_STS, 'SERIAL_STS') AS SERIAL_STS_NM
+            , M.EQ_NO PART_CD
+            , dbo.FN_PARTSETNAME(M.EQ_NO, 'P' ) PART_NM
+            , S.SERIAL_NO
+            , S.SERIAL_NM
+            , CASE S.SERIAL_STS
+                   WHEN '10' THEN CASE WHEN ISNULL(S.SERIAL_NO, '') = '' THEN ISNULL((SELECT CAST(SUM(AA.STOCK_QTY) AS VARCHAR) FROM PT0201I AA INNER JOIN EQ0101M MM ON AA.FACTORY_CODE = MM.FACTORY_CODE AND  AA.PLANT_CODE = MM.PLANT_CODE AND AA.PART_CD = MM.PART_CD
+				                                                               WHERE MM.EQ_NO = S.PART_CD ),0) ELSE S.STOCK_QTY  END
+                   WHEN '20' THEN CASE WHEN ISNULL(S.SERIAL_NO, '') = '' THEN ISNULL((SELECT CAST(SUM(AA.STOCK_QTY) AS VARCHAR) FROM PT0201I AA INNER JOIN EQ0101M MM ON AA.FACTORY_CODE = MM.FACTORY_CODE AND  AA.PLANT_CODE = MM.PLANT_CODE AND AA.PART_CD = MM.PART_CD
+				                                                               WHERE MM.EQ_NO = S.PART_CD ),0) ELSE S.STOCK_QTY  END
+                   WHEN '30' THEN CASE WHEN ISNULL(S.SERIAL_NO, '') = '' THEN ISNULL((SELECT CAST(SUM(AA.STOCK_QTY) AS VARCHAR) FROM PT0201I AA INNER JOIN EQ0101M MM ON AA.FACTORY_CODE = MM.FACTORY_CODE AND  AA.PLANT_CODE = MM.PLANT_CODE AND AA.PART_CD = MM.PART_CD
+				                                                               WHERE MM.EQ_NO = S.PART_CD ),0) ELSE S.STOCK_QTY  END
+                   WHEN '40' THEN CASE WHEN ISNULL(S.SERIAL_NO, '') = '' THEN ISNULL((SELECT CAST(SUM(AA.STOCK_QTY) AS VARCHAR) FROM JF0101L AA WHERE AA.FACTORY_CODE = S.FACTORY_CODE AND  AA.PLANT_CODE = S.PLANT_CODE AND AA.PART_CD = S.PART_CD GROUP BY AA.PART_CD ),0) ELSE (SELECT SUM(STOCK_QTY) FROM JF0101L WHERE FACTORY_CODE = S.FACTORY_CODE AND  PLANT_CODE = S.PLANT_CODE AND SERIAL_NO = S.SERIAL_NO )  END
+                   WHEN '50' THEN CASE WHEN ISNULL(S.SERIAL_NO, '') = '' THEN ISNULL((SELECT CAST(SUM(AA.MOUNT_QTY) AS VARCHAR) FROM JF0101M AA WHERE AA.FACTORY_CODE = S.FACTORY_CODE AND  AA.PLANT_CODE = S.PLANT_CODE AND AA.PART_CD = S.PART_CD GROUP BY AA.PART_CD ),0) ELSE (SELECT SUM(MOUNT_QTY)FROM JF0101M WHERE FACTORY_CODE = S.FACTORY_CODE AND  PLANT_CODE = S.PLANT_CODE AND SERIAL_NO = S.SERIAL_NO )  END
+				   WHEN '60' THEN CASE WHEN ISNULL(S.SERIAL_NO, '') = '' THEN ISNULL((SELECT CAST(SUM(AA.STOCK_QTY) AS VARCHAR) FROM JF0101L AA WHERE AA.FACTORY_CODE = S.FACTORY_CODE AND  AA.PLANT_CODE = S.PLANT_CODE AND AA.PART_CD = S.PART_CD GROUP BY AA.PART_CD ),0) ELSE (SELECT SUM(STOCK_QTY) FROM JF0101L WHERE FACTORY_CODE = S.FACTORY_CODE AND  PLANT_CODE = S.PLANT_CODE AND SERIAL_NO = S.SERIAL_NO )  END
+				   WHEN '70' THEN CASE WHEN ISNULL(S.SERIAL_NO, '') = '' THEN ISNULL((SELECT CAST(SUM(AA.STOCK_QTY) AS VARCHAR) FROM JF0101L AA WHERE AA.FACTORY_CODE = S.FACTORY_CODE AND  AA.PLANT_CODE = S.PLANT_CODE AND AA.PART_CD = S.PART_CD GROUP BY AA.PART_CD ),0) ELSE (SELECT SUM(STOCK_QTY) FROM JF0101L WHERE FACTORY_CODE = S.FACTORY_CODE AND  PLANT_CODE = S.PLANT_CODE AND SERIAL_NO = S.SERIAL_NO )  END
+                   WHEN '80' THEN CASE WHEN ISNULL(S.SERIAL_NO, '') = '' THEN ISNULL((SELECT CAST(SUM(AA.STOCK_QTY) AS VARCHAR) FROM PT0201I AA INNER JOIN EQ0101M MM ON AA.FACTORY_CODE = MM.FACTORY_CODE AND  AA.PLANT_CODE = MM.PLANT_CODE AND AA.PART_CD = MM.PART_CD
+				                                                               WHERE MM.EQ_NO = S.PART_CD ),0) ELSE S.STOCK_QTY  END
+                   WHEN '90' THEN CASE WHEN ISNULL(S.SERIAL_NO, '') = '' THEN ISNULL((SELECT CAST(SUM(AA.STOCK_QTY) AS VARCHAR) FROM PT0201I AA INNER JOIN EQ0101M MM ON AA.FACTORY_CODE = MM.FACTORY_CODE AND  AA.PLANT_CODE = MM.PLANT_CODE AND AA.PART_CD = MM.PART_CD
+				                                                               WHERE MM.EQ_NO = S.PART_CD ),0) ELSE S.STOCK_QTY  END
+                   WHEN '100' THEN CASE WHEN ISNULL(S.SERIAL_NO, '') = '' THEN ISNULL((SELECT CAST(SUM(AA.STOCK_QTY) AS VARCHAR) FROM PT0201I AA INNER JOIN EQ0101M MM ON AA.FACTORY_CODE = MM.FACTORY_CODE AND  AA.PLANT_CODE = MM.PLANT_CODE AND AA.PART_CD = MM.PART_CD
+				                                                               WHERE MM.EQ_NO = S.PART_CD ),0) ELSE S.STOCK_QTY  END
+                   WHEN '110' THEN CASE WHEN ISNULL(S.SERIAL_NO, '') = '' THEN ISNULL((SELECT CAST(SUM(AA.STOCK_QTY) AS VARCHAR) FROM PT0201I AA INNER JOIN EQ0101M MM ON AA.FACTORY_CODE = MM.FACTORY_CODE AND  AA.PLANT_CODE = MM.PLANT_CODE AND AA.PART_CD = MM.PART_CD
+				                                                               WHERE MM.EQ_NO = S.PART_CD ),0) ELSE S.STOCK_QTY  END
+                   WHEN '120' THEN CASE WHEN ISNULL(S.SERIAL_NO, '') = '' THEN ISNULL((SELECT CAST(SUM(AA.STOCK_QTY) AS VARCHAR) FROM PT0201I AA INNER JOIN EQ0101M MM ON AA.FACTORY_CODE = MM.FACTORY_CODE AND  AA.PLANT_CODE = MM.PLANT_CODE AND AA.PART_CD = MM.PART_CD
+				                                                               WHERE MM.EQ_NO = S.PART_CD ),0) ELSE S.STOCK_QTY  END
+                   ELSE '0'
+              END STOCK_QTY
+            , S.WRHS_CD
+         FROM PT0102S S
+        INNER JOIN EQ0101M M ON (S.PLANT_CODE = M.PLANT_CODE AND S.FACTORY_CODE = M.FACTORY_CODE AND S.PART_CD = M.PART_CD)
+        WHERE S.PLANT_CODE = #{plantCodeS}
+        UNION ALL
+        SELECT
+               I.PLANT_CODE
+             , DBO.FN_NAME(I.PLANT_CODE, 'PLANT_CODE') AS PLANT_NM
+             , I.FACTORY_CODE
+             , DBO.FN_NAME(I.FACTORY_CODE, 'FACTORY_CODE') AS FACTORY_NM
+             , I.WRHS_CD AS LINE_WRHS_NO
+             , (SELECT WRHS_NM FROM PT0901M WHERE PLANT_CODE = I.PLANT_CODE AND FACTORY_CODE = I.FACTORY_CODE AND WRHS_CD = I.WRHS_CD) AS LINE_WRHS_NM
+             , I.RACK_CD AS INPUT_PART_LOC
+             , '' AS SERIAL_STS
+             , '' AS SERIAL_STS_NM
+             , N.EQ_NO AS PART_CD
+             , N.EQ_NM AS PART_NM
+             , '' AS SERIAL_NO
+             , '' AS SERIAL_NM
+             , I.STOCK_QTY
+             , I.WRHS_CD
+          FROM PT0201I I
+         INNER JOIN PT0101M M ON (I.PLANT_CODE = M.PLANT_CODE AND I.FACTORY_CODE = M.FACTORY_CODE AND I.PART_CD = M.PART_CD AND M.MATERIAL_TP = 'STO3')
+         INNER JOIN EQ0101M N ON (I.PLANT_CODE = N.PLANT_CODE AND I.FACTORY_CODE = N.FACTORY_CODE AND I.PART_CD = N.PART_CD)
+         WHERE I.PLANT_CODE = #{plantCodeS}
+        ) A
+        WHERE 1=1
+        <if test="factoryCodeS != null &amp;&amp; factoryCodeS != ''">
+          AND A.FACTORY_CODE IN (${factoryCodeS})
+        </if>
+        <if test="lineNoS != null &amp;&amp; lineNoS != ''">
+          AND CASE A.SERIAL_STS
+                      WHEN '10' THEN A.WRHS_CD
+                      WHEN '20' THEN A.WRHS_CD
+                      WHEN '30' THEN A.WRHS_CD
+                      WHEN '40' THEN (SELECT LINE_NO FROM JF0101L WHERE SERIAL_NO = A.SERIAL_NO AND STOCK_QTY > 0)
+                      WHEN '50' THEN (SELECT LINE_NO FROM JF0101M WHERE SERIAL_NO = A.SERIAL_NO AND MOUNT_QTY > 0)
+                      WHEN '60' THEN (SELECT LINE_NO FROM JF0101L WHERE SERIAL_NO = A.SERIAL_NO AND STOCK_QTY > 0)
+                      WHEN '70' THEN (SELECT LINE_NO FROM JF0101L WHERE SERIAL_NO = A.SERIAL_NO AND STOCK_QTY > 0)
+                      WHEN '80' THEN A.WRHS_CD
+                      WHEN '90' THEN (SELECT MAX(Y.REPAIR_COMPANY_CD)
+                                      FROM PT1201D X
+                                     INNER JOIN PT1201M Y ON (X.PLANT_CODE = Y.PLANT_CODE AND X.FACTORY_CODE = Y.FACTORY_CODE AND X.REPAIR_CD = Y.REPAIR_CD AND Y.PART_INPUT_DIV = 'JI' AND Y.IN_OUT_DIV = '1')
+                                    WHERE X.PLANT_CODE = A.PLANT_CODE AND X.FACTORY_CODE = A.FACTORY_CODE AND X.SERIAL_NO = A.SERIAL_NO
+									  AND X.REPAIR_CD = (SELECT MAX(REPAIR_CD) FROM  PT1201M WHERE PLANT_CODE = X.PLANT_CODE AND FACTORY_CODE = X.FACTORY_CODE AND PART_INPUT_DIV = 'JI' AND IN_OUT_DIV = '1' )
+                                    )
+                      WHEN '100' THEN (SELECT MAX(Y.REPAIR_COMPANY_CD)
+                                      FROM PT1201D X
+                                     INNER JOIN PT1201M Y ON (X.PLANT_CODE = Y.PLANT_CODE AND X.FACTORY_CODE = Y.FACTORY_CODE AND X.REPAIR_CD = Y.REPAIR_CD AND Y.PART_INPUT_DIV = 'JI' AND Y.IN_OUT_DIV = '2')
+                                    WHERE X.PLANT_CODE = A.PLANT_CODE AND X.FACTORY_CODE = A.FACTORY_CODE AND X.SERIAL_NO = A.SERIAL_NO
+									  AND X.REPAIR_CD = (SELECT MAX(REPAIR_CD) FROM  PT1201M WHERE PLANT_CODE = X.PLANT_CODE AND FACTORY_CODE = X.FACTORY_CODE AND PART_INPUT_DIV = 'JI' AND IN_OUT_DIV = '2' )
+                                    )
+                      WHEN '110' THEN A.WRHS_CD
+                      WHEN '120' THEN ''
+                      WHEN '130' THEN A.WRHS_CD
+                      WHEN '140' THEN ''
+                      ELSE ''
+                 END IN (${lineNoS})
+        </if>
+        <if test="wrhsCd != null &amp;&amp; wrhsCd != ''">
+          AND (UPPER(CASE A.SERIAL_STS
+                      WHEN '10' THEN A.WRHS_CD
+                      WHEN '20' THEN A.WRHS_CD
+                      WHEN '30' THEN A.WRHS_CD
+                      WHEN '40' THEN (SELECT LINE_NO FROM JF0101L WHERE SERIAL_NO = A.SERIAL_NO AND STOCK_QTY > 0)
+                      WHEN '50' THEN (SELECT LINE_NO FROM JF0101M WHERE SERIAL_NO = A.SERIAL_NO AND MOUNT_QTY > 0)
+                      WHEN '60' THEN (SELECT LINE_NO FROM JF0101L WHERE SERIAL_NO = A.SERIAL_NO AND STOCK_QTY > 0)
+                      WHEN '70' THEN (SELECT LINE_NO FROM JF0101L WHERE SERIAL_NO = A.SERIAL_NO AND STOCK_QTY > 0)
+                      WHEN '80' THEN A.WRHS_CD
+                      WHEN '90' THEN (SELECT MAX(Y.REPAIR_COMPANY_CD)
+                                      FROM PT1201D X
+                                     INNER JOIN PT1201M Y ON (X.PLANT_CODE = Y.PLANT_CODE AND X.FACTORY_CODE = Y.FACTORY_CODE AND X.REPAIR_CD = Y.REPAIR_CD AND Y.PART_INPUT_DIV = 'JI' AND Y.IN_OUT_DIV = '1')
+                                    WHERE X.PLANT_CODE = A.PLANT_CODE AND X.FACTORY_CODE = A.FACTORY_CODE AND X.SERIAL_NO = A.SERIAL_NO
+									  AND X.REPAIR_CD = (SELECT MAX(REPAIR_CD) FROM  PT1201M WHERE PLANT_CODE = X.PLANT_CODE AND FACTORY_CODE = X.FACTORY_CODE AND PART_INPUT_DIV = 'JI' AND IN_OUT_DIV = '1' )
+                                    )
+                      WHEN '100' THEN (SELECT MAX(Y.REPAIR_COMPANY_CD)
+                                      FROM PT1201D X
+                                     INNER JOIN PT1201M Y ON (X.PLANT_CODE = Y.PLANT_CODE AND X.FACTORY_CODE = Y.FACTORY_CODE AND X.REPAIR_CD = Y.REPAIR_CD AND Y.PART_INPUT_DIV = 'JI' AND Y.IN_OUT_DIV = '2')
+                                    WHERE X.PLANT_CODE = A.PLANT_CODE AND X.FACTORY_CODE = A.FACTORY_CODE AND X.SERIAL_NO = A.SERIAL_NO
+									  AND X.REPAIR_CD = (SELECT MAX(REPAIR_CD) FROM  PT1201M WHERE PLANT_CODE = X.PLANT_CODE AND FACTORY_CODE = X.FACTORY_CODE AND PART_INPUT_DIV = 'JI' AND IN_OUT_DIV = '2' )
+                                    )
+                      WHEN '110' THEN A.WRHS_CD
+                      WHEN '120' THEN ''
+                      WHEN '130' THEN A.WRHS_CD
+                      WHEN '140' THEN ''
+                      ELSE ''
+                 END) LIKE '%'  +  UPPER(#{wrhsCdS})  +  '%'
+             OR UPPER(CASE A.SERIAL_STS
+                   WHEN '10' THEN (SELECT WRHS_NM FROM PT0901M WHERE WRHS_CD = A.WRHS_CD)
+                   WHEN '20' THEN (SELECT WRHS_NM FROM PT0901M WHERE WRHS_CD = A.WRHS_CD)
+                   WHEN '30' THEN (SELECT WRHS_NM FROM PT0901M WHERE WRHS_CD = A.WRHS_CD)
+                   WHEN '40' THEN (SELECT E.LINENAME
+                                    FROM JF0101L L
+                                   INNER JOIN EQ0201L E ON L.FACTORY_CODE = E.FACTORYCODE AND L.LINE_NO = E.LINEID
+                                   WHERE L.PLANT_CODE = A.PLANT_CODE AND L.FACTORY_CODE = A.FACTORY_CODE AND L.SERIAL_NO = A.SERIAL_NO
+                                     AND L.STOCK_QTY > 0
+                                   )
+                   WHEN '50' THEN (SELECT E.LINENAME
+                                    FROM JF0101M L
+                                   INNER JOIN EQ0201L E ON L.FACTORY_CODE = E.FACTORYCODE AND L.LINE_NO = E.LINEID
+                                   WHERE L.PLANT_CODE = A.PLANT_CODE AND L.FACTORY_CODE = A.FACTORY_CODE AND L.SERIAL_NO = A.SERIAL_NO
+                                     AND L.MOUNT_QTY > 0
+                                  )
+                   WHEN '60' THEN (SELECT E.LINENAME
+                                    FROM JF0101L L
+                                   INNER JOIN EQ0201L E ON L.FACTORY_CODE = E.FACTORYCODE AND L.LINE_NO = E.LINEID
+                                   WHERE L.PLANT_CODE = A.PLANT_CODE AND L.FACTORY_CODE = A.FACTORY_CODE AND L.SERIAL_NO = A.SERIAL_NO
+                                     AND L.STOCK_QTY > 0
+                                   )
+                   WHEN '70' THEN (SELECT E.LINENAME
+                                    FROM JF0101L L
+                                   INNER JOIN EQ0201L E ON L.FACTORY_CODE = E.FACTORYCODE AND L.LINE_NO = E.LINEID
+                                   WHERE L.PLANT_CODE = A.PLANT_CODE AND L.FACTORY_CODE = A.FACTORY_CODE AND L.SERIAL_NO = A.SERIAL_NO
+                                     AND L.STOCK_QTY > 0
+                                   )
+                   WHEN '80' THEN (SELECT WRHS_NM FROM PT0901M WHERE WRHS_CD = A.WRHS_CD)
+                   WHEN '90' THEN (SELECT Z.TRADE_NM
+                                      FROM PT1201D X
+                                     INNER JOIN PT1201M Y ON (X.PLANT_CODE = Y.PLANT_CODE AND X.FACTORY_CODE = Y.FACTORY_CODE AND X.REPAIR_CD = Y.REPAIR_CD AND Y.PART_INPUT_DIV = 'JI' AND Y.IN_OUT_DIV = '1')
+                                     INNER JOIN CO0601M Z ON (Y.REPAIR_COMPANY_CD = Z.TRADE_CD)
+                                    WHERE X.PLANT_CODE = A.PLANT_CODE AND X.FACTORY_CODE = A.FACTORY_CODE AND X.SERIAL_NO = A.SERIAL_NO
+                                      AND X.REPAIR_CD = (SELECT MAX(REPAIR_CD) FROM  PT1201M WHERE PLANT_CODE = X.PLANT_CODE AND FACTORY_CODE = X.FACTORY_CODE AND PART_INPUT_DIV = 'JI' AND IN_OUT_DIV = '1' )
+                                    )
+                   WHEN '100' THEN (SELECT Z.TRADE_NM
+                                      FROM PT1201D X
+                                     INNER JOIN PT1201M Y ON (X.PLANT_CODE = Y.PLANT_CODE AND X.FACTORY_CODE = Y.FACTORY_CODE AND X.REPAIR_CD = Y.REPAIR_CD AND Y.PART_INPUT_DIV = 'JI' AND Y.IN_OUT_DIV = '2')
+                                     INNER JOIN CO0601M Z ON (Y.REPAIR_COMPANY_CD = Z.TRADE_CD)
+                                    WHERE X.PLANT_CODE = A.PLANT_CODE AND X.FACTORY_CODE = A.FACTORY_CODE AND X.SERIAL_NO = A.SERIAL_NO
+                                      AND X.REPAIR_CD = (SELECT MAX(REPAIR_CD) FROM  PT1201M WHERE PLANT_CODE = X.PLANT_CODE AND FACTORY_CODE = X.FACTORY_CODE AND PART_INPUT_DIV = 'JI' AND IN_OUT_DIV = '2' )
+                                    )
+                   WHEN '110' THEN (SELECT WRHS_NM FROM PT0901M WHERE WRHS_CD = A.WRHS_CD)
+                   WHEN '120' THEN ''
+                   WHEN '130' THEN (SELECT WRHS_NM FROM PT0901M WHERE WRHS_CD = A.WRHS_CD)
+                   WHEN '140' THEN ''
+                   ELSE ''
+              END) LIKE '%'  +  UPPER(#{wrhsCdS})  +  '%' )
+        </if>
+        <if test="rackLoc != null &amp;&amp; rackLoc != ''">
+          AND (UPPER(A.RACK_CD) LIKE '%'  +  UPPER(#{rackLocS})  +  '%' )
+        </if>
+        <if test="partNmS != null &amp;&amp; partNmS != ''">
+          AND (UPPER(A.PART_CD) LIKE '%'  +  UPPER(#{partNmS})  +  '%' OR UPPER(A.PART_NM) LIKE '%'  +  UPPER(#{partNmS})  +  '%' )
+        </if>
+        <if test="serialStsS != null &amp;&amp; serialStsS != ''">
+          AND A.SERIAL_STS IN (${serialStsS})
+        </if>
+
+        ORDER BY CASE A.SERIAL_STS
+                      WHEN '10' THEN A.WRHS_CD
+                      WHEN '20' THEN A.WRHS_CD
+                      WHEN '30' THEN A.WRHS_CD
+                      WHEN '40' THEN (SELECT LINE_NO FROM JF0101L WHERE SERIAL_NO = A.SERIAL_NO AND STOCK_QTY > 0)
+                      WHEN '50' THEN (SELECT LINE_NO FROM JF0101M WHERE SERIAL_NO = A.SERIAL_NO AND MOUNT_QTY > 0)
+                      WHEN '60' THEN (SELECT LINE_NO FROM JF0101L WHERE SERIAL_NO = A.SERIAL_NO AND STOCK_QTY > 0)
+                      WHEN '70' THEN (SELECT LINE_NO FROM JF0101L WHERE SERIAL_NO = A.SERIAL_NO AND STOCK_QTY > 0)
+                      WHEN '80' THEN A.WRHS_CD
+                      WHEN '90' THEN (SELECT MAX(Y.REPAIR_COMPANY_CD)
+                                         FROM PT1201D X
+                                        INNER JOIN PT1201M Y ON (X.PLANT_CODE = Y.PLANT_CODE AND X.FACTORY_CODE = Y.FACTORY_CODE AND X.REPAIR_CD = Y.REPAIR_CD AND Y.PART_INPUT_DIV = 'JI' AND Y.IN_OUT_DIV = '1')
+                                       WHERE X.PLANT_CODE = A.PLANT_CODE AND X.FACTORY_CODE = A.FACTORY_CODE AND X.SERIAL_NO = A.SERIAL_NO
+									     AND X.REPAIR_CD = (SELECT MAX(REPAIR_CD) FROM  PT1201M WHERE PLANT_CODE = X.PLANT_CODE AND FACTORY_CODE = X.FACTORY_CODE AND PART_INPUT_DIV = 'JI' AND IN_OUT_DIV = '1' )
+                                       )
+                      WHEN '100' THEN (SELECT MAX(Y.REPAIR_COMPANY_CD)
+                                         FROM PT1201D X
+                                        INNER JOIN PT1201M Y ON (X.PLANT_CODE = Y.PLANT_CODE AND X.FACTORY_CODE = Y.FACTORY_CODE AND X.REPAIR_CD = Y.REPAIR_CD AND Y.PART_INPUT_DIV = 'JI' AND Y.IN_OUT_DIV = '2')
+                                       WHERE X.PLANT_CODE = A.PLANT_CODE AND X.FACTORY_CODE = A.FACTORY_CODE AND X.SERIAL_NO = A.SERIAL_NO
+									     AND X.REPAIR_CD = (SELECT MAX(REPAIR_CD) FROM  PT1201M WHERE PLANT_CODE = X.PLANT_CODE AND FACTORY_CODE = X.FACTORY_CODE AND PART_INPUT_DIV = 'JI' AND IN_OUT_DIV = '2' )
+                                       )
+                      WHEN '110' THEN A.WRHS_CD
+                      WHEN '120' THEN ''
+                      WHEN '130' THEN A.WRHS_CD
+                      WHEN '140' THEN ''
+                      ELSE '999'
+                 END, A.PART_CD, A.SERIAL_NO
+	</select>
+
+    <select id="retrievePT3301ListOld" parameterType="map" resultType="map" >
+       <![CDATA[ /* pt3301.retrievePT3301ListOld */ ]]>
+       SELECT
+              PLANT_CODE
+            , DBO.FN_NAME(PLANT_CODE, 'PLANT_CODE') AS PLANT_NM
+            , FACTORY_CODE
+            , DBO.FN_NAME(FACTORY_CODE, 'FACTORY_CODE') AS FACTORY_NM
+            , LINE_NO LINE_WRHS_NO
+            , LINE_NM LINE_WRHS_NM
+            , INPUT_PART_LOC
+            , PART_CD
+            , PART_NM
+            , SERIAL_NO
+            , SERIAL_NM
+            , STOCK_QTY
+         FROM (
+           SELECT DISTINCT A.PLANT_CODE
+                , A.FACTORY_CODE
+                , B.WRHS_CD LINE_NO
+                , (SELECT WRHS_NM FROM PT0901M WHERE WRHS_CD = B.WRHS_CD) AS LINE_NM
+                , B.RACK_CD INPUT_PART_LOC
+                , M.EQ_NO PART_CD
+                , M.EQ_NM PART_NM
+                , ISNULL(B.SERIAL_NO, '') SERIAL_NO
+                , B.SERIAL_NM
+                , CASE WHEN ISNULL(B.SERIAL_NO, '') = '' THEN ISNULL((SELECT SUM(X.STOCK_QTY)
+                       FROM PT0201I X
+                      INNER JOIN EQ0101M M ON X.FACTORY_CODE = M.FACTORY_CODE AND X.PLANT_CODE = M.PLANT_CODE AND X.PART_CD = M.PART_CD
+                      WHERE M.EQ_NO = A.PART_CD GROUP BY X.PART_CD ),0)
+                      ELSE B.STOCK_QTY END STOCK_QTY
+             FROM PT0101M A
+            INNER JOIN EQ0101M M ON (A.FACTORY_CODE = M.FACTORY_CODE AND A.PLANT_CODE = M.PLANT_CODE AND A.PART_CD = M.PART_CD <if test="useYn != null &amp;&amp; useYn != ''"> AND M.USE_YN = #{useYn} </if>)
+             LEFT OUTER JOIN PT0101R R ON ( A.PLANT_CODE = R.PLANT_CODE AND A.FACTORY_CODE = R.FACTORY_CODE AND R.PART_CD = M.EQ_NO <if test="useYn != null &amp;&amp; useYn != ''"> AND R.USE_YN = #{useYn} </if>)
+             LEFT OUTER JOIN PT0102S B ON ( A.PLANT_CODE = B.PLANT_CODE AND A.FACTORY_CODE = B.FACTORY_CODE AND B.PART_CD = A.PART_CD AND B.ASSET_STS <![CDATA[ <> ]]> '4' <if test="useYn != null &amp;&amp; useYn != ''"> AND B.USE_YN = #{useYn} </if>)
+            WHERE A.PLANT_CODE     = #{plantCode}
+              AND A.FACTORY_CODE   = #{factoryCode}
+              <if test="useYn != null &amp;&amp; useYn != ''">
+              AND A.USE_YN = #{useYn}
+              </if>
+              AND STOCK_QTY <![CDATA[ > ]]> 0
+              AND NOT EXISTS (
+                  SELECT
+                         AA.PART_CD
+                       , AA.SERIAL_NO
+                    FROM JF0101L AA
+                   WHERE AA.PART_CD       = A.EQ_NO
+                     AND AA.SERIAL_NO     = B.SERIAL_NO
+                     AND AA.PLANT_CODE    = #{plantCode}
+                     AND AA.FACTORY_CODE  = #{factoryCode}
+                     AND AA.STOCK_QTY <![CDATA[ > ]]> 0
+              )
+              AND NOT EXISTS (
+                  SELECT
+                         BB.PART_CD
+                       , BB.SERIAL_NO
+                    FROM JF0101M BB
+                   WHERE BB.PART_CD       = A.EQ_NO
+                     AND BB.SERIAL_NO     = B.SERIAL_NO
+                     AND BB.PLANT_CODE    = #{plantCode}
+                     AND BB.FACTORY_CODE  = #{factoryCode}
+                     AND BB.MOUNT_QTY <![CDATA[ > ]]> 0
+              )
+              AND NOT EXISTS (
+                  SELECT
+                         CC.PART_CD
+                       , CC.SERIAL_NO
+                    FROM PT1201D CC
+                   INNER JOIN PT1201M CM ON CC.REPAIR_CD = CM.REPAIR_CD
+                   WHERE CC.PART_CD      = A.EQ_NO
+                     AND CC.SERIAL_NO    = B.SERIAL_NO
+                     AND CC.PLANT_CODE   = #{plantCode}
+                     AND CC.FACTORY_CODE = #{factoryCode}
+                     AND CC.REPAIR_STS   = '20'
+                     AND CM.IN_OUT_STS   = '20'
+                     AND CC.REPAIR_QTY <![CDATA[ > ]]> 0
+			  )
+            UNION ALL
+           SELECT
+                  A.PLANT_CODE
+                , A.FACTORY_CODE
+                , LINE_NO
+                , (SELECT CLS_NM FROM EQ0201M WHERE PLANT_CODE = A.PLANT_CODE AND FACTORY_CODE = A.FACTORY_CODE AND CLS_CD = A.LINE_NO) AS LINE_NM
+                , '라인창고' INPUT_PART_LOC
+                , A.PART_CD
+                , dbo.FN_PARTSETNAME(A.PART_CD, 'P' ) PART_NM
+                , A.SERIAL_NO
+                , (SELECT SERIAL_NM FROM PT0102S WHERE PLANT_CODE = #{plantCode} AND FACTORY_CODE = #{factoryCode} AND PART_CD = (SELECT PART_CD FROM EQ0101M WHERE EQ_NO = A.PART_CD ) AND SERIAL_NO = A.SERIAL_NO ) SERIAL_NM
+                , A.STOCK_QTY
+             FROM JF0101L A
+            WHERE A.PLANT_CODE     = #{plantCode}
+              AND A.FACTORY_CODE   = #{factoryCode}
+              AND A.STOCK_QTY <![CDATA[ > ]]> 0
+            UNION ALL
+           SELECT
+                  A.PLANT_CODE
+                , A.FACTORY_CODE
+                , LINE_NO
+                , (SELECT CLS_NM FROM EQ0201M WHERE PLANT_CODE = A.PLANT_CODE AND FACTORY_CODE = A.FACTORY_CODE AND CLS_CD = A.LINE_NO) AS LINE_NM
+                , '라인투입' INPUT_PART_LOC
+                , A.PART_CD
+                , dbo.FN_PARTSETNAME(A.PART_CD, 'P' ) PART_NM
+                , A.SERIAL_NO
+                , (SELECT SERIAL_NM FROM PT0102S WHERE PLANT_CODE = #{plantCode} AND FACTORY_CODE = #{factoryCode} AND PART_CD = (SELECT PART_CD FROM EQ0101M WHERE EQ_NO = A.PART_CD ) AND SERIAL_NO = A.SERIAL_NO ) SERIAL_NM
+                , A.MOUNT_QTY STOCK_QTY
+             FROM JF0101M A
+            WHERE A.PLANT_CODE     = #{plantCode}
+              AND A.FACTORY_CODE   = #{factoryCode}
+              AND A.MOUNT_QTY <![CDATA[ > ]]> 0
+            UNION ALL
+           SELECT
+                  A.PLANT_CODE
+                , A.FACTORY_CODE
+                , '' LINE_NO
+                , '' LINE_NM
+                , '수리중' INPUT_PART_LOC
+                , (SELECT EQ_NO FROM EQ0101M WHERE EQ_NO = A.PART_CD) PART_CD
+                , dbo.FN_PARTSETNAME(A.PART_CD, 'P' ) PART_NM
+                , A.SERIAL_NO
+                , (SELECT SERIAL_NM FROM PT0102S WHERE PLANT_CODE = '1100' AND FACTORY_CODE = '1110' AND PART_CD = (SELECT PART_CD FROM EQ0101M WHERE EQ_NO = A.PART_CD ) AND SERIAL_NO = A.SERIAL_NO ) SERIAL_NM
+                , 0 STOCK_QTY
+             FROM PT1201D A
+            INNER JOIN PT1201M B ON A.REPAIR_CD = B.REPAIR_CD
+            WHERE A.PLANT_CODE    = #{plantCode}
+              AND A.FACTORY_CODE  = #{factoryCode}
+              AND A.REPAIR_STS    = '20'
+              AND B.IN_OUT_STS    = '20'
+              AND A.REPAIR_QTY <![CDATA[ > ]]> 0
+        ) AA
+        WHERE 1=1
+        <if test="lineNoS != null &amp;&amp; lineNoS != ''">
+          AND LINE_NO IN (${lineNoS})
+        </if>
+        <if test="wrhsCd != null &amp;&amp; wrhsCd != ''">
+          AND (UPPER(LINE_NO) LIKE '%'  +  UPPER(#{wrhsCd})  +  '%' OR UPPER(LINE_NM) LIKE '%'  +  UPPER(#{wrhsCd})  +  '%' )
+        </if>
+        <if test="rackLoc != null &amp;&amp; rackLoc != ''">
+          AND (UPPER(INPUT_PART_LOC) LIKE '%'  +  UPPER(#{rackLoc})  +  '%' )
+        </if>
+        <if test="partNmS != null &amp;&amp; partNmS != ''">
+          AND (UPPER(PART_CD) LIKE '%'  +  UPPER(#{partNmS})  +  '%' OR UPPER(PART_NM) LIKE '%'  +  UPPER(#{partNmS})  +  '%' )
+        </if>
+        ORDER BY AA.LINE_NO, AA.PART_CD, AA.SERIAL_NO
+	</select>
+</mapper>

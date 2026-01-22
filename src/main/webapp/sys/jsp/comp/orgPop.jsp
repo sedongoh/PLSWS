@@ -33,7 +33,7 @@
 					<div class="icons">
 						<i class="fa fa-th-large"></i>
 					</div>
-					<h5>조직</h5>
+					<h5>부서</h5>
 
 					<div class="toolbar">
 						<nav style="padding: 6px;">

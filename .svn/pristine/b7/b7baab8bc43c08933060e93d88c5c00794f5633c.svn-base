@@ -1,0 +1,477 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--************************************************************************************
+* Program Name : Code
+* Description : 평가
+* Author :
+* Created Date :
+* SQL 목록
+***************************************************************************************
+* SQLID                 설명
+***************************************************************************************
+* retrieveEQ1001List : 평가 목록 조회
+* insertEQ1001 : 평가 목록 추가
+* updateEQ1001 : 평가 목록 수정
+* deleteEQ1001 : 평가 목록 삭제
+*************************************************************************************-->
+<mapper namespace="eq1001">
+    <select id="retrieveEQ1001List" parameterType="map" resultType="map" >
+       <![CDATA[ /* eq0901.retrieveEQ1001List */ ]]>
+       SELECT
+              G.PLANT_CODE
+            , G.FACTORY_CODE
+            , G.EQ_GRD
+            , G.EQ_GRD_DESC
+            , G.EQ_GRD_SCORE
+            , G.EQ_GRD_RANGE
+            , G.EQ_GRD_INS_CLS
+            , G.EQ_GRD_INS_CNT
+            , G.CMMNT
+            , (SELECT COUNT(*) FROM EQ0101M WHERE EQ_GRD = G.EQ_GRD) EQ_CNT
+            , 'U' AS FLAG
+         FROM EQ0901G G
+        WHERE 1= 1
+        <if test="plantCode != null &amp;&amp; plantCode != ''">
+          AND G.PLANT_CODE IN (${plantCode})
+        </if>
+        <if test="factoryCode != null &amp;&amp; factoryCode != ''">
+          AND G.FACTORY_CODE IN (${factoryCode})
+        </if>
+        ORDER BY EQ_GRD
+    </select>
+
+
+    <select id="retrieveEQ1001SubList" parameterType="map" resultType="map" >
+       <![CDATA[ /* eq0901.retrieveEQ1001SubList */ ]]>
+       SELECT
+              E.PLANT_CODE
+            , E.FACTORY_CODE
+            , #{evalYear} EVAL_YEAR
+            , E.EQ_NO
+            , E.EQ_NM
+            , E.MNG_REC_NO
+            , CONVERT(CHAR(10), GETDATE(), 23) WORK_YMD
+            , E.EQ_LOC LINE_NO
+            , (SELECT CLS_NM FROM EQ0201M WHERE PLANT_CODE = E.PLANT_CODE AND FACTORY_CODE = E.FACTORY_CODE AND CLS_CD = E.EQ_LOC) AS LINE_NM
+            , 0 FAILURE_CNT
+            , 0 FAILURE_CNT_SCORE
+            , 0 WORK_HOUR
+            , 0 WORK_HOUR_SCORE
+            , 0 REPAIR_HOUR
+            , 0 REPAIR_HOUR_SCORE
+            , 0 MTTR
+            , 0 MTTR_SCORE
+            , 0 MTBF
+            , 0 MTBF_SCORE
+            , 0 TOTAL_SCORE
+            , '' EQ_GRD
+            , E.EQ_GRD PRE_EQ_GRD
+            , (SELECT USER_NM FROM SC_USER WHERE USER_ID = E.FNL_EDIT_USER_ID) WORK_USER_NM
+         FROM EQ0101M E
+        INNER JOIN EQ0201M M ON (M.CLS_CD = E.EQ_LOC AND M.EQ_CLS_DIV = 'L' AND M.EQ_CLS = 'EQ_LOC' AND M.MDM_CD IS NOT NULL)
+        <if test="plantCode != null &amp;&amp; plantCode != ''">
+          AND E.PLANT_CODE IN (${plantCode})
+        </if>
+        <if test="factoryCode != null &amp;&amp; factoryCode != ''">
+          AND E.FACTORY_CODE IN (${factoryCode})
+        </if>
+        <if test="eqNo != null &amp;&amp; eqNo != ''">
+          AND E.EQ_NO IN (${eqNo})
+        </if>
+        ORDER BY E.EQ_NO
+    </select>
+
+    <select id="retrieveEQ1001TList" parameterType="map" resultType="map" >
+       <![CDATA[ /* eq0901.retrieveEQ1001TList */ ]]>
+       SELECT
+              E.PLANT_CODE
+            , E.FACTORY_CODE
+            , E.EVAL_YEAR
+            , E.EQ_NO
+            , M.EQ_NM
+            , M.MNG_REC_NO
+            , E.WORK_YMD
+            , E.LINE_NO
+            , (SELECT CLS_NM FROM EQ0201M WHERE PLANT_CODE = E.PLANT_CODE AND FACTORY_CODE = E.FACTORY_CODE AND CLS_CD = E.LINE_NO) AS LINE_NM
+            , E.FAILURE_CNT
+            , E.FAILURE_CNT_SCORE
+            , E.WORK_HOUR
+            , E.WORK_HOUR_SCORE
+            , E.REPAIR_HOUR
+            , E.REPAIR_HOUR_SCORE
+            , E.MTTR
+            , E.MTTR_SCORE
+            , E.MTBF
+            , E.MTBF_SCORE
+            , E.TOTAL_SCORE
+            , E.EQ_GRD
+            , E.PRE_EQ_GRD
+            , E.CMMNT
+            , E.WORK_YMD
+            , (SELECT USER_NM FROM SC_USER WHERE USER_ID = E.FNL_EDIT_USER_ID) WORK_USER_NM
+         FROM EQ0901T E
+        LEFT OUTER JOIN EQ0101M M ON (E.EQ_NO = M.EQ_NO)
+        ORDER BY E.EVAL_YEAR, E.EQ_NO
+    </select>
+
+    <select id="retrieveEQ1101List" parameterType="map" resultType="map" >
+       <![CDATA[ /* eq0901.retrieveEQ1101List */ ]]>
+       SELECT
+              E.PLANT_CODE
+            , E.FACTORY_CODE
+            , E.EVAL_YEAR
+            , E.EQ_NO
+            , M.EQ_NM
+            , M.MNG_REC_NO
+            , E.WORK_YMD
+            , E.LINE_NO
+            , (SELECT CLS_NM FROM EQ0201M WHERE PLANT_CODE = E.PLANT_CODE AND FACTORY_CODE = E.FACTORY_CODE AND CLS_CD = E.LINE_NO) AS LINE_NM
+            , E.FAILURE_CNT
+            , E.FAILURE_CNT_SCORE
+            , E.WORK_HOUR
+            , E.WORK_HOUR_SCORE
+            , E.REPAIR_HOUR
+            , E.REPAIR_HOUR_SCORE
+            , E.MTTR
+            , E.MTTR_SCORE
+            , E.MTBF
+            , E.MTBF_SCORE
+            , E.TOTAL_SCORE
+            , E.EQ_GRD
+            , E.PRE_EQ_GRD
+            , E.CMMNT
+            , E.WORK_YMD
+            , (SELECT USER_NM FROM SC_USER WHERE USER_ID = E.FNL_EDIT_USER_ID) WORK_USER_NM
+         FROM EQ0901E E
+        LEFT OUTER JOIN EQ0101M M ON (E.EQ_NO = M.EQ_NO)
+        WHERE E.EVAL_YEAR = #{evalYear}
+        <if test="plantCode != null &amp;&amp; plantCode != ''">
+          AND E.PLANT_CODE IN (${plantCode})
+        </if>
+        <if test="factoryCode != null &amp;&amp; factoryCode != ''">
+          AND E.FACTORY_CODE IN (${factoryCode})
+        </if>
+        <if test="eqNo != null &amp;&amp; eqNo != ''">
+          AND E.EQ_NO IN (${eqNo})
+        </if>
+        ORDER BY E.EVAL_YEAR, E.EQ_NO
+    </select>
+
+    <!-- 평가기준 저장  -->
+    <insert id="insertEQ1001" parameterType="map" >
+        <![CDATA[ /* eq0901.insertEQ1001 */ ]]>
+        INSERT INTO EQ0901G(
+              PLANT_CODE
+            , FACTORY_CODE
+            , EQ_GRD
+            , EQ_GRD_DESC
+            , EQ_GRD_SCORE
+            , EQ_GRD_RANGE
+            , EQ_GRD_INS_CLS
+            , EQ_GRD_INS_CNT
+            , CMMNT
+            , FST_REG_USER_ID
+            , FST_REG_DT
+            , FNL_EDIT_USER_ID
+            , FNL_EDIT_DT
+        )
+        VALUES (
+               #{plantCode}
+             , #{factoryCode}
+             , #{eqGrd}
+             , #{eqGrdDesc}
+             , #{eqGrdScore}
+             , #{eqGrdRange}
+             , #{eqGrdInsCls}
+             , #{eqGrdInsCnt}
+             , #{cmmnt}
+             , #{fstRegUserId}
+             , GETDATE()
+             , #{fstRegUserId}
+             , GETDATE()
+        )
+    </insert>
+
+
+    <!-- 평가상세 TEMP TABLE 저장  -->
+    <insert id="insertEQ1001T" parameterType="map" >
+        <![CDATA[ /* eq0901.insertEQ1001T */ ]]>
+        INSERT INTO EQ0901T(
+               PLANT_CODE
+             , FACTORY_CODE
+             , EVAL_YEAR
+             , WORK_YMD
+             , EQ_NO
+             , LINE_NO
+             , FAILURE_CNT
+             , FAILURE_CNT_SCORE
+             , WORK_HOUR
+             , WORK_HOUR_SCORE
+             , REPAIR_HOUR
+             , REPAIR_HOUR_SCORE
+             , MTTR
+             , MTTR_SCORE
+             , MTBF
+             , MTBF_SCORE
+             , TOTAL_SCORE
+             , EQ_GRD
+             , PRE_EQ_GRD
+             , FST_REG_USER_ID
+             , FST_REG_DT
+             , FNL_EDIT_USER_ID
+             , FNL_EDIT_DT
+        )
+       SELECT
+               E.PLANT_CODE
+             , E.FACTORY_CODE
+             , #{evalYear} EVAL_YEAR
+             , CONVERT(CHAR(10), GETDATE(), 23) WORK_YMD
+             , E.EQ_NO
+             , E.EQ_LOC LINE_NO
+             , 0 FAILURE_CNT
+             , 0 FAILURE_CNT_SCORE
+             , 0 WORK_HOUR
+             , 0 WORK_HOUR_SCORE
+             , 0 REPAIR_HOUR
+             , 0 REPAIR_HOUR_SCORE
+             , 0 MTTR
+             , 0 MTTR_SCORE
+             , 0 MTBF
+             , 0 MTBF_SCORE
+             , 0 TOTAL_SCORE
+             , '' EQ_GRD
+             , E.EQ_GRD PRE_EQ_GRD
+             , #{userId}
+             , GETDATE()
+             , #{userId}
+             , GETDATE()
+          FROM EQ0101M E
+         INNER JOIN EQ0201M M ON (M.CLS_CD = E.EQ_LOC AND M.EQ_CLS_DIV = 'L' AND M.EQ_CLS = 'EQ_LOC' AND M.MDM_CD IS NOT NULL)
+           AND E.PLANT_CODE = #{plantCode}
+           AND E.FACTORY_CODE = #{factoryCode}
+    </insert>
+
+    <!-- 평가상세 TEMP 수정 -->
+    <update id="updateEQ1001T" parameterType="map" >
+        <![CDATA[ /* eq0901.updateEQ1001T */ ]]>
+        UPDATE EQ0901T
+           SET
+               FAILURE_CNT      = #{failureCnt}
+             , FAILURE_CNT_SCORE= #{failureCntScore}
+             , WORK_HOUR        = #{workHour}
+             , WORK_HOUR_SCORE  = #{workHourScore}
+             , REPAIR_HOUR      = #{repairHour}
+             , REPAIR_HOUR_SCORE= #{repairHourScore}
+             , MTTR             = #{mttr}
+             , MTTR_SCORE       = #{mttrScore}
+             , MTBF             = #{mtbf}
+             , MTBF_SCORE       = #{mtbfScore}
+             , TOTAL_SCORE      = #{totalScore}
+             , EQ_GRD           = #{eqGrd}
+             , FNL_EDIT_DT      = GETDATE()
+             , FNL_EDIT_USER_ID = #{fnlEditUserId}
+         WHERE PLANT_CODE = #{plantCode}
+           AND FACTORY_CODE = #{factoryCode}
+           AND EQ_NO = #{eqNo}
+    </update>
+
+    <!-- 평가상세 TABLE 저장  -->
+    <insert id="insertEQ1001E" parameterType="map" >
+        <![CDATA[ /* eq0901.insertEQ1001E */ ]]>
+        MERGE INTO EQ0901E A
+        USING (SELECT PLANT_CODE
+                    , FACTORY_CODE
+                    , EVAL_YEAR
+                    , WORK_YMD
+                    , EQ_NO
+                    , LINE_NO
+                    , FAILURE_CNT
+                    , FAILURE_CNT_SCORE
+                    , WORK_HOUR
+                    , WORK_HOUR_SCORE
+                    , REPAIR_HOUR
+                    , REPAIR_HOUR_SCORE
+                    , MTTR
+                    , MTTR_SCORE
+                    , MTBF
+                    , MTBF_SCORE
+                    , TOTAL_SCORE
+                    , EQ_GRD
+                    , PRE_EQ_GRD
+                    , CMMNT
+                    , FST_REG_USER_ID
+                    , GETDATE() FST_REG_DT
+                    , FNL_EDIT_USER_ID
+                    , GETDATE() FNL_EDIT_DT
+                 FROM EQ0901T
+               ) B
+           ON (A.PLANT_CODE = B.PLANT_CODE AND A.FACTORY_CODE = B.FACTORY_CODE AND A.WORK_YMD = B.WORK_YMD AND A.EQ_NO = B.EQ_NO)
+         WHEN MATCHED THEN
+              UPDATE
+                 SET A.LINE_NO           = B.LINE_NO
+                   , A.FAILURE_CNT       = B.FAILURE_CNT
+                   , A.FAILURE_CNT_SCORE = B.FAILURE_CNT_SCORE
+                   , A.WORK_HOUR         = B.WORK_HOUR
+                   , A.WORK_HOUR_SCORE   = B.WORK_HOUR_SCORE
+                   , A.REPAIR_HOUR       = B.REPAIR_HOUR
+                   , A.REPAIR_HOUR_SCORE = B.REPAIR_HOUR_SCORE
+                   , A.MTTR              = B.MTTR
+                   , A.MTTR_SCORE        = B.MTTR_SCORE
+                   , A.MTBF              = B.MTBF
+                   , A.MTBF_SCORE        = B.MTBF_SCORE
+                   , A.TOTAL_SCORE       = B.TOTAL_SCORE
+                   , A.EQ_GRD            = B.EQ_GRD
+                   , A.PRE_EQ_GRD        = B.PRE_EQ_GRD
+                   , A.FST_REG_USER_ID   = B.FST_REG_USER_ID
+                   , A.FST_REG_DT        = B.FST_REG_DT
+                   , A.FNL_EDIT_USER_ID  = B.FNL_EDIT_USER_ID
+                   , A.FNL_EDIT_DT       = B.FNL_EDIT_DT
+         WHEN NOT MATCHED THEN
+              INSERT (
+                     PLANT_CODE
+                   , FACTORY_CODE
+                   , EVAL_YEAR
+                   , WORK_YMD
+                   , EQ_NO
+                   , LINE_NO
+                   , FAILURE_CNT
+                   , FAILURE_CNT_SCORE
+                   , WORK_HOUR
+                   , WORK_HOUR_SCORE
+                   , REPAIR_HOUR
+                   , REPAIR_HOUR_SCORE
+                   , MTTR
+                   , MTTR_SCORE
+                   , MTBF
+                   , MTBF_SCORE
+                   , TOTAL_SCORE
+                   , EQ_GRD
+                   , PRE_EQ_GRD
+                   , CMMNT
+                   , FST_REG_USER_ID
+                   , FST_REG_DT
+                   , FNL_EDIT_USER_ID
+                   , FNL_EDIT_DT
+              )
+              VALUES (
+                     B.PLANT_CODE
+                   , B.FACTORY_CODE
+                   , B.EVAL_YEAR
+                   , B.WORK_YMD
+                   , B.EQ_NO
+                   , B.LINE_NO
+                   , B.FAILURE_CNT
+                   , B.FAILURE_CNT_SCORE
+                   , B.WORK_HOUR
+                   , B.WORK_HOUR_SCORE
+                   , B.REPAIR_HOUR
+                   , B.REPAIR_HOUR_SCORE
+                   , B.MTTR
+                   , B.MTTR_SCORE
+                   , B.MTBF
+                   , B.MTBF_SCORE
+                   , B.TOTAL_SCORE
+                   , B.EQ_GRD
+                   , B.PRE_EQ_GRD
+                   , B.CMMNT
+                   , B.FST_REG_USER_ID
+                   , B.FST_REG_DT
+                   , B.FNL_EDIT_USER_ID
+                   , B.FNL_EDIT_DT
+              );
+    </insert>
+
+    <!-- 해당 평가기준정보 수정 -->
+    <update id="updateEQ1001" parameterType="map" >
+        <![CDATA[ /* eq0901.updateEQ1001 */ ]]>
+        UPDATE EQ0901G
+           SET
+               EQ_GRD_DESC      = #{eqGrdDesc}
+             , EQ_GRD_SCORE     = #{eqGrdScore}
+             , EQ_GRD_RANGE     = #{eqGrdRange}
+             , EQ_GRD_INS_CLS   = #{eqGrdInsCls}
+             , EQ_GRD_INS_CNT   = #{eqGrdInsCnt}
+             , CMMNT            = #{cmmnt}
+             , FNL_EDIT_DT      = GETDATE()
+             , FNL_EDIT_USER_ID = #{fnlEditUserId}
+         WHERE PLANT_CODE = #{plantCode}
+           AND FACTORY_CODE = #{factoryCode}
+           AND EQ_GRD = #{eqGrd}
+    </update>
+
+    <!-- 해당 평가기준 삭제 -->
+    <delete id="deleteEQ1001" parameterType="map" >
+        <![CDATA[ /* eq0901.deleteEQ1001 */ ]]>
+        DELETE
+          FROM EQ0901G
+         WHERE PLANT_CODE = #{plantCode}
+           AND FACTORY_CODE = #{factoryCode}
+           AND EQ_GRD = #{eqGrd}
+    </delete>
+
+    <!-- 해당 평가기준 삭제 -->
+    <delete id="deleteEQ1001T" parameterType="map" >
+        <![CDATA[ /* eq0901.deleteEQ1001T */ ]]>
+        DELETE
+          FROM EQ0901T
+         WHERE PLANT_CODE = #{plantCode}
+           AND FACTORY_CODE = #{factoryCode}
+    </delete>
+
+    <select id="retrieveEvalCulReturnList" parameterType="map" resultType="map" >
+       <![CDATA[ /* eq0901.retrieveEvalCulReturnList */ ]]>
+        WITH EVAL_EQ AS (
+            SELECT A.PLANT_CODE, A.FACTORY_CODE, A.EQ_NO, A.PRNT_EQ_NO, A.EQ_NM, CAST(A.EQ_LOC as varchar(259)) EQ_LOC
+              FROM EQ0101M A
+             WHERE A.PLANT_CODE = #{plantCode}
+               AND A.FACTORY_CODE = #{factoryCode}
+               AND A.EQ_NO = #{eqNo}
+               AND ISNULL(A.EQ_PRCS,'') != ''
+            UNION ALL
+            SELECT M.PLANT_CODE, M.FACTORY_CODE, M.EQ_NO, M.PRNT_EQ_NO, M.EQ_NM, CAST('' as varchar(259)) EQ_LOC
+              FROM EQ0101M M
+             INNER JOIN EVAL_EQ N ON (M.PRNT_EQ_NO = N.EQ_NO)
+             WHERE M.PLANT_CODE = #{plantCode}
+               AND M.FACTORY_CODE = #{factoryCode}
+               AND ISNULL(M.EQ_PRCS,'') != ''
+        )
+        SELECT ISNULL(CONVERT(INT, SUM(FAILURE_CNT)),0) FAILURE_CNT
+             , ISNULL(CONVERT(INT, SUM(REPAIR_HOUR)),0) REPAIR_HOUR
+             , ISNULL(CONVERT(INT, SUM(WORK_HOUR)),0) WORK_HOUR
+             , ISNULL(CONVERT(INT, ROUND(SUM(REPAIR_HOUR) / SUM(FAILURE_CNT),0)),0) MTTR
+             , ISNULL(CONVERT(INT, ROUND(SUM(WORK_HOUR) / SUM(FAILURE_CNT),0)),0) MTBF
+          FROM (SELECT E.EQ_LOC, COUNT(E.EQ_NO) FAILURE_CNT
+		             , ROUND(SUM(DATEDIFF(MINUTE, CONVERT(CHAR(16), CONVERT(VARCHAR, W1.START_YMD + ' ' + W1.START_TIME + ':00', 120), 120), CONVERT(CHAR(16), CONVERT(VARCHAR, W1.END_YMD + ' ' +W1.END_TIME + ':00', 120), 120))) / 60,0) REPAIR_HOUR
+		             , (SELECT ROUND(SUM(CYCLETIME) / 360,0) FROM EQ0901W W2 WHERE W2.LOCATIONID = E.EQ_LOC AND W2.EVENTDATE BETWEEN #{evalYear} + '-01-01' AND #{evalYear} + '-12-31') WORK_HOUR
+		          FROM EVAL_EQ E
+		         INNER JOIN WO0201M W1 ON (W1.EQ_NO = E.EQ_NO AND W1.WO_TP = 'WT01' AND WO_STS = 'YZ' AND W1.END_YMD BETWEEN #{evalYear} + '-01-01' AND #{evalYear} + '-12-31')
+		         GROUP BY E.EQ_LOC
+                ) EVAL_CUL_VAL
+    </select>
+
+    <!-- 예방정비 Master Update -->
+    <update id="updateIN0201MCycle" parameterType="map" >
+        <![CDATA[ /* eq0901.updateIN0201MCycle */ ]]>
+        UPDATE IN0201M
+           SET
+               CYCLE_CD    		= #{cycleCd}
+             , CYCLE_TP         = #{cycleTp}
+             , DAY_YN           = #{dayYn}
+             , FNL_EDIT_DT      = GETDATE()
+             , FNL_EDIT_USER_ID = #{fnlEditUserId}
+         WHERE EQ_NO IN (SELECT EQ_NO from FN_EQNO_LINE(#{plantCode},#{factoryCode}, #{eqNo}))
+    </update>
+
+    <!-- 예방정비 Master Update -->
+    <update id="updateEQ0101MGrd" parameterType="map" >
+        <![CDATA[ /* eq0901.updateEQ0101MGrd */ ]]>
+        UPDATE EQ0101M
+           SET
+               EQ_GRD    		= #{eqGrd}
+             , FNL_EDIT_DT      = GETDATE()
+             , FNL_EDIT_USER_ID = #{fnlEditUserId}
+         WHERE PLANT_CODE       = #{plantCode}
+           AND FACTORY_CODE     = #{factoryCode}
+           AND EQ_NO IN (SELECT EQ_NO from FN_EQNO_LINE(#{plantCode},#{factoryCode}, #{eqNo}))
+    </update>
+</mapper>

@@ -15,231 +15,197 @@
     <select id="retrieveST0701List" parameterType="map" resultType="map" >
         <![CDATA[ /* st0701.retrieveST0701List */ ]]>
         SELECT
-               EQ_NO
-             , EQ_NM
-             , SUM(MODIFIED)+SUM(RUPTURE)+SUM(DAMAGED)+SUM(JAM)+SUM(DECAY)+SUM(POLLUTION)+
-               SUM(OUTLEAK)+SUM(LOWWATER)+SUM(IWAN)+SUM(NOISE)+SUM(HEATED)+SUM(INLEAK)+
-               SUM(LACK)+SUM(ROOTED)+SUM(WEAR)+SUM(VIBRATION)+SUM(NOTWORK)+SUM(OVERCURRENT)+
-               SUM(OVERLOAD)+SUM(IMBALANCE)+SUM(DISCONNECTED)+SUM(LCONTACT)+SUM(FORDER)+
-               SUM(CUT)+SUM(MALFUNCTION)+SUM(FREEZE)+SUM(GCONNECTION)+SUM(LOSECONTROL)+SUM(ETC) TOTAL
-             , SUM(MODIFIED) MODIFIED
-             , SUM(RUPTURE) RUPTURE
-             , SUM(DAMAGED) DAMAGED
-             , SUM(JAM) JAM
-             , SUM(DECAY) DECAY
-             , SUM(POLLUTION) POLLUTION
-             , SUM(OUTLEAK) OUTLEAK
-             , SUM(LOWWATER) LOWWATER
-             , SUM(IWAN) IWAN
-             , SUM(NOISE) NOISE
-             , SUM(HEATED) HEATED
-             , SUM(INLEAK) INLEAK
-             , SUM(LACK) LACK
-             , SUM(ROOTED) ROOTED
-             , SUM(WEAR) WEAR
-             , SUM(VIBRATION) VIBRATION
-             , SUM(NOTWORK) NOTWORK
-             , SUM(OVERCURRENT) OVERCURRENT
-             , SUM(OVERLOAD) OVERLOAD
-             , SUM(IMBALANCE) IMBALANCE
-             , SUM(DISCONNECTED) DISCONNECTED
-             , SUM(LCONTACT) LCONTACT
-             , SUM(FORDER) FORDER
-             , SUM(CUT) CUT
-             , SUM(MALFUNCTION) MALFUNCTION
-             , SUM(FREEZE) FREEZE
-             , SUM(GCONNECTION) GCONNECTION
-             , SUM(LOSECONTROL) LOSECONTROL
-             , SUM(ETC)ETC
-             , EQ_NO
+               LINE_CD AS EQ_NO
+             , (SELECT CLS_NM FROM EQ0201M WHERE CLS_CD = LINE_CD AND CLS_TYPE = 'E' AND EQ_CLS = 'EQ_PRCS' AND COMPANY_CD = #{companyCd}) AS EQ_NM
+             , SUM(S001)+SUM(S002)+SUM(S003)+SUM(S004)+SUM(S005)+SUM(S006) +
+               SUM(S007)+SUM(S008)+SUM(S009)+SUM(S010)+SUM(S011)+SUM(S012) +
+               SUM(S013)+SUM(S014)+SUM(S015)+SUM(S016)+SUM(S017)+SUM(S018) +
+               SUM(S019)+SUM(S020)+SUM(S021)+SUM(S022)+SUM(S023)+SUM(S024) +
+               SUM(S025)+SUM(S026)+SUM(S027)+SUM(S028)+SUM(S029)+SUM(S030) +
+               SUM(S031)+SUM(S032)+SUM(S033)+SUM(S034)+SUM(S035)+SUM(S036) +
+               SUM(S037)+SUM(S038)+SUM(S039)+SUM(S040)+SUM(S041)+SUM(S042) +
+               SUM(S043)+SUM(S044)+SUM(S045)+SUM(S046)+SUM(S047)+SUM(S048) +
+               SUM(S049)+SUM(S050)+SUM(S051)+SUM(S052)+SUM(S053)+SUM(S054) +
+               SUM(S055)+SUM(S056)+SUM(S057) TOTAL
+             , SUM(S001) AS S001
+             , SUM(S002) AS S002
+             , SUM(S003) AS S003
+             , SUM(S004) AS S004
+             , SUM(S005) AS S005
+             , SUM(S006) AS S006
+             , SUM(S007) AS S007
+             , SUM(S008) AS S008
+             , SUM(S009) AS S009
+             , SUM(S010) AS S010
+             , SUM(S011) AS S011
+             , SUM(S012) AS S012
+             , SUM(S013) AS S013
+             , SUM(S014) AS S014
+             , SUM(S015) AS S015
+             , SUM(S016) AS S016
+             , SUM(S017) AS S017
+             , SUM(S018) AS S018
+             , SUM(S019) AS S019
+             , SUM(S020) AS S020
+             , SUM(S021) AS S021
+             , SUM(S022) AS S022
+             , SUM(S023) AS S023
+             , SUM(S024) AS S024
+             , SUM(S025) AS S025
+             , SUM(S026) AS S026
+             , SUM(S027) AS S027
+             , SUM(S028) AS S028
+             , SUM(S029) AS S029
+             , SUM(S030) AS S030
+             , SUM(S031) AS S031
+             , SUM(S032) AS S032
+             , SUM(S033) AS S033
+             , SUM(S034) AS S034
+             , SUM(S035) AS S035
+             , SUM(S036) AS S036
+             , SUM(S037) AS S037
+             , SUM(S038) AS S038
+             , SUM(S039) AS S039
+             , SUM(S040) AS S040
+             , SUM(S041) AS S041
+             , SUM(S042) AS S042
+             , SUM(S043) AS S043
+             , SUM(S044) AS S044
+             , SUM(S045) AS S045
+             , SUM(S046) AS S046
+             , SUM(S047) AS S047
+             , SUM(S048) AS S048
+             , SUM(S049) AS S049
+             , SUM(S050) AS S050
+             , SUM(S051) AS S051
+             , SUM(S052) AS S052
+             , SUM(S053) AS S053
+             , SUM(S054) AS S054
+             , SUM(S055) AS S055
+             , SUM(S056) AS S056
+             , SUM(S057) AS S057
           FROM (
                 SELECT
-                       Z.EQ_NM
-                     , Z.EQ_NO
-                     , DECODE(Y.SYMPTM_CD,'S010',1,0) MODIFIED
-                     , DECODE(Y.SYMPTM_CD,'S020',1,0) RUPTURE
-                     , DECODE(Y.SYMPTM_CD,'S030',1,0) DAMAGED
-                     , DECODE(Y.SYMPTM_CD,'S040',1,0) JAM
-                     , DECODE(Y.SYMPTM_CD,'S050',1,0) DECAY
-                     , DECODE(Y.SYMPTM_CD,'S060',1,0) POLLUTION
-                     , DECODE(Y.SYMPTM_CD,'S070',1,0) OUTLEAK
-                     , DECODE(Y.SYMPTM_CD,'S080',1,0) LOWWATER
-                     , DECODE(Y.SYMPTM_CD,'S090',1,0) IWAN
-                     , DECODE(Y.SYMPTM_CD,'S100',1,0) NOISE
-                     , DECODE(Y.SYMPTM_CD,'S110',1,0) HEATED
-                     , DECODE(Y.SYMPTM_CD,'S120',1,0) INLEAK
-                     , DECODE(Y.SYMPTM_CD,'S130',1,0) LACK
-                     , DECODE(Y.SYMPTM_CD,'S140',1,0) ROOTED
-                     , DECODE(Y.SYMPTM_CD,'S150',1,0) WEAR
-                     , DECODE(Y.SYMPTM_CD,'S160',1,0) VIBRATION
-                     , DECODE(Y.SYMPTM_CD,'S170',1,0) NOTWORK
-                     , DECODE(Y.SYMPTM_CD,'S180',1,0) OVERCURRENT
-                     , DECODE(Y.SYMPTM_CD,'S190',1,0) OVERLOAD
-                     , DECODE(Y.SYMPTM_CD,'S200',1,0) IMBALANCE
-                     , DECODE(Y.SYMPTM_CD,'S210',1,0) DISCONNECTED
-                     , DECODE(Y.SYMPTM_CD,'S220',1,0) LCONTACT
-                     , DECODE(Y.SYMPTM_CD,'S230',1,0) FORDER
-                     , DECODE(Y.SYMPTM_CD,'S240',1,0) CUT
-                     , DECODE(Y.SYMPTM_CD,'S250',1,0) MALFUNCTION
-                     , DECODE(Y.SYMPTM_CD,'S260',1,0) FREEZE
-                     , DECODE(Y.SYMPTM_CD,'S270',1,0) GCONNECTION
-                     , DECODE(Y.SYMPTM_CD,'S280',1,0) LOSECONTROL
-                     , DECODE(Y.SYMPTM_CD,'S999',1,0) ETC
-                  FROM WO0101M X, WO0102M Y, EQ0101M Z
-                 WHERE X.REQ_NO = Y.REQ_NO
-                   AND X.EQ_NO = Z.EQ_NO
-                   AND Z.REV_NO = #{revNo}
+
+                       Z.EQ_NO
+                     , DBO.FN_NAME(Z.EQ_NO, 'EQ_LINE') AS LINE_CD
+                     , CASE WHEN Y.SYMPTM_CD = '001' THEN 1 ELSE 0 END S001
+                     , CASE WHEN Y.SYMPTM_CD = '002' THEN 1 ELSE 0 END S002
+                     , CASE WHEN Y.SYMPTM_CD = '003' THEN 1 ELSE 0 END S003
+                     , CASE WHEN Y.SYMPTM_CD = '004' THEN 1 ELSE 0 END S004
+                     , CASE WHEN Y.SYMPTM_CD = '005' THEN 1 ELSE 0 END S005
+                     , CASE WHEN Y.SYMPTM_CD = '006' THEN 1 ELSE 0 END S006
+                     , CASE WHEN Y.SYMPTM_CD = '007' THEN 1 ELSE 0 END S007
+                     , CASE WHEN Y.SYMPTM_CD = '008' THEN 1 ELSE 0 END S008
+                     , CASE WHEN Y.SYMPTM_CD = '009' THEN 1 ELSE 0 END S009
+                     , CASE WHEN Y.SYMPTM_CD = '010' THEN 1 ELSE 0 END S010
+                     , CASE WHEN Y.SYMPTM_CD = '011' THEN 1 ELSE 0 END S011
+                     , CASE WHEN Y.SYMPTM_CD = '012' THEN 1 ELSE 0 END S012
+                     , CASE WHEN Y.SYMPTM_CD = '013' THEN 1 ELSE 0 END S013
+                     , CASE WHEN Y.SYMPTM_CD = '014' THEN 1 ELSE 0 END S014
+					 , CASE WHEN Y.SYMPTM_CD = '015' THEN 1 ELSE 0 END S015
+					 , CASE WHEN Y.SYMPTM_CD = '016' THEN 1 ELSE 0 END S016
+					 , CASE WHEN Y.SYMPTM_CD = '017' THEN 1 ELSE 0 END S017
+					 , CASE WHEN Y.SYMPTM_CD = '018' THEN 1 ELSE 0 END S018
+					 , CASE WHEN Y.SYMPTM_CD = '019' THEN 1 ELSE 0 END S019
+					 , CASE WHEN Y.SYMPTM_CD = '020' THEN 1 ELSE 0 END S020
+					 , CASE WHEN Y.SYMPTM_CD = '021' THEN 1 ELSE 0 END S021
+					 , CASE WHEN Y.SYMPTM_CD = '022' THEN 1 ELSE 0 END S022
+					 , CASE WHEN Y.SYMPTM_CD = '023' THEN 1 ELSE 0 END S023
+					 , CASE WHEN Y.SYMPTM_CD = '024' THEN 1 ELSE 0 END S024
+					 , CASE WHEN Y.SYMPTM_CD = '025' THEN 1 ELSE 0 END S025
+					 , CASE WHEN Y.SYMPTM_CD = '026' THEN 1 ELSE 0 END S026
+					 , CASE WHEN Y.SYMPTM_CD = '027' THEN 1 ELSE 0 END S027
+					 , CASE WHEN Y.SYMPTM_CD = '028' THEN 1 ELSE 0 END S028
+					 , CASE WHEN Y.SYMPTM_CD = '029' THEN 1 ELSE 0 END S029
+					 , CASE WHEN Y.SYMPTM_CD = '030' THEN 1 ELSE 0 END S030
+					 , CASE WHEN Y.SYMPTM_CD = '031' THEN 1 ELSE 0 END S031
+					 , CASE WHEN Y.SYMPTM_CD = '032' THEN 1 ELSE 0 END S032
+					 , CASE WHEN Y.SYMPTM_CD = '033' THEN 1 ELSE 0 END S033
+					 , CASE WHEN Y.SYMPTM_CD = '034' THEN 1 ELSE 0 END S034
+					 , CASE WHEN Y.SYMPTM_CD = '035' THEN 1 ELSE 0 END S035
+					 , CASE WHEN Y.SYMPTM_CD = '036' THEN 1 ELSE 0 END S036
+					 , CASE WHEN Y.SYMPTM_CD = '037' THEN 1 ELSE 0 END S037
+					 , CASE WHEN Y.SYMPTM_CD = '038' THEN 1 ELSE 0 END S038
+					 , CASE WHEN Y.SYMPTM_CD = '039' THEN 1 ELSE 0 END S039
+					 , CASE WHEN Y.SYMPTM_CD = '040' THEN 1 ELSE 0 END S040
+					 , CASE WHEN Y.SYMPTM_CD = '041' THEN 1 ELSE 0 END S041
+					 , CASE WHEN Y.SYMPTM_CD = '042' THEN 1 ELSE 0 END S042
+					 , CASE WHEN Y.SYMPTM_CD = '043' THEN 1 ELSE 0 END S043
+					 , CASE WHEN Y.SYMPTM_CD = '044' THEN 1 ELSE 0 END S044
+					 , CASE WHEN Y.SYMPTM_CD = '045' THEN 1 ELSE 0 END S045
+					 , CASE WHEN Y.SYMPTM_CD = '046' THEN 1 ELSE 0 END S046
+					 , CASE WHEN Y.SYMPTM_CD = '047' THEN 1 ELSE 0 END S047
+					 , CASE WHEN Y.SYMPTM_CD = '048' THEN 1 ELSE 0 END S048
+					 , CASE WHEN Y.SYMPTM_CD = '049' THEN 1 ELSE 0 END S049
+					 , CASE WHEN Y.SYMPTM_CD = '050' THEN 1 ELSE 0 END S050
+					 , CASE WHEN Y.SYMPTM_CD = '051' THEN 1 ELSE 0 END S051
+					 , CASE WHEN Y.SYMPTM_CD = '052' THEN 1 ELSE 0 END S052
+					 , CASE WHEN Y.SYMPTM_CD = '053' THEN 1 ELSE 0 END S053
+					 , CASE WHEN Y.SYMPTM_CD = '054' THEN 1 ELSE 0 END S054
+					 , CASE WHEN Y.SYMPTM_CD = '055' THEN 1 ELSE 0 END S055
+					 , CASE WHEN Y.SYMPTM_CD = '056' THEN 1 ELSE 0 END S056
+					 , CASE WHEN Y.SYMPTM_CD = '057' THEN 1 ELSE 0 END S057
+                  FROM WO0201M X
+                 INNER JOIN WO0303R Y ON (Y.WO_NO = X.WO_NO AND Y.COMPANY_CD = X.COMPANY_CD)
+                 INNER JOIN EQ0101M Z ON (Z.EQ_NO = X.EQ_NO AND Z.COMPANY_CD = X.COMPANY_CD)
+                 WHERE Z.REV_NO = #{revNo}
+                   AND X.COMPANY_CD = #{companyCd}
                 <if test="fReqOrgCd != null &amp;&amp; fReqOrgCd != ''">
-                   AND UPPER(x.REQ_ORG_CD) = UPPER(#{fReqOrgCd})
+                   AND UPPER(x.ORG_CD) = UPPER(#{fReqOrgCd})
                 </if>
                 <if test="fPlanOrgCd != null &amp;&amp; fPlanOrgCd != ''">
                    AND UPPER(x.PLAN_ORG_CD) = UPPER(#{fPlanOrgCd})
                 </if>
-                <if test="eqNo != null &amp;&amp; eqNo != ''">
-                  <if test="eqClsDiv == 'EQ_TP'">
-                   AND EQ_TP IN (
-                       SELECT CLS_CD
-                         FROM EQ0201M
-                        WHERE EQ_CLS = 'EQ_TP'
-                          AND REV_NO = #{revNo}
-                        START WITH CLS_CD IN (${eqNo})
-                      CONNECT BY PRIOR CLS_CD = PRNT_CLS_CD
-                             AND PRIOR REV_NO = #{revNo}
-                       )
-                  </if>
-                  <if test="eqClsDiv == 'EQ_LOC'">
-                   AND EQ_LOC IN (
-                       SELECT CLS_CD
-                         FROM EQ0201M
-                        WHERE EQ_CLS = 'EQ_LOC'
-                          AND REV_NO = #{revNo}
-                        START WITH CLS_CD IN (${eqNo})
-                      CONNECT BY PRIOR CLS_CD = PRNT_CLS_CD
-                             AND PRIOR REV_NO = #{revNo}
-                       )
-                  </if>
-                  <if test="eqClsDiv == 'EQ_PRCS'">
-                   AND EQ_PRCS IN (
-                        SELECT CLS_CD
-                          FROM EQ0201M
-                         WHERE EQ_CLS = 'EQ_PRCS'
-                           AND REV_NO = #{revNo}
-                         START WITH CLS_CD IN (${eqNo})
-                       CONNECT BY PRIOR CLS_CD = PRNT_CLS_CD
-                              AND PRIOR REV_NO = #{revNo}
-                       )
-                  </if>
-                  <if test="eqClsDiv == 'EQ_MY'">
-                   AND EQ_PRCS IN (
-                        SELECT CLS_CD
-                          FROM EQ0201M
-                         WHERE EQ_CLS = 'EQ_PRCS'
-                           AND REV_NO = #{revNo}
-                         START WITH CLS_CD IN (${eqNo})
-                       CONNECT BY PRIOR CLS_CD = PRNT_CLS_CD
-                              AND PRIOR REV_NO = #{revNo}
-                       )
-                   AND Z.EQ_NO IN (SELECT EQ_NO FROM EQ0101P WHERE USE_YN = 'Y' AND USER_ID = #{userId})
-                  </if>
-                </if>
-                <if test="clsCdOne != null &amp;&amp; clsCdOne != ''">
-                  <if test="eqClsDiv == 'EQ_TP'">
-                   AND Z.EQ_TP IN (
-                        SELECT CLS_CD
-                          FROM EQ0201M
-                         WHERE EQ_CLS = 'EQ_TP'
-                           AND REV_NO = #{revNo}
-                         START WITH PRNT_CLS_CD = #{clsCdOne}
-                       CONNECT BY PRIOR CLS_CD = PRNT_CLS_CD
-                              AND PRIOR REV_NO = #{revNo}
-                       )
-                  </if>
-                  <if test="eqClsDiv == 'EQ_LOC'">
-                   AND Z.EQ_LOC IN (
-                         SELECT CLS_CD
-                           FROM EQ0201M
-                          WHERE EQ_CLS = 'EQ_LOC'
-                            AND REV_NO = #{revNo}
-                          START WITH CLS_CD = #{clsCdOne}
-                        CONNECT BY PRIOR CLS_CD = PRNT_CLS_CD
-                               AND PRIOR REV_NO = #{revNo}
-                       )
-                  </if>
-                  <if test="eqClsDiv == 'EQ_PRCS'">
-                   AND Z.EQ_PRCS IN (
-                          SELECT CLS_CD
-                            FROM EQ0201M
-                           WHERE EQ_CLS = 'EQ_PRCS'
-                             AND REV_NO = #{revNo}
-                           START WITH CLS_CD = #{clsCdOne}
-                         CONNECT BY PRIOR CLS_CD = PRNT_CLS_CD
-                                AND PRIOR REV_NO = #{revNo}
-                        )
-                  </if>
-
-                  <if test="eqClsDiv == 'EQ_MY'">
-                   AND Z.EQ_PRCS IN (
-                          SELECT CLS_CD
-                            FROM EQ0201M
-                           WHERE EQ_CLS = 'EQ_PRCS'
-                             AND REV_NO = #{revNo}
-                           START WITH CLS_CD = #{clsCdOne}
-                         CONNECT BY PRIOR CLS_CD = PRNT_CLS_CD)
-                                AND PRIOR REV_NO = #{revNo}
-                   AND Z.EQ_NO IN (SELECT EQ_NO FROM EQ0101P WHERE USE_YN = 'Y' AND USER_ID = #{userId})
-                  </if>
-                 </if>
                <if test="fStartDate != null &amp;&amp; fStartDate != ''">
-                 AND X.REQ_YMD<![CDATA[ >= ]]> #{fStartDate}
+                 AND X.START_YMD<![CDATA[ >= ]]> #{fStartDate}
                </if>
                <if test="fEndDate != null &amp;&amp; fEndDate != ''">
-                 AND X.REQ_YMD<![CDATA[ <= ]]> #{fEndDate}
+                 AND X.START_YMD<![CDATA[ <= ]]> #{fEndDate}
                </if>
-                )
-         GROUP BY(EQ_NO, EQ_NM)
+                ) A
+         WHERE 1=1
+           <if test="flineCd != null &amp;&amp; flineCd != ''">
+           AND A.LINE_CD IN (${flineCd})
+           </if>
+         GROUP BY LINE_CD
+         ORDER BY LINE_CD
     </select>
 
     <select id="retrieveST0701SubList" parameterType="map" resultType="map" >
         <![CDATA[ /* st0701.retrieveST0701SubList */ ]]>
         SELECT
-               X.REQ_NO
-             , X.REQ_NM
-             , FN_NAME(X.WO_REQ_STS, 'WO_REQ_STS') WO_REQ_STS
+               X.WO_NO
+             , X.COMPANY_CD
+             , X.WO_NM
+             , dbo.FN_NAME(X.WO_STS, 'WO_STS') WO_STS
              , Y.EQ_NM
-             , X.REQ_YMD
-             , FN_NAME(X.REQ_ORG_CD, 'DEPT') REQ_ORG_NM
-             , FN_NAME(X.REQ_USER_ID, 'USER') REQ_USER_NM
-             , FN_NAME(X.PLAN_ORG_CD, 'DEPT') PLAN_ORG_NM
-             , X.REQ_START_YMD
-             , X.REQ_END_YMD
-             , (SELECT Z.WO_NO
-                  FROM WO0201M Z
-                 WHERE X.REQ_NO = Z.REQ_NO
-                ) WO_NO
-             , FN_NAME(b.SYMPTM_CD,'SYMPTOM') SYMPTM_NM
+             , X.START_YMD
+             , X.END_YMD
+             , dbo.FN_NAME(X.ORG_CD, 'DEPT') ORG_NM
+             , dbo.FN_NAME(X.WORK_USER_ID, 'USER') WORK_USER_NM
+             , (SELECT ACT_NM FROM WO0303C WHERE ACT_CD = B.SYMPTM_CD AND ACT_CLS = 'S') SYMPTM_NM
              , X.EQ_NO
-          FROM WO0101M X, EQ0101M Y, WO0102M B
-         WHERE X.EQ_NO = Y.EQ_NO
-           AND X.REQ_NO = B.REQ_NO
-           AND Y.REV_NO = #{revNo}
+          FROM WO0201M X
+         INNER JOIN EQ0101M Y ON (Y.EQ_NO = X.EQ_NO AND Y.COMPANY_CD = X.COMPANY_CD)
+         INNER JOIN WO0303R B ON (B.WO_NO = X.WO_NO AND B.COMPANY_CD = X.COMPANY_CD)
+         WHERE Y.REV_NO = #{revNo}
+           AND X.COMPANY_CD = #{companyCd}
         <if test="symptmCd != null &amp;&amp; symptmCd != ''">
            AND B.SYMPTM_CD = #{symptmCd}
         </if>
         <if test="fEqNo != null &amp;&amp; fEqNo != ''">
-           AND UPPER(X.EQ_NO) = UPPER(${fEqNo})
+           AND DBO.FN_NAME(X.EQ_NO, 'EQ_LINE') = #{fEqNo}
         </if>
         <if test="fStartDate != null &amp;&amp; fStartDate != ''">
-           AND X.REQ_YMD<![CDATA[ >= ]]> #{fStartDate}
+           AND X.START_YMD<![CDATA[ >= ]]> #{fStartDate}
         </if>
         <if test="fEndDate != null &amp;&amp; fEndDate != ''">
-           AND X.REQ_YMD<![CDATA[ <= ]]> #{fEndDate}
+           AND X.END_YMD<![CDATA[ <= ]]> #{fEndDate}
         </if>
         <if test="fReqOrgCd != null &amp;&amp; fReqOrgCd != ''">
-           AND UPPER(X.REQ_ORG_CD) = UPPER(#{fReqOrgCd})
+           AND UPPER(X.ORG_CD) = UPPER(#{fReqOrgCd})
         </if>
-        <if test="fPlanOrgCd != null &amp;&amp; fPlanOrgCd != ''">
-           AND UPPER(X.PLAN_ORG_CD) = UPPER(#{fPlanOrgCd})
-        </if>
-         ORDER BY X.REQ_NO ASC
+         ORDER BY X.WO_NO ASC
     </select>
 </mapper>

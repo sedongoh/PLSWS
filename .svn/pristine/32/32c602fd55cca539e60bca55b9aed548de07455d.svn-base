@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--************************************************************************************
+* Program Name : 구매오더현황
+* Description : 구매오더현황
+* Author :
+* Created Date :
+* SQL 목록
+***************************************************************************************
+* SQLID                 설명
+***************************************************************************************
+* retrievePT3201List : 0301재고 조회
+*************************************************************************************-->
+<mapper namespace="pt3202">
+    <select id="retrievePT3202List" parameterType="map" resultType="map" >
+        <![CDATA[ /* pt3202.retrievePT3202List */ ]]>
+       SELECT
+	          X.PO_NO
+            , Z.PR_NO
+            , ISNULL(X.PR_TYPE, 'S') AS PR_TYPE
+            , DBO.FN_NAME(ISNULL(X.PR_TYPE, 'S'), 'PR_TYPE') AS PR_TYPE_NM
+            , Z.PO_STS
+            , DBO.FN_NAME(Z.PO_STS, 'PO_INPUT_STS') AS PO_STS_NM
+            , Z.PO_TP
+            , X.PO_SEQ
+            , M.EQ_NO
+            , M.EQ_NM
+            , X.PART_CD
+            , K.PART_NM
+            , X.VENDOR_CD
+            , (SELECT TRADE_NM FROM CO0601M C WHERE C.TRADE_CD = X.VENDOR_CD) AS VENDOR_NM
+            , W.REQ_QTY
+            , ISNULL(X.PO_QTY_ORIGIN, 0) AS PO_QTY_ORIGIN
+            , ISNULL(X.PO_QTY, 0) AS PO_QTY
+            , K.UNIT_COST
+            , X.CURRENCY_CD
+            , W.REQ_USER_ID
+            , DBO.FN_NAME(W.REQ_USER_ID, 'USER') REQ_USER_NM
+            , ISNULL(SUM(Y.INPUT_QTY), 0) AS INPUT_QTY
+            , CASE WHEN ISNULL(SUM(X.PO_QTY) , 0) = 0 THEN  ISNULL(X.PO_QTY_ORIGIN ,0) - ISNULL(SUM(Y.INPUT_QTY) , 0)
+                   ELSE ISNULL(SUM(X.PO_QTY) , 0) - ISNULL(SUM(Y.INPUT_QTY) , 0)
+               END LEFT_QTY
+            , ISNULL(SUM(Y.INPUT_QTY), 0) * ISNULL(K.UNIT_COST, 0) AS INPUT_COST
+            , ISNULL(X.PO_QTY_ORIGIN, 0) - ISNULL(SUM(Y.INPUT_QTY), 0) - ISNULL(SUM(X.PO_QTY) , 0) AS ORIGIN_LEFT_QTY
+            , ISNULL(X.PO_INPUT_STS, '10') AS PO_INPUT_STS
+            , DBO.FN_NAME(ISNULL(X.PO_INPUT_STS, '10'), 'PO_INPUT_STS') AS PO_INPUT_STS_NM
+            , ISNULL(X.PO_SEQ_STS, '10') AS PO_SEQ_STS
+            , DBO.FN_NAME(ISNULL(X.PO_SEQ_STS, '10'), 'PO_SEQ_STS') AS PO_SEQ_STS_NM
+            , X.COST_CENTER
+            , X.PR_NO_SAP
+            , X.PR_PART_NO_SAP
+            , A.SERVEONE_SHIPPING_NO
+            , A.VAT_CD
+            , K.PART_TYPE_CD
+         FROM PT0401P X
+         LEFT OUTER JOIN PT0401M Y ON (X.PO_NO = Y.PO_NO AND X.PART_CD = Y.PART_CD AND X.VENDOR_CD = Y.VENDOR_CD AND Y.INPUT_STS = '30')
+         LEFT JOIN PT0401O Z ON (X.PO_NO = Z.PO_NO)
+         LEFT OUTER JOIN PT0301M V ON (Z.PR_NO = V.PR_NO)
+         LEFT OUTER JOIN PT0301P W ON (W.PART_CD = X.PART_CD AND V.PR_NO = W.PR_NO AND W.SUPPLIER = X.VENDOR_CD)
+         LEFT OUTER JOIN PT0101M K ON (K.PART_CD = X.PART_CD AND K.PLANT_CODE = X.PLANT_CODE AND K.FACTORY_CODE = X.FACTORY_CODE AND (K.PART_CD LIKE 'C%' OR K.PART_CD LIKE 'M%'))
+         LEFT OUTER JOIN PT0401S A ON (X.PO_NO = A.PO_NO AND X.PO_SEQ = A.PO_SEQ)
+         LEFT OUTER JOIN EQ0101M M ON (M.PLANT_CODE = K.PLANT_CODE AND M.FACTORY_CODE = K.FACTORY_CODE AND M.PART_CD = X.PART_CD)
+        WHERE (K.PART_CD LIKE 'C%' OR K.PART_CD LIKE 'M%')
+         <if test="plantCodeS != null &amp;&amp; plantCodeS != ''">
+           AND X.PLANT_CODE IN (${plantCodeS})
+         </if>
+         <if test="factoryCodeS != null &amp;&amp; factoryCodeS != ''">
+           AND X.FACTORY_CODE IN (${factoryCodeS})
+         </if>
+        <if test="fPrReqYmd != null &amp;&amp; fPrReqYmd != '' &amp;&amp; tPrReqYmd != null &amp;&amp; tPrReqYmd != ''">
+           AND CONVERT(VARCHAR, X.PO_DT, 23) BETWEEN   #{fPrReqYmd} AND  #{tPrReqYmd}
+        </if>
+         <if test="prNoS != null &amp;&amp; prNoS != ''">
+           AND (UPPER(Z.PR_NO) LIKE '%'  +  UPPER(#{prNoS})  +  '%' OR UPPER(V.PR_NM) LIKE '%'  +  UPPER(#{prNoS})  +  '%' )
+         </if>
+         <if test="partCdS != null &amp;&amp; partCdS != ''">
+           AND (UPPER(K.PART_CD) LIKE '%'  +  UPPER(#{partCdS})  +  '%' OR UPPER(K.PART_NM) LIKE '%'  +  UPPER(#{partCdS})  +  '%' )
+         </if>
+         <if test="prTypeS != null &amp;&amp; prTypeS != ''">
+           AND ISNULL(X.PR_TYPE, 'S') IN (${prTypeS})
+         </if>
+         <if test="poStsS != null &amp;&amp; poStsS != ''">
+           AND Z.PO_STS IN (${poStsS})
+         </if>
+         <if test="partTypeCdS != null &amp;&amp; partTypeCdS != ''">
+           AND K.PART_TYPE_CD IN (${partTypeCdS})
+         </if>
+         GROUP BY X.PO_NO, Z.PR_NO, Z.PO_STS, Z.PO_TP, X.PO_SEQ, M.EQ_NO, M.EQ_NM, X.PART_CD, K.PART_NM, X.VENDOR_CD, W.REQ_QTY, X.PO_QTY_ORIGIN , X.PO_QTY, K.UNIT_COST, X.CURRENCY_CD, W.REQ_USER_ID
+                , X.PO_INPUT_STS, X.PO_SEQ_STS, X.COST_CENTER, X.PR_TYPE, X.PR_NO_SAP, X.PR_PART_NO_SAP, A.SERVEONE_SHIPPING_NO, A.VAT_CD, W.PR_REQ_YMD, K.PART_TYPE_CD
+         ORDER BY X.PO_NO DESC
+    </select>
+</mapper>

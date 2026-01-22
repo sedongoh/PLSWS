@@ -36,7 +36,7 @@ var gv_Iframe4DownTarget = "<iframe name=\"fileUploader\" style=\"display:none\"
 
 // table string
 // 파일 업로드 ui를 그리기 위한 변수들
-var gv_FileListDnDInfo = "<tr><td class=\"dndRow\" colspan=\"6\" style=\"height:50px\"  align=\"center\">※ Drag to attach</td></tr>";
+var gv_FileListDnDInfo = "<tr><td class=\"dndRow\" colspan=\"6\" style=\"height:50px\"  align=\"center\"></td></tr>";
 var gv_FileListEmptyRow = "<tr><td class=\"emptyRow\" colspan=\"6\"  align=\"center\">No Attachment</td></tr>";
 var gv_FileListTableHead = "<table id=\"fileTableHead\" name=\"fileTable\" class=\"table-b\" border=\"0\" width=\"100%\" cellspacing=\"0\" cellpadding=\"0\"> \r\n" +
     "	<colgroup> 								\r\n" +
@@ -50,11 +50,11 @@ var gv_FileListTableHead = "<table id=\"fileTableHead\" name=\"fileTable\" class
     "  <thead>									\r\n" +
     "		<tr> 								\r\n" +
     "			<th><span>No</span></th>					\r\n" +
-    "			<th><span>File Name</span></th> 					\r\n" +
-    "			<th><span>File Size</span></th> 				\r\n" +
-    " 			<th><span>User</span></th> 					\r\n" +
-    " 			<th><span>Date</span></th> 					\r\n" +
-    " 			<th><span>Delete</span></th> 					\r\n" +
+    "			<th><span>파일명</span></th> 					\r\n" +
+    "			<th><span>파일크기</span></th> 				\r\n" +
+    " 			<th><span>등록자</span></th> 					\r\n" +
+    " 			<th><span>등록일</span></th> 					\r\n" +
+    " 			<th><span>삭제</span></th> 					\r\n" +
     "		</tr> 								\r\n" +
     " 	</thead>  								\r\n" +
     "</table>										";
@@ -93,7 +93,7 @@ var gv_OpenButton = "<button type='button' class='btn btn-light btn-sm' onclick=
 //var gv_SaveButton = "<input name=\"saveBtn\" type=\"button\" value=\"저장\" onclick=\"gf_onFileUpload()\" style=\"display:none\"  >";
 //var gv_InitButton = "<a class=\"button-light\" onclick=\"gf_onFileInit()\" >Cancel</a> "; //"<input name=\"initBtn\" type=\"button\" value=\"취소\" onclick=\"gf_onFileInit()\">";
 //var gv_InitButton = "<a onclick=\"gf_onFileInit()\" style='margin: 0px 5px;'><i title='cancel' class='fas fa-times' style='font-size:1.5em; cursor:pointer;'></i></a>";
-var gv_InitButton = "<button type='button' class='btn btn-light btn-sm' onclick=\'gf_onFileInit()\' style=\'margin:3px 5px;\'>작업취소</button>";
+//var gv_InitButton = "<button type='button' class='btn btn-light btn-sm' onclick=\'gf_onFileInit()\' style=\'margin:3px 5px;\'>작업취소</button>";
 // div string
 var gv_DivStatus = "<div id=\"divStatus\" name=\"divStatus\" style=\"width:500px;height:30px\" border=\"1\"></div>";
 var gv_DivProgress = "<div id=\"divProgress\" name=\"divProgress\" style=\"width:500px;height:30px\" border=\"1\"></div>";
@@ -108,6 +108,7 @@ var gv_Files = new Array();
 
 // 파일목록이 데이터셑 형태로 필요할 가능성을 위해만든 파일 목록 데이터셑
 var gds_FileList = new DataSet();
+var gv_FileModify = "N" ;
 
 
 /*----------------------------------------------------------------------------------------------
@@ -129,7 +130,6 @@ var gds_FileList = new DataSet();
  * @version 1.0
  */
 function gf_InitFileUploadComponent(policy, enableMultipleUpload, isForm) {
-
     /*if ($.browser.msie && $.browser.version < 10) {
      gf_AlertMsg('IE8 ~ IE9 버전 파일 첨부컴포넌트는 구현중입니다. \nIE 10, 구글 크롬, 사파리, 파이어폭스 에서 사용할 수 있습니다.');
      return;
@@ -184,7 +184,7 @@ function gf_InitFileUploadComponent(policy, enableMultipleUpload, isForm) {
             $("input[name='file']").css({"display": ""});
         }
         btnDiv.append(gv_OpenButton);
-        btnDiv.append(gv_InitButton);
+//        btnDiv.append(gv_InitButton);
         btnDiv.append(gv_UploadButton);
         //btnDiv.append(gv_SaveButton);
 
@@ -395,7 +395,6 @@ function gf_onFileSelect() {
  * @version 1.0
  */
 function gf_changeFile(obj) {
-
     if (typeof(FileList) == "undefined") { //file single만 지원시
         var filePath = obj.value.replace(/\\/g, "/");
         var fileName = filePath.substr(filePath.lastIndexOf("/") + 1);
@@ -591,6 +590,7 @@ function gf_deleteFile(obj, fileId) {
             }
         }
     }
+    gv_FileModify = "Y" ;
 
     // 파일 목록 테이블 삭제asfd
     $(obj).parent().parent().parent().remove();
@@ -650,6 +650,7 @@ function gf_deleteAllFile(fileAtchId) {
     if (!gf_ConfirmMsg('gw.warn.allFileDelete')) {
         return;
     }
+    gv_FileModify = "Y" ;
 
     var fileInfo = {
         "fileAtchId": fileAtchId
@@ -718,7 +719,6 @@ function gf_removeArray(arrayIdx) {
  * @version 1.0
  */
 function gf_checkDupFile(aryFiles) {
-
     for (var i = 0; i < aryFiles.length; i++) {
         for (var j = 0; j < gv_Files.length; j++) {
             if (gv_Files[j].name == aryFiles[i].name) {
@@ -777,7 +777,6 @@ function gf_onFileInit() {
     gf_retrieveFileList(gv_FileAtchId);
 }
 
-
 /**
  * @function
  * @param  N/A
@@ -804,7 +803,6 @@ function gf_onResetComponnent() {
  * @version 1.0
  */
 function gf_onFileUpload(type) {
-
 
     if (typeof(FileList) == "undefined") { //file single만 지원시
         if ($("input[name='file']").size < 2) {
@@ -856,6 +854,7 @@ function gf_onFileUpload(type) {
         var deleteIds = [];
         var updateList = gds_FileList.getAllData("U");
         for (var i = 0; i < updateList.length; i++) {
+        	gv_FileModify = "Y" ;
             if (updateList.rowStatus == "DELETE")
                 deleteIds[deleteIds.length] = updateList.fileId;
         }
@@ -865,6 +864,8 @@ function gf_onFileUpload(type) {
 
 
         gf_sendXHRequest(formData, action);
+
+//        $("#btnClose").trigger();
     }
 }
 

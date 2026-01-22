@@ -6,7 +6,7 @@
 */
 /*Organization Dataset */
 //var ds_OrgTree = new DataSet(["orgCd", "hgrOrgCd", "orgNm"]);
-var ds_OrgList = new DataSet(["orgCd", "hgrOrgCd", "orgNm", "natCd", "addr", "useYn","orgTp"]);
+var ds_OrgList = new DataSet(["companyCd", "orgCd", "hgrOrgCd", "orgNm", "natCd", "addr", "useYn","orgTp"]);
 
 var ds_OrgTree = new DataSet(["code", "hgrCommCd", "value", "refCd1", "refCd2"]);
 var treeName = "orgTree" ;
@@ -15,6 +15,7 @@ var oldFindTreeName = "";		//트리서치 Text를 비교하기 위한 변수
 /*Select List Dataset Declaration*/
 var ds_UseYn = new DataSet(["code", "value"]);
 var ds_NatCd = new DataSet(["code", "value"]);
+var ds_CompanyCd = new DataSet(["code", "value"]);
 
 var v_GetPisition ;
 var v_ExCol = 'C' ;
@@ -37,6 +38,7 @@ $(function() {
 	cf_SetBinding();
 	cf_InitForm();
 	fn_MlangSet();
+	gf_PostSetInit();
 });
 
 /**
@@ -72,7 +74,7 @@ function cf_SetComponents()
         ]
 	});
 	orgList = eval(gf_EnvGrid(orgList)) ;
-	
+
 	$("#treeTabs").tabs({
 		active : 0
 	});
@@ -91,6 +93,8 @@ function cf_SetBinding()
 	ds_OrgList.bind(orgForm);
 
 	/* Condition Combo box binding*/
+	ds_CompanyCd.bind($("#companyCdS")[0], {val: "code", text: "value"});
+	ds_CompanyCd.bind($("#companyCd")[0], {val: "code", text: "value"});
 	ds_UseYn.bind($("#useYn")[0], {val: "code", text: "value"});
 }
 
@@ -125,8 +129,8 @@ function cf_SetEventListener()
 		var row = gf_DataSetAddRow(ds_OrgList) ;
 		ds_OrgList.set(row, "natCd", "KR");
 		ds_OrgList.set(row, "useYn", "Y");
+		ds_OrgList.set(row, "companyCd", $("#companyCdS option:selected").val());
 		ds_OrgList.set(row, "hgrOrgCd", selectNode.orgCd);
-		$('#orgForm :input').attr('disabled',false);
 	});
 	/* User Delete Row  */
 	$("#delRowSave").click(function(){
@@ -141,22 +145,22 @@ function cf_SetEventListener()
 	$("#treeExpand").click(function(){
 		cf_treeExpand(treeName) ;
 	});
-	
+
 	//트리리스트 collapse
 	$('#treeListId').on('show.bs.collapse', function () {
 		$('#toggleBtn').removeClass("fa fa-angle-right").addClass("fa fa-angle-left");
 		$('#toggleId').attr("class", "col-lg-9");
-		
+
 		orgList.repaint();
 	});
-	
+
 	$('#treeListId').on('hidden.bs.collapse', function () {
 		$('#toggleBtn').removeClass("fa fa-angle-left").addClass("fa fa-angle-right");
 		$('#toggleId').attr("class", "col-lg-12");
-		
+
 		orgList.repaint();
 	});
-	
+
 	//=================== Tree 찾기 기능 시작==============================//
 	// 관련변수선언 : var findTreeIndx = 0;
 	var findTreeIndx = 0;
@@ -192,7 +196,7 @@ function cf_SetEventListener()
 			$('#findTreeName').focus();
 		}
 	});
-	
+
 	/*  Tree 초기화 */
 	$("#treeInit").click(function(){
 		$.fn.zTree.getZTreeObj(treeName).refresh();
@@ -206,7 +210,7 @@ function cf_SetEventListener()
 					  treeName : treeName
 	                , findTreeName: findTreeName
 			}
-	
+
 			nodeList = findTreeNode(params) ;
 		} else {
 			if (findTreeIndx >= nodeList.length -1)  {
@@ -226,7 +230,7 @@ function cf_SetEventListener()
 					  treeName : treeName
 	                , findTreeName: findTreeName
 			}
-	
+
 			nodeList = findTreeNode(params) ;
 		} else {
 			if (findTreeIndx == 0)  {
@@ -239,6 +243,10 @@ function cf_SetEventListener()
 	});
 	//=================== Tree 찾기 기능 끝==============================//
 
+	$("#companyCdS").change(function(){
+		cf_RetrieveOrgTree();
+	});
+
 }
 
 /**
@@ -249,8 +257,8 @@ function cf_SetEventListener()
 */
 function cf_InitForm()
 {
-	$('#orgForm :input').attr('disabled',true);
 
+	gf_GetCommCds("COMPANY",  ds_CompanyCd);
 	//Use Y/N
 	gf_GetCommCds("SM009",  ds_UseYn);
 
@@ -260,7 +268,7 @@ function cf_InitForm()
 	});
 	//Organization Tree Retrieve
 	cf_RetrieveOrgTree();
-	
+
 	$('a[href="#treeTabs-ORG"]').tab('show');
 }
 
@@ -273,6 +281,7 @@ function cf_InitForm()
 function cf_RetrieveOrgTree(){
 	var params = $("#searchForm").serializeObject();
 	var dataSets ={
+		companyCd : $("#companyCdS option:selected").val()
 	};
 
 	gf_Transaction("RETRIEVE_ORG_TREE", "/sys/userMgmt/org/retrieveOrgTree.xpl", params, dataSets, "f_Callback", true);
@@ -287,7 +296,8 @@ function cf_RetrieveOrgTree(){
 function cf_RetrieveOrgList(){
 
 	var params = {
-			orgCd : clsCd
+		  companyCd : $("#companyCdS option:selected").val()
+		, orgCd : clsCd
 	};
 	var dataSets ={
 	};
@@ -339,16 +349,15 @@ function f_Callback(strSvcId, resultData){
 	  	case "RETRIEVE_ORG_TREE" :
 	  		ds_OrgTree.setAllData(resultData.ds_OrgTree);
 	  		ds_OrgList.clear();
-	  		
+
 	  		f_RetrieveTree() ;
 			break;
 	  	case "RETRIEVE_ORG_LIST" :
 	  		ds_OrgList.setAllData(resultData.ds_OrgList);
 	  		if(ds_OrgList.size() > 0) {
 	  			ds_OrgList.setPosition(0);
-	  			$('#orgForm :input').attr('disabled',false) ;
-	  		}else $('#orgForm :input').attr('disabled',true) ;
-
+  			}
+  			break;
 	  	case "SAVE_ORG" :
 	  		ds_OrgTree.setAllData(resultData.ds_OrgTree);
 	  		ds_OrgList.apply();
@@ -367,14 +376,14 @@ function f_RetrieveTree() {
 	var treeDataset = [ds_OrgTree];
 
 	var treeParams = {treeIdArr : treeId
-	                , dataSetArr: treeDataset 
+	                , dataSetArr: treeDataset
 	                , oldNode : null
 	                , listDataSet : ds_OrgTree
 	                , funcName : cf_RetrieveOrgList
 	                , root : ""
 	                  }
 	cf_treeRender(treeParams);
-	
+
 }
 /**
 * @class Organization Tree Renderring.

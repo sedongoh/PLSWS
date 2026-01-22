@@ -1,0 +1,105 @@
+var v_CallbackName; 	//callback Function
+var v_FstLvlPop = true; //Popup Level
+var v_IsModal = false; 	//Modal Popup
+var v_Name;
+var paramsArr = [];
+
+var ds_InnerOrderList = new DataSet(["AUFNR", "AUART", "AUTYP", "KTEXT"]);
+var ds_PlantCode = new DataSet([ "code", "value" ]); // 사업부코드
+
+$(function () {
+    cf_InitParam();
+    cf_SetComponents();
+    cf_SetEventListener();
+    cf_SetBinding();
+    cf_InitForm();
+    fn_MlangSet();
+});
+
+function cf_InitParam() {
+    v_CallbackFunc = gf_IsNull(datas.callbackFunc) ? "" : datas.callbackFunc;
+    v_FstLvlPop = gf_IsNull(datas.fstLvlPop) ? v_FstLvlPop : eval(datas.fstLvlPop);
+    v_IsModal = gf_IsNull(datas.isModal) ? v_IsModal : eval(datas.isModal);
+}
+
+function cf_SetComponents() {
+	innerOrderList = new ax5.ui.grid({
+        target: $('#innerOrderList'),
+        fixedWidth: true,
+        columns: [
+                  {key: "AUFNR", label: "오더번호", width: 150, align: "center"},
+                  {key: "AUART", label: "오더유형", width: 150, align: "center"},
+                  {key: "AUTYP", label: "오더범주", width: 150, align: "center"},
+                  {key: "KTEXT", label: "내역", width: 300, align: "left"}
+        ]
+	});
+}
+
+function cf_SetBinding() {
+	ds_InnerOrderList.bind(innerOrderList);
+	ds_PlantCode.bind($("#fPlantCd")[0], {val: "code", text: "value"});
+}
+
+function cf_SetEventListener() {
+	innerOrderList.setEvents({
+        body: {
+            onDblClick: function (obj) {
+                if (!gf_IsNull(v_CallbackFunc)) {
+                    opener.eval(v_CallbackFunc)(obj.item);
+                }
+                self.close();
+            }
+        }
+    });
+
+    $("#searchForm").on("submit", function () {
+        return false;
+    }).delegate("input", "keypress", function (e) {
+        var code = e.keyCode ? e.keyCode : e.which;
+        if (code.toString() === '13')
+        	cf_FindData();
+    });
+
+    $("#btnClose").on("click", function () {
+        self.close();
+    });
+
+    $("#btnRetrieve").on("click", function () {
+    	cf_FindData();
+    });
+}
+
+function cf_InitForm() {
+	gf_GetCommCds("PLANT_CODE",  ds_PlantCode);
+	$("#fPlantCd").val(datas.plantCd);
+
+	paramsArr.push("I_BUKRS," + datas.plantCd);
+	paramsArr.push("I_KTEXT, ");
+	var params = {
+		 paramsArr: paramsArr
+		,systemId : "SAP"
+    };
+
+    gf_Transaction("SELECT_DATA", "/pw/pt/retrieveInnerOrderList.xpl", params, {}, f_Callback, true);
+}
+
+function cf_FindData(){
+
+	ds_InnerOrderList.filter("KTEXT == '" + $("#fName").val() + "'") ;
+}
+
+function f_Callback(strSvcId, resultData) {
+
+    if (!gf_ChkTransaction(strSvcId, resultData, true)) {
+        return;
+    }
+
+    switch (strSvcId) {
+        case "SELECT_DATA":
+        	ds_InnerOrderList.setAllData(resultData.ds_InnerOrderList);
+
+            break;
+        default :
+            break;
+    }
+}

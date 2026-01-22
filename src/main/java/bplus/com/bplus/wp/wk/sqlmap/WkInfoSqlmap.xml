@@ -44,7 +44,7 @@
 	    	AND A.ORDER_CD = #{orderCd}
 	    </if>
        	<if test="infoNm != null &amp;&amp; infoNm != ''">
-             AND (UPPER(A.ORDER_CD) like '%'||UPPER(#{infoNm})||'%' OR UPPER(A.ORDER_NAME) like '%'||UPPER(#{infoNm})||'%')
+             AND (UPPER(A.ORDER_CD) like '%' + UPPER(#{infoNm}) + '%' OR UPPER(A.ORDER_NAME) like '%' + UPPER(#{infoNm}) + '%')
 	    </if>
        ORDER BY A.ORDER_CD, A.ORDER_VER, A.REVISION_CD
 	</select>
@@ -86,9 +86,9 @@
                  , #{workPlace}
                  , #{fileAtchId}
                  , #{rem}
-                 , SYSDATE
+                 , GETDATE()
                  , #{fstRegUserId}
-                 , SYSDATE
+                 , GETDATE()
                  , #{fnlEditUserId}
 				)
     </insert>
@@ -107,7 +107,7 @@
                , WORK_PLACE           = #{workPlace}
                , FILE_ATCH_ID         = #{fileAtchId}
                , REM                  = #{rem}
-		       , FNL_EDIT_DT 	      = SYSDATE
+		       , FNL_EDIT_DT 	      = GETDATE()
 		       , FNL_EDIT_USER_ID     = #{fnlEditUserId}
 		 WHERE BIZ_CD = #{bizCd}
 		   AND REVISION_CD = #{revisionCd}
@@ -161,9 +161,9 @@
                  , PROCESS_DIV
                  , PROCESS_LVL
                  , 'WD'
-                 , SYSDATE
+                 , GETDATE()
                  , #{fstRegUserId}
-                 , SYSDATE
+                 , GETDATE()
                  , #{fnlEditUserId}
              FROM WP_PROCESS_MSTR
             WHERE BIZ_CD = #{bizCd}
@@ -199,7 +199,7 @@
     	         , #{revisionCd}
                  , #{orderVerNew}
                  , #{orderCd}
-                 , #{orderName} || '_Copy'
+                 , #{orderName}  +  '_Copy'
                  , #{processTp}
                  , #{workCharge}
                  , #{repairCharge}
@@ -208,9 +208,9 @@
                  , #{workPlace}
                  , #{fileAtchId}
                  , #{rem}
-                 , SYSDATE
+                 , GETDATE()
                  , #{fstRegUserId}
-                 , SYSDATE
+                 , GETDATE()
                  , #{fnlEditUserId}
 				)
     </insert>
@@ -247,9 +247,9 @@
                  , 'WD'
                  , FILE_ATCH_ID
                  , REM
-                 , SYSDATE
+                 , GETDATE()
                  , #{fstRegUserId}
-                 , SYSDATE
+                 , GETDATE()
                  , #{fnlEditUserId}
              FROM WP_WORK_PROCESS
             WHERE BIZ_CD = #{bizCd}
@@ -282,9 +282,9 @@
                  , MATERIAL_CD
                  , PLAN_QTY
                  , REM
-                 , SYSDATE
+                 , GETDATE()
                  , #{fstRegUserId}
-                 , SYSDATE
+                 , GETDATE()
                  , #{fnlEditUserId}
              FROM WP_WORK_MAT
             WHERE BIZ_CD = #{bizCd}
@@ -327,9 +327,9 @@
                  , START_PLAN_YYYYMMDD
                  , END_PLAN_YYYYMMDD
                  , REM
-                 , SYSDATE
+                 , GETDATE()
                  , #{fstRegUserId}
-                 , SYSDATE
+                 , GETDATE()
                  , #{fnlEditUserId}
              FROM WP_WORK_MAN
             WHERE BIZ_CD = #{bizCd}
@@ -361,9 +361,9 @@
                  , PROCESS_CD
                  , REFERENCE_SEQ
                  , REFERENCE_CONT
-                 , SYSDATE
+                 , GETDATE()
                  , #{fstRegUserId}
-                 , SYSDATE
+                 , GETDATE()
                  , #{fnlEditUserId}
              FROM WP_REFERENCE
             WHERE BIZ_CD = #{bizCd}
@@ -395,9 +395,9 @@
                  , PROCESS_CD
                  , WORKSHEET_SEQ
                  , WORKSHEET_CONT
-                 , SYSDATE
+                 , GETDATE()
                  , #{fstRegUserId}
-                 , SYSDATE
+                 , GETDATE()
                  , #{fnlEditUserId}
              FROM WP_WORKSHEET
             WHERE BIZ_CD = #{bizCd}
@@ -429,9 +429,9 @@
                  , PROCESS_CD
                  , SAFE_SEQ
                  , SAFE_CONT
-                 , SYSDATE
+                 , GETDATE()
                  , #{fstRegUserId}
-                 , SYSDATE
+                 , GETDATE()
                  , #{fnlEditUserId}
              FROM WP_SAFE
             WHERE BIZ_CD = #{bizCd}
@@ -463,9 +463,9 @@
                  , PROCESS_CD
                  , NOTICE_SEQ
                  , NOTICE_CONT
-                 , SYSDATE
+                 , GETDATE()
                  , #{fstRegUserId}
-                 , SYSDATE
+                 , GETDATE()
                  , #{fnlEditUserId}
              FROM WP_NOTICE
             WHERE BIZ_CD = #{bizCd}
@@ -499,9 +499,9 @@
                  , PERFORM_CD
                  , PERFORM_NAME
                  , PERFORM_YYYYMMDD
-                 , SYSDATE
+                 , GETDATE()
                  , #{fstRegUserId}
-                 , SYSDATE
+                 , GETDATE()
                  , #{fnlEditUserId}
              FROM WP_PERFORMER
             WHERE BIZ_CD = #{bizCd}
@@ -537,9 +537,9 @@
                  , PARALLEL_ORDER_CD
                  , PARALLEL_PROCESS_CD
                  , REM
-                 , SYSDATE
+                 , GETDATE()
                  , #{fstRegUserId}
-                 , SYSDATE
+                 , GETDATE()
                  , #{fnlEditUserId}
              FROM WP_PARALLEL
             WHERE BIZ_CD = #{bizCd}

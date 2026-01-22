@@ -42,12 +42,6 @@ function cf_SetBinding() {
 }
 
 function cf_SetEventListener() {
-    $("#btnConfirm").on("click", function () {
-        if (ds_PrntUnitCdList.getPosition() == -1) {
-            return;
-        }
-
-    });
     $("#btnClose").on("click", function () {
         if (!gf_IsNull(v_CallbackFunc)) {
             opener.eval(v_CallbackFunc)(true);
@@ -152,7 +146,8 @@ function cf_Save(inutYmd, inputAmt){
 	               grpYn  : datas.grpYn,
 	    	       pmNo   : datas.pmNo,
 	    	       useYmd : inutYmd,
-	    	       totSum : inputAmt
+	    	       totSum : inputAmt,
+	    	       eqSts  : datas.eqSts
 	};
 
 	if ($("#useDayModify").prop("checked")) { //최근 입력일 수정

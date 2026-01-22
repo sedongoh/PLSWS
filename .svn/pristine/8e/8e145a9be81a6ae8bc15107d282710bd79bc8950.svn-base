@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--************************************************************************************
+* Program Name : Org
+* Description : Additional Position Management
+* Author : Jason PARK
+* Created Date : 2013.12.11
+* SQL 목록
+***************************************************************************************
+* SQLID                 Description
+***************************************************************************************
+* retrieveOrgList : Additional Position List Retrieve
+* insertOrg : Additional Position Insert
+* updateOrg : Additional Position Update
+* deleteOrg : Additional Position Delete
+*************************************************************************************-->
+<mapper namespace="org">
+    <select id="retrieveOrgTree" parameterType="map" resultType="map" >
+        <![CDATA[ /* org.retrieveOrgTree */ ]]>
+        SELECT
+               A.ORG_CD AS CODE
+             , A.ORG_NM AS VALUE
+             , A.HGR_ORG_CD AS HGR_COMM_CD
+             , A.ORG_NM AS REF_CD_1
+             , '' AS REF_CD_2
+             , '' AS REF_CD_3
+          FROM SC_ORG A
+         WHERE A.USE_YN = 'Y'
+           AND A.COMPANY_CD = #{companyCd}
+        <if test="orgCdS != null &amp;&amp; orgCdS != ''">
+           AND (UPPER(A.ORG_CD) LIKE '%' + UPPER(#{orgCdS}) + '%' OR UPPER(A.ORG_NM) LIKE '%' + UPPER(#{orgNmS}) + '%')
+        </if>
+         ORDER BY A.ORG_CD
+    </select>
+
+    <select id="retrieveOrgList" parameterType="map" resultType="map" >
+        <![CDATA[ /* org.retrieveOrgList */ ]]>
+        SELECT
+               A.ORG_CD
+             , A.COMPANY_CD
+             , A.ORG_NM
+             , A.HGR_ORG_CD
+             , A.USE_YN
+             , B.ORG_TP
+             , B.DEPT_TP
+             , B.NAT_CD
+             , B.ADDR
+          FROM SC_ORG A
+		  LEFT OUTER JOIN SC_ORG_ATTR B ON (A.ORG_CD = B.ORG_CD AND A.COMPANY_CD = B.COMPANY_CD)
+         WHERE 1=1
+           AND A.USE_YN = 'Y'
+           AND A.COMPANY_CD = #{companyCd}
+        <if test="orgCd != null &amp;&amp; orgCd != ''">
+           AND HGR_ORG_CD  IN (${orgCd})
+        </if>
+         ORDER BY A.ORG_CD
+    </select>
+
+    <insert id="insertOrg" parameterType="map" >
+        <![CDATA[ /* org.insertOrg */ ]]>
+        INSERT INTO SC_ORG (
+               ORG_CD
+             , COMPANY_CD
+             , ORG_NM
+             , HGR_ORG_CD
+             , USE_YN
+             , FST_REG_DT
+             , FST_REG_USER_ID
+             , FNL_EDIT_DT
+             , FNL_EDIT_USER_ID
+        )
+        VALUES (
+               #{orgCd}
+             , #{companyCd}
+             , #{orgNm}
+             , #{hgrOrgCd}
+             , #{useYn}
+             , GETDATE()
+             , #{fstRegUserId}
+             , GETDATE()
+             , #{fnlEditUserId}
+        )
+    </insert>
+
+    <update id="updateOrg" parameterType="map" >
+        <![CDATA[ /* org.updateOrg */ ]]>
+        UPDATE SC_ORG
+           SET ORG_NM           = #{orgNm}
+             , HGR_ORG_CD       = #{hgrOrgCd}
+             , USE_YN           = #{useYn}
+             , FNL_EDIT_DT      = GETDATE()
+             , FNL_EDIT_USER_ID = #{fnlEditUserId}
+         WHERE ORG_CD  = #{orgCd}
+           AND COMPANY_CD = #{companyCd}
+    </update>
+
+    <delete id="deleteOrg" parameterType="map" >
+        <![CDATA[ /* org.deleteOrg */ ]]>
+        DELETE
+          FROM SC_ORG
+         WHERE ORG_CD  = #{orgCd}
+    </delete>
+
+    <insert id="insertOrgD" parameterType="map" >
+        <![CDATA[ /* org.insertOrgD */ ]]>
+        INSERT INTO SC_ORG_ATTR (
+               ORG_CD
+             , COMPANY_CD
+             , ORG_TP
+             , DEPT_TP
+             , NAT_CD
+             , ADDR
+             , FST_REG_DT
+             , FST_REG_USER_ID
+             , FNL_EDIT_DT
+             , FNL_EDIT_USER_ID
+        )
+        VALUES (
+               #{orgCd}
+             , #{companyCd}
+             , 'D'
+             , NULL
+             , #{natCd}
+             , #{addr}
+             , GETDATE()
+             , #{fstRegUserId}
+             , GETDATE()
+             , #{fnlEditUserId}
+        )
+    </insert>
+    <update id="updateOrgD" parameterType="map" >
+        <![CDATA[ /* org.updateOrgD */ ]]>
+        UPDATE SC_ORG_ATTR
+           SET ORG_TP           = #{orgTp}
+             , DEPT_TP          = #{deptTp}
+             , NAT_CD           = #{natCd}
+             , ADDR             = #{addr}
+             , FNL_EDIT_DT      = GETDATE()
+             , FNL_EDIT_USER_ID = #{fnlEditUserId}
+         WHERE ORG_CD  = #{orgCd}
+           AND COMPANY_CD = #{companyCd}
+    </update>
+
+    <delete id="deleteOrgD" parameterType="map" >
+        <![CDATA[ /* org.deleteOrgD */ ]]>
+        DELETE
+          FROM SC_ORG_ATTR
+         WHERE ORG_CD  = #{orgCd}
+           AND COMPANY_CD = #{companyCd}
+    </delete>
+
+</mapper>

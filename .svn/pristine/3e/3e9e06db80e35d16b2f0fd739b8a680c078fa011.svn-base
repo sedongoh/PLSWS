@@ -1,0 +1,391 @@
+package com.bplus.pw.im.service;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.stereotype.Service;
+
+import idr.basis.data.GridData;
+import idr.extend.iam.UserInfo;
+import idr.extend.query.CommonDao;
+import idr.extend.query.callback.AbstractRowStatusCallback;
+
+/**
+ * <pre>
+ * ---------------------------------------------------------------
+ * System Class : 공통모듈
+ * Program Name : IM0201Service
+ * Description : 투자실행 등록/수정/삭제를 위한 @Service 클래스
+ * Author : Jun.
+ * Created Date : 2021-01-14
+ * History
+ * ---------------------------------------------------------------
+ * Updated Date          Name    Reason
+ * ---------------------------------------------------------------
+ *
+ * ---------------------------------------------------------------
+ * </pre>
+ *
+ * @version 1.0
+ */
+@Service
+public class IM0201Service {
+	/**
+	 * log 처리를 위한 변수 선언
+	 */
+	private static final Logger logger = LoggerFactory.getLogger(IM0201Service.class);
+
+	/**
+	 * DB처리를 위한 공통 dao
+	 */
+	@Autowired
+	@Qualifier("mainDB")
+	private CommonDao dao;
+
+	/**
+	 * 투자실행 목록 조회
+	 *
+	 * @return List<Map<String, Object>>
+	 */
+	public List<Map<String, Object>> retrieveIM0201MList(Map<String, Object> data) {
+		return dao.queryForMapList("im0201.retrieveIM0201MList", data);
+	}
+
+	public void saveIM0201(GridData<HashMap> im0201PList, GridData<HashMap> im0201FList, GridData<HashMap> im0201IList, GridData<HashMap> im0201DList, GridData<HashMap> im0201SList, GridData<HashMap> im0201RList, GridData<HashMap> im0201EList, GridData<HashMap> im0201CList) {
+		saveIM0201P(im0201PList);
+		saveIM0201F(im0201FList);
+		saveIM0201I(im0201IList);
+		saveIM0201D(im0201DList);
+		saveIM0201S(im0201SList);
+		saveIM0201R(im0201RList);
+		saveIM0201E(im0201EList);
+		saveIM0201C(im0201CList);
+
+	}
+
+	/**
+	 * 설비별PO 수정
+	 *
+	 * @return void
+	 */
+	public void saveIM0201P(GridData<HashMap>  gridData) {
+		gridData.forEachRow(new AbstractRowStatusCallback<HashMap>() {
+
+			public void insert(HashMap record, int index) {
+				record.put("fstRegUserId", UserInfo.getUserId());
+				record.put("fnlEditUserId", UserInfo.getUserId());
+				dao.update("im0201.insertIM0201P", record);
+			}
+
+			public void update(HashMap newRecord, HashMap oldRecord, int arg2) {
+				newRecord.put("fnlEditUserId", UserInfo.getUserId());
+				dao.update("im0201.updateIM0201P", newRecord);
+			}
+
+			public void delete(HashMap record, int index) {
+				// PO 삭제 시 검수리스트, 안전의뢰, 입고리스트 데이터 삭제
+				dao.update("im0201.deleteIM0201IList", record);
+				dao.update("im0201.deleteIM0201SList", record);
+				dao.update("im0201.deleteIM0201RList", record);
+				dao.update("im0201.deleteIM0201P", record);
+			}
+
+		});
+	}
+
+	/**
+	 * 안전작업의뢰 목록 추가/수정/삭제
+	 *
+	 * @return void
+	 */
+	public void saveIM0201S(GridData<HashMap>  gridData) {
+		gridData.forEachRow(new AbstractRowStatusCallback<HashMap>() {
+
+			public void insert(HashMap record, int index) {
+				record.put("fstRegUserId", UserInfo.getUserId());
+				record.put("fnlEditUserId", UserInfo.getUserId());
+				dao.update("im0201.insertIM0201S", record);
+			}
+
+			public void update(HashMap newRecord, HashMap oldRecord, int arg2) {
+				newRecord.put("fnlEditUserId", UserInfo.getUserId());
+				dao.update("im0201.updateIM0201S", newRecord);
+			}
+
+		});
+	}
+
+	/**
+	 * 설비PO 목록 조회
+	 *
+	 * @return List<Map<String, Object>>
+	 */
+	public List<Map<String, Object>> retrieveIM0201PList(Map<String, Object> data) {
+		return dao.queryForMapList("im0201.retrieveIM0201PList", data);
+	}
+
+	/**
+	 * 투자실행 별 설비PO 등록
+	 *
+	 * @return List<Map<String, Object>>
+	 */
+	public void insertIM0201P(Map<String, Object> data) {
+		data.put("fstRegUserId", UserInfo.getUserId());
+		data.put("fnlEditUserId", UserInfo.getUserId());
+		dao.update("im0201.insertIM0201P", data);
+	}
+
+	/**
+	 * 투자실행 별 설비PO 수정
+	 *
+	 * @return List<Map<String, Object>>
+	 */
+	public void updateIM0201P(Map<String, Object> data) {
+		data.put("fnlEditUserId", UserInfo.getUserId());
+		dao.update("im0201.updateIM0201P", data);
+	}
+	/**
+	 *
+	 * 투자실행 별 설비PO 삭제
+	 *
+	 * @return List<Map<String, Object>>
+	 */
+	public void deleteIM0201P(Map<String, Object> data) {
+		data.put("fnlEditUserId", UserInfo.getUserId());
+		dao.update("im0201.deleteIM0201P", data);
+	}
+
+	/**
+	 * 승인도 목록 조회
+	 *
+	 * @return List<Map<String, Object>>
+	 */
+	public List<Map<String, Object>> retrieveIM0201FList(Map<String, Object> data) {
+		return dao.queryForMapList("im0201.retrieveIM0201FList", data);
+	}
+
+	/**
+	 * 승인도 추가/수정/삭제
+	 *
+	 * @return void
+	 */
+	public void saveIM0201F(GridData<HashMap>  gridData) {
+		gridData.forEachRow(new AbstractRowStatusCallback<HashMap>() {
+			public void insert(HashMap record, int index) {
+				record.put("fstRegUserId", UserInfo.getUserId());
+				record.put("fnlEditUserId", UserInfo.getUserId());
+				dao.update("im0201.insertIM0201F", record);
+			}
+
+			public void update(HashMap newRecord, HashMap oldRecord, int arg2) {
+				newRecord.put("fnlEditUserId", UserInfo.getUserId());
+				dao.update("im0201.updateIM0201F", newRecord);
+			}
+
+			public void delete(HashMap record, int index) {
+				dao.update("im0201.deleteFile", record);
+				dao.update("im0201.deleteFileAtch", record);
+				dao.update("im0201.deleteIM0201F", record);
+			}
+		});
+	}
+
+	/**
+	 * 검수 목록 조회
+	 *
+	 * @return List<Map<String, Object>>
+	 */
+	public List<Map<String, Object>> retrieveIM0201IList(Map<String, Object> data) {
+		return dao.queryForMapList("im0201.retrieveIM0201IList", data);
+	}
+
+	/**
+	 * 검수 추가/수정/삭제
+	 *
+	 * @return void
+	 */
+	public void saveIM0201I(GridData<HashMap>  gridData) {
+		gridData.forEachRow(new AbstractRowStatusCallback<HashMap>() {
+			public void insert(HashMap record, int index) {
+				record.put("fstRegUserId", UserInfo.getUserId());
+				record.put("fnlEditUserId", UserInfo.getUserId());
+				dao.update("im0201.insertIM0201I", record);
+			}
+
+			public void update(HashMap newRecord, HashMap oldRecord, int arg2) {
+				newRecord.put("fnlEditUserId", UserInfo.getUserId());
+				dao.update("im0201.updateIM0201I", newRecord);
+			}
+
+			public void delete(HashMap record, int index) {
+				dao.update("im0201.deleteIM0201I", record);
+			}
+		});
+	}
+
+	/**
+	 * 설비 목록 조회
+	 *
+	 * @return List<Map<String, Object>>
+	 */
+	public List<Map<String, Object>> retrieveIM0201DList(Map<String, Object> data) {
+		return dao.queryForMapList("im0201.retrieveIM0201DList", data);
+	}
+
+	/**
+	 * 설비 추가/수정/삭제
+	 *
+	 * @return void
+	 */
+	public void saveIM0201D(GridData<HashMap>  gridData) {
+		gridData.forEachRow(new AbstractRowStatusCallback<HashMap>() {
+			public void insert(HashMap record, int index) {
+				record.put("fstRegUserId", UserInfo.getUserId());
+				record.put("fnlEditUserId", UserInfo.getUserId());
+				dao.update("im0201.insertIM0201D", record);
+			}
+
+			public void update(HashMap newRecord, HashMap oldRecord, int arg2) {
+				newRecord.put("fstRegUserId", UserInfo.getUserId());
+				newRecord.put("fnlEditUserId", UserInfo.getUserId());
+				dao.update("im0201.updateIM0201D", newRecord);
+//				dao.update("im0201.updateEQ0101MFileAtchId", newRecord);
+
+			}
+
+			public void delete(HashMap record, int index) {
+				dao.update("im0201.deleteIM0201D", record);
+			}
+		});
+	}
+
+
+	/**
+	 * 안전작업의뢰 목록 조회
+	 *
+	 * @return List<Map<String, Object>>
+	 */
+	public List<Map<String, Object>> retrieveIM0201SList(Map<String, Object> data) {
+		return dao.queryForMapList("im0201.retrieveIM0201SList", data);
+	}
+
+	/**
+	 * 안전작업의뢰 삭제
+	 *
+	 * @return List<Map<String, Object>>
+	 */
+	public void deleteIM0201S(Map<String, Object> data) {
+		data.put("fnlEditUserId", UserInfo.getUserId());
+		dao.update("im0201.deleteIM0201S", data);
+	}
+
+	/**
+	 * 입고 목록 조회
+	 *
+	 * @return List<Map<String, Object>>
+	 */
+	public List<Map<String, Object>> retrieveIM0201RList(Map<String, Object> data) {
+		return dao.queryForMapList("im0201.retrieveIM0201RList", data);
+	}
+
+	/**
+	 * 입고 추가/수정/삭제
+	 *
+	 * @return void
+	 */
+	public void saveIM0201R(GridData<HashMap>  gridData) {
+		gridData.forEachRow(new AbstractRowStatusCallback<HashMap>() {
+			public void insert(HashMap record, int index) {
+				record.put("fstRegUserId", UserInfo.getUserId());
+				record.put("fnlEditUserId", UserInfo.getUserId());
+				dao.update("im0201.insertIM0201R", record);
+			}
+
+			public void update(HashMap newRecord, HashMap oldRecord, int arg2) {
+				newRecord.put("fnlEditUserId", UserInfo.getUserId());
+				dao.update("im0201.updateIM0201R", newRecord);
+			}
+
+			public void delete(HashMap record, int index) {
+				dao.update("im0201.deleteIM0201R", record);
+			}
+		});
+	}
+
+	/**
+	 * 교육 목록 조회
+	 *
+	 * @return List<Map<String, Object>>
+	 */
+	public List<Map<String, Object>> retrieveIM0201EList(Map<String, Object> data) {
+		return dao.queryForMapList("im0201.retrieveIM0201EList", data);
+	}
+
+	/**
+	 * 교육 추가/수정/삭제
+	 *
+	 * @return void
+	 */
+	public void saveIM0201E(GridData<HashMap>  gridData) {
+		gridData.forEachRow(new AbstractRowStatusCallback<HashMap>() {
+			public void insert(HashMap record, int index) {
+				record.put("fstRegUserId", UserInfo.getUserId());
+				record.put("fnlEditUserId", UserInfo.getUserId());
+				dao.update("im0201.insertIM0201E", record);
+			}
+
+			public void update(HashMap newRecord, HashMap oldRecord, int arg2) {
+				newRecord.put("fnlEditUserId", UserInfo.getUserId());
+				dao.update("im0201.updateIM0201E", newRecord);
+			}
+
+			public void delete(HashMap record, int index) {
+				dao.update("im0201.deleteIM0201E", record);
+			}
+		});
+	}
+
+	/**
+	 * 완료 조회
+	 *
+	 * @return List<Map<String, Object>>
+	 */
+	public List<Map<String, Object>> retrieveIM0201CList(Map<String, Object> data) {
+		return dao.queryForMapList("im0201.retrieveIM0201CList", data);
+	}
+
+	/**
+	 * 교육 추가/수정/삭제
+	 *
+	 * @return void
+	 */
+	public void saveIM0201C(GridData<HashMap>  gridData) {
+		gridData.forEachRow(new AbstractRowStatusCallback<HashMap>() {
+			public void insert(HashMap record, int index) {
+				record.put("fstRegUserId", UserInfo.getUserId());
+				record.put("fnlEditUserId", UserInfo.getUserId());
+				dao.update("im0201.insertIM0201C", record);
+			}
+
+			public void update(HashMap newRecord, HashMap oldRecord, int arg2) {
+				newRecord.put("fnlEditUserId", UserInfo.getUserId());
+				dao.update("im0201.updateIM0201C", newRecord);
+			}
+
+			public void delete(HashMap record, int index) {
+				dao.update("im0201.deleteIM0201C", record);
+			}
+		});
+	}
+
+	public void confirmIM0201(Map<String, Object> data) {
+		data.put("fnlEditUserId", UserInfo.getUserId());
+		dao.update("im0201.confirmIM0201", data);
+	}
+
+}

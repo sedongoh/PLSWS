@@ -1,0 +1,291 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--************************************************************************************
+* Program Name : 점검일정 생성
+* Description : 점검일정 생성
+* Author : jit13
+* Created Date :
+* SQL 목록
+***************************************************************************************
+* SQLID                 설명
+***************************************************************************************
+* retrieveTI0301    : 점검일정 생성 조회
+*************************************************************************************-->
+<mapper namespace="ti0301">
+ <!-- 점검일정 생성 조회 -->
+    <select id="retrieveTI0301" parameterType="map" resultType="map" >
+        <![CDATA[ /* ti0301.retrieveTI0301 */ ]]>
+          WITH TOOL_TP
+          AS (
+            SELECT A.CLS_CD, A.CLS_NM, A.PRNT_CLS_CD, A.CLS_TYPE, A.EQ_CLS
+              FROM EQ0201M A
+             WHERE A.EQ_CLS = 'EQ_TP'
+               AND A.CLS_TYPE = 'T'
+               AND A.CLS_CD = '!'
+            UNION ALL
+            SELECT M.CLS_CD, M.CLS_NM, M.PRNT_CLS_CD, M.CLS_TYPE, M.EQ_CLS
+              FROM EQ0201M M
+             INNER JOIN TOOL_TP N ON (M.PRNT_CLS_CD = N.CLS_CD)
+             WHERE M.EQ_CLS = 'EQ_TP'
+               AND M.CLS_TYPE = 'T'
+		  )
+        SELECT Y.EQ_NO
+             , Y.EQ_NM
+             , S.SERIAL_NO
+             , X.CHK_NO
+             , X.CHK_NM
+             , X.CHK_TP
+             , (SELECT COMM_CD_NM FROM SC_COMM_CD WHERE SYS_CD = 'bpls' AND COMM_GRP_CD = 'CHECK_TYPE' AND COMM_CD = X.CHK_TP) AS CHK_TP_NM
+             , X.ORG_CD
+             , dbo.FN_NAME(X.ORG_CD, 'DEPT') ORG_CD_DESC
+             , X.CYCLE_CD
+             , X.CYCLE_TP
+             , (X.CYCLE_CD + ' ' + dbo.FN_NAME(X.CYCLE_TP, 'PERIOD_TYPE')) CYCLE_DESC
+         <foreach collection="selectYmdList" item="selectYmdList" open="" separator="" close="">
+             , ISNULL((SELECT COUNT(CHK_NO) FROM TI0401M WHERE CHK_NO = X.CHK_NO AND SERIAL_NO = S.SERIAL_NO AND SUBSTRING(REPLACE(ACTL_YMD,'-',''),0,7) = #{selectYmdList.selectYmd} AND SUBSTRING(REPLACE(ACTL_YMD,'-',''),0,7) = #{selectYmdList.selectYmd} GROUP BY CHK_NO),0) A_${selectYmdList.selectYmd}
+         </foreach>
+          FROM TI0201M X
+         INNER JOIN EQ0101M Y ON X.EQ_NO = Y.EQ_NO
+         INNER JOIN PT0102S S ON S.PART_CD = Y.PART_CD
+         WHERE X.EQ_NO = Y.EQ_NO
+           AND Y.REV_NO = #{revNo}
+           AND X.PM_TP = 'T'
+           AND X.ACT_YN = 'Y'
+           AND X.DAY_YN = 'N'
+           AND EXISTS (SELECT 1 FROM TOOL_TP A WHERE A.CLS_CD = Y.EQ_TP)
+        <if test="serialNo != null &amp;&amp; serialNo != ''">
+           AND S.SERIAL_NO = #{serialNo}
+        </if>
+        <if test="serialNoS != null &amp;&amp; serialNoS != ''">
+           AND S.SERIAL_NO IN (${serialNoS})
+        </if>
+        <if test="fchkNo != null &amp;&amp; fchkNo != ''">
+           AND X.CHK_NO = #{fchkNo}
+        </if>
+        <if test="chkNoS != null &amp;&amp; chkNoS != ''">
+           AND X.CHK_NO IN (${chkNoS})
+        </if>
+        <if test="forgCd != null &amp;&amp; forgCd != ''">
+           AND X.ORG_CD = #{forgCd}
+        </if>
+        <if test="fcycleCd != null &amp;&amp; fcycleCd != ''">
+           AND X.CYCLE_CD = #{fcycleCd}
+        </if>
+        <if test="fcycleTp != null &amp;&amp; fcycleTp != ''">
+           AND X.CYCLE_TP = #{fcycleTp}
+        </if>
+        <if test="fchkTp != null &amp;&amp; fchkTp != ''">
+           AND X.CHK_TP IN (${fchkTp})
+        </if>
+         ORDER BY Y.ITEM_NO, X.CHK_NO
+    </select>
+
+    <select id="retrieveTI0301ActlYmd" parameterType="map" resultType="map" >
+        <![CDATA[ /* ti0301.retrieveTI0301ActlYmd */ ]]>
+        SELECT
+               X.ACTL_YMD
+             , X.CMPLT_YN
+             , X.CHK_SCHD_NO
+             , X.UNCHK_YN
+          FROM TI0401M X
+         WHERE 1=1
+           AND X.CHK_NO = #{chkNo}
+           AND X.ACTL_YMD <![CDATA[ >= ]]> #{fStartDate}
+           AND X.ACTL_YMD <![CDATA[ <= ]]> #{fEndDate}
+         ORDER BY X.ACTL_YMD ASC
+     </select>
+
+    <insert id="saveTI0301ListActlYmd" parameterType="map" >
+        <![CDATA[ /* ti0301.saveTI0301ListActlYmd */ ]]>
+        INSERT INTO TI0401M (
+               CHK_NO
+             , CHK_SCHD_NO
+             , SERIAL_NO
+             , CHK_REV_SEQ
+             , ACTL_YMD
+             , CHK_YYYY
+             , WEEK_CNT
+             , DAY_WEEK
+             , FST_REG_DT
+             , FST_REG_USER_ID
+             , FNL_EDIT_DT
+             , FNL_EDIT_USER_ID
+        )
+        VALUES (
+               #{chkNo}
+             , NEXT VALUE FOR DBO.SQIN_CHK_SCHD_NO
+             , #{serialNo}
+             , (SELECT ISNULL(MAX(CHK_REV_SEQ),'') FROM TI0201D_R WHERE CHK_NO = #{chkNo} )
+             , #{actlYmd}
+             , SUBSTRING(REPLACE(#{actlYmd},'-',''),0,5)
+             , CONVERT(CHAR, DATEPART(WEEK, CONVERT(CHAR(8),CONVERT(DATE,#{actlYmd}),112)))
+             , CASE DATEPART(WEEKDAY,CONVERT(DATE,#{actlYmd})) WHEN '1' THEN 'SUN' WHEN '2' THEN 'MON' WHEN '3' THEN 'TUE' WHEN '4' THEN 'WED' WHEN '5' THEN 'THU' WHEN '6' THEN 'FRI' ELSE'SAT' END
+             , GETDATE()
+             , #{fstRegUserId}
+             , GETDATE()
+             , #{fnlEditUserId}
+        )
+    </insert>
+
+    <insert id="saveTI0301AllListActlYmd" parameterType="map" >
+        <![CDATA[ /* ti0301.saveTI0301AllListActlYmd */ ]]>
+        INSERT INTO TI0401M (
+               CHK_NO
+             , CHK_SCHD_NO
+             , SERIAL_NO
+             , CHK_REV_SEQ
+             , ACTL_YMD
+             , CHK_YYYY
+             , WEEK_CNT
+             , DAY_WEEK
+             , FST_REG_DT
+             , FST_REG_USER_ID
+             , FNL_EDIT_DT
+             , FNL_EDIT_USER_ID
+        )
+        VALUES (
+               #{chkNo}
+             , NEXT VALUE FOR DBO.SQIN_CHK_SCHD_NO
+             , #{serialNo}
+             , (SELECT ISNULL(MAX(CHK_REV_SEQ),'') FROM TI0201D_R WHERE CHK_NO = #{chkNo} )
+             , CONVERT(VARCHAR, CONVERT(DATE,#{actlYmd}))
+             , SUBSTRING(REPLACE(#{actlYmd},'-',''),0,5)
+             , CONVERT(CHAR, DATEPART(WEEK, CONVERT(CHAR(8),CONVERT(DATE,#{actlYmd}),112)))
+             , CASE DATEPART(WEEKDAY,CONVERT(DATE,#{actlYmd})) WHEN '1' THEN 'SUN' WHEN '2' THEN 'MON' WHEN '3' THEN 'TUE' WHEN '4' THEN 'WED' WHEN '5' THEN 'THU' WHEN '6' THEN 'FRI' ELSE'SAT' END
+             , GETDATE()
+             , #{fstRegUserId}
+             , GETDATE()
+             , #{fnlEditUserId}
+        )
+    </insert>
+
+    <update id="updateTI0301ListActlYmd" parameterType="map" >
+        <![CDATA[ /* ti0301.updateTI0301ListActlYmd */ ]]>
+        UPDATE TI0401M
+          SET
+               WEEK_CNT         = CONVERT(CHAR, DATEPART(WEEK, CONVERT(CHAR(8),CONVERT(DATE,#{actlYmd}),112)))
+             , CHK_YYYY         = SUBSTRING(REPLACE(#{actlYmd},'-',''),0,5)
+             , DAY_WEEK         = CASE DATEPART(WEEKDAY,CONVERT(DATE,#{actlYmd})) WHEN '1' THEN 'SUN' WHEN '2' THEN 'MON' WHEN '3' THEN 'TUE' WHEN '4' THEN 'WED' WHEN '5' THEN 'THU' WHEN '6' THEN 'FRI' ELSE'SAT' END
+             , ACTL_YMD         = #{actlYmd}
+             , FNL_EDIT_DT      = GETDATE()
+             , FNL_EDIT_USER_ID = #{fnlEditUserId}
+         WHERE CHK_SCHD_NO = #{chkSchdNo}
+    </update>
+
+    <delete id="deleteTI0301ListActlYmd" parameterType="map" >
+        <![CDATA[ /* ti0301.deleteTI0301ListActlYmd */ ]]>
+           DELETE
+             FROM TI0401M
+            WHERE CHK_SCHD_NO = #{chkSchdNo}
+              AND CMPLT_YN = 'N'
+    </delete>
+
+    <select id="findCheckInfoTI0301" parameterType="map" resultType="map" >
+        <![CDATA[ /* ti0301.findCheckInfoTI0301 */ ]]>
+        SELECT
+               CHK_NO
+             , CHK_TP
+             , CYCLE_CD
+             , CYCLE_TP
+             , ISNULL(LAST_CHK_YMD, #{fStartDate}) LAST_CHK_YMD
+             , DAY_WEEK
+             , CAL_CD
+             , CHK_STD_MD
+          FROM TI0201M
+         WHERE CHK_NO = #{chkNo}
+           AND ACT_YN = 'Y'
+    </select>
+
+    <select id="findWorkingDay" parameterType="map" resultType="map" >
+        <![CDATA[ /* ti0301.findWorkingDay */ ]]>
+        SELECT EXPORT_YMD
+          FROM TI0901D
+         WHERE CAL_CD = #{calCd}
+           AND WORK_YN = 'Y'
+           AND EXPORT_YMD = CONVERT(VARCHAR, CONVERT(DATE,#{checkDate}))
+    </select>
+
+    <select id="retrieveTI0901M" parameterType="map" resultType="map" >
+        <![CDATA[ /* ti0301.retrieveTI0901M */ ]]>
+           SELECT COL_NAME
+             FROM (
+                    SELECT '1' COL_NAME, SUN COL_VALUE  FROM TI0901M WHERE CAL_CD = #{calCd}
+                     UNION
+                    SELECT '2' COL_NAME, MON COL_VALUE  FROM TI0901M WHERE CAL_CD = #{calCd}
+                     UNION
+                    SELECT '3' COL_NAME, TUE COL_VALUE  FROM TI0901M WHERE CAL_CD = #{calCd}
+                     UNION
+                    SELECT '4' COL_NAME, WED COL_VALUE  FROM TI0901M WHERE CAL_CD = #{calCd}
+                     UNION
+                    SELECT '5' COL_NAME, THU COL_VALUE  FROM TI0901M WHERE CAL_CD = #{calCd}
+                     UNION
+                    SELECT '6' COL_NAME, FRI COL_VALUE  FROM TI0901M WHERE CAL_CD = #{calCd}
+                     UNION
+                    SELECT '7' COL_NAME, SAT COL_VALUE  FROM TI0901M WHERE CAL_CD = #{calCd}
+            ) B
+              WHERE B.COL_VALUE = 'Y'
+    </select>
+
+    <delete id="createBeforeDeleteTI0301List" parameterType="map" >
+     <![CDATA[ /* ti0301.createBeforeDeleteTI0301List */ ]]>
+        DELETE
+          FROM TI0401M
+         WHERE CHK_NO = #{chkNo}
+           AND SERIAL_NO = #{serialNo}
+           AND ACTL_YMD <![CDATA[ >= ]]> #{fStartDate}
+           AND ACTL_YMD <![CDATA[ <= ]]> #{fEndDate}
+           AND CMPLT_YN = 'N'
+    </delete>
+
+<!-- 	시리얼 추가하기 -->
+    <select id="checkActualDate" parameterType="map">
+       <![CDATA[ /* ti0301.checkActualDate */ ]]>
+       SELECT '1'
+         FROM TI0401M
+        WHERE CHK_NO    = #{chkNo}
+          AND SERIAL_NO = #{serialNo}
+          AND ACTL_YMD  = #{checkDate}
+    </select>
+
+    <!-- 날짜 가져오기  -->
+    <select id="retrieveTI0301Ymd" parameterType="map" resultType="map" >
+        <![CDATA[ /* ti0301.retrieveTI0301Ymd */ ]]>
+       WITH T AS (
+           SELECT 0 AS LEVEL
+        	UNION ALL
+           SELECT LEVEL + 1 FROM T WHERE LEVEL+1 <![CDATA[ <= ]]> DATEDIFF(mm,CONVERT(DATETIME, #{fStartDate}), CONVERT(DATETIME, #{fEndDate}))
+        )
+        SELECT CONVERT(CHAR(6), DATEADD(MONTH, LEVEL, CONVERT(datetime, #{fStartDate})), 112) SELECT_YMD FROM T
+
+    </select>
+
+    <!--  계획일 하루전으로 변경 W/O 미생성 대상만 적용  -->
+    <update id="moveDayMinusTI0301" parameterType="map" >
+        <![CDATA[ /* ti0301.moveDayMinusTI0301 */ ]]>
+        UPDATE TI0401M
+           SET
+               ACTL_YMD         = ${moveDays}
+             , FNL_EDIT_DT      = GETDATE()
+             , FNL_EDIT_USER_ID = #{fnlEditUserId}
+         WHERE CHK_NO = #{chkNo}
+           AND SERIAL_NO = #{serialNo}
+           AND CMPLT_YN = 'N'
+           AND ACTL_YMD <![CDATA[ >= ]]> #{fStartDate}
+           AND ACTL_YMD <![CDATA[ <= ]]> #{fEndDate}
+    </update>
+
+    <!-- 계획일 하루후로 변경 W/O 미생성 대상만 적용  -->
+    <update id="moveDayPlusTI0301" parameterType="map" >
+        <![CDATA[ /* ti0301.moveDayPlusTI0301 */ ]]>
+        UPDATE TI0401M
+           SET
+               ACTL_YMD         = ${moveDays}
+             , FNL_EDIT_DT      = GETDATE()
+             , FNL_EDIT_USER_ID = #{fnlEditUserId}
+         WHERE CHK_NO    = #{chkNo}
+           AND SERIAL_NO = #{serialNo}
+           AND CMPLT_YN  = 'N'
+           AND ACTL_YMD <![CDATA[ >= ]]> #{fStartDate}
+           AND ACTL_YMD <![CDATA[ <= ]]> #{fEndDate}
+    </update>
+</mapper>

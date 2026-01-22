@@ -26,19 +26,19 @@
                #{userId}
              , #{menuCd}
              , 'Y'
-             , SYSDATE
+             , GETDATE()
              , #{fstRegUserId}
-             , SYSDATE
+             , GETDATE()
              , #{fnlEditUserId}
          )
-     
+
     </insert>
 
     <update id="updateFavorites" parameterType="map" >
         <![CDATA[ /* favorites.updateFavorites */ ]]>
         UPDATE SC_FAVORITES
            SET USE_YN           = #{useYn}
-             , FNL_EDIT_DT      = SYSDATE
+             , FNL_EDIT_DT      = GETDATE()
              , FNL_EDIT_USER_ID = #{fnlEditUserId}
          WHERE USER_ID = #{userId}
            AND MENU_CD = #{menuCd}

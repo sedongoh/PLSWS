@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Created with Jaspersoft Studio version last-->
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="equipMasterReport" pageWidth="595" pageHeight="842" whenNoDataType="AllSectionsNoDetail" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="1848e833-628b-4617-9346-c125a23cdcc4">
-	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="BQSPLUS DB"/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="oracle"/>
 	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
 	<parameter name="equipNo" class="java.lang.String"/>
 	<parameter name="eqSubReport1" class="java.lang.String"/>
@@ -10,31 +10,29 @@
 	<parameter name="imagePath" class="java.lang.String"/>
 	<parameter name="revNo" class="java.lang.String"/>
 	<queryString language="SQL">
-		<![CDATA[SELECT X.EQ_NO EQUIP_NO,
-           X.EQ_NO ITEM_NO,
-          X.EQ_NM DESCRIPTION,
-          FN_EQ_NAME( $P{revNo}, EQ_NO) eqLevel, 
-          (SELECT COMM_CD_NM FROM SC_COMM_CD WHERE COMM_GRP_CD = 'EQ_STS' AND COMM_CD = X.EQ_STS) EQ_STATUS,
-          (SELECT COMM_CD_NM FROM SC_COMM_CD WHERE COMM_GRP_CD = 'EQ_DIV' AND COMM_CD = X.EQ_DIV) EQ_FAMILY,
-          FN_NAME(X.EQ_LOC,'EQ_LOC') LOCATION,
-          FN_NAME(X.EQ_TP ,'EQ_TP') EQ_TYPE_DESC,
-          FN_EQCLASS_NAME(X.EQ_TP , 'EQ_TP') EQ_TYPE_LEVEL,
-	      X.MNFCTR_VNDR MFT_VENDOR,
-          FN_NAME(X.MNFCTR_VNDR,'VENDOR') MFT_VENDOR_DESC,
-          X.MNFCTR_YMD MFT_DATE,
-          X.MODEL_NO,
-          X.SERIAL_NO,
-          X.CONST_VNDR CONST_VENDOR,
-	   FN_NAME(X.CONST_VNDR,'VENDOR') CONST_VENDOR_DESC,
-       X.INST_YMD INST_DATE,
-       (SELECT COMM_CD_NM FROM SC_COMM_CD WHERE COMM_GRP_CD = 'EQ_GRD' AND COMM_CD = X.EQ_GRD) EQ_GRADE,
-       X.TAG_NO,
-       X.CMMNT REMARK
+		<![CDATA[SELECT X.EQ_NO EQUIP_NO
+          , X.EQ_NO ITEM_NO
+          , X.EQ_NM DESCRIPTION
+          , DBO.FN_EQ_NAME( $P{revNo} , X.EQ_NO) eqLevel
+          , (SELECT COMM_CD_NM FROM SC_COMM_CD WHERE COMM_GRP_CD = 'EQ_STS' AND COMM_CD = X.EQ_STS) EQ_STATUS
+          , (SELECT COMM_CD_NM FROM SC_COMM_CD WHERE COMM_GRP_CD = 'EQ_DIV' AND COMM_CD = X.EQ_DIV) EQ_FAMILY
+          , DBO.FN_NAME(X.EQ_LOC,'EQ_LOC') LOCATION
+          , DBO.FN_NAME(X.EQ_TP ,'EQ_TP') EQ_TYPE_DESC
+          , FN_EQCLASS_NAME(X.EQ_TP , 'EQ_TP') EQ_TYPE_LEVEL
+	      , X.MNFCTR_VNDR MFT_VENDOR
+          , DBO.FN_NAME(X.MNFCTR_VNDR, 'VENDOR' ) MFT_VENDOR_DESC
+          , X.MNFCTR_YMD MFT_DATE
+          , X.MODEL_NO
+          , X.SERIAL_NO
+          , X.INST_YMD INST_DATE
+          , (SELECT COMM_CD_NM FROM SC_COMM_CD WHERE COMM_GRP_CD = 'EQ_GRD' AND COMM_CD = X.EQ_GRD) EQ_GRADE
+          , X.TAG_NO
+          , X.CMMNT REMARK
   FROM EQ0101M X
-WHERE X.EQ_NO IN ($P!{equipNo})
-   AND X.REV_NO =  $P{revNo} ]]>
+ WHERE X.EQ_NO IN ( $P!{equipNo} )
+    AND X.REV_NO =  $P{revNo}]]>
 	</queryString>
-	<field name="EQUIP_NO" class="java.math.BigDecimal">
+	<field name="EQUIP_NO" class="java.lang.String">
 		<property name="com.jaspersoft.studio.field.label" value="EQUIP_NO"/>
 	</field>
 	<field name="ITEM_NO" class="java.lang.String">
@@ -70,9 +68,6 @@ WHERE X.EQ_NO IN ($P!{equipNo})
 	<field name="SERIAL_NO" class="java.lang.String">
 		<property name="com.jaspersoft.studio.field.label" value="SERIAL_NO"/>
 	</field>
-	<field name="CONST_VENDOR" class="java.lang.String">
-		<property name="com.jaspersoft.studio.field.label" value="CONST_VENDOR"/>
-	</field>
 	<field name="INST_DATE" class="java.lang.String">
 		<property name="com.jaspersoft.studio.field.label" value="INST_DATE"/>
 	</field>
@@ -87,7 +82,6 @@ WHERE X.EQ_NO IN ($P!{equipNo})
 	</field>
 	<field name="EQLEVEL" class="java.lang.String"/>
 	<field name="MFT_VENDOR_DESC" class="java.lang.String"/>
-	<field name="CONST_VENDOR_DESC" class="java.lang.String"/>
 	<background>
 		<band splitType="Stretch"/>
 	</background>
@@ -144,7 +138,7 @@ WHERE X.EQ_NO IN ($P!{equipNo})
 				</textElement>
 				<textFieldExpression><![CDATA[" of " + $V{PAGE_NUMBER}]]></textFieldExpression>
 			</textField>
-			<image onErrorType="Blank">
+			<image>
 				<reportElement x="20" y="2" width="40" height="28" uuid="7d8b3c1b-6104-412d-aa53-a89b643cc6df">
 					<property name="local_mesure_unitheight" value="pixel"/>
 					<property name="com.jaspersoft.studio.unit.height" value="px"/>
@@ -595,22 +589,6 @@ WHERE X.EQ_NO IN ($P!{equipNo})
 					<paragraph leftIndent="2"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{MODEL_NO}]]></textFieldExpression>
-			</textField>
-			<textField isBlankWhenNull="true">
-				<reportElement x="260" y="158" width="100" height="25" uuid="b5d79711-2603-4649-b39d-912c52b06953">
-					<property name="com.jaspersoft.studio.unit.height" value="px"/>
-				</reportElement>
-				<box>
-					<topPen lineWidth="1.0"/>
-					<leftPen lineWidth="1.0"/>
-					<bottomPen lineWidth="1.0"/>
-					<rightPen lineWidth="1.0"/>
-				</box>
-				<textElement textAlignment="Left" verticalAlignment="Middle">
-					<font fontName="맑은 고딕" size="8" isBold="false"/>
-					<paragraph leftIndent="2"/>
-				</textElement>
-				<textFieldExpression><![CDATA[$F{CONST_VENDOR}]]></textFieldExpression>
 			</textField>
 			<staticText>
 				<reportElement mode="Opaque" x="360" y="158" width="80" height="25" backcolor="#F2F2F2" uuid="c1b62b8a-fdd9-437e-8c56-1b179f4ab47b"/>

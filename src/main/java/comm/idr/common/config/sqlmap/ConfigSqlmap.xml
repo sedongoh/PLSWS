@@ -34,7 +34,7 @@
 			EMAIL_URL = #{emailUrl},
 			CHG_URL = #{chgUrl},
 			ISSU_URL = #{issuUrl},
-            FNL_EDIT_DT = SYSDATE,
+            FNL_EDIT_DT = GETDATE(),
             FNL_EDIT_USER_ID = #{fnlEditUserId},
 
 		    OGG_TIME  = TO_TIMESTAMP(#{oggTime}, 'YYYYMMDDHH24MISSFF')

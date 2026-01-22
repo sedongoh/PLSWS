@@ -341,6 +341,7 @@ function cf_SetEventListener() {
 			var datas = {
 				eqNo : $("#finputNo").val()
 		   	  , revNo : gv_revNo
+		   	  , treeOrgCd : gv_treeOrgCd
 			};
 			var newWin = gf_PostOpen("/pw/jsp/common/popup/equipNoPop.jsp", "equipNoPop", "toolbar=no,scrollbars=no,width=500,height=450", datas, false, true, function(data){
 				$("#finputNo").val(data["eqNo"]);
@@ -352,7 +353,7 @@ function cf_SetEventListener() {
 			var datas = {
 				userId : $("#finputNo").val()
 			};
-			var newWin = gf_PostOpen("/pw/jsp/common/popup/userPop.jsp", "userPop", "toolbar=no,scrollbars=no,width=500,height=540", datas, false, true, function(data){
+			var newWin = gf_PostOpen("/pw/jsp/common/popup/userPop.jsp", "userPop", "toolbar=no,scrollbars=no,width=500,height=700", datas, false, true, function(data){
 				$("#finputNo").val(data["userId"]);
 				$("#finputDesc").val(data["userNm"]);
 			});
@@ -542,7 +543,7 @@ function f_Callback(strSvcId, resultData) {
 		   etcCount.push(parseInt(obj.etcCount));
 		   });
 		} else {
-		   gf_ToastMsg('선택된 데이터가 없습니다', 'danger', 'N') ;
+		   gf_ToastMsg('bqs.err.noSelectedData', 'danger', 'N') ;
 		}
 
 		seriesVal.push({ name:'W/O', data:etcWoCount });

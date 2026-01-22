@@ -21,9 +21,10 @@
              , A.WO_NM
              , A.WO_STS
              , A.REQ_NO
+             , A.REQ_NM
              , A.WORK_USER
              , A.REQ_DT
-             , A.REQ_CONFIRM
+             , A.RECEIPT_DT
              , A.PLAN_YMD
              , A.PLAN_CONFIRM
              , A.START_YMD
@@ -34,156 +35,37 @@
                      , Y.WO_NM WO_NM
                      , Y.WO_STS
                      , X.REQ_NO
-                     , FN_NAME(Y.WORK_USER_ID,'USER') WORK_USER
-                     , TO_CHAR(X.FST_REG_DT,'YYYY-MM-DD') REQ_DT
-                     , (SELECT MAX(A.APPR_YMD) FROM AF0101M A WHERE A.DUTY_NO = X.REQ_NO AND A.APPR_TP = 'WOR' AND APPR_STS NOT IN ('APP04', 'APP05')) REQ_CONFIRM
-                     , Y.PLAN_YMD
-                     , (SELECT MAX(A.APPR_YMD) FROM AF0101M A WHERE A.DUTY_NO = Y.WO_NO AND A.APPR_TP = 'WOP' AND APPR_STS NOT IN ('APP04', 'APP05')) PLAN_CONFIRM
-                     , Y.START_YMD
-                     , (SELECT MAX(A.APPR_YMD) FROM AF0101M A WHERE A.DUTY_NO = Y.WO_NO AND A.APPR_TP = 'WOC' AND APPR_STS = 'APP03') CLOSE_DT
+                     , X.REQ_NM
+                     , dbo.FN_NAME(Y.WORK_USER_ID,'USER') WORK_USER
+                     , CONVERT(VARCHAR(16),X.FST_REG_DT,120) REQ_DT
+                     , CONVERT(VARCHAR(16),X.RECEIPT_DT,120) RECEIPT_DT
+                     , CONCAT(Y.PLAN_START_YMD, ' ' + Y.PLAN_START_TIME) AS PLAN_YMD
+                     , (SELECT MAX(A.APPR_YMD + ' ' + LEFT(A.APPR_TIME,2) + ':' + RIGHT(A.APPR_TIME,2)) FROM AF0101M A WHERE A.DUTY_NO = Y.WO_NO AND A.APPR_TP = 'WOP' AND APPR_STS NOT IN ('APP04', 'APP05')) PLAN_CONFIRM
+                     , CONCAT(Y.START_YMD, ' ' + Y.START_TIME) AS START_YMD
+                     , (SELECT A.APPR_YMD + ' ' + LEFT(A.APPR_TIME,2) + ':' + RIGHT(A.APPR_TIME,2) FROM AF0101M A WHERE A.DUTY_NO = Y.WO_NO AND A.APPR_TP = 'WOC' AND APPR_STS = 'APP03') CLOSE_DT
                   FROM WO0101M X
-                 INNER JOIN EQ0101M E ON E.EQ_NO = X.EQ_NO AND E.REV_NO = #{revNo}
+                 INNER JOIN EQ0101M E ON E.EQ_NO = X.EQ_NO
                  RIGHT OUTER JOIN WO0201M Y ON Y.REQ_NO = X.REQ_NO
-                 ORDER BY Y.WO_NO ASC
                ) A
          WHERE 1=1
-        <if test='sqlCondition != ""'>
-          ${sqlCondition}
+         <if test="fWoNo != null &amp;&amp; fWoNo != ''">
+           AND (UPPER(A.WO_NO) LIKE '%' + UPPER(#{fWoNo}) + '%' OR UPPER(A.WO_NM) LIKE '%' + UPPER(#{fWoNo}) + '%')
         </if>
-    </select>
-
-    <select id="retrieveSymptmList" parameterType="map" resultType="map" >
-        <![CDATA[ /* wo0501.retrieveSymptmList */ ]]>
-        SELECT X.REQ_SMPTM_NO
-             , X.SYMPTM_CD
-             , X.REQ_NO
-             , X.CMMNT
-             , FN_NAME(x.SYMPTM_CD, 'SYMPTM_CD') SYMPTM_DESC
-          FROM WO0102M X
-         WHERE 1=1
-        <if test="reqNo != null &amp;&amp; reqNo != ''">
-           AND X.REQ_NO = #{reqNo}
+         <if test="fReqNo != null &amp;&amp; fReqNo != ''">
+           AND (UPPER(A.REQ_NO) LIKE '%' + UPPER(#{fReqNo}) + '%' OR UPPER(A.REQ_NM) LIKE '%' + UPPER(#{fReqNo}) + '%')
         </if>
-         ORDER BY REQ_SMPTM_NO ASC
-    </select>
+        <if test="fWoSts != null &amp;&amp; fWoSts != ''">
+           AND A.WO_STS IN (${fWoSts})
+        </if>
+        	 AND ( CONVERT(VARCHAR(10), A.REQ_DT,23) BETWEEN ISNULL(CASE WHEN #{fStartYmd} = '' THEN NULL ELSE #{fStartYmd} END, '2022-01-01') AND ISNULL(CASE WHEN #{fEndYmd} = '' THEN NULL ELSE #{fEndYmd} END, '2099-12-31')
+				OR CONVERT(VARCHAR(10), A.RECEIPT_DT,23) BETWEEN ISNULL(CASE WHEN #{fStartYmd} = '' THEN NULL ELSE #{fStartYmd} END, '2022-01-01') AND ISNULL(CASE WHEN #{fEndYmd} = '' THEN NULL ELSE #{fEndYmd} END, '2099-12-31')
+				OR CONVERT(VARCHAR(10), A.PLAN_YMD,23) BETWEEN ISNULL(CASE WHEN #{fStartYmd} = '' THEN NULL ELSE #{fStartYmd} END, '2022-01-01') AND ISNULL(CASE WHEN #{fEndYmd} = '' THEN NULL ELSE #{fEndYmd} END, '2099-12-31')
+				OR CONVERT(VARCHAR(10), A.START_YMD,23) BETWEEN ISNULL(CASE WHEN #{fStartYmd} = '' THEN NULL ELSE #{fStartYmd} END, '2022-01-01') AND ISNULL(CASE WHEN #{fEndYmd} = '' THEN NULL ELSE #{fEndYmd} END, '2099-12-31')
+				OR CONVERT(VARCHAR(10), A.CLOSE_DT,23) BETWEEN ISNULL(CASE WHEN #{fStartYmd} = '' THEN NULL ELSE #{fStartYmd} END, '2022-01-01') AND ISNULL(CASE WHEN #{fEndYmd} = '' THEN NULL ELSE #{fEndYmd} END, '2099-12-31')
+				)
 
-    <!-- 설비 정보 저장  -->
-    <insert id="insertWO0501" parameterType="map" >
-        <![CDATA[ /* wo0501.insertWO0501 */ ]]>
-        INSERT INTO WO0501M (
-               REQ_NO
-             , REQ_NM
-             , WO_TP
-             , WO_REQ_STS
-             , EQ_NO
-             , WO_GRD
-             , PRIOR_CD
-             , PLAN_ORG_CD
-             , REQ_YMD
-             , REQ_ORG_CD
-             , REQ_USER_ID
-             , REQ_START_YMD
-             , REQ_END_YMD
-             , CMMNT
-             , FILE_ATCH_ID
-             , FST_REG_USER_ID
-             , FST_REG_DT
-        )
-        VALUES (
-               #{reqNo}
-             , #{reqNm}
-             , #{woTp}
-             , 'AA'
-             , #{eqNo}
-             , #{woGrd}
-             , #{priorCd}
-             , #{planOrgCd}
-             , #{reqYmd}
-             , #{reqOrgCd}
-             , #{reqUserId}
-             , #{reqStartYmd}
-             , #{reqEndYmd}
-             , #{cmmnt}
-             , #{fileAtchId}
-             , #{fstRegUserId}
-             , SYSDATE
 
-        )
-    </insert>
 
-    <!-- 해당 설비ID정보 수정 -->
-    <update id="updateWO0501" parameterType="map" >
-        <![CDATA[ /* wo0501.updateWO0501 */ ]]>
-        UPDATE WO0501M
-           SET
-               REQ_NM            = #{reqNm}
-             , EQ_NO             = #{eqNo}
-             , WO_TP             = #{woTp}
-             , WO_GRD            = #{woGrd}
-             , PRIOR_CD          = #{priorCd}
-             , PLAN_ORG_CD       = #{planOrgCd}
-             , REQ_START_YMD     = #{reqStartYmd}
-             , REQ_END_YMD       = #{reqEndYmd}
-             , FILE_ATCH_ID      = #{fileAtchId}
-             , CMMNT             = #{cmmnt}
-             , FNL_EDIT_DT       = SYSDATE
-             , FNL_EDIT_USER_ID  = #{fnlEditUserId}
-         WHERE REQ_NO = #{reqNo}
-    </update>
-
-    <!-- 해당 설비ID 삭제 -->
-    <delete id="deleteWO0501" parameterType="map" >
-        <![CDATA[ /* wo0501.deleteWO0501 */ ]]>
-        DELETE
-          FROM WO0501M
-         WHERE REQ_NO = #{reqNo}
-    </delete>
-
-    <!-- 설비문서 정보 저장  -->
-    <insert id="insertSymList" parameterType="map" >
-        <![CDATA[ /* wo0501.insertSymList */ ]]>
-        INSERT INTO WO0102M (
-               REQ_SMPTM_NO
-             , SYMPTM_CD
-             , REQ_NO
-             , CMMNT
-             , FST_REG_USER_ID
-             , FST_REG_DT
-        )
-        VALUES (
-               SQREQ_SMPTM_NO_01.NEXTVAL
-             , #{symptmCd}
-             , #{reqNo}
-             , #{cmmnt}
-             , #{fstRegUserId}
-             , SYSDATE
-        )
-    </insert>
-
-    <!-- 해당 설비문서ID 수정 -->
-    <update id="updateSymList" parameterType="map" >
-        <![CDATA[ /* wo0501.updateSymList */ ]]>
-        UPDATE WO0102M
-           SET
-               SYMPTM_CD         = #{symptmCd}
-             , CMMNT             = #{cmmnt}
-             , FNL_EDIT_DT       = SYSDATE
-             , FNL_EDIT_USER_ID  = #{fnlEditUserId}
-         WHERE REQ_SMPTM_NO      = #{reqSmptmNo}
-    </update>
-
-    <!-- 해당 설비문서ID 삭제 -->
-    <delete id="deleteSymList" parameterType="map" >
-        <![CDATA[ /* wo0501.deleteSymList */ ]]>
-        DELETE
-          FROM WO0102M
-         WHERE REQ_SMPTM_NO   = #{reqSmptmNo}
-    </delete>
-
-    <select id="retrieveEqAtchId" parameterType="map" resultType="map">
-        <![CDATA[ /* wo0501.retrieveEqAtchId */ ]]>
-        SELECT TO_CHAR(FILE_ATCH_ID) AS FILE_ATCH_ID
-          FROM EQ0501M
-         WHERE EQ_NO = #{eqNo}
+        ORDER BY A.WO_NO ASC
     </select>
 </mapper>

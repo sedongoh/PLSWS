@@ -11,22 +11,18 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 
 import idr.basis.data.GridData;
-import idr.common.code.CodeCache;
-import idr.extend.core.exception.BizException;
-import idr.extend.core.mvc.context.WebContext;
 import idr.extend.iam.UserInfo;
 import idr.extend.query.CommonDao;
 import idr.extend.query.callback.AbstractRowStatusCallback;
-import idr.extend.util.SpringUtil;
 
 /**
  * <pre>
  * ---------------------------------------------------------------
- * System Class : 공통모듈
- * Program Name : PT0101DService
- * Description : 공통코드 등록/수정/삭제를 위한 @Service 클래스
- * Author : Jun.
- * Created Date : 2013-12-10
+ * System Class : PT0101Service.java
+ * Program Name : PT0101Service
+ * Description : 자재마스터 등록/수정/삭제를 위한 controller 클래스
+ * Author : sds
+ * Created Date : 2022-12-06
  * History
  * ---------------------------------------------------------------
  * Updated Date          Name    Reason
@@ -52,16 +48,17 @@ public class PT0101Service {
 	private CommonDao dao;
 
 	/**
-	 * 공통코드 그룹 목록 조회
+	 * 자재마스터 목록 조회
 	 *
 	 * @return List<Map<String, Object>>
 	 */
 	public List<Map<String, Object>> retrievePT0101MList(Map<String, Object> data) {
+
 		return dao.queryForMapList("pt0101.retrievePT0101MList", data);
 	}
 
 	/**
-	 * 공통코드 그룹 목록 추가/수정
+	 * 자재마스터 목록 추가/수정
 	 *
 	 * @return void
 	 */
@@ -79,17 +76,15 @@ public class PT0101Service {
 
 			public void update(HashMap newRecord, HashMap oldRecord, int arg2) {
 				newRecord.put("fnlEditUserId", UserInfo.getUserId());
-
 				dao.update("pt0101.updatePT0101M", newRecord);
 			}
-
 
 			public void delete(HashMap record, int index) {
 				dao.update("pt0101.deletePT0101M", record);
 			}
 		});
 	}
-	
+
 	/**
 	 * 자재팝업 : 목록 조회
 	 *

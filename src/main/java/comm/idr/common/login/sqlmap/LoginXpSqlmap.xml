@@ -14,7 +14,7 @@
 <mapper namespace="loginXP">
     <select id="userLogin" parameterType="map" resultType="map" >
         <![CDATA[ /* loginXP.userLogin */ ]]>
-        SELECT 
+        SELECT
                A.USER_ID
              , A.USER_ID AS LOGIN_ID
              , A.USER_ID AS EMPNO
@@ -24,9 +24,9 @@
              , A.USER_NM USER_ENM
              , A.PWD AS PASSWD
              , A.PWD_CHG_DT
-             , FN_SC_DECRYPT_HEX(A.EMAIL) AS EMAIL
-             , FN_SC_DECRYPT_HEX(A.TELNO) AS PHONE
-             , FN_SC_DECRYPT_HEX(A.MPHONE_NO) AS M_PHONE
+             , A.EMAIL AS EMAIL
+             , A.TELNO AS PHONE
+             , A.MPHONE_NO AS M_PHONE
              , '' FAXNO
              , '' ZIPCD
              , '' BAS_ADDR
@@ -37,6 +37,7 @@
              , A.USER_RPSWRK_CD
              , A.USER_JOBSP_CD
              , A.USE_YN
+             , A.COMPANY_CD
          FROM SC_USER A
         <where>
           <if test="useYn != null &amp;&amp; useYn != ''">
@@ -71,7 +72,10 @@
              , A.DEC_EMP_NO
              , A.DEC_ORG_CD
              , A.TRADE_CD
-             , (SELECT REV_NO FROM EQ0201R WHERE REV_START_YMD = (SELECT MAX(REV_START_YMD) FROM EQ0201R WHERE TO_CHAR(SYSDATE, 'YYYY-MM-DD') <![CDATA[ >= ]]> REV_START_YMD)) REV_NO
+             , (SELECT REV_NO FROM EQ0201R WHERE REV_START_YMD = (SELECT MAX(REV_START_YMD) FROM EQ0201R WHERE CONVERT(VARCHAR, GETDATE(),23) <![CDATA[ >= ]]> REV_START_YMD)) REV_NO
+             , A.PLANT_CODE AS PLANT_CD
+             , A.FACTORY_CODE AS FACTORY_CD
+             , CONVERT(VARCHAR, GETDATE(),20) LOGIN_DATE
           FROM SC_USER A
          WHERE 1=1
         <if test="useYn != null &amp;&amp; useYn != ''">
@@ -84,7 +88,7 @@
            AND A.USER_ID = #{loginId}
         </if>
         <if test="email != null &amp;&amp; email != ''">
-           AND FN_SC_DECRYPT_HEX(A.EMAIL) = #{email}
+           AND A.EMAIL = #{email}
         </if>
         <if test="userTpCd != null &amp;&amp; userTpCd != ''">
            AND A.USER_TP_CD = #{userTpCd}
@@ -92,7 +96,6 @@
         <if test="userTpCds != null &amp;&amp; userTpCds != ''">
            AND A.USER_TP_CD IN (#{userTpCds})
         </if>
-           AND rownum = 1
     </select>
 
     <!-- 직위/직책/직종 정보 조회 -->
@@ -106,9 +109,12 @@
              , A.DEC_EMP_NO
              , A.DEC_ORG_CD
              , A.TRADE_CD
-             , (SELECT REV_NO FROM EQ0201R WHERE REV_START_YMD = (SELECT MAX(REV_START_YMD) FROM EQ0201R WHERE TO_CHAR(SYSDATE, 'YYYY-MM-DD') <![CDATA[ >= ]]> REV_START_YMD)) REV_NO
+             , (SELECT REV_NO FROM EQ0201R WHERE REV_START_YMD = (SELECT MAX(REV_START_YMD) FROM EQ0201R WHERE CONVERT(VARCHAR, GETDATE(),23) <![CDATA[ >= ]]> REV_START_YMD)) REV_NO
+             , A.PLANT_CODE AS PLANT_CD
+             , A.FACTORY_CODE AS FACTORY_CD
+             , CONVERT(VARCHAR, GETDATE(),20) LOGIN_DATE
           FROM SC_USER A
-         WHERE ROWNUM = 1
+         WHERE 1 = 1
         <if test="userId != null &amp;&amp; userId != ''">
            AND A.USER_ID = #{userId}
         </if>
@@ -119,7 +125,7 @@
 
     <select id="chkUserLogin" parameterType="map" resultType="string" >
         <![CDATA[ /* loginXP.chkUserLogin */ ]]>
-        SELECT 
+        SELECT
                A.USER_ID
              , A.PWD
              , A.USE_YN
@@ -164,7 +170,7 @@
           FROM SC_USER_CTG_PRIV
          WHERE USER_ID = #{userId}
         <if test="today != null &amp;&amp; today != ''">
-           AND TO_CHAR(SYSDATE, 'YYYY-MM-DD') BETWEEN PRIV_ST_YMD AND PRIV_ED_YMD
+           AND CONVERT(VARCHAR, GETDATE(),23) BETWEEN PRIV_ST_YMD AND PRIV_ED_YMD
         </if>
     </select>
 
@@ -173,18 +179,18 @@
        SELECT PRIV_CD
          FROM SC_USER_CTG_PRIV
         WHERE (USER_ID = #{userId} OR (USER_ID IN (SELECT EMP_NO FROM HR_PER_INFO WHERE DEC_EMP_NO = #{userId})))
-          AND TO_CHAR(SYSDATE, 'YYYY-MM-DD') BETWEEN PRIV_ST_YMD AND PRIV_ED_YMD
+          AND CONVERT(VARCHAR, GETDATE(),23) BETWEEN PRIV_ST_YMD AND PRIV_ED_YMD
     </select>
 
     <!-- 사용자 암호 수정 -->
     <update id="changePwd" parameterType="map">
         <![CDATA[ /* loginXP.changePwd */ ]]>
-        UPDATE SC_USER 
+        UPDATE SC_USER
            SET
                PWD = #{pwd}
-             , PWD_CHG_DT = SYSDATE
+             , PWD_CHG_DT = GETDATE()
              , FNL_EDIT_USER_ID = #{fnlEditUserId}
-             , FNL_EDIT_DT = SYSDATE
+             , FNL_EDIT_DT = GETDATE()
          WHERE 1 = 1
         <if test="userId != null &amp;&amp; userId != ''">
            AND USER_ID = #{userId}
@@ -193,7 +199,7 @@
 
     <select id="retrieveOrgList" parameterType="map" resultType="map" >
         <![CDATA[ /* loginXP.retrieveOrgList */ ]]>
-        SELECT 
+        SELECT
                A.ORG_CD
              , A.HGR_ORG_CD
              , A.ORG_NM
@@ -205,6 +211,7 @@
              , B.ARRAY_ORD
              , 'SP1' BIZ_CD
              , 'IDR' BIZ_NM
+             , A.COMPANY_CD
           FROM SC_ORG A
           LEFT OUTER JOIN SC_ORG_ATTR B ON (A.ORG_CD = B.ORG_CD)
          WHERE A.USE_YN = 'Y'
@@ -212,13 +219,13 @@
            AND A.ORG_CD = #{orgCd}
         </if>
         <if test="orgNm != null &amp;&amp; orgNm != ''">
-           AND A.ORG_NM LIKE '%'||#{orgNm}||'%'
+           AND A.ORG_NM LIKE '%' + #{orgNm} + '%'
         </if>
     </select>
 
     <select id="topMenuList" parameterType="map" resultType="map" >
         <![CDATA[ /* loginXP.topMenuList */ ]]>
-        SELECT 
+        SELECT
                AA.DUTY_SYS_CD
              , AA.MENU_ID
              , AA.MENU_NM
@@ -232,7 +239,7 @@
              , AA.QRY_YN
          FROM
        <if test="sysAdmin == ''">
-       (SELECT DISTINCT 
+       (SELECT DISTINCT
                DUTY_SYS_CD
              , A.MENU_ID
              , A.MENU_NM
@@ -250,7 +257,7 @@
            AND A.QRY_YN = 'Y')
        </if>
        <if test="sysAdmin != null &amp;&amp; sysAdmin != ''">
-       (SELECT DISTINCT 
+       (SELECT DISTINCT
                DUTY_SYS_CD
              , A.MENU_ID
              , A.MENU_NM
@@ -303,5 +310,12 @@
            AND A.USER_TP_CD IN (#{userTpCds})
           </if>
         </where>
+    </select>
+
+    <select id="checkPriv" parameterType="map" resultType="string" >
+        <![CDATA[ /* loginXP.checkPriv */ ]]>
+        SELECT TOP 1 A.PRIV_CD
+          FROM SC_USER_CTG_PRIV A
+         WHERE  A.USER_ID = #{userId}
     </select>
 </mapper>

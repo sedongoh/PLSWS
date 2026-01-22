@@ -71,7 +71,7 @@ public class NotiFormService {
          	    findSequenceNo.put("seqNm", "SQNOTI_NO_01");
      		    findSequenceNo.put("instcCd", "");
 
-     		    record.put("notiNo", dao.queryForObject("util.retrieveSequence",findSequenceNo, String.class));
+//     		    record.put("notiNo", dao.queryForObject("util.retrieveSequence",findSequenceNo, String.class));
 			    record.put("fstRegUserId", UserInfo.getUserId());
 			    record.put("fnlEditUserId", UserInfo.getUserId());
 

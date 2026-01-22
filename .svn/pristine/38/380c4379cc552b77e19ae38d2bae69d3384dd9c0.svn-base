@@ -1,0 +1,185 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--************************************************************************************
+* Program Name :
+* 설      명 : 공통 처리
+* SQL 목록
+***************************************************************************************
+* SQLID                 설명
+***************************************************************************************
+* retrieveMenu : 메뉴상세정보 조회
+* retrieveMenuList : 메뉴목록 조회
+* retrieveDisabledMenuList : 사용하지않는 메뉴 목록 조회 Test
+*************************************************************************************-->
+<mapper namespace="menuSys">
+    <select id="retrieveMenu" parameterType="map" resultType="map" >
+        <![CDATA[ /* menuSys.retrieveMenu */ ]]>
+        WITH SC_MENU_TABLE AS
+        <if test="sysAdmin == ''">
+           (SELECT DISTINCT A.DUTY_SYS_CD
+                 , A.MENU_ID
+                 , A.MENU_CD
+                 , CASE WHEN B.MLANG_NM IS NULL THEN A.MENU_NM
+                        ELSE B.MLANG_NM
+                    END AS MENU_NM
+                 , A.MENU_EXPL
+                 , A.MENU_LVL
+                 , A.MENU_URL
+                 , A.MENU_TP
+                 , A.MENU_VAR
+                 , A.HGR_MENU_ID
+                 , A.ARRAY_ORD
+                 , A.QRY_YN
+                 , A.POPUP_YN
+                 , A.MENU_HPWRD_FILE_NM
+                 , '' HLIGHT_YN
+                 , '' DPMS_URL'
+                 , '' MENU_USE_UNA_RESN
+                 , 'Y' AS USE_YN
+                 , A.HELP_URI
+                 , (SELECT 'Y' FROM SC_FAVORITES F WHERE A.MENU_CD = MENU_CD AND USER_ID = 'idrAdmin' ) FAVORITES
+              FROM SC_MENU A
+              LEFT OUTER JOIN SC_MLANG  B
+                ON A.SYS_CD = B.SYS_CD
+               AND A.MENU_NM = B.MLANG_ID
+               AND A.SYS_CD = #{sysCd}
+               AND A.USE_YN = 'Y'
+               AND B.USE_YN = 'Y'
+               AND B.LOCL_CD = ISNULL('en_US', 'en_US')
+           )
+        </if>
+        <if test="sysAdmin != null &amp;&amp; sysAdmin != ''">
+           (SELECT DISTINCT A.DUTY_SYS_CD
+                 , A.MENU_ID
+                 , A.MENU_CD
+                 , CASE WHEN C.MLANG_NM IS NULL THEN A.MENU_NM
+                        ELSE C.MLANG_NM
+                   END AS MENU_NM
+                 , A.MENU_EXPL
+                 , A.MENU_LVL
+                 , A.MENU_URL
+                 , A.MENU_TP
+                 , A.MENU_VAR
+                 , A.HGR_MENU_ID
+                 , A.ARRAY_ORD
+                 , A.QRY_YN
+                 , '' POPUP_YN
+                 , '' MENU_HPWRD_FILE_NM
+                 , '' HLIGHT_YN
+                 , '' DPMS_URL
+                 , '' MENU_USE_UNA_RESN
+                 , 'Y' AS USE_YN
+                 , A.HELP_URI
+                 , (SELECT 'Y' FROM SC_FAVORITES F WHERE A.MENU_CD = MENU_CD AND USER_ID = #{userId} ) FAVORITES
+              FROM SC_MENU A
+             INNER JOIN SC_PRIV_CTG_MENU B ON B.MENU_ID = A.MENU_ID
+               AND A.SYS_CD = #{sysCd}
+               AND B.PRIV_CD IN <foreach item="item" collection="privCd" open="(" close=")" separator=",">#{item}</foreach>
+               AND B.SYS_CD = #{sysCd}
+               AND A.USE_YN = 'Y'
+               <if test="menuSysDiv != null &amp;&amp; menuSysDiv != ''">
+               AND A.MENU_SYS_DIV IN ( 'ALL', #{menuSysDiv} )
+               </if>
+              LEFT OUTER JOIN SC_MLANG  C
+                ON A.SYS_CD = C.SYS_CD
+               AND A.MENU_NM = C.MLANG_ID
+               AND C.USE_YN = 'Y'
+               AND C.LOCL_CD = ISNULL('en_US', 'en_US')
+           )
+        </if>
+        , MENU_PATH_TABLE AS
+           (SELECT MENU_ID
+                 , REPLACE(CONVERT(NVARCHAR(100), CAST(CASE AA.MENU_LVL WHEN 0 THEN '' ELSE AA.MENU_NM END AS NVARCHAR(100)) + ' 》 '), ' 》  》 ', '') AS MENU_LVL_LIST
+		      FROM SC_MENU_TABLE AA
+		     WHERE AA.MENU_ID = 0
+		     UNION ALL
+			SELECT AA.MENU_ID
+			     , REPLACE(CONVERT(NVARCHAR(100), CASE BB.MENU_LVL_LIST WHEN ' 》 ' THEN '' ELSE BB.MENU_LVL_LIST END  + CAST(CASE AA.MENU_LVL WHEN 0 THEN '' ELSE AA.MENU_NM END AS NVARCHAR(100)) + ' 》 '), ' 》  》 ', '') AS MENU_LVL_LIST
+			  FROM SC_MENU_TABLE AA , MENU_PATH_TABLE BB
+			 WHERE BB.MENU_ID = AA.HGR_MENU_ID
+           )
+        SELECT
+               AA.DUTY_SYS_CD
+             , AA.MENU_ID AS MENU_ID
+             , AA.MENU_CD
+             , AA.MENU_NM AS CAPTION
+             , AA.MENU_EXPL AS NAVIGATION
+             , AA.MENU_LVL -
+        <if test="menuLvl == null || menuLvl == ''">0</if>
+        <if test="menuLvl != null &amp;&amp; menuLvl != ''">#{menuLvl}</if> AS DEPTH
+             , AA.MENU_URL AS FORM_ID
+             , AA.MENU_TP
+             , AA.MENU_VAR
+             , AA.HGR_MENU_ID AS PARENT_ID
+             , (SELECT MENU_CD FROM SC_MENU WHERE AA.HGR_MENU_ID = MENU_ID) AS PRNT_MENU_CD
+             , AA.ARRAY_ORD
+             , AA.QRY_YN
+             , '' POPUP_YN
+             , '' MENU_HPWRD_FILE_NM
+             , '' HLIGHT_YN
+             , AA.DPMS_URL
+             , AA.MENU_USE_UNA_RESN
+             , '1' AS STATE
+             , '' AS PREFIX
+            <!-- , REPLACE(SYS_CONNECT_BY_PATH(CASE AA.MENU WHEN 0 THEN '' ELSE AA.MENU_NM END), ' 》 '), ' 》  》 ', '') MENU_PATH
+            -->
+             , BB.MENU_LVL_LIST MENU_PATH
+             , HELP_URI, FAVORITES
+          FROM SC_MENU_TABLE AA, MENU_PATH_TABLE BB
+         WHERE AA.MENU_ID = BB.MENU_ID
+           AND AA.USE_YN = 'Y'
+        <if test="topMenuLvl != null &amp;&amp; topMenuLvl != ''">
+           AND AA.MENU_LVL <![CDATA[<> ]]> #{topMenuLvl}
+        </if>
+         ORDER BY BB.MENU_LVL_LIST
+    </select>
+    <!-- 메뉴 목록 조회 -->
+    <select id="retrieveMenuList" parameterType="map" resultType="map" >
+        <![CDATA[ /* menuSys.retrieveMenuList */ ]]>
+        SELECT
+               DUTY_SYS_CD
+             , MENU_ID
+             , MENU_NM
+             , MENU_EXPL
+             , MENU_CD
+             , MENU_LVL
+             , MENU_VAR
+             , MENU_CD
+             , MENU_URL
+             , HGR_MENU_ID
+             , ARRAY_ORD
+             , USE_YN
+             , QRY_YN
+             , 'N' POPUP_YN
+             , '' MENU_HPWRD_FILE_NM
+          FROM SC_MENU A
+         WHERE SYS_CD = #{sysCd}
+           AND A.USE_YN = 'Y'
+        <if test="menuId != null &amp;&amp; menuId != ''">
+           AND A.MENU_ID = #{menuId}
+        </if>
+        <if test="menuNm != null &amp;&amp; menuNm != ''">
+           AND A.MENU_NM LIKE #{menuNm} + '%'
+        </if>
+         ORDER BY MENU_ID, MENU_LVL, ARRAY_ORD
+    </select>
+
+    <resultMap type="map" id="disabledMenuXpList">
+        <result property="menuId" column="menu_id" javaType="java.lang.Integer" />
+    </resultMap>
+
+    <!-- 사용하지 않는 메뉴 목록 조회 -->
+    <select id="retrieveDisabledMenuList" parameterType="map" resultType="map" >
+        <![CDATA[ /* menuSys.retrieveDisabledMenuList */ ]]>
+        SELECT MENU_ID
+          FROM SC_MENU A
+         WHERE SYS_CD = #{sysCd}
+           AND A.USE_YN = 'N'
+        <if test="menuId != null &amp;&amp; menuId != ''">
+           AND A.MENU_ID = #{menuId}
+        </if>
+        <if test="menuNm != null &amp;&amp; menuNm != ''">
+           AND A.MENU_NM LIKE #{menuNm} + '%'
+        </if>
+    </select>
+</mapper>

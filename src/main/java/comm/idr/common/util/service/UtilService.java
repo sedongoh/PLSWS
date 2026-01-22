@@ -8,6 +8,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 
+import idr.extend.iam.UserInfo;
 import idr.extend.query.CommonDao;
 import idr.extend.util.StringUtil;
 
@@ -246,5 +247,18 @@ public class UtilService {
 	 */
 	public String retrieveSysDate() {
 		return (String) dao.queryForObject("util.retrieveSysDate", new HashMap<String, Object>(), String.class);
+	}
+
+	/**
+	 * <pre>
+	 * DB 조회를 통해 특정 값을 조회
+	 * </pre>
+	 *
+	 * @param data
+	 * @return
+	 */
+	public List<Map<String, Object>> retrieveScSeq(Map<String, Object> data) {
+		data.put("fstRegUserId", UserInfo.getUserId());
+		return dao.queryForMapList("util.retrieveScSeq", data);
 	}
 }

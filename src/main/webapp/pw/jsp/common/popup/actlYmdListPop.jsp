@@ -53,10 +53,10 @@
 				<div class="table" style="margin: 10px 0px;"><!-- table wrapper -->
 					<p class="title"><span>점검마스터작성 </span>
 						<span class="pull-right">
-							<button type="button" class="btn btn-primary btn-sm" id="saveBtnSave">Save</button>
-							<button type="button" class="btn btn-primary btn-sm" id="addBtnSave">Add</button>
-							<button type="button" class="btn btn-danger btn-sm" id="delBtnSave">Delete</button>
-							<button type="button" class="btn btn-default btn-sm" id="cancelBtnSave">Cancel</button>
+							<button type="button" class="btn btn-primary btn-sm" id="saveBtnSave">save</button>
+							<button type="button" class="btn btn-primary btn-sm" id="addBtnSave">add</button>
+							<!-- <button type="button" class="btn btn-danger btn-sm" id="delBtnSave">delete</button> -->
+							<button type="button" class="btn btn-default btn-sm" id="cancelBtnSave">cancel</button>
 						</span>
 					</p>
 				</div>

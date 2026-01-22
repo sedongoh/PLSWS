@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--************************************************************************************
+* Program Name : datSrc
+* Description :
+* Author :
+* Created Date :
+* SQL 목록
+***************************************************************************************
+* SQLID                 설명
+***************************************************************************************
+* retrieveDatSrcList 데이터소스 목록 조회
+*************************************************************************************-->
+<mapper namespace="datSrc">
+    <!-- 데이터소스 목록 조회 -->
+    <select id="retrieveDatSrcList" parameterType="map" resultType="map" >
+        <![CDATA[ /* datSrc.retrieveInstcList */ ]]>
+        SELECT INSTC_ID,
+				SEQ,
+				DAT_SRC_ID,
+				DEM_URL,
+				USE_YN
+		  FROM MWARE.CO_DAT_SRC	  
+	  <where>
+	  	<if test="instcId != null &amp;&amp; instcId != ''">	  
+	    	AND INSTC_ID = #{instcId}
+	    </if>
+	    <if test="seq != null &amp;&amp; seq != ''">
+	    	AND SEQ = #{seq}
+	    </if>
+	    <if test="useYn != null &amp;&amp; useYn != ''">	    
+	    	AND USE_YN = #{useYn}
+	    </if>
+	  </where>
+        ORDER BY INSTC_ID ASC, DEM_URL DESC
+    </select>
+
+</mapper>

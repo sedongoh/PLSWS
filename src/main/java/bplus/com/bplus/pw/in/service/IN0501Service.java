@@ -58,6 +58,15 @@ public class IN0501Service {
 	}
 
 	/**
+	 * 트리에서 점검결과 목록 조회
+	 *
+	 * @return List<Map<String, Object>>
+	 */
+	public List<Map<String, Object>> retrieveIN0501ToTree(Map<String, Object> data) {
+		return dao.queryForMapList("in0501.retrieveIN0501ToTree", data);
+	}
+
+	/**
 	 * 점검결과 항목 조회
 	 *
 	 * @return List<Map<String, Object>>
@@ -76,7 +85,7 @@ public class IN0501Service {
 		List<Map<String, Object>> cmplYmdList = dao.queryForMapList("in0501.retrieveIN0501SubCmplYmd", data);
 
 		data.put("cmplYmdList",  cmplYmdList);
-		
+
 		return dao.queryForMapList("in0501.retrieveIN0501Sub", data);
 
 	}

@@ -1,0 +1,687 @@
+﻿/**
+* @class Global variables can be used in the program as described below.
+* @author Jason
+* @since 2020-09-07
+* @version 1.0
+*/
+
+/*Organization Dataset */
+var ds_PT1201List = new DataSet(["repairCd", "repairNm", "repairReqUserId", "repairReqUserNm", "outYmd", "inOutDiv", "repairCompanyCd", "repairCompanyNm", "inOutSts", "remark", "woNo"]);
+var ds_PT1201Sub01List = new DataSet(["repairCd", "repairNm", "plantCode", "factoryCode", "partCd", "partNm", "serialNo", "repairReqQty", "repairQty", "disposalQty", "inYmd", "repairSts", "serialDesc", "dsrptQty",  "remark", "dsrptQty", "woNo", "dsrptSqty"]);
+/*Select List Dataset Declaration*/
+var picker = new ax5.ui.picker();
+
+/*Select List Dataset Declaration*/
+var ds_InOutStsS = new DataSet(["code", "value"]); //자재수리상태
+
+var ds_RepairSts = new DataSet(["code", "value"]); //자재수리상태
+var ds_InOutSts = new DataSet(["code", "value"]); //수리품상태
+var ds_InOutDiv = new DataSet(["code", "value"]); //사내외 구분
+
+var v_GetPosition = 0 ;
+var CdRowNum = 0 ;
+var SubRowNum = 0 ;
+
+/**
+* @class After completion of the loading screen, perform the initial work required.
+*        1. Parameters Init
+*        2. Components Setting
+*        3. Event Listener Setting
+*        4. Program Inside Form Object Init
+*        5. MultiLanguage
+* @author Jason PARK
+* @since 2020-09-07
+* @version 1.0
+*/
+$(function() {
+	cf_InitParam();
+	cf_SetComponents();
+	cf_SetEventListener();
+	cf_SetBinding();
+	cf_InitForm();
+	fn_MlangSet();
+	gf_PostSetInit();
+});
+
+/**
+* @class Parameters Init
+* @author Jason PARK
+* @since 2020-09-07
+* @version 1.0
+*/
+function cf_InitParam()
+{
+
+}
+
+/**
+* @class When Form Onload - Component Setting
+* @author Jason PARK
+* @since 2020-09-07
+* @version 1.0
+*/
+function cf_SetComponents(){
+	//Wrhs List Grid
+	pt1201List = new ax5.ui.grid({
+        target: $('#pt1201List'),
+        columns: [
+		 			{key : "",	label : ""}
+        ]
+	});
+	pt1201List = eval(gf_EnvGrid(pt1201List)) ;
+
+	//Rack List Grid
+	pt1201Sub01List = new ax5.ui.grid({
+        target: $('#pt1201Sub01List'),
+        columns: [{}]
+	});
+	pt1201Sub01List = eval(gf_EnvGrid(pt1201Sub01List)) ;
+}
+
+/**
+* @class When Form Onload - DataSet Binding
+* @author Jason PARK
+* @since 2020-09-07
+* @version 1.0
+*/
+function cf_SetBinding()
+{
+	/*Grid Data Binding, editType Setting.*/
+	ds_PT1201List.bind(pt1201List);
+	ds_PT1201List.bind($("#inputForm")[0]);
+	ds_PT1201Sub01List.bind(pt1201Sub01List);
+
+	ds_InOutSts.bind($("#inOutSts")[0], {val: "code", text: "value"});
+	ds_InOutDiv.bind($("#inOutDiv")[0], {val: "code", text: "value"});
+
+	ds_InOutStsS.bind($("#inOutStsS")[0], {val: "code", text: "value"});
+}
+
+/**
+* @class When Form Onload - Element/Component Event Setting.
+* @author Jason PARK
+* @since 2020-09-07
+* @version 1.0
+*/
+function cf_SetEventListener()
+{
+	/* The text inside the search box form and pressed the Enter key to execute the search. */
+	$("#searchForm").on("submit",function(){
+		return false;
+	}).delegate("input", "keypress", function(e){
+        code = e.keyCode ? e.keyCode : e.which;
+        if(code.toString() == 13)
+    		$("#formRetrieve").trigger("click");
+	});
+
+	//요청자
+	$("#repairUserIdBtn").on("click",function(event){
+		event.preventDefault();
+		var datas = {
+			 userId : $("#repairUserIdS").val()
+		};
+		var newWin = gf_PostOpen("/pw/jsp/common/popup/userPop.jsp", "userPop", "toolbar=no,scrollbars=no,width=500,height=700", datas, false, true, function(data){
+			$("#repairUserIdS").val(data["userId"]);
+        	$("#repairUserNmS").val(data["userNm"]);
+		});
+	});
+
+	$("#repairUserIdS").on("keyup", function(){
+        if ($("#repairUserIdS").val() === "") {
+            $("#repairUserNmS").val("");
+        }
+	});
+
+	$("#formRetrieve").click(function(){
+		cf_RetrievePT1201List();
+	});
+
+	$("#inOutDiv").change(function(){
+		// 1 사내 , 2사외  사내일경우 수리업체 비활성화 처리
+		if ( $("#inOutDiv").val() == "1" ){
+			ds_PT1201List.set(CdRowNum, "repairCompanyCd", "");
+			ds_PT1201List.set(CdRowNum, "repairCompanyNm", "");
+			$("#repairCompanyCd").css('background', '#eeeeee');
+			$("#repairCompanyNm").css('background', '#eeeeee');
+			$("#repairCompanyBtn").hide();
+
+		} else {
+			$("#repairCompanyCd").css('background', '#dcf0f8');
+			$("#repairCompanyNm").css('background', '#dcf0f8');
+			$("#repairCompanyBtn").show();
+		}
+	});
+
+	$("#formExport").click(function(){			//반출저장
+		if ( ds_PT1201List.get(CdRowNum, "inOutSts") == "" || ds_PT1201List.get(CdRowNum, "inOutSts") == "10" ){	//최초이거나 반출저장일경우만 반출저장 가능
+		} else {
+			gf_ToastMsg('반출저장 가능 상태가 아닙니다.', 'danger', 'N') ;
+			return false;
+		}
+
+		if ( ds_PT1201List.get(CdRowNum, "repairNm") == "" ){
+			gf_ToastMsg('수리명 컬럼은 필수 입력입니다.', 'danger', 'N') ;
+			return false;
+		}
+
+		if (ds_PT1201List.get(CdRowNum, "inOutDiv") == "2"){
+			if ( ds_PT1201List.get(CdRowNum, "repairCompanyCd") == "") {
+				gf_ToastMsg('사외일 경우 수리업체는 필수 등록 입니다.', 'danger', 'N') ;
+				return false ;
+			}
+		} else if (ds_PT1201List.get(CdRowNum, "inOutDiv") == ""){
+			gf_ToastMsg('사내외 구분은 필수 입력입니다.', 'danger', 'N') ;
+			return false ;
+		};
+
+		for (var i=0 ; i < ds_PT1201Sub01List.size();i++){
+			if (ds_PT1201Sub01List.get(i, "repairReqQty") <= 0){
+				var msgPartCd = '[' + ds_PT1201Sub01List.get(i, "partCd") + ']' + ds_PT1201Sub01List.get(i, "partNm") + ' 수리요청 수량은 0보다 커야 합니다.';
+				gf_ToastMsg(msgPartCd, 'danger', 'N') ;
+				return false ;
+			};
+
+			if ( Number(ds_PT1201Sub01List.get(i, "dsrptQty")) < Number(ds_PT1201Sub01List.get(i, "repairReqQty"))) {
+				var msgPartCd = '[' + ds_PT1201Sub01List.get(i, "partCd") + ']' + ds_PT1201Sub01List.get(i, "partNm") + ' 수리요청 수량이 현재탈착수량보다 많습니다.';
+				gf_ToastMsg(msgPartCd, 'danger', 'N') ;
+				return false ;
+			};
+	   	    ds_PT1201Sub01List.set(i, "repairSts", "10") ;
+		}
+
+		if (ds_PT1201List.get(CdRowNum, "inOutDiv") == "2"){			//사외인경우
+	   		var params = {
+		    	 repairCd : ds_PT1201List.get(CdRowNum, "repairCd")
+		   	   , repairNm : ds_PT1201List.get(CdRowNum, "repairNm")
+		       , inOutDiv : ds_PT1201List.get(CdRowNum, "inOutDiv")
+		       , repairCompanyCd : ds_PT1201List.get(CdRowNum, "repairCompanyCd")
+		       , remark : ds_PT1201List.get(CdRowNum, "remark")
+		       , inOutSts : "10"
+	   	     };
+	   	} else {														//사내인경우
+	   		var params = {
+		    	 repairCd : ds_PT1201List.get(CdRowNum, "repairCd")
+		   	   , repairNm : ds_PT1201List.get(CdRowNum, "repairNm")
+		       , inOutDiv : ds_PT1201List.get(CdRowNum, "inOutDiv")
+		       , repairCompanyCd : ds_PT1201List.get(CdRowNum, "repairCompanyCd")
+		       , remark : ds_PT1201List.get(CdRowNum, "remark")
+		       , inOutSts : "10"
+	   	     };
+	   	}
+
+		v_GetPosition = ds_PT1201List.getPosition() ;
+
+		var dataSets = {
+		   ds_PT1201Sub01List : ds_PT1201Sub01List.getAllData("U")
+	    };
+
+		gf_Transaction("UPDATE_EXPORT_PART", "/pw/pt/updateExportPT1201.xpl", params, dataSets, "f_Callback", true);
+	});
+
+	/* 자재매각 결재 버튼 */
+	$("#formAppr").click(function(){
+		event.preventDefault();
+		var ds_ReqList = new DataSet(["apprNo", "apprSts", "title", "appYmd", "appUser", "apprTp", "dutyNo", "cmmnt", "userId", "orgCd"]);
+		ds_ReqList.clearData() ;
+//        var ds_PT1201List = new DataSet(["repairCd", "repairNm", "repairReqUserId", "repairReqUserNm", "outYmd", "inOutDiv", "repairCompanyCd", "repairCompanyNm", "inOutSts", "remark"]);
+
+		var row = ds_PT1201List.getPosition();
+
+    	if( ds_PT1201List.getAllData().length === 0  ){
+    		gf_ToastMsg('결재할 수리품 반출 자료가 없습니다.') ;
+    	} else {
+    		var msg = "";
+
+			if(ds_PT1201List.get(row,"inOutSts") == "10" || ds_PT1201List.get(row,"inOutSts") == "70" || ds_PT1201List.get(row,"inOutSts") == "80") {		//저장중
+			} else {
+				msg = msg + '[결재요청불가 - '  + ds_PT1201List.get(row,"repairNm") + ' 입니다.] \n' ;
+				gf_AlertMsg(msg);
+	    		return false ;
+			}
+
+			dutyNo = ds_PT1201List.get(row,"repairCd") ;
+			apprTp = "PT1201" ;
+			title =  ds_PT1201List.get(row,"repairCd") + "[" + ds_PT1201List.get(row,"repairNm") + "] 수리품 반출 결재입니다."
+			cmmnt = ''
+
+			var apprRow = gf_DataSetAddRow(ds_ReqList) ;
+
+			ds_ReqList.set(apprRow, "apprNo", "");			//결재번호
+			ds_ReqList.set(apprRow, "apprSts", "APP01");	//결재상태
+			ds_ReqList.set(apprRow, "title", title);		//제목
+			ds_ReqList.set(apprRow, "appYmd", ax5.util.date((new Date()),{ return:'yyyy-MM-dd'}));		//결재일자
+			ds_ReqList.set(apprRow, "apprTp", apprTp);
+			ds_ReqList.set(apprRow, "appUser", gv_userNm);		//기안자
+			ds_ReqList.set(apprRow, "dutyNo", dutyNo);		//문서번호
+			ds_ReqList.set(apprRow, "userId", gv_userId);
+			ds_ReqList.set(apprRow, "orgCd", gv_orgCd);
+			ds_ReqList.set(apprRow, "cmmnt", cmmnt);
+
+	        datas = ds_ReqList.getAllData() ;
+			var newWin = gf_PostOpen("/pw/jsp/common/popup/afReqPop.jsp", "afReqPop", "toolbar=no,scrollbars=no,width=900,height=940", datas, false, true, function(data){
+     		      gf_ToastMsg("결재요청이 완료되었습니다.", 'primary', 'N') ;
+     		      cf_RetrievePT1201List();
+    		});
+		}
+
+    });
+
+    $("#formImport").click(function(){
+    	if(gf_ConfirmMsg("반입하시겠습니까?\n(수리품이 없는 자재는 신규 R코드가 생성됩니다.)")) {
+    		var checkSts = "";
+	    	//반출저장(10) -> 결재중(50) -> 반출 (20)   반출 상태가 반출일 경우 실행 (결재 추가 후 로직 변경 필요 ) 10:반출저장, 20:반출, 30:반입중, 40:반입완료
+	    	if ( ds_PT1201List.get(CdRowNum, "inOutSts") == "20" || ds_PT1201List.get(CdRowNum, "inOutSts") == "30") {
+				for (var i=0 ; i < ds_PT1201Sub01List.size();i++){
+					var repairQty = ds_PT1201Sub01List.get(i, "repairQty");
+					var disposalQty = ds_PT1201Sub01List.get(i, "disposalQty");
+
+					var sumCurQty = parseFloat(repairQty) + parseFloat(disposalQty);
+
+					if ( ds_PT1201Sub01List.get(i, "repairReqQty") < sumCurQty ){
+						var msgPartCd = '[' + ds_PT1201Sub01List.get(i, "partCd") + ']' + ds_PT1201Sub01List.get(i, "partNm") + ' 반입수량이 수리요청수량보다 많습니다.';
+						gf_ToastMsg(msgPartCd, 'danger', 'N') ;
+						return false ;
+					} else if ( ds_PT1201Sub01List.get(i, "repairReqQty") == sumCurQty ){
+						checkSts = "importY";
+		   	    		ds_PT1201Sub01List.set(i, "repairSts", "40") ;
+					} else if ( ds_PT1201Sub01List.get(i, "repairReqQty") > sumCurQty ){
+						checkSts = "importN";
+		   	    		ds_PT1201Sub01List.set(i, "repairSts", "20") ;
+					}
+				}
+
+				if ( checkSts == "importY" ) {
+					//전부다 반입처리
+		   			var params = {
+		   			     repairCd  : ds_PT1201List.get(CdRowNum, "repairCd")
+			           , remark    : ds_PT1201List.get(CdRowNum, "remark")
+			           , inOutSts : "40"
+		   	        };
+		   	    } else if ( checkSts == "importN" ){
+					//부분 반입처리 상태 - 반입중으로 변경
+		   			var params = {
+		   			     repairCd  : ds_PT1201List.get(CdRowNum, "repairCd")
+			           , remark    : ds_PT1201List.get(CdRowNum, "remark")
+			           , inOutSts : "30"
+		   	        };
+				}
+
+				v_GetPosition = ds_PT1201List.getPosition() ;
+
+				var dataSets = {
+			   		ds_PT1201Sub01List : ds_PT1201Sub01List.getAllData("U")
+		    	};
+
+		    	gf_Transaction("UPDATE_EXPORT_PART", "/pw/pt/updateExportPT1201.xpl", params, dataSets, "f_Callback", true);
+
+	    	} else {
+				gf_ToastMsg('반입 가능 상태가 아닙니다.', 'danger', 'N') ;
+				return false ;
+	    	}
+    	}
+
+    });
+
+
+	$("#addRowSave").click(function(){
+		if (ds_PT1201List.size() === 0) {
+			gf_ToastMsg('bqs.err.noSelectedData', 'danger', 'N');
+			return false;
+		}else{
+			var row = gf_DataSetAddRow(ds_PT1201Sub01List) ;
+
+			ds_PT1201Sub01List.set(row, "repairCd", ds_PT1201List.get(CdRowNum, "repairCd"));
+		}
+	});
+
+	$("#delRowSave").click(function(){
+		if (ds_PT1201List.size() === 0) {
+			gf_ToastMsg('bqs.err.noSelectedData', 'danger', 'N');
+			return false;
+		}else{
+			if(ds_PT1201List.get(CdRowNum, "inOutSts") != '' && ds_PT1201List.get(CdRowNum, "inOutSts") != '10') {
+				gf_AlertMsg("삭제할수 없는 상태입니다.");
+				return false;
+
+			} else {
+				if(gf_ConfirmMsg("bqs.cfm.delete")) {
+					cf_deletePT1201();
+				}
+			}
+		}
+	});
+
+	$("#cancelBtnSave").click(function(){
+		gf_InitObj(pt1201Sub01List) ;
+		gf_DataSetCancRow(ds_PT1201Sub01List) ;
+	});
+
+	$("#repairCompanyBtn").on("click",function(event){
+		if (ds_PT1201List.size() === 0) {
+			gf_ToastMsg('bqs.err.noSelectedData', 'danger', 'N');
+			return false;
+		}
+		if(ds_PT1201List.getAllData().length != 0) {
+			event.preventDefault();
+
+			var position = ds_PT1201List.getPosition();
+
+			var datas = {
+			};
+			var newWin = gf_PostOpen("/pw/jsp/common/popup/tradePop.jsp", "tradePop", "toolbar=no,scrollbars=no,width=1000,height=660", datas, false, true, function(data){
+				ds_PT1201List.set(position, "repairCompanyCd", data.tradeCd);
+				ds_PT1201List.set(position, "repairCompanyNm", data.tradeNm);
+			});
+		}
+	});
+
+
+	pt1201List.setEvents({
+		body: {
+			onRowChanged: function(obj){
+				CdRowNum = obj.dindex ;
+				var v_repairCd = obj.item.repairCd;
+				var v_inOutSts = obj.item.inOutSts;
+				if(v_inOutSts == '') {																//탈착품 상태인경우 반출저장 가능
+					$("#formExport").attr("disabled", false);
+					$("#formAppr").attr("disabled", true);
+					$("#formImport").attr("disabled", true);
+				} else if (v_inOutSts == '10' || v_inOutSts == '70' || v_inOutSts == '80' ) {		//반출저장, 결재반려, 결재취소일경우 반출결재 가능
+					$("#formExport").attr("disabled", true);
+					$("#formAppr").attr("disabled", false);
+					$("#formImport").attr("disabled", true);
+				} else if (v_inOutSts == '20' || v_inOutSts == '30') {								//반출상태, 반입중일 경우 반입가능
+					$("#formExport").attr("disabled", true);
+					$("#formAppr").attr("disabled", true);
+					$("#formImport").attr("disabled", false);
+				} else if (v_inOutSts == '40') {													//반입상태
+					$("#formExport").attr("disabled", true);
+					$("#formAppr").attr("disabled", true);
+					$("#formImport").attr("disabled", true);
+				}
+				ds_PT1201Sub01List.clear();
+
+				if (obj.dindex == -1) return ;
+				cf_RetrievePT1201Sub01List(v_repairCd);
+			},
+			onExtendClick : function(obj){
+				if(obj.key == "saleCompanyCd" ) {
+					var orginData = [] ;
+					var cnt = ds_PT1201List.size() ;
+
+					for( var i = 0; i < cnt - 1; i++ ) {
+					  orginData.push(ds_PT1201List.getAllData()[i].repairCompanyCd) ;
+					}
+
+					var datas = {
+					  orginData : orginData
+					};
+					var newWin = gf_PostOpen("/pw/jsp/common/popup/tradePop.jsp", "tradePop", "toolbar=no,scrollbars=no,width=1000,height=660", datas, false, true, function(data){
+						var sindex = obj.dindex ;
+
+						ds_PT1201List.set(sindex, "repairCompanyCd", data.tradeCd);
+						ds_PT1201List.set(sindex, "repairCompanyNm", data.tradeNm);
+
+					});
+
+				}
+			}
+
+		}
+	});
+
+	//Rack 그리드 이벤트
+	pt1201Sub01List.setEvents({
+		body: {
+			onRowChanged: function(obj){
+				SubRowNum = obj.dindex ;
+			},
+			onExtendClick : function(obj){
+				if(obj.key == "partCd") {	//설비 팝업
+					var orginData = [] ;
+					var cnt = ds_PT1201Sub01List.size() ;
+
+					for( var i = 0; i < cnt - 1; i++ ) {
+					  orginData.push(ds_PT1201Sub01List.getAllData()[i].partCd) ;
+					}
+
+					var datas = {
+					  orginData : orginData
+					};
+					var newWin = gf_PostOpen("/pw/jsp/common/popup/materialPop.jsp", "materialPop", "toolbar=no,scrollbars=no,width=1400,height=660", datas, false, true, function(data){
+						var sindex = obj.dindex ;
+						var rowLength = data.length ;
+
+						for( var i = 0 ; i < rowLength; i++ ) {
+							ds_PT1201Sub01List.set(sindex, "partCd", data[i].partCd);
+							ds_PT1201Sub01List.set(sindex, "partNm", data[i].partNm);
+						}
+					});
+				}
+			},
+			onDataChanged: function(obj){
+				if(obj.key == "repairQty") {
+					if(obj.list[obj.dindex].repairReqQty < obj.list[obj.dindex].repairQty) {
+						var params = ['수리수량', '수리요청수량'];
+						gf_AlertMsg("bqs.warn.qtyMinMax", params);
+						ds_PT1201Sub01List.set(obj.dindex, "repairQty",0);
+						ds_PT1201Sub01List.set(obj.dindex, "disposalQty",0);
+						return false;
+					}
+					ds_PT1201Sub01List.set(obj.dindex, "disposalQty", obj.list[obj.dindex].repairReqQty - obj.list[obj.dindex].repairQty);
+				} else if(obj.key == "disposalQty") {
+					if(obj.list[obj.dindex].repairReqQty < obj.list[obj.dindex].disposalQty) {
+						var params = ['폐기수량', '수리요청수량'];
+						gf_AlertMsg("bqs.warn.qtyMinMax", params);
+						ds_PT1201Sub01List.set(obj.dindex, "repairQty",0);
+						ds_PT1201Sub01List.set(obj.dindex, "disposalQty",0);
+						return false;
+					}
+					ds_PT1201Sub01List.set(obj.dindex, "repairQty", obj.list[obj.dindex].repairReqQty - obj.list[obj.dindex].disposalQty);
+				}
+			}
+
+
+		}
+	});
+
+	picker.bind({target: $('[data-ax5picker="basic"]'), direction: "top", content: {type: 'date'}}); // Multi date
+}
+
+/**
+* @class When Form Onload - Form Init
+* @author Jason PARK
+* @since 2013-12-11
+* @version 1.0
+*/
+function cf_InitForm()
+{
+	gf_InitObj(pt1201List) ;
+	var CONST_FILTER_EMPTY = {code: "", value: ""};
+
+	gf_GetCommCds("IN_OUT_STS",  ds_InOutStsS);
+
+	gf_GetCommCds("IN_OUT_STS",  ds_RepairSts, function () {
+		ds_RepairSts.insert(0, CONST_FILTER_EMPTY);
+    });
+
+	gf_GetCommCds("IN_OUT_STS",  ds_InOutSts , function () {
+		ds_InOutDiv.insert(0, CONST_FILTER_EMPTY);
+    });
+
+	gf_GetCommCds("IN_OUT",  ds_InOutDiv , function () {
+		ds_InOutDiv.insert(0, CONST_FILTER_EMPTY);
+    });
+
+	$("#inOutStsS").multipleSelect({width: 300});
+
+	$('a[href="#tabs-1"]').tab('show');
+	$('#tabs-2').attr('class','tab-pane');
+
+	$("#repairCd").attr("disabled", true);
+	$("#outYmd").attr("disabled", true);
+	$("#inOutSts").attr("disabled", true);
+
+	//버튼 제어
+	$("#formExport").attr("disabled", true);
+	$("#formAppr").attr("disabled", true);
+	$("#formImport").attr("disabled", true);
+
+
+	$("#repairCompanyBtn").hide();
+
+	$("#fStartDate").val(ax5.util.date(new Date(),{ add:{d:-6}, return:'yyyy-MM-dd'}));
+	$("#fEndDate").val(ax5.util.date(new Date(),{ return:'yyyy-MM-dd'}));
+
+	if(v_repairCd != ''){
+		$("#repairNmS").val(v_repairCd);
+		$("#fStartDate").val("");
+		$("#fEndDate").val("");
+		cf_RetrievePT1201List();
+	}
+
+}
+
+/**
+* @class Organization Retrieve(List).
+* @author Jason PARK
+* @since 2020-09-07
+* @version 1.0
+*/
+function cf_RetrievePT1201List(){
+	var inOutStsS = gf_MultiSelectParam($("#inOutStsS").val());
+
+	var params = {
+	        repairNm       : $("#repairNmS").val()
+	      , repairUserId   : $("#repairUserIdS").val()
+		  , inOutSts      : inOutStsS
+		  , repairStartYmd : $("#fStartDate").val()
+		  ,	repairEndYmd   : $("#fEndDate").val()
+	};
+	var dataSets ={
+	};
+
+	v_GetPosition = ds_PT1201List.getPosition() ;
+
+	if ( v_GetPosition == "-1" ){
+		v_GetPosition = 0;
+	}
+
+	gf_Transaction("RETRIEVE_PT1201_LIST", "/pw/pt/retrievePT1201List.xpl", params, dataSets, "f_Callback", true);
+}
+
+/**
+* @class Transaction Callback Function
+* @author Jason PARK
+* @since 2020-09-07
+* @version 1.0
+*/
+function f_Callback(strSvcId, resultData){
+
+	// Transaction Result Value
+	  if (!gf_ChkTransaction(strSvcId, resultData, true )) {
+		  return;
+	  }
+
+	  switch(strSvcId) {
+	  	case "RETRIEVE_PT1201_LIST" :
+	  		ds_PT1201List.setAllData(resultData.ds_PT1201List);
+	  		if(ds_PT1201List.size() > 0 ) {
+	  			ds_PT1201List.setPosition(v_GetPosition);
+	  		} else {
+	  			ds_PT1201Sub01List.clear();
+	  		}
+
+			break;
+	  	case "RETRIEVE_PT1201_SUB01_LIST" :
+	  		ds_PT1201Sub01List.setAllData(resultData.ds_PT1201Sub01List);
+	  		if(ds_PT1201Sub01List.size() > 0 ) {
+	  			ds_PT1201Sub01List.setPosition(0);
+	  		}
+			break;
+		case "UPDATE_EXPORT_PART" :
+			ds_PT1201List.apply();
+			cf_RetrievePT1201List();
+			ds_PT1201List.setPosition(v_GetPosition);
+			gf_ToastMsg('bqs_suc_save', 'primary', 'N') ;
+			break;
+		case "DELETE_PT1201" :
+			cf_RetrievePT1201List();
+			break;
+	  	default :
+	  		break;
+	  }
+}
+
+/**
+* @class Input Data Check
+* @author Jason PARK
+* @since 2020-09-07
+* @version 1.0
+*/
+function f_dataCheck(){
+//	for(var i=0 ; i < ds_PT1201List.size(); i++){
+//		if(ds_PT1201List.getStatus(i) == 'NORMAL'||ds_PT1201List.getStatus(i) == 'DELETE') continue ;
+//		if(!gf_Validate("required", ds_PT1201List.get(i, "wrhsId"), "")){
+//			gf_AlertMsg("bqs.err.required", [gf_FindLang('Wrhs ID')]);
+//			return false;
+//			break;
+//		}
+//		if(!gf_Validate("maxlength", ds_PT1201List.get(i, "wrhsId"), "20")) {
+//			gf_AlertMsg("bqs.err.maxLength1", [gf_FindLang('Wrhs ID'), "20"]);
+//			return false;
+//			break;
+//		}
+//	}
+
+	return true;
+}
+
+//Grid환경설정후 Call Back
+function cf_GridReSet() {
+	location.reload();		// 적용후 프레임 새로고침
+}
+
+/**
+* @class Close Check
+* @author
+* @since 2020-09-07
+* @version 1.0
+*/
+function cf_IsClosed(){
+    if(ds_PT1201List.isUpdate()){
+    	return gf_ConfirmMsg("bqs.cfm.tabClosed");
+    }
+}
+
+/**
+* @class Rack List Retrieve
+* @author
+* @since 2021-04-28
+* @version 1.0
+*/
+function cf_RetrievePT1201Sub01List(repairCd){
+
+	var params = {
+			repairCd : repairCd
+	};
+	var dataSets ={
+	};
+
+	gf_Transaction("RETRIEVE_PT1201_SUB01_LIST", "/pw/pt/retrievePT1201Sub01List.xpl", params, dataSets, "f_Callback", true);
+}
+
+function f_apprCallBack() {
+	cf_RetrievePT1201List();
+	gf_ToastMsg("결재요청이 완료되었습니다.", 'primary', 'N') ;
+}
+
+
+function cf_deletePT1201() {
+	var params = {
+		repairCd : ds_PT1201List.get(CdRowNum, "repairCd")
+	};
+
+	gf_Transaction("DELETE_PT1201", "/pw/pt/deletePT1201.xpl", params, {}, "f_Callback", true);
+
+}

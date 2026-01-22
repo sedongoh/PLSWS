@@ -1,0 +1,119 @@
+package com.bplus.pw.im.controller;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.RequestMapping;
+
+import com.bplus.pw.im.service.IM0301Service;
+
+import idr.basis.data.GridData;
+import idr.common.utils.RequestUtil;
+import idr.extend.core.mvc.BqsRequest;
+import idr.extend.core.mvc.BqsResponse;
+import idr.extend.core.mvc.context.WebContext;
+
+/**2019-07-30
+ * <pre>
+ * ---------------------------------------------------------------
+ * System Class :
+ * Program Name : IM0301Controller
+ * Description : 투자계획 등록/수정/삭제를 위한 controller 클래스
+ * Author : Jun.
+ * Created Date : 2021-01-11
+ * History
+ * ---------------------------------------------------------------
+ * Updated Date          Name    Reason
+ * ---------------------------------------------------------------
+ *
+ * ---------------------------------------------------------------
+ * </pre>
+ * @author jun
+ * @version 1.0
+ */
+@Controller
+@RequestMapping("/pw/im/*")
+public class IM0301Controller {
+	/**
+	 * log 처리를 위한 변수 선언
+	 */
+	private static final Logger logger = LoggerFactory.getLogger(IM0301Controller.class);
+
+	@Autowired
+	private IM0301Service service;
+
+	/**
+	 * <pre>
+	 *  투자계획 목록 조회
+	 * </pre>
+	 * @param request
+	 * @param response
+	 */
+	@RequestMapping("retrieveIM0301MList.*")
+	public void retrieveIM0301MList(BqsRequest request, BqsResponse response) {
+
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		List<Map<String, Object>> im0301MList = service.retrieveIM0301MList(map);
+		response.setList("ds_IM0301MList", im0301MList);
+
+	}
+
+	/**
+	 * <pre>
+	 *  투자계획 목록 추가/수정/삭제
+	 * </pre>
+	 * @param request
+	 * @param response
+	 */
+	@RequestMapping("saveIM0301.*")
+	public void saveIM0301M(BqsRequest request, BqsResponse response) {
+		Map<String, Object> param = RequestUtil.getParam(request, WebContext.getRequest());
+		GridData<HashMap> im0301MList= request.getGridData("ds_IM0301MList", HashMap.class); //양식 정보;
+		GridData<HashMap> im0301DList= request.getGridData("ds_IM0301DList", HashMap.class); //양식 정보;
+		GridData<HashMap> im0301SSave= request.getGridData("ds_IM0301SSave", HashMap.class); //양식 정보;
+		service.saveIM0301(im0301MList, im0301DList, im0301SSave, param);
+	}
+
+	/**
+	 * <pre>
+	 *  투자설비내역 목록 조회
+	 * </pre>
+	 * @param request
+	 * @param response
+	 */
+	@RequestMapping("retrieveIM0301DList.*")
+	public void retrieveIM0301DList(BqsRequest request, BqsResponse response) {
+
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		List<Map<String, Object>> im0301DList = service.retrieveIM0301DList(map);
+		response.setList("ds_IM0301DList", im0301DList);
+
+	}
+
+	@RequestMapping("confirmIM0301.*")
+	public void confirmIM0301(BqsRequest request, BqsResponse response) {
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		service.confirmIM0301(map);
+	}
+
+	/**
+	 * <pre>
+	 *  투자일정 조회
+	 * </pre>
+	 * @param request
+	 * @param response
+	 */
+	@RequestMapping("retrieveIM0301SList.*")
+	public void retrieveIM0301SList(BqsRequest request, BqsResponse response) {
+
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		List<Map<String, Object>> im0301SList = service.retrieveIM0301SList(map);
+		response.setList("ds_IM0301SList", im0301SList);
+
+	}
+}

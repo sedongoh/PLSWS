@@ -113,4 +113,16 @@ public class UtilController {
         response.setMapList("output", service.retrieveZpcdListPopup(inputData));
     }
 
+    /**
+     * <PRE>
+     * DB 조회를 통해 시퀀스 값을 조회(일자포함 순번)
+     * </PRE>
+     * @author
+     */
+    @RequestMapping("retrieveScSeq.*")
+    public void retrieveScSeq(BqsRequest request, BqsResponse response) {
+        Map<String, Object> inputData = RequestUtil.getParam(request, WebContext.getRequest());
+        List<Map<String, Object>> ds_Sequence = service.retrieveScSeq(inputData);
+		response.setList("ds_Sequence", ds_Sequence);
+    }
 }

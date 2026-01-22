@@ -55,7 +55,7 @@
         요청하시려는 서비스의 주소가 잘못 입력되었거나,<br />
         긴급한 점검작업으로 요청하신 서비스를 수행할 수 없습니다.
         <br /><br />
-        E-mail us at <a href="#">admin@bqs.com</a><br/>
+        E-mail us at <a href="#">taeksoo.kwon@formationlabs.co.kr</a><br/>
         감사합니다.
     </p>
     <br/><br/>

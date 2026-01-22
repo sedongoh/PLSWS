@@ -4,7 +4,7 @@
     <!-- 기동시 로딩 메시지 목록 조회 -->
     <select id="retrieveDefaultMessage" parameterType="map" resultType="map" >
         <![CDATA[ /* message.retrieveDefaultMessage */ ]]>
-           SELECT DISTINCT 
+           SELECT DISTINCT
                   'ko_KR' LOCALE
                 , MSG_ID AS CODE
                 , MSG_NM AS MESSAGE
@@ -14,7 +14,7 @@
     <!-- 메시지 목록 조회 -->
     <select id="retrieveMessageList" parameterType="map" resultType="map" >
         <![CDATA[ /* message.retrieveMessageList */ ]]>
-        SELECT 
+        SELECT
                SYS_CD SYS_CD
              , MSG_ID AS CODE
              , LOCL_CD AS LOCALE_CD
@@ -28,10 +28,10 @@
            AND ( DUTY_SYS_CD = #{dutySysCd} OR DUTY_SYS_CD = 'CO' )
         </if>
         <if test="queryCode != null &amp;&amp; queryCode != ''">
-           AND MSG_ID LIKE '%' || #{queryCode} || '%'
+           AND MSG_ID LIKE '%'  +  #{queryCode}  +  '%'
         </if>
         <if test="queryMessage != null &amp;&amp; queryMessage != ''">
-           AND MSG_NM LIKE '%' || #{queryMessage} || '%'
+           AND MSG_NM LIKE '%'  +  #{queryMessage}  +  '%'
         </if>
         <if test="localeCd != null &amp;&amp; localeCd != ''">
            AND LOCL_CD = #{localeCd}
@@ -44,7 +44,7 @@
     <!-- 메시지 상세 조회 -->
     <select id="retrieveMessage" parameterType="map" resultType="map" >
         <![CDATA[ /* message.retrieveMessage */ ]]>
-        SELECT 
+        SELECT
                MSG_ID AS CODE
              , MSG_NM AS MESSAGE
           FROM SC_MSG
@@ -72,10 +72,10 @@
           FROM SC_MSG
          WHERE SYS_CD = #{sysCd}
         <if test="arg != null &amp;&amp; arg != ''">
-           AND MSG_NM LIKE '%' || #{arg} || '%'
+           AND MSG_NM LIKE '%'  +  #{arg}  +  '%'
         </if>
         <if test="code != null &amp;&amp; code != ''">
-           AND MSG_ID LIKE #{code} || '%'
+           AND MSG_ID LIKE #{code}  +  '%'
         </if>
     </select>
 </mapper>

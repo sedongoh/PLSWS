@@ -1,0 +1,1 @@
+<samlp:AuthnRequest xmlns="urn:oasis:names:tc:SAML:2.0:metadata" ID="##AUTHN_ID##" Version="2.0" IssueInstant="##ISSUE_INSTANT##" IsPassive="false" AssertionConsumerServiceURL="##ACS_URL##" xmlns:samlp="urn:oasis:names:tc:SAML:2.0:protocol" ForceAuthn="false"><Issuer xmlns="urn:oasis:names:tc:SAML:2.0:assertion">##IDENTIFIERID##</Issuer></samlp:AuthnRequest>

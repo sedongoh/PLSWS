@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--************************************************************************************
+* Program Name : Access
+* Description : 접속로그
+* Author :
+* Created Date :
+* SQL 목록
+***************************************************************************************
+* SQLID                 설명
+***************************************************************************************
+* retrieveAccessSystemList : 시스템별 로깅 목록 조회
+* retrieveAccessMenuList : 메뉴별 로깅 목록 조회
+* retrieveAccessUserList : 사용자별 로깅 목록 조회
+*************************************************************************************-->
+<mapper namespace="access">
+    <select id="retrieveAccessList" parameterType="map" resultType="map" >
+        <![CDATA[ /* access.retrieveAccessList */ ]]>
+        SELECT GL.LOG_ID
+             , GM.DUTY_SYS_CD
+             , (SELECT DUTY_SYS_NM FROM SC_SYS_DUTY WHERE DUTY_SYS_CD = GM.DUTY_SYS_CD) DUTY_SYS_NM
+             , GM.MENU_NM
+             , GL.MENU_CD
+             , GM.MENU_NM
+             , GL.USER_ID
+             , GU.USER_NM
+             , GO.ORG_CD
+             , GO.ORG_NM
+             , GL.ACCESS_IP
+             , GL.ACCESS_DT
+          FROM SC_LOG GL
+          LEFT JOIN SC_USER GU
+            ON (GL.USER_ID = GU.USER_ID)
+          LEFT JOIN SC_ORG GO
+            ON (GO.ORG_CD = GU.ORG_CD)
+          LEFT JOIN SC_MENU GM
+            ON (GM.MENU_CD = GL.MENU_CD)
+        <where>
+        <if test="fromDate != null &amp;&amp; fromDate != ''">
+           AND CONVERT(VARCHAR, GL.ACCESS_DT,112) <![CDATA[ >= ]]> REPLACE(#{fromDate}, '-', '')
+        </if>
+        <if test="toDate != null &amp;&amp; toDate != ''">
+           AND CONVERT(VARCHAR, GL.ACCESS_DT,112) <![CDATA[ <= ]]> REPLACE(#{toDate}, '-', '')
+        </if>
+        <if test="userId != null &amp;&amp; userId != ''">
+           AND GL.USER_ID = #{userId}
+        </if>
+        <if test="menuCd != null &amp;&amp; menuCd != ''">
+           AND UPPER(GL.MENU_CD) LIKE '%' + UPPER(#{menuCd}) + '%' OR UPPER(GM.MENU_NM) LIKE '%' + UPPER(#{menuCd}) + '%'
+        </if>
+        </where>
+         ORDER BY GL.ACCESS_DT DESC
+    </select>
+
+    <select id="retrieveAccessSystemList" parameterType="map" resultType="map" >
+        <![CDATA[ /* access.retrieveAccessSystemList */ ]]>
+        SELECT
+               GSD.SYS_CD
+             , GSD.DUTY_SYS_CD
+             , GSD.DUTY_SYS_NM
+             , GSD.ARRAY_ORD
+             , GSD.USE_YN
+             , (SELECT COUNT(GM.MENU_CD)
+                  FROM SC_MENU GM
+                 INNER JOIN SC_LOG GL
+                    ON (GM.MENU_CD = GL.MENU_CD)
+                 INNER JOIN SC_USER GU
+                    ON (GU.USER_ID = GL.USER_ID)
+                 WHERE GM.DUTY_SYS_CD = GSD.DUTY_SYS_CD
+                <if test="userId != null &amp;&amp; userId != ''">
+                   AND GL.USER_ID = #{userId}
+                </if>
+                <if test="orgCd != null &amp;&amp; orgCd != ''">
+                   AND GU.ORG_CD = #{orgCd}
+                </if>
+                <if test="fromDate != null &amp;&amp; fromDate != ''">
+                   AND CONVERT(VARCHAR, GL.ACCESS_DT,112) <![CDATA[ >= ]]> REPLACE(#{fromDate}, '-', '')
+                </if>
+                <if test="toDate != null &amp;&amp; toDate != ''">
+                   AND CONVERT(VARCHAR, GL.ACCESS_DT,112) <![CDATA[ >= ]]> REPLACE(#{toDate}, '-', '')
+                </if>
+               ) ACCESS_CNT
+          FROM SC_SYS_DUTY GSD
+         WHERE GSD.SYS_CD = #{sysCd}
+           AND GSD.USE_YN = 'Y'
+         ORDER BY GSD.ARRAY_ORD
+    </select>
+
+    <select id="retrieveAccessMenuList" parameterType="map" resultType="map" >
+        <![CDATA[ /* access.retrieveAccessMenuList */ ]]>
+        SELECT *
+          FROM (
+                SELECT GM.DUTY_SYS_CD
+                     , (SELECT DUTY_SYS_NM FROM SC_SYS_DUTY WHERE DUTY_SYS_CD = GM.DUTY_SYS_CD) DUTY_SYS_NM
+                     , GM.MENU_CD
+                     , GM.MENU_NM
+                     , (SELECT COUNT(*)
+                          FROM SC_LOG GL
+                         INNER JOIN SC_USER GU
+                            ON (GU.USER_ID = GL.USER_ID)
+                         WHERE GL.MENU_CD = GM.MENU_CD
+                        <if test="userId != null &amp;&amp; userId != ''">
+                           AND GL.USER_ID = #{userId}
+                        </if>
+                        <if test="orgCd != null &amp;&amp; orgCd != ''">
+                           AND GU.ORG_CD = #{orgCd}
+                        </if>
+                        <if test="menuCd != null &amp;&amp; menuCd != ''">
+                           AND GL.MENU_CD = #{menuCd}
+                        </if>
+                        <if test="fromDate != null &amp;&amp; fromDate != ''">
+                           AND CONVERT(VARCHAR, GL.ACCESS_DT,112) <![CDATA[ >= ]]> REPLACE(#{fromDate}, '-', '')
+                        </if>
+                        <if test="toDate != null &amp;&amp; toDate != ''">
+                           AND CONVERT(VARCHAR, GL.ACCESS_DT,112) <![CDATA[ >= ]]> REPLACE(#{toDate}, '-', '')
+                        </if>
+                       ) ACCESS_CNT
+                  FROM SC_MENU GM
+                 WHERE 1=1
+         <if test="dutySysCd != null &amp;&amp; dutySysCd != ''">
+           AND GM.DUTY_SYS_CD = #{dutySysCd}
+         </if>
+               )
+         WHERE ACCESS_CNT > 0
+    </select>
+
+    <select id="retrieveAccessUserList" parameterType="map" resultType="map" >
+        <![CDATA[ /* access.retrieveAccessUserList */ ]]>
+        SELECT *
+          FROM (
+                SELECT GU.USER_ID
+                     , GU.USER_NM
+                     , GU.ORG_CD
+                     , (SELECT ORG_NM FROM SC_ORG WHERE ORG_CD = GU.ORG_CD) ORG_NM
+                     , COUNT(GL.MENU_CD) ACCESS_CNT
+                  FROM (
+                        SELECT GL.USER_ID, GM.MENU_CD
+                          FROM SC_MENU GM
+                         INNER JOIN SC_LOG GL
+                            ON (GM.MENU_CD = GL.MENU_CD)
+                         WHERE 1=1
+                        <if test="userId != null &amp;&amp; userId != ''">
+                           AND GL.USER_ID = #{userId}
+                        </if>
+                        <if test="orgCd != null &amp;&amp; orgCd != ''">
+                           AND GU.ORG_CD = #{orgCd}
+                        </if>
+                        <if test="menuCd != null &amp;&amp; menuCd != ''">
+                           AND GL.MENU_CD = #{menuCd}
+                        </if>
+                        <if test="fromDate != null &amp;&amp; fromDate != ''">
+                           AND CONVERT(VARCHAR, GL.ACCESS_DT,112) <![CDATA[ >= ]]> REPLACE(#{fromDate}, '-', '')
+                        </if>
+                        <if test="toDate != null &amp;&amp; toDate != ''">
+                           AND CONVERT(VARCHAR, GL.ACCESS_DT,112) <![CDATA[ >= ]]> REPLACE(#{toDate}, '-', '')
+                        </if>
+                       ) GL
+                 INNER JOIN SC_USER GU
+                    ON (GL.USER_ID = GU.USER_ID)
+                <where>
+                <if test="orgCd != null &amp;&amp; orgCd != ''">
+                   AND GU.ORG_CD = #{orgCd}
+                </if>
+                </where>
+                 GROUP BY GU.USER_ID, GU.USER_NM, GU.ORG_CD
+               )
+          WHERE ACCESS_CNT > 0
+     </select>
+</mapper>

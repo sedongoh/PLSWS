@@ -107,7 +107,7 @@ public class UserDefinedAuthentication implements
 	 */
 	private UserDetails retrieveUserInfoFromRepository(String userId) {
 		UserMapping user = new UserDefinition();
-
+		String pramUserId = userId ;
 		try {
 
 			if (userId.equals("")) {
@@ -116,6 +116,9 @@ public class UserDefinedAuthentication implements
 
 			if (this.authCrypt != null) {
 				userId = this.authCrypt.decryptRsaValue(userId);
+				if (userId.equals("")) {
+					userId = pramUserId ;
+				}
 			}
 
 	        Map<String, Object> input = new HashMap<String, Object>();

@@ -1,0 +1,219 @@
+<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
+<%@include file="/jsp/comm/include/baseSetting.jsp" %>
+<html>
+<head>
+	<meta charset="UTF-8">
+	<!--IE Compatibility modes-->
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <!--Mobile first-->
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!-- The above 3 meta tags *must* come first in the head; any other head content must come *after* these tags -->
+    <jsp:include page="/jsp/comm/include/clientLib.jsp">
+		<jsp:param value="점검그룹마스터" name="title"/>
+    </jsp:include>
+
+	<!-- Bootstrap -->
+    <ut:link href="${contextPath}/js/framework/bootstrap/public/assets/lib/bootstrap/css/bootstrap.css" rel="stylesheet"></ut:link>
+
+	<!-- Font Awesome -->
+	<ut:link href="${contextPath}/js/framework/bootstrap/public/assets/lib/font-awesome/css/font-awesome.css" rel="stylesheet"></ut:link>
+
+    <!-- Metis core stylesheet -->
+    <ut:link href="${contextPath}/js/framework/bootstrap/public/assets/css/main.css" rel="stylesheet"></ut:link>
+
+    <!-- Common : Session Info -->
+	<ut:script src="${contextPath}/pw/jsp/common/utils/common.js"/>
+	<%@include file="/jsp/comm/include/sessionInfo.jsp" %>
+
+	<!-- JavaScript Logic 처리 -->
+	<ut:script src="${contextPath}/pw/jsp/in/IN1001.js"></ut:script>
+
+	<!-- HTTP Request Parameter 처리 -->
+	<script type="text/javascript">
+	</script>
+
+	<style>
+		.col-form-label { padding: 0px; font-size: 13px;}
+		.form-control { font-weight: bold; font-size: 12px;}
+	</style>
+
+</head>
+<body class="  ">
+<!--
+	Class Name 	: IN1001.jsp
+	Description : Menu Management - Add / Delete / Cancel
+ -->
+	<div class="bg-dark dk" id="wrap">
+		<div id="contents">
+			<div class="inner bg-light lter">
+
+				<div class="row">
+					<div class="col-lg-12">
+						<div class="box">
+							<header>
+								<div class="icons" id="menuFavorites">
+									<img id=menuFavoritesImg src="${contextPath}/images/common/favorOff.png"">
+								</div>
+								<div class="icons" id="menuHelp">
+									<img id=menuHelpImg src="${contextPath}/images/common/help.png">
+								</div>
+								<h5 id="menuPath">예방점검관리 > 점검그룹마스터</h5>
+
+								<div class="toolbar">
+									<nav style="padding: 6px;">
+										<button type="button" class="btn btn-primary" id="formSave">save</button>
+										<button type="button" class="btn btn-primary" id="formRetrieve">retrieve</button>
+									</nav>
+								</div>
+							</header>
+						</div>
+
+						<div class="box">
+							<div class="row">
+								<form id="searchForm" action="" >
+									<div class="col-lg-12">
+										<div class="col-lg-4">
+											<label class="col-lg-3 col-form-label" style="text-align:right;line-height: 250%;">점검그룹 No</label>
+											<div class="col-lg-9">
+												<input class="form-control form-control-sm" name="fchkGrpNo" id="fchkGrpNo" type="text"/>
+											</div>
+										</div>
+										<div class="col-lg-4">
+											<label class="col-lg-3 col-form-label" style="text-align:right;line-height: 250%;">점검명</label>
+											<div class="col-lg-9">
+												<input class="form-control form-control-sm" name="fchkGrpNm" id="fchkGrpNm" type="text"/>
+											</div>
+										</div>
+									</div>
+								</form>
+							</div>
+						</div>
+
+						<div class="row">
+							<div class="col-lg-12">
+								<div class="box ui-sortable-handle">
+									<header>
+										<div>
+											<h5>점검그룹마스터</h5><!-- 점검그룹마스터 -->
+										</div>
+										<div class="" style="text-align:right;">
+											<button type="button" class="btn btn-light btn-sm" id="addRowSave">add</button>
+											<button type="button" class="btn btn-light btn-sm" id="cancelBtnSave">cancel</button>
+										</div>
+									</header>
+								</div>
+								<div style="position: grid;height:280px; margin-bottom:5px;">
+								    <div id="in1001List" data-ax5grid="in1001List" data-ax5grid-config="{ showLineNumber: true, showRowSelector: true, autowidth:true, sortable: false, header: {align:'center'}, dsNm:'ds_IN1001List', grdNm:'점검그룹마스터'}" style="height: 100%;"></div>
+								</div>
+								<ul class="nav nav-tabs" id="tabs">
+									<li class="nav-item">
+										<a class="nav-link active in" data-toggle="tab" href="#tabs-1">기본정보</a><!-- 기본정보 -->
+									</li>
+									<li class="nav-item">
+										<a class="nav-link" data-toggle="tab" href="#tabs-2">점검항목</a><!-- 상세내역 -->
+									</li>
+									<li class="nav-item">
+										<a class="nav-link" data-toggle="tab" href="#tabs-3">설비</a><!-- 투자일정 -->
+									</li>
+								</ul>
+
+								<div class="tab-content" style="height: 280px;">
+									<div class="tab-pane fade active" id="tabs-1">
+										<form id="in1001Form" action="" >
+											<div class="col-lg-12" style="margin-top:10px;">
+												<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">점검그룹No</label><!-- 점검그룹No -->
+												<div class="col-lg-3">
+													<input class="form-control form-control-sm" name="chkGrpNo" type="text" disabled="disabled" />
+												</div>
+												<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">점검그룹명</label><!-- 점검그룹명-->
+												<div class="col-lg-3">
+													<input class="form-control form-control-sm inputEdit" name="chkGrpNm" type="text" maxlength="100" />
+												</div>
+												<label class="col-lg-1 col-form-label" style="text-align:right; line-height: 250%;">점검주기</label> <!-- 점검주기-->
+												<div class="col-lg-3">
+													<input class="form-control editInput" name="cycleCd" type="text" onkeypress="return isNumberKey(event)" onkeyup="return delHangle(event)" maxlength="4" style="display:inline-block; width:40%;" />
+													<select class="form-control editInput" name="cycleTp" style="display:inline-block; width:57%;"></select>
+												</div>
+											</div>
+
+
+											<div class="col-lg-12">
+												<label class="col-lg-1 col-form-label" style="text-align:right; line-height: 250%; font-size: 13px;">휴일지정달력</label>
+												<div class="col-lg-3">
+													<select class="form-control editInput" name="calCd"></select>
+												</div>
+												<label class="col-lg-1 col-form-label" style="text-align:right; line-height: 250%;">점검구분</label>
+												<div class="col-lg-3">
+													<select class="form-control editInput" name="chkTp"></select>
+												</div>
+												<label class="col-lg-1 col-form-label" style="text-align:right; line-height: 250%;">점검종류</label>
+												<div class="col-lg-3">
+													<input class="form-control" name="chkDiv" type="hidden"/>
+													<input class="form-control editInput" name="chkDivDesc" type="text" readonly="readonly" style="display:inline-block; width:90%;"/>
+													<a id="chkDivBtn" href="javascript:" style="cursor:pointer;"><i class="fab fa-sistrix"></i></a>
+												</div>
+											</div>
+
+											<div class="col-lg-12">
+												<label class="col-lg-1 col-form-label" style="text-align:right; line-height: 250%;">점검부서</label>
+												<div class="col-lg-3">
+													<input class="form-control" name="orgCd" type="text" readonly="readonly" style="display:inline-block; width:40%;"/>
+													<a id="orgCdBtn" href="javascript:" style="cursor:pointer;"><i class="fab fa-sistrix"></i></a>
+													<input class="form-control" name="orgCdDesc" type="text" readonly="readonly" style="display:inline-block; width:49%;"/>
+												</div>
+												<label class="col-lg-1 col-form-label" style="text-align:right; line-height: 250%;"></label>
+												<div class="col-lg-3">
+													<!-- 공란 -->
+												</div>
+												<label class="col-lg-1 col-form-label" style="text-align:right; line-height: 250%;">사용여부</label>
+												<div class="col-lg-3">
+													<input type="checkbox" class="custom-control-input" name="actYn" value="Y">
+												</div>
+											</div>
+										</form>
+									</div>
+									<div class="tab-pane show" id="tabs-2">
+										<div class="box ui-sortable-handle">
+											<header>
+												<h5>점검항목</h5><!-- 점검항목 -->
+												<div class="toolbar">
+													<div class="" style="text-align:right;">
+														<button type="button" class="btn btn-light btn-sm editBtn" id="addRowSave2">add</button>
+														<button type="button" class="btn btn-light btn-sm editBtn" id="delRowSave2">delete</button>
+														<button type="button" class="btn btn-light btn-sm editBtn" id="cancelBtnSave2">cancel</button>
+													</div>
+												</div>
+											</header>
+										</div>
+										<div id="grid-parent1" style="position: grid;height:200px;">
+										    <div id="in1002List" data-ax5grid="in1002List" data-ax5grid-config="{ showLineNumber: true, showRowSelector: true, autowidth:true, sortable: false, header: {align:'center'}, dsNm:'ds_IN1002List', grdNm:'점검항목'}" style="height: 100%;"></div>
+										</div>
+
+									</div>
+									<div class="tab-pane show" id="tabs-3">
+										<div class="box ui-sortable-handle">
+											<header>
+												<h5>설비</h5><!-- 설비 -->
+												<div class="" style="text-align:right;">
+													<button type="button" class="btn btn-light btn-sm editBtn" id="addRowSave3">add</button>
+													<button type="button" class="btn btn-light btn-sm editBtn" id="delRowSave3">delete</button>
+													<button type="button" class="btn btn-light btn-sm editBtn" id="cancelBtnSave3">cancel</button>
+												</div>
+											</header>
+										</div>
+										<div id="grid-parent1" style="position: grid;height:200px;">
+										    <div id="in1003List" data-ax5grid="in1003List" data-ax5grid-config="{ showLineNumber: false, showRowSelector: true, sortable: false, header: {align:'center'}, dsNm:'ds_IN1003List', grdNm:'설비'}" style="height: 100%;"></div>
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div><!-- // row -->
+				</div><!-- // row -->
+			</div><!-- // row -->
+		</div><!-- // contents -->
+	</div><!-- // body -->
+	<!--Bootstrap -->
+	<ut:script src="${contextPath}/js/framework/bootstrap/public/assets/lib/bootstrap/js/bootstrap.js"></ut:script>
+</body>
+</html>

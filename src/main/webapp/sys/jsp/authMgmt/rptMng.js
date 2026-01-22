@@ -45,6 +45,7 @@ $(function() {
 	cf_SetBinding();
 	cf_InitForm();
 	fn_MlangSet();
+	gf_PostSetInit();
 });
 
 /**
@@ -327,6 +328,8 @@ function cf_SetEventListener()
 		body: {
 			onRowChanged: function(rowId, status, e){
 				comCdRowNum = rowId.dindex ;
+
+				if (rowId.dindex == -1) return ;
 				cf_RetrieveenvMngDList();
 				cf_RetrieveenvMngRList();
 	    	}

@@ -18,9 +18,9 @@ import idr.extend.query.callback.AbstractRowStatusCallback;
 /**
  * <pre>
  * ---------------------------------------------------------------
- * System Class : 기술문서관리
+ * System Class : 수기작업결과관리
  * Program Name : WO0401Service
- * Description : 기술문서 등록/수정/삭제를 위한 @Service 클래스
+ * Description : 수기작업결과 등록/수정/삭제를 위한 @Service 클래스
  * Author : Jun.
  * Created Date : 2013-12-10
  * History
@@ -48,16 +48,7 @@ public class WO0401Service {
 	private CommonDao dao;
 
 	/**
-	 * 기술문서 트리 목록 조회
-	 *
-	 * @return List<Map<String, Object>>
-	 */
-	public List<Map<String, Object>> retrieveWO0401Tree(Map<String, Object> data) {
-		return dao.queryForMapList("wo0401.retrieveWO0401Tree", data);
-	}
-
-	/**
-	 * 기술문서 목록 조회
+	 * 수기작업결과 목록 조회
 	 *
 	 * @return List<Map<String, Object>>
 	 */
@@ -65,9 +56,18 @@ public class WO0401Service {
 		return dao.queryForMapList("wo0401.retrieveWO0401List", data);
 	}
 
+	/**
+	 * 트리에서 수기작업결과 목록 조회
+	 *
+	 * @return List<Map<String, Object>>
+	 */
+	public List<Map<String, Object>> retrieveWO0401ListToTree(Map<String, Object> data) {
+		return dao.queryForMapList("wo0401.retrieveWO0401ListToTree", data);
+	}
+
 
 	/**
-	 * 기술문서 목록 추가/수정/삭제
+	 * 수기작업결과 목록 추가/수정/삭제
 	 *
 	 * @return List<Map<String, Object>>
 	 */
@@ -91,5 +91,4 @@ public class WO0401Service {
 			}
 		});
 	}
-
 }

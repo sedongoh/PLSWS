@@ -31,6 +31,8 @@
 		<ut:link href="${contextPath}/css/print.css" media="print" rel="stylesheet" type="text/css" />
 	</c:when>
 </c:choose>
+	<ut:link href="${contextPath}/js/framework/bootstrap/public/assets/lib/font-awesome/css/all.min.css" rel="stylesheet"></ut:link>
+    <ut:script src="${contextPath}/js/framework/bootstrap/public/assets/js/all.min.js"/>
 
 	<ut:script type="text/javascript" src="${contextPath}/js/framework/json2.js"></ut:script>
 	<ut:script type="text/javascript" src="${contextPath}/js/framework/jquery-1.12.4.js"></ut:script>

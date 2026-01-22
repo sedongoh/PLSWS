@@ -41,7 +41,7 @@
 				<!-- Button -->
 				<div class="buttons">
 					<button class="button-a" id="rptFilter">Grd Contents</button>
-					<button class="button-a" id="rptRetrieve">조회</button>
+					<button class="button-a" id="rptRetrieve">retrieve</button>
 				</div>
 				<form id="searchForm" action="" >
 					<div class="table-wrapper"><!-- table-wrapper -->

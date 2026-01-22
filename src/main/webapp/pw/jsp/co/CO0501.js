@@ -73,7 +73,7 @@ function cf_SetComponents()
         ]
 	});
 	co0501List = eval(gf_EnvGrid(co0501List)) ;
-	
+
 	co0501Sub01List = new ax5.ui.grid({
         target: $('#co0501Sub01List'),
         columns: [
@@ -81,7 +81,7 @@ function cf_SetComponents()
         ]
 	});
 	co0501Sub01List = eval(gf_EnvGrid(co0501Sub01List)) ;
-	
+
 	co0501Sub02List = new ax5.ui.grid({
         target: $('#co0501Sub02List'),
         columns: [
@@ -89,7 +89,7 @@ function cf_SetComponents()
         ]
 	});
 	co0501Sub02List = eval(gf_EnvGrid(co0501Sub02List)) ;
-	
+
 	$("#treeTabs").tabs({
 		active : 0
 	});
@@ -124,7 +124,7 @@ function cf_SetEventListener()
 {
 	// ContextMenu 생성 및 엑셀 제목
 	gf_ContextMenu(co0501List, "현상코드목록") ;
-	
+
 	/* The text inside the search box form and pressed the Enter key to execute the search. */
 	$("#searchForm").on("submit",function(){
 		return false;
@@ -148,32 +148,36 @@ function cf_SetEventListener()
 	$("#addRowSave").click(function(){
 		var row = gf_DataSetAddRow(ds_CO0501List, co0501List) ;
 		ds_CO0501List.set(row, "useYn", "Y");
-		$("#allYn").attr("checked", false);
-		if(clsCdOne != "") {
-			ds_CO0501List.set(CdRowNumS, "prntActCd", clsCdOne) ;
-			if(clsCdOne == "T") {
-				ds_CO0501List.set(CdRowNumS, "prntActNm", "ALL") ;
-			} else {
-				ds_CO0501List.set(CdRowNumS, "prntActNm", clsNmOne) ;
-			}
-		}
-		
+		ds_CO0501List.set(row, "prntActCd", "T");
+		ds_CO0501List.set(row, "prntActNm", "ALL");
+		ds_CO0501List.set(row, "actCls", "S");
+		ds_CO0502List.set(row, "arrayOrd", row+1);
+//		$("#allYn").attr("checked", false);
+//		if(clsCdOne != "") {
+//			ds_CO0501List.set(CdRowNumS, "prntActCd", clsCdOne) ;
+//			if(clsCdOne == "T") {
+//				ds_CO0501List.set(CdRowNumS, "prntActNm", "ALL") ;
+//			} else {
+//				ds_CO0501List.set(CdRowNumS, "prntActNm", clsNmOne) ;
+//			}
+//		}
+
 	});
 	/* Delete Row  */
 	$("#delRowSave").click(function(){
 		ds_CO0501List.removeAtSelectedRows();
 	});
-	
+
 	/* Undo Before Save */
 	$("#cancelBtnSave").click(function(){
 		gf_InitObj(co0501List) ;
 		gf_DataSetCancRow(ds_CO0501List) ;
 	});
-	
+
 	// 설비종류 버튼 이벤트
 	$("#eqTpBtn").on("click",function(event){
 		if (ds_CO0501List.size() === 0) {
-			gf_ToastMsg('선택된 데이터가 없습니다', 'danger', 'N');
+			gf_ToastMsg('bqs.err.noSelectedData', 'danger', 'N');
 			return false;
 		}
 
@@ -183,40 +187,42 @@ function cf_SetEventListener()
 			var position = ds_CO0501List.getPosition();
 			var datas = {
 					fEqTpNm : ds_CO0501List.get(position,"prntActNm")
+					,revNo : gv_revNo
+					,companyCd : gv_companyCd
 			};
-			
+
 			var newWin = gf_PostOpen("/pw/jsp/common/popup/equipTpPop.jsp", "equipTpPop", "toolbar=no,scrollbars=no,width=500,height=450", datas, false, true, function(data){
 				ds_CO0501List.set(position, "prntActCd", data["clsCd"]);
 	        	ds_CO0501List.set(position, "prntActNm", data["clsNm"]);
-	        	$("#allYn").attr("checked", false);
+//	        	$("#allYn").attr("checked", false);
 			});
-		} 
+		}
 	});
-	
+
 	/*  Tree Expand */
 	$("#treeExpand").click(function(){
 		cf_treeExpand(treeName) ;
 	});
-	
+
 	//트리리스트 collapse
 	$('#treeListId').on('show.bs.collapse', function () {
 		$('#toggleBtn').removeClass("fa fa-angle-right").addClass("fa fa-angle-left");
 		$('#toggleId').attr("class", "col-lg-9");
-		
+
 		co0501List.repaint();
 		co0501Sub01List.repaint();
 		co0501Sub02List.repaint();
 	});
-	
+
 	$('#treeListId').on('hidden.bs.collapse', function () {
 		$('#toggleBtn').removeClass("fa fa-angle-left").addClass("fa fa-angle-right");
 		$('#toggleId').attr("class", "col-lg-12");
-		
+
 		co0501List.repaint();
 		co0501Sub01List.repaint();
 		co0501Sub02List.repaint();
 	});
-	
+
 	//=================== Tree 찾기 기능 시작==============================//
 	// 관련변수선언 : var findTreeIndx = 0;
 	var findTreeIndx = 0;
@@ -252,7 +258,7 @@ function cf_SetEventListener()
 			$('#findTreeName').focus();
 		}
 	});
-	
+
 	/*  Tree 초기화 */
 	$("#treeInit").click(function(){
 		$.fn.zTree.getZTreeObj(treeName).refresh();
@@ -266,7 +272,7 @@ function cf_SetEventListener()
 					  treeName : treeName
 	                , findTreeName: findTreeName
 			}
-	
+
 			nodeList = findTreeNode(params) ;
 		} else {
 			if (findTreeIndx >= nodeList.length -1)  {
@@ -286,7 +292,7 @@ function cf_SetEventListener()
 					  treeName : treeName
 	                , findTreeName: findTreeName
 			}
-	
+
 			nodeList = findTreeNode(params) ;
 		} else {
 			if (findTreeIndx == 0)  {
@@ -298,7 +304,7 @@ function cf_SetEventListener()
 		}
 	});
 	//=================== Tree 찾기 기능 끝==============================//
-	
+
 	//현상코드 그리드 이벤트
 	co0501List.setEvents({
 		body: {
@@ -308,42 +314,35 @@ function cf_SetEventListener()
 					if(obj.item.actCls != "") {
 						var selectRows = ds_CO0501List.getAllData()[CdRowNumS] ;
 						var v_prntActCd = selectRows.actCd ;
-						 
+
 						parent.$("#main").hide(0, function(){
 							parent.$("#tabMain").show(0, function(){
 							});
 						});
 						params = {
 								v_prntActCd : v_prntActCd
-						}		
+						}
 						parent.f_AddTab("CO0502", params) ;
 					} else {
-					
+
 					}
 				}
 			},
 			onRowChanged: function(obj){
 				CdRowNumS = obj.dindex ;
+				ds_CO0501Sub01List.clear() ;
+				ds_CO0501Sub02List.clear() ;
 				if(obj.item.actCls != '') {
-					$("#eqTpBtn").hide();
-					$("#allYn").hide();
-					$("#allTxt").hide();
-					$("#allYn").attr("checked", false);
 					fActCdS = obj.item.actCd ;
+					if (obj.dindex == -1) return ;
 					if(fActCdS != "") {
 						cf_RetrieveCO0502List() ;
 					}
-				} else {
-					$("#eqTpBtn").show();
-					$("#allYn").show();
-					$("#allTxt").show(); 
-					ds_CO0501Sub01List.clear() ;
-					ds_CO0501Sub02List.clear() ;
 				}
 	    	}
 		}
 	});
-	
+
 	// 설비종류 전체 선택 여부
 	$("#allYn").click(function() {
 		if($("#allYn").prop("checked")) {
@@ -354,7 +353,7 @@ function cf_SetEventListener()
 			ds_CO0501List.set(CdRowNumS, "prntActNm", "");
 		}
 	});
-	
+
 	co0501Sub01List.setEvents({
 		body: {
 			onDblClick : function(obj){
@@ -363,21 +362,22 @@ function cf_SetEventListener()
 					if(obj.item.actCls != "") {
 						var selectRows = ds_CO0501Sub01List.getAllData()[CdRowNumF] ;
 						var v_prntActCd = selectRows.actCd ;
-						 
+
 						parent.$("#main").hide(0, function(){
 							parent.$("#tabMain").show(0, function(){
 							});
 						});
 						params = {
 								v_prntActCd : v_prntActCd
-						}		
+						}
 						parent.f_AddTab("CO0503", params) ;
 					}
 				}
 			},
 			onRowChanged: function(obj){
 				CdRowNumF = obj.dindex ;
-				
+				if (obj.dindex == -1) return ;
+
 				fActCdF = obj.item.actCd ;
 				cf_RetrieveCO0503List() ;
 	    	}
@@ -403,13 +403,13 @@ function cf_InitForm()
 			value : "전체"
 		});
 	});
-	
+
 	//설비종류 Tree값
 //	gf_GetCommCds("EQ_TP",  ds_TpTree);
-	
+
 	ds_TpTree = parent.gds_TpTree ;
 	cf_RetrieveCO0501Tree();
-	
+
 //	$('a[href="#treeTabs-Tp"]').tab('show');
 }
 
@@ -422,7 +422,7 @@ function cf_RetrieveCO0501Tree(){
 	var treeDataset = [ds_TpTree];
 
 	var treeParams = {treeIdArr : treeId
-	                , dataSetArr: treeDataset 
+	                , dataSetArr: treeDataset
 	                , oldNode : null
 	                , listDataSet : ds_CO0501List
 	                , funcName : cf_RetrieveCO0501List
@@ -442,12 +442,13 @@ function cf_RetrieveCO0501Tree(){
 function cf_RetrieveCO0501List(){
 
 	var params = {
-	         revNo : gv_revNo
-			,fPrntActCd : clsCd
-			,clsCdOne : clsCdOne 
-			,fActNm : $("#fActNm").val()
-			,fUseYn : $("#fUseYn").val()
-			,fActCls : "S"
+		  revNo : gv_revNo
+		, companyCd : gv_companyCd
+		, fPrntActCd : clsCd
+		, clsCdOne : clsCdOne
+		, fActNm : $("#fActNm").val()
+		, fUseYn : $("#fUseYn").val()
+		, fActCls : "S"
 	};
 	var dataSets ={
 	};
@@ -500,10 +501,10 @@ function cf_SaveCO0501(){
 	if (!gf_ValChk('co0501List')) {
 		return false ;
 	}
-	
+
 	v_GetPisition = ds_CO0501List.getPosition() ;
-	if(v_GetPisition > -1) {	// 1행 데이터 삭제 후 저장시 에러 발생을 방지
-		ds_CO0501List.set(v_GetPisition, "actCls", "S");
+	if(v_GetPisition < 0) {	// 1행 데이터 삭제 후 저장시 에러 발생을 방지
+		v_GetPisition = 0;
 	}
 
 	var params = {
@@ -511,7 +512,7 @@ function cf_SaveCO0501(){
 	var dataSets = {
 			ds_CO0501List : ds_CO0501List.getAllData("U")
 	};
-	
+
 	gf_Transaction("SAVE_CO0501", "/pw/co/saveCO0501.xpl", params, dataSets, "f_Callback", true);
 }
 
@@ -571,8 +572,8 @@ function f_dataCheck(){
 }
 
 //Grid환경설정후 Call Back
-function cf_GridReSet(obj) {
-	obj = eval(gf_EnvGrid(obj)) ;
+function cf_GridReSet() {
+	location.reload();		// 적용후 프레임 새로고침
 }
 
 /**

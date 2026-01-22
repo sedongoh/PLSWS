@@ -134,14 +134,15 @@ public class LoginController {
 //            	String sha512 = SecurityUtil.makeUniqueKey(userPwd, "SHA-512") ;
 //              if (msg.equals(SecurityUtil.makeUniqueKey(userPwd, "SHA1"))) {
                 if (msg.equals(SecurityUtil.makeUniqueKey(userPwd, "SHA-512"))) {
+//            	if (msg.equals(SecurityUtil.makeUniqueKey(userPwd, "TripleDES"))) {
                     msg = "";
                 } else {
                     msg = messageSourceAccessor.getMessage("bqs.err.wrongPasswd", arguments);
                 }
             }
 
-//            response.addSuccessMessage(""); // 임시 로긴 password check 안하고 싶을때 ...
-            response.addSuccessMessage(msg); 
+            response.addSuccessMessage(""); // 임시 로긴 password check 안하고 싶을때 ... 암호, PASSWORD, password 체크
+            //            response.addSuccessMessage(msg);
     }
 
     /**

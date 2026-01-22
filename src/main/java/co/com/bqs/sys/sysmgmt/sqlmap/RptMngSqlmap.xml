@@ -26,18 +26,18 @@
     <select id="retrieveRptMngD" parameterType="map" resultType="map" >
        <![CDATA[ /* rptMng.retrieveRptMngD */ ]]>
        SELECT COL_KEY
-            , NVL(COL_LABEL, ' ') COL_LABEL
-            , NVL(COL_WIDTH, '100') COL_WIDTH
-            , NVL(COL_ALIGN, 'center') COL_ALIGN
+            , ISNULL(COL_LABEL, ' ') COL_LABEL
+            , ISNULL(COL_WIDTH, '100') COL_WIDTH
+            , ISNULL(COL_ALIGN, 'center') COL_ALIGN
             , COL_FORMATTER
-            , NVL(COL_SORTABLE, 'true') COL_SORTABLE
-            , NVL(COL_FROZEN, 'false') COL_FROZEN
-            , NVL(COL_COLSPAN, 'false') COL_COLSPAN
-            , NVL(COL_GROUP, 'false') COL_GROUP
+            , ISNULL(COL_SORTABLE, 'true') COL_SORTABLE
+            , ISNULL(COL_FROZEN, 'false') COL_FROZEN
+            , ISNULL(COL_COLSPAN, 'false') COL_COLSPAN
+            , ISNULL(COL_GROUP, 'false') COL_GROUP
             , COL_SUMMARY
             , MERGE_CELLS
             , COL_SEQ
-            , NVL(COL_HIDDEN, 'false') COL_HIDDEN
+            , ISNULL(COL_HIDDEN, 'false') COL_HIDDEN
          FROM SC_RPT_D
          WHERE RPT_DIV = #{rptDiv}
            AND USE_YN = 'Y'

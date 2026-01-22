@@ -1,0 +1,213 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--************************************************************************************
+* Program Name : Code
+* Description : 공통코드
+* Author :
+* Created Date :
+* SQL 목록
+***************************************************************************************
+* SQLID                 설명
+***************************************************************************************
+* retrieveCommGrpCdList : 공통코드 그룹 목록 조회
+* insertCommGrpCd : 공통코드 그룹 목록 추가
+* updateCommGrpCd : 공통코드 그룹 목록 수정
+* deleteCommGrpCd : 공통코드 그룹 목록 삭제
+
+* retrieveCommCdList : 공통코드 Code 목록 조회
+* insertCommCd : 공통코드 Code 목록 추가
+* updateCommCd : 공통코드 Code 목록 수정
+* deleteCommCd : 공통코드 Code 목록 삭제
+* deleteCommGrpByCommCd : 공통코드 그룹에 포함된 Code 목록 삭제
+*************************************************************************************-->
+<mapper namespace="commCd">
+    <select id="retrieveCommGrpCdList" parameterType="map" resultType="map" >
+        <![CDATA[ /* commCd.retrieveCommGrpCdList */ ]]>
+        SELECT
+               SYS_CD
+             , COMM_GRP_CD
+             , HGR_COMM_GRP_CD
+             , DUTY_SYS_CD
+             , COMM_GRP_CD_NM
+             , COMM_GRP_CD_EXPL
+             , USE_YN
+             , FST_REG_DT
+             , FST_REG_USER_ID
+             , FNL_EDIT_DT
+             , FNL_EDIT_USER_ID
+          FROM SC_COMM_GRP_CD
+         WHERE SYS_CD = #{sysCdS}
+        <if test="commGrpCdNmS != null &amp;&amp; commGrpCdNmS != ''">
+           AND (UPPER(COMM_GRP_CD_NM) LIKE '%' + UPPER(#{commGrpCdNmS}) + '%' OR UPPER(COMM_GRP_CD) LIKE '%' + UPPER(#{commGrpCdNmS}) + '%')
+        </if>
+        <if test="dutySysCdS != null &amp;&amp; dutySysCdS != ''">
+           AND DUTY_SYS_CD = #{dutySysCdS}
+        </if>
+         ORDER BY SYS_CD, DUTY_SYS_CD, COMM_GRP_CD
+    </select>
+
+    <insert id="insertCommGrpCd" parameterType="map" >
+        <![CDATA[ /* commCd.insertCommGrpCd */ ]]>
+        INSERT INTO SC_COMM_GRP_CD (
+               SYS_CD
+             , COMM_GRP_CD
+             , HGR_COMM_GRP_CD
+             , DUTY_SYS_CD
+             , COMM_GRP_CD_NM
+             , COMM_GRP_CD_EXPL
+             , USE_YN
+             , FST_REG_DT
+             , FST_REG_USER_ID
+             , FNL_EDIT_DT
+             , FNL_EDIT_USER_ID
+        )
+        VALUES (
+               #{sysCd}
+             , #{commGrpCd}
+             , #{hgrCommGrpCd}
+             , #{dutySysCd}
+             , #{commGrpCdNm}
+             , #{commGrpCdExpl}
+             , #{useYn}
+             , GETDATE()
+             , #{fstRegUserId}
+             , GETDATE()
+             , #{fnlEditUserId}
+        )
+    </insert>
+
+    <update id="updateCommGrpCd" parameterType="map" >
+        <![CDATA[ /* commCd.updateCommGrpCd */ ]]>
+        UPDATE SC_COMM_GRP_CD
+           SET
+               HGR_COMM_GRP_CD = #{hgrCommGrpCd}
+             , DUTY_SYS_CD      = #{dutySysCd}
+             , COMM_GRP_CD_NM   = #{commGrpCdNm}
+             , COMM_GRP_CD_EXPL = #{commGrpCdExpl}
+             , USE_YN           = #{useYn}
+             , FNL_EDIT_DT      = GETDATE()
+             , FNL_EDIT_USER_ID = #{fnlEditUserId}
+         WHERE SYS_CD = #{sysCd}
+           AND COMM_GRP_CD = #{commGrpCd}
+    </update>
+
+    <delete id="deleteCommGrpCd" parameterType="map" >
+        <![CDATA[ /* commCd.deleteCommGrpCd */ ]]>
+        DELETE
+          FROM SC_COMM_GRP_CD
+         WHERE SYS_CD = #{sysCd}
+           AND COMM_GRP_CD = #{commGrpCd}
+    </delete>
+
+    <select id="retrieveCommCdList" parameterType="map" resultType="map" >
+        <![CDATA[ /* commCd.retrieveCommCdList */ ]]>
+        SELECT
+               SYS_CD
+             , COMM_GRP_CD
+             , COMM_CD
+             , HGR_COMM_GRP_CD
+             , HGR_COMM_CD
+             , COMM_CD_NM
+             , COMM_CD_EXPL
+             , ARRAY_ORD
+             , REF_CD_1
+             , REF_CD_2
+             , REF_CD_3
+             , REF_CD_4
+             , REF_CD_5
+             , USE_YN
+             , FST_REG_DT
+             , FST_REG_USER_ID
+             , FNL_EDIT_DT
+             , FNL_EDIT_USER_ID
+         FROM SC_COMM_CD
+        WHERE SYS_CD = #{sysCd}
+          AND COMM_GRP_CD = #{commGrpCd}
+       <if test="useYn != null &amp;&amp; useYn != ''">
+          AND USE_YN = #{useYn}
+       </if>
+        ORDER BY COMM_GRP_CD, ARRAY_ORD
+    </select>
+
+    <insert id="insertCommCd" parameterType="map" >
+        <![CDATA[ /* commCd.insertCommCd */ ]]>
+        INSERT INTO SC_COMM_CD (
+               SYS_CD
+             , COMM_GRP_CD
+             , COMM_CD
+             , HGR_COMM_GRP_CD
+             , HGR_COMM_CD
+             , COMM_CD_NM
+             , COMM_CD_EXPL
+             , ARRAY_ORD
+             , REF_CD_1
+             , REF_CD_2
+             , REF_CD_3
+             , REF_CD_4
+             , REF_CD_5
+             , USE_YN
+             , FST_REG_DT
+             , FST_REG_USER_ID
+             , FNL_EDIT_DT
+             , FNL_EDIT_USER_ID
+        )
+        VALUES (
+               #{sysCd}
+             , #{commGrpCd}
+             , #{commCd}
+             , #{hgrCommGrpCd}
+             , #{hgrCommCd}
+             , #{commCdNm}
+             , #{commCdExpl}
+             , #{arrayOrd}
+             , #{refCd1}
+             , #{refCd2}
+             , #{refCd3}
+             , #{refCd4}
+             , #{refCd5}
+             , #{useYn}
+             , GETDATE()
+             , #{fstRegUserId}
+             , GETDATE()
+             , #{fnlEditUserId}
+        )
+    </insert>
+
+    <update id="updateCommCd" parameterType="map" >
+        <![CDATA[ /* commCd.updateCommCd */ ]]>
+        UPDATE SC_COMM_CD
+           SET HGR_COMM_GRP_CD   = #{hgrCommGrpCd}
+             , HGR_COMM_CD       = #{hgrCommCd}
+             , COMM_CD_NM        = #{commCdNm}
+             , COMM_CD_EXPL      = #{commCdExpl}
+             , ARRAY_ORD         = #{arrayOrd}
+             , REF_CD_1          = #{refCd1}
+             , REF_CD_2          = #{refCd2}
+             , REF_CD_3          = #{refCd3}
+             , REF_CD_4          = #{refCd4}
+             , REF_CD_5          = #{refCd5}
+             , USE_YN            = #{useYn}
+             , FNL_EDIT_DT       = GETDATE()
+             , FNL_EDIT_USER_ID  = #{fnlEditUserId}
+         WHERE SYS_CD = #{sysCd}
+           AND COMM_GRP_CD = #{commGrpCd}
+           AND COMM_CD = #{commCd}
+    </update>
+
+    <delete id="deleteCommCd" parameterType="map" >
+        <![CDATA[ /* commCd.deleteCommCd */ ]]>
+        DELETE
+          FROM SC_COMM_CD
+         WHERE SYS_CD = #{sysCd}
+           AND COMM_GRP_CD = #{commGrpCd}
+           AND COMM_CD = #{commCd}
+    </delete>
+
+    <delete id="deleteCommGrpByCommCd" parameterType="map" >
+        <![CDATA[ /* commCd.deleteCommGrpByCommCd */ ]]>
+        DELETE
+          FROM SC_COMM_CD
+         WHERE SYS_CD = #{sysCd}
+           AND COMM_GRP_CD = #{commGrpCd}
+    </delete>
+</mapper>

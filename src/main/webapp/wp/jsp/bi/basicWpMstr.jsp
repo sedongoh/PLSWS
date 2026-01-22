@@ -32,8 +32,8 @@
 
 			<div id="sorter"><!-- sorter -->
 				<div class="buttons">
-					<button class="button-a" id="formSave">Save</button>
-					<button class="button-a" id="formRetrieve">Retrieve</button>
+					<button class="button-a" id="formSave">save</button>
+					<button class="button-a" id="formRetrieve">retrieve</button>
 					<button class="button-a" id="formReport">Report</button>
 				</div>
 
@@ -64,9 +64,9 @@
 					<div class="table">
 						<p class="title">리비전관리 마스터 <strong id="listCnt1"></strong>
 						<span class="pull-right">
-							<a href="javascript:;" class="button-light" id="revisionAddRowSave">Add</a>
-							<a href="javascript:;" class="button-light" id="revisionDelRowSave">Delete</a>
-							<a href="javascript:;" class="button-light" id="revisionCancelBtnSave">Cancel</a>
+							<a href="javascript:;" class="button-light" id="revisionAddRowSave">add</a>
+							<a href="javascript:;" class="button-light" id="revisionDelRowSave">delete</a>
+							<a href="javascript:;" class="button-light" id="revisionCancelBtnSave">cancel</a>
 						</span>
 						</p>
 
@@ -79,9 +79,9 @@
 					<div class="table">
 						<p class="title">공정관리 마스터 <strong id="listCnt2"></strong>
 						<span class="pull-right">
-							<a href="javascript:;" class="button-light" id="processAddRowSave">Add</a>
-							<a href="javascript:;" class="button-light" id="processDelRowSave">Delete</a>
-							<a href="javascript:;" class="button-light" id="processCancelBtnSave">Cancel</a>
+							<a href="javascript:;" class="button-light" id="processAddRowSave">add</a>
+							<a href="javascript:;" class="button-light" id="processDelRowSave">delete</a>
+							<a href="javascript:;" class="button-light" id="processCancelBtnSave">cancel</a>
 						</span>
 						</p>
 
@@ -94,9 +94,9 @@
 					<div class="table">
 						<p class="title">자재관리 마스터<strong id="listCnt3"></strong>
 						<span class="pull-right">
-							<a href="javascript:;" class="button-light" id="materialAddRowSave">Add</a>
-							<a href="javascript:;" class="button-light" id="materialDelRowSave">Delete</a>
-							<a href="javascript:;" class="button-light" id="materialCancelBtnSave">Cancel</a>
+							<a href="javascript:;" class="button-light" id="materialAddRowSave">add</a>
+							<a href="javascript:;" class="button-light" id="materialDelRowSave">delete</a>
+							<a href="javascript:;" class="button-light" id="materialCancelBtnSave">cancel</a>
 						</span>
 						</p>
 						<div style="position: grid;height:550px;" id="grid-parent2">
@@ -108,9 +108,9 @@
 					<div class="table">
 						<p class="title">인력관리 마스터 <strong id="listCnt4"></strong>
 						<span class="pull-right">
-							<a href="javascript:;" class="button-light" id="manpowerAddRowSave">Add</a>
-							<a href="javascript:;" class="button-light" id="manpowerDelRowSave">Delete</a>
-							<a href="javascript:;" class="button-light" id="manpowerCancelBtnSave">Cancel</a>
+							<a href="javascript:;" class="button-light" id="manpowerAddRowSave">add</a>
+							<a href="javascript:;" class="button-light" id="manpowerDelRowSave">delete</a>
+							<a href="javascript:;" class="button-light" id="manpowerCancelBtnSave">cancel</a>
 						</span>
 						<div style="position: grid;height:550px;" id="grid-parent3">
 						    <div id="manpowerList" data-ax5grid="manpowerList" data-ax5grid-config="{ showLineNumber: true, showRowSelector: true, sortable: true, header: {align:'center'} }" style="height: 100%;"></div>

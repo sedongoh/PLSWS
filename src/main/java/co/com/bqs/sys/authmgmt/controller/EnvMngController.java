@@ -78,6 +78,9 @@ public class EnvMngController {
 		GridData<HashMap> EnvMngRList= request.getGridData("ds_EnvMngRList", HashMap.class);
 		GridData<HashMap> EnvMngIList= request.getGridData("ds_EnvMngIList", HashMap.class);
 		service.saveEnvMng(EnvMngMList, EnvMngDList, EnvMngRList, EnvMngIList);
+
+//		GridData<HashMap> ds_EnvMlang= request.getGridData("ds_EnvMlang", HashMap.class);
+//		service.saveEnvMlang(ds_EnvMlang);
 	}
 
 	/**
@@ -184,6 +187,21 @@ public class EnvMngController {
 
 	/**
 	 * <pre>
+	 *  주사업장 목록 조회
+	 * </pre>
+	 * @param request
+	 * @param response
+	 */
+	@RequestMapping("retrieveMainFactory.*")
+	public void retrieveMainFactory(BqsRequest request, BqsResponse response) {
+
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		List<Map<String, Object>> MainFactory = service.retrieveMainFactory(map);
+		response.setList("ds_MainFactory", MainFactory);
+
+	}
+	/**
+	 * <pre>
 	 *  레포트항목/Code 목록 추가/수정/삭제
 	 * </pre>
 	 * @param request
@@ -192,7 +210,8 @@ public class EnvMngController {
 	@RequestMapping("saveInitEnvMng.*")
 	public void saveInitEnvMng(BqsRequest request, BqsResponse response) {
 		GridData<HashMap> UserEnvSet= request.getGridData("ds_UserEnvSet", HashMap.class); //양식 정보;
-		service.saveInitEnvMng(UserEnvSet);
+		GridData<HashMap> MainFactory= request.getGridData("ds_MainFactory", HashMap.class); //양식 정보;
+		service.saveInitEnvMngAll(UserEnvSet, MainFactory);
 	}
 
 	/**

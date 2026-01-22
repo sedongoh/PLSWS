@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--************************************************************************************
+* Program Name : CoOrg
+* Description : 부서조회 데이타 처리 SQL
+* Author : BEQUS
+* Created Date : 2011-12-16
+* SQL 목록
+***************************************************************************************
+* SQLID                 설명
+***************************************************************************************
+* retrieveOrgCdList     조직코드 검색
+* retrieveOrgTreeList   조직트리 검색
+* retrieveHqList        본부부서 검색
+*************************************************************************************-->
+<mapper namespace="CoOrg">
+    <!-- 조직리스트검색 -->
+    <select id="retrieveOrgList" parameterType="map" resultType="map">
+        <![CDATA[ /* CoOrg.retrieveOrgList */ ]]>
+        SELECT
+               A.ORG_CD
+             , A.ORG_NM
+             , A.ORG_LVL
+             , A.HGR_ORG_CD
+             , (SELECT FN_CO_GET_ORG_NM(A.HGR_ORG_CD)) AS HGR_ORG_NM
+             , A.USE_YN
+             , A.HDOFC_ORG_CD
+          FROM CO_ORG A
+         WHERE USE_YN = 'Y'
+        <if test="hqOrgCd != null &amp;&amp; hqOrgCd != ''">
+           AND A.HDOFC_ORG_CD = #{hqOrgCd}
+        </if>
+        <if test="searchVal != null &amp;&amp; searchVal != ''">
+           AND (A.ORG_CD LIKE '%' + #{searchVal} + '%' OR A.ORG_NM LIKE '%' + #{searchVal} + '%')
+        </if>
+         ORDER BY A.ORG_NM,A.ORG_CD
+    </select>
+
+     <!-- 조직리스트검색 -->
+    <select id="retrieveOrgsList" parameterType="map" resultType="map">
+        <![CDATA[ /* CoOrg.retrieveOrgsList */ ]]>
+        SELECT
+               A.ORG_CD
+             , A.ORG_NM
+             , A.ORG_LVL
+             , A.HGR_ORG_CD
+             , (SELECT FN_CO_GET_ORG_NM(A.HGR_ORG_CD)) AS HGR_ORG_NM
+             , A.USE_YN
+             , A.HDOFC_ORG_CD
+          FROM CO_ORG A
+         WHERE USE_YN = 'Y'
+           AND A.ORG_CD IN <foreach item="item" collection="orgCds" open="(" close=")" separator=",">#{item}</foreach>
+         ORDER BY A.ORG_NM,A.ORG_CD
+    </select>
+
+    <!-- 조직트리 -->
+    <select id="retrieveOrgTreeList" parameterType="map" resultType="map">
+        <![CDATA[ /* CoOrg.retrieveOrgTreeList */ ]]>
+        SELECT
+               A.ORG_CD
+             , A.ORG_NM
+             , A.ORG_LVL
+             , A.HGR_ORG_CD
+             , (SELECT FN_CO_GET_ORG_NM(A.HGR_ORG_CD)) AS HGR_ORG_NM
+             , A.USE_YN
+             , A.HDOFC_ORG_CD
+          FROM CO_ORG A
+         WHERE A.USE_YN = 'Y'
+       CONNECT BY PRIOR A.ORG_CD = A.HGR_ORG_CD
+        <if test="hqOrgCd = null &amp;&amp; hqOrgCd == ''">
+         START WITH A.HGR_ORG_CD IS NULL
+        </if>
+        <if test="hqOrgCd != null &amp;&amp; hqOrgCd != ''">
+         START WITH A.ORG_CD = #{queryHqCd}
+        </if>
+         ORDER SIBLINGS BY ORG_RNK
+    </select>
+
+    <!-- 본부조직코드조회 -->
+    <select id="retrieveHqList" parameterType="map" resultType="map">
+        <![CDATA[ /* CoOrg.retrieveHqList */ ]]>
+           SELECT DISTINCT
+                  HDOFC_ORG_CD AS ORG_CD
+                , (SELECT FN_CO_GET_ORG_NM(HDOFC_ORG_CD)) AS ORG_NM
+             FROM CO_ORG
+            WHERE HDOFC_ORG_CD IS NOT NULL
+              AND USE_YN = 'Y'
+    </select>
+
+</mapper>

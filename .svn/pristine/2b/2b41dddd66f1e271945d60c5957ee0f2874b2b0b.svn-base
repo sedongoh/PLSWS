@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--************************************************************************************
+* 프로그램 : SyUser
+* 설    명 : 사용자 조회 공통 SQL
+* 작 성 자 : BEQUS
+* 작성일자 : 2013-12-01
+* SQL 목록
+***************************************************************************************
+* SQLID                 설명
+***************************************************************************************
+* selectSyUserList      사용자 정보 검색
+*************************************************************************************-->
+<mapper namespace="SyUser">
+    <!-- 조건에 의한 사용자 검색 조회 -->
+    <select id="selectSyUserList" parameterType="map" resultType="map">
+        <![CDATA[ /* SyUser.selectSyUserList */ ]]>
+        SELECT USER_ID
+             , ORG_CD
+             , USER_TP_CD
+             , USER_KNM
+             , USER_ENM
+             , USE_YN
+             , (SELECT FN_SY_GET_ORG_NM(ORG_CD)) AS ORG_NM
+             , MPHONE_NO
+          FROM SY_USER
+        <where>
+          <if test="useYn != null &amp;&amp; useYn != ''">
+           AND USE_YN = #{useYn}
+          </if>
+             <if test="searchVal != null &amp;&amp; searchVal != ''">
+           AND (USER_KNM LIKE #{searchVal} + '%' OR USER_ID LIKE #{searchVal} + '%')
+          </if>
+             <if test="userTpCd != null &amp;&amp; userTpCd != ''">
+           AND USER_TP_CD = #{userTpCd}
+          </if>
+        </where>
+         ORDER BY ORG_CD, USER_KNM
+    </select>
+</mapper>

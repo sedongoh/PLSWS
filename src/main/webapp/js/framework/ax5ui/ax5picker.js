@@ -511,6 +511,7 @@
 
                             if (nextInputValue) {
                                 _item.pickerCalendar[1].ax5uiInstance.setSelection([nextInputValue], false).changeMode("d", nextInputValue);
+                                _item.pickerCalendar[1].ax5uiInstance.setSelection([nextInputValue], false).changeMode((_item.content.config.selectMode.slice(0) || 'd'), nextInputValue);
                                 this.setContentValue(_item.id, 1, nextInputValue);
                             }
 
@@ -528,6 +529,7 @@
 
                             if (prevInputValue) {
                                 _item.pickerCalendar[0].ax5uiInstance.setSelection([prevInputValue], false).changeMode("d", prevInputValue);
+                                _item.pickerCalendar[0].ax5uiInstance.setSelection([prevInputValue], false).changeMode((_item.content.config.selectMode.slice(0) || 'd'), prevInputValue);
                                 this.setContentValue(_item.id, 0, prevInputValue);
                             }
 

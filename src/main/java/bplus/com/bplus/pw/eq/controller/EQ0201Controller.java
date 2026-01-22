@@ -91,7 +91,7 @@ public class EQ0201Controller {
 		List<Map<String, Object>> eq0201TpList = service.retrieveEQ0201TpTree(map);
 		response.setList("ds_EQ0201TpTree", eq0201TpList);
 	}
-	
+
 
 	/**
 	 * <pre>
@@ -135,13 +135,28 @@ public class EQ0201Controller {
 		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
 		GridData<HashMap> eq0201List= request.getGridData("ds_EQ0201List", HashMap.class); //종류 정보;
 
-		service.saveEqProcessAll(eq0201List);
+		service.saveEqProcessAll(eq0201List,map);
 		//List<Map<String, Object>> rslEQ0201PrcsList = service.retrieveEQ0201PrcsTree(map);
 		//List<Map<String, Object>> rslEQ0201TpList = service.retrieveEQ0201TpTree(map);
 		//List<Map<String, Object>> rslEQ0201LocList = service.retrieveEQ0201LocTree(map);
 		//response.setList("ds_EQ0201PrcsTree", rslEQ0201PrcsList);
 		//response.setList("ds_EQ0201TpTree", rslEQ0201TpList);
 		//response.setList("ds_EQ0201LocTree", rslEQ0201LocList);
+	}
+
+	/**
+	 * <pre>
+	 *  설비종류 전력효율 등록/수정
+	 * </pre>
+	 * @param request
+	 * @param response
+	 */
+	@RequestMapping("savePowerEfficient.*")
+	public void savePowerEfficient(BqsRequest request, BqsResponse response) {
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		GridData<HashMap> eq0201List= request.getGridData("ds_EQ0201List", HashMap.class); //종류 정보;
+
+		service.savePowerEfficient(eq0201List);
 	}
 
 	/**
@@ -157,4 +172,81 @@ public class EQ0201Controller {
 		GridData<HashMap> eq0201Move= request.getGridData("ds_EQ0201Move", HashMap.class);
 		service.saveEQ0201Move(eq0201Move);
 	}
+
+	/**
+	 * <pre>
+	 *  설비분류 리비전 마스터 목록 조회
+	 * </pre>
+	 * @param request
+	 * @param response
+	 */
+	@RequestMapping("retrieveEQ0202MList.*")
+	public void retrieveEQ0202MList(BqsRequest request, BqsResponse response) {
+
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		List<Map<String, Object>> eq0202MList = service.retrieveEQ0202MList(map);
+		response.setList("ds_EQ0202MList", eq0202MList);
+	}
+
+	@RequestMapping("insertEQ0202.*")
+	public void insertEQ0202(BqsRequest request, BqsResponse response) {
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		service.insertEQ0202(map);
+	}
+
+	/**
+	 * <pre>
+	 *  공정 트리 목록 조회
+	 * </pre>
+	 * @param request
+	 * @param response
+	 */
+	@RequestMapping("retrieveEQ0201PrcsTreePop.*")
+	public void retrieveEQ0201PrcsTreePop(BqsRequest request, BqsResponse response) {
+
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		List<Map<String, Object>> eq0201PrcsList = service.retrieveEQ0201PrcsTreePop(map);
+		response.setList("ds_EQ0201PrcsTree", eq0201PrcsList);
+	}
+
+	/**
+	 * <pre>
+	 *  종류 트리 목록 조회
+	 * </pre>
+	 * @param request
+	 * @param response
+	 */
+	@RequestMapping("retrieveEQ0201TpTreePop.*")
+	public void retrieveEQ0201TpTreePop(BqsRequest request, BqsResponse response) {
+
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		List<Map<String, Object>> eq0201TpList = service.retrieveEQ0201TpTreePop(map);
+		response.setList("ds_EQ0201TpTree", eq0201TpList);
+	}
+
+
+	/**
+	 * <pre>
+	 *  위치 트리 목록 조회
+	 * </pre>
+	 * @param request
+	 * @param response
+	 */
+	@RequestMapping("retrieveEQ0201LocTreePop.*")
+	public void retrieveEQ0201LocTreePop(BqsRequest request, BqsResponse response) {
+
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		List<Map<String, Object>> eq0201LocList = service.retrieveEQ0201LocTreePop(map);
+		response.setList("ds_EQ0201LocTree", eq0201LocList);
+	}
+
+	@RequestMapping("retrieveLineCd.*")
+	public void retrieveLineCd(BqsRequest request, BqsResponse response) {
+
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		List<Map<String, Object>> ds_LineCd = service.retrieveLineCd(map);
+		response.setList("ds_LineCd", ds_LineCd);
+	}
+
+
 }

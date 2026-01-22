@@ -45,7 +45,7 @@
 				<!-- Button -->
 				<div class="buttons">
 					<button class="button-a s1" id="wdzCreate">신규</button>
-					<button class="button-a s1" id="wdzSearch">조회</button>
+					<button class="button-a s1" id="wdzSearch">retrieve</button>
 				</div>
 
 				<form id="searchForm" action="" >

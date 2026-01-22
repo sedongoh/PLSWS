@@ -15,10 +15,10 @@
 <mapper namespace="comp">
     <select id="retrieveCommOrg" parameterType="map" resultType="map">
         <![CDATA[ /* Comp.retrieveCommOrg */ ]]>
-        SELECT 
+        SELECT
                A.ORG_CD
              , A.HGR_ORG_CD
-             , SUBSTR(REPLACE(SYS_CONNECT_BY_PATH (ORG_NM, '>'), '', ''),2) ORG_PATH
+             , SUBSTRING(REPLACE(SYS_CONNECT_BY_PATH (ORG_NM, '>'), '', ''),2) ORG_PATH
              , A.ORG_NM
              , CONNECT_BY_ISLEAF leaf
           FROM SC_ORG A, SC_ORG_ATTR B
@@ -28,30 +28,32 @@
            AND B.ORG_TP != 'Z'
         </if>
         <if test="orgNm != null &amp;&amp; orgNm != ''">
-           AND UPPER(A.ORG_NM) LIKE '%'||UPPER(#{orgNm})||'%'
+           AND UPPER(A.ORG_NM) LIKE '%' + UPPER(#{orgNm}) + '%'
         </if>
          START WITH A.ORG_CD = 'HQ100'
        CONNECT BY PRIOR A.ORG_CD = A.HGR_ORG_CD
          ORDER SIBLINGS BY B.ARRAY_ORD
     </select>
- 
+
     <select id="retrieveCommOrgTree" parameterType="map" resultType="map">
         <![CDATA[ /* Comp.retrieveCommOrgTree */ ]]>
-        SELECT DISTINCT 
+        SELECT DISTINCT
                A.ORG_CD
              , A.ORG_NM
-             , A.ORG_CD||' ['||ORG_NM||']' AS ORG_CD_NM
+             , A.ORG_CD + ' [' + ORG_NM + ']' AS ORG_CD_NM
+             , UPPER(A.ORG_CD) + ' [' + UPPER(ORG_NM) + ']' AS ORG_FIND
              , A.HGR_ORG_CD
           FROM SC_ORG A
          WHERE 1=1
+           AND COMPANY_CD = #{companyCd}
         <if test="orgNm != null &amp;&amp; orgNm != ''">
-           AND UPPER(ORG_NM) LIKE '%'||UPPER(#{orgNm})||'%'
+           AND UPPER(ORG_NM) LIKE '%' + UPPER(#{orgNm}) + '%'
         </if>
     </select>
 
     <select id="retrieveCommUser" parameterType="map" resultType="map">
         <![CDATA[ /* Comp.retrieveCommUser */ ]]>
-        SELECT 
+        SELECT
                A.USER_ID
              , A.ORG_CD
              , B.ORG_NM
@@ -78,14 +80,14 @@
          WHERE 1=1
         <if test="orgCd != null &amp;&amp; orgCd != ''">
            AND A.ORG_CD IN (
-                 SELECT ORG_CD 
+                 SELECT ORG_CD
                    FROM SC_ORG
                   START WITH ORG_CD = #{orgCd}
                 CONNECT BY PRIOR ORG_CD = HGR_ORG_CD
                )
         </if>
         <if test="userNm != null &amp;&amp; userNm != ''">
-           AND UPPER(A.USER_NM) LIKE '%'||UPPER(#{userNm})||'%'
+           AND UPPER(A.USER_NM) LIKE '%' + UPPER(#{userNm}) + '%'
         </if>
         <if test="userPositCd != null &amp;&amp; userPositCd != ''">
            AND A.USER_POSIT_CD = #{userPositCd}
@@ -100,5 +102,11 @@
            AND A.EMAIL IS NOT NULL
         </if>
          ORDER BY A.ORG_CD, A.USER_ID
- </select>
+    </select>
+
+    <!-- User Dataset Retrieve  -->
+    <select id="retrieveUserDs" parameterType="map" resultType="map">
+    <![CDATA[ /* Comp.retrieveUserDs */ ]]>
+        ${sSql}
+    </select>
 </mapper>

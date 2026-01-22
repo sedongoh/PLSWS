@@ -1,0 +1,292 @@
+<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
+<%@include file="/jsp/comm/include/baseSetting.jsp" %>
+<html>
+<head>
+	<meta charset="UTF-8">
+	<!--IE Compatibility modes-->
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <!--Mobile first-->
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!-- The above 3 meta tags *must* come first in the head; any other head content must come *after* these tags -->
+    <jsp:include page="/jsp/comm/include/clientLib.jsp">
+		<jsp:param value="Investment Execution" name="title"/>
+    </jsp:include>
+
+	<!-- Bootstrap -->
+    <ut:link href="${contextPath}/js/framework/bootstrap/public/assets/lib/bootstrap/css/bootstrap.css" rel="stylesheet"></ut:link>
+
+    <!-- Metis core stylesheet -->
+    <ut:link href="${contextPath}/js/framework/bootstrap/public/assets/css/main.css" rel="stylesheet"></ut:link>
+
+    <!-- Common : Session Info -->
+	<ut:script src="${contextPath}/pw/jsp/common/utils/common.js"/>
+	<ut:script src="${contextPath}/pw/jsp/common/tree/commonTree.js"/>
+	<%@include file="/jsp/comm/include/sessionInfo.jsp" %>
+
+	<!-- JavaScript Logic 처리 -->
+	<!-- <ut:script src="${contextPath}/pw/jsp/in/IN0201.js"></ut:script> -->
+	<ut:script src="${contextPath}/pw/jsp/im/IM0201.js"></ut:script>
+
+	<style>
+		.col-form-label { padding: 0px; }
+	</style>
+
+</head>
+<body class="  ">
+<!--
+	Class Name 	: eq0101.jsp
+	Description : Menu Management - Add / Delete / Cancel
+ -->
+	<div class="bg-dark dk" id="wrap">
+		<div id="contents">
+			<div class="inner bg-light lter">
+
+				<div class="row">
+					<div class="col-lg-12">
+						<div class="box">
+							<header>
+								<div class="icons" id="menuFavorites">
+									<img id=menuFavoritesImg src="${contextPath}/images/common/favorOff.png"">
+								</div>
+								<div class="icons" id="menuHelp">
+									<img id=menuHelpImg src="${contextPath}/images/common/help.png">
+								</div>
+								<h5 id="menuPath">equipInfoMng > invstExec</h5>
+
+								<div class="toolbar">
+									<nav style="padding: 6px;">
+<!-- 										<button type="button" class="btn btn-primary" id="im0201InvstComp">invstComp</button>투자완료 -->
+										<button type="button" class="btn btn-primary" id="im0201ReqAppr">apprReq</button><!-- 결재요청 -->
+										<button type="button" class="btn btn-primary" id="im0201InvstCanc">invstCancel</button><!-- 투자취소 -->
+										<button type="button" class="btn btn-primary" id="im0201Save">save</button><!-- 저장 -->
+										<button type="button" class="btn btn-primary" id="im0201Retrieve">retrieve</button><!-- 조회 -->
+									</nav>
+								</div>
+							</header>
+						</div>
+
+						<div class="box">
+							<div class="row">
+								<form id="searchForm" action="" >
+									<div class="col-lg-12">
+										<div class="col-lg-4">
+											<label class="col-lg-3 col-form-label" style="text-align:right;line-height: 250%;">invstTp</label><!-- 투자유형 -->
+											<div class="col-lg-9">
+												<select class="sel_st1" name="fInvstTp" id="fInvstTp" multiple="multiple"></select>
+											</div>
+										</div>
+										<div class="col-lg-4">
+											<label class="col-lg-3 col-form-label" style="text-align:right;line-height: 250%;">invstNm</label><!-- 투자계획명 -->
+											<div class="col-lg-9">
+												<input class="form-control form-control-sm" name="fInvstNm" id="fInvstNm" type="text"/>
+											</div>
+										</div>
+										<div class="col-lg-4">
+											<label class="col-lg-3 col-form-label" style="text-align:right;line-height: 250%;">prcsSts</label><!-- 진행단계 -->
+											<div class="col-lg-9">
+												<select class="sel_st1" name="fPrcsSts" id="fPrcsSts" multiple="multiple"></select>
+											</div>
+										</div>
+									</div>
+								</form>
+							</div>
+						</div>
+
+						<div class="row">
+							<div id="toggleId" class="col-lg-12">
+								<div class="box ui-sortable-handle">
+									<header>
+										<div>
+											<h5>invstPlan</h5><!-- 투자계획 -->
+										</div>
+									</header>
+								</div>
+								<div style="position: grid;height:150px; margin-bottom:5px;">
+								    <div id="im0201MList" data-ax5grid="im0201MList" data-ax5grid-config="{ showLineNumber: true, showRowSelector: true, autowidth:true, sortable: false, header: {align:'center'}, dsNm:'ds_IM0201MList', grdNm:'투자계획리스트'}" style="height: 100%;"></div>
+								</div>
+								<div class="box ui-sortable-handle">
+									<header>
+										<h5>poList</h5><!-- Purchase Order List -->
+										<div class="" style="text-align:right;">
+												<button type="button" class="btn btn-light btn-sm" id="im0201PAddRowSave">add</button>
+												<button type="button" class="btn btn-light btn-sm" id="im0201PDelRowSave">delete</button>
+												<button type="button" class="btn btn-light btn-sm" id="im0201PCancelBtnSave">cancel</button>
+										</div>
+									</header>
+								</div>
+								<div style="position: grid;height:150px; margin-bottom:5px;">
+								    <div id="im0201PList" data-ax5grid="im0201PList" data-ax5grid-config="{ showLineNumber: true, showRowSelector: true, autowidth:true, sortable: false, header: {align:'center'}, dsNm:'ds_IM0201PList', grdNm:'설비투자계획검토'}" style="height: 100%;"></div>
+								</div>
+								<ul class="nav nav-tabs" id="tabs">
+									<li class="nav-item">
+										<a class="nav-link active in" data-toggle="tab" href="#tabs-1">승인도</a>
+									</li>
+									<li class="nav-item">
+										<a class="nav-link" data-toggle="tab" href="#tabs-2">검수</a>
+									</li>
+									<li class="nav-item">
+										<a class="nav-link" data-toggle="tab" href="#tabs-3">안전의뢰</a>
+									</li>
+									<li class="nav-item">
+										<a class="nav-link" data-toggle="tab" href="#tabs-4">입고</a>
+									</li>
+									<li class="nav-item">
+										<a class="nav-link" data-toggle="tab" href="#tabs-5">교육</a>
+									</li>
+									<li class="nav-item">
+										<a class="nav-link" data-toggle="tab" href="#tabs-6">완료</a>
+									</li>
+								</ul>
+
+								<div class="tab-content" style="height: auto;">
+									<div class="tab-pane fade active" id="tabs-1">
+										<div class="box ui-sortable-handle">
+											<header>
+												<h5>승인도<label id="im0201FLabel"></label></h5>
+												<div class="" style="text-align:right;">
+														<button type="button" class="btn btn-light btn-sm" id="im0201FAddRowSave">add</button>
+														<button type="button" class="btn btn-light btn-sm" id="im0201FDelRowSave">delete</button>
+														<button type="button" class="btn btn-light btn-sm" id="im0201FCancelBtnSave">cancel</button>
+												</div>
+											</header>
+										</div>
+										<div style="position: grid;height:200px;">
+										    <div id="im0201FList" data-ax5grid="im0201FList" data-ax5grid-config="{ showLineNumber: true, showRowSelector: true, sortable: true, header: {align:'center'}, dsNm:'ds_IM0201FList', grdNm:'승인도'}" style="height: 100%;"></div>
+										</div>
+									</div>
+									<div class="tab-pane show" id="tabs-2">
+										<div class="box ui-sortable-handle">
+											<header>
+												<h5>검수<label id="im0201ILabel"></label></h5>
+												<div class="" style="text-align:right;">
+													<button type="button" class="btn btn-light btn-sm" id="im0201IAddRowSave">add</button>
+													<button type="button" class="btn btn-light btn-sm" id="im0201IDelRowSave">delete</button>
+													<button type="button" class="btn btn-light btn-sm" id="im0201ICancelBtnSave">cancel</button>
+												</div>
+											</header>
+										</div>
+										<div id="grid-parent1" style="position: grid;height:150px;">
+										    <div id="im0201IList" data-ax5grid="im0201IList" data-ax5grid-config="{ showLineNumber: false, showRowSelector: true, sortable: false, header: {align:'center'}, dsNm:'ds_IM0201IList', grdNm:'검수'}" style="height: 100%;"></div>
+										</div>
+
+										<div class="box ui-sortable-handle">
+											<header>
+												<h5>설비<label id="im0201DLabel"></label></h5>
+												<div class="" style="text-align:right;">
+													<button type="button" class="btn btn-light btn-sm" id="im0201DAddRowSave">add</button>
+													<button type="button" class="btn btn-light btn-sm" id="im0201DDelRowSave">delete</button>
+													<button type="button" class="btn btn-light btn-sm" id="im0201DCancelBtnSave">cancel</button>
+												</div>
+											</header>
+										</div>
+										<div id="grid-parent1" style="position: grid;height:150px;">
+										    <div id="im0201DList" data-ax5grid="im0201DList" data-ax5grid-config="{ showLineNumber: false, showRowSelector: true, sortable: false, header: {align:'center'}, dsNm:'ds_IM0201DList', grdNm:'설비리스트'}" style="height: 100%;"></div>
+										</div>
+
+									</div>
+									<div class="tab-pane show" id="tabs-3">
+										<div class="box ui-sortable-handle">
+											<header>
+												<h5>안전의뢰 <label id="im0201SLabel"></label></h5>
+												<div class="" style="text-align:right;">
+													<button type="button" class="btn btn-primary btn-sm buttonEdit" id="im0201SReqAppr" style="margin-top: 5px;">apprReq</button>
+													<button type="button" class="btn btn-primary btn-sm buttonEdit" id="im0201SWrite" style="display: none; margin-top: 5px;" >createWorkReq</button>
+													<button type="button" class="btn btn-danger btn-sm buttonEdit" id="im0201SDelete" style="display: none; margin-top: 5px;" >deleteWorkReq</button>
+												</div>
+											</header>
+										</div>
+										<form id="im0201SForm" action="" >
+											<div class="col-lg-12">
+												<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">safeNo</label><!-- 안전의뢰번호 -->
+												<div class="col-lg-3">
+													<input class="form-control form-control-sm" name="safeNo" id="safeNo" type="text" style="text-align: center;" disabled="disabled" />
+												</div>
+												<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">safeReqNm</label><!-- 안전의뢰명 -->
+												<div class="col-lg-3">
+													<input class="form-control form-control-sm inputEdit" name="safeReqNm" id="safeReqNm" type="text" maxlength="150" />
+												</div>
+												<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">safeApprSts</label><!-- 결재상태 -->
+												<div class="col-lg-3">
+													<select class="form-control form-control-sm" name="safeApprSts" id="safeApprSts" disabled="disabled"></select>
+												</div>
+											</div>
+
+											<div class="col-lg-12">
+												<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">safeUserId</label><!-- 안전담당자 -->
+												<div class="col-lg-3">
+													<input class="form-control form-control-sm inputEdit" name="safeUserId" id="safeUserId" type="text" readonly="readonly" style="display:inline-block; text-align: center; width:45%; background-color: #fff;"/>
+													<a id="safeUserBtn" href="javascript:" style="cursor:pointer; margin: 0px 4px 0px 4px;"><i class="fab fa-sistrix"></i></a>
+													<input class="form-control form-control-sm inputEdit" name="safeUserNm" id="safeUserNm" type="text" readonly="readonly" style="display:inline-block; text-align: center; width:45%; background-color: #fff;"/>
+												</div>
+												<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">safeReqYmd</label><!-- 의뢰일자 -->
+												<div class="col-lg-3">
+													<input type="text" class="form-control inputEdit" name="safeReqYmd" id="safeReqYmd"  placeholder="yyyy-mm-dd" style="width:91%; text-align: center; display: inline-block;">
+													<label for="safeReqYmd"><i class="far fa-calendar-alt" style="cursor:pointer;"></i></label>
+												</div>
+												<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">safeWorkYmd</label><!-- 작업일자 -->
+												<div class="col-lg-3">
+													<input type="text" class="form-control inputEdit" name="safeWorkYmd" id="safeWorkYmd"  placeholder="yyyy-mm-dd" style="width:91%; text-align: center; display: inline-block;">
+													<label for="safeWorkYmd"><i class="far fa-calendar-alt" style="cursor:pointer;"></i></label>
+												</div>
+											</div>
+
+											<div class="col-lg-12">
+												<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">safeWorkRslt</label><!-- 작업내용 -->
+												<div class="col-lg-11">
+													<textarea class="form-control col-sm-5 inputEdit" rows="3" name="safeWorkRslt" id="safeWorkRslt"></textarea>
+												</div>
+											</div>
+										</form>
+									</div>
+									<div class="tab-pane show" id="tabs-4">
+										<div class="box ui-sortable-handle">
+											<header>
+												<h5>입고<label id="im0201RLabel"></label></h5>
+												<div class="" style="text-align:right;">
+													<button type="button" class="btn btn-light btn-sm" id="im0201RAddRowSave">add</button>
+													<button type="button" class="btn btn-light btn-sm" id="im0201RDelRowSave">delete</button>
+													<button type="button" class="btn btn-light btn-sm" id="im0201RCancelBtnSave">cancel</button>
+												</div>
+											</header>
+										</div>
+										<div id="grid-parent1" style="position: grid;height:200px;">
+										    <div id="im0201RList" data-ax5grid="im0201RList" data-ax5grid-config="{ showLineNumber: false, showRowSelector: true, sortable: false, header: {align:'center'}, dsNm:'ds_IM0201RList', grdNm:'입고'}" style="height: 100%;"></div>
+										</div>
+									</div>
+									<div class="tab-pane show" id="tabs-5">
+										<div class="box ui-sortable-handle">
+											<header>
+												<h5>교육<label id="im0201ELabel"></label></h5>
+												<div class="" style="text-align:right;">
+													<button type="button" class="btn btn-light btn-sm" id="im0201EAddRowSave">add</button>
+													<button type="button" class="btn btn-light btn-sm" id="im0201EDelRowSave">delete</button>
+													<button type="button" class="btn btn-light btn-sm" id="im0201ECancelBtnSave">cancel</button>
+												</div>
+											</header>
+										</div>
+										<div id="grid-parent1" style="position: grid;height:200px;">
+										    <div id="im0201EList" data-ax5grid="im0201EList" data-ax5grid-config="{ showLineNumber: false, showRowSelector: true, sortable: false, header: {align:'center'}, dsNm:'ds_IM0201EList', grdNm:'교육'}" style="height: 100%;"></div>
+										</div>
+									</div>
+									<div class="tab-pane show" id="tabs-6">
+										<div class="box ui-sortable-handle">
+											<header>
+												<h5>완료<label id="im0201CLabel"></label></h5>
+											</header>
+										</div>
+										<div id="grid-parent1" style="position: grid;height:150px;">
+										    <div id="im0201CList" data-ax5grid="im0201CList" data-ax5grid-config="{ showLineNumber: false, showRowSelector: false, sortable: false, header: {align:'center'}, dsNm:'ds_IM0201CList', grdNm:'완료'}" style="height: 100%;"></div>
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div><!-- // row -->
+				</div><!-- // row -->
+			</div><!-- // row -->
+		</div><!-- // contents -->
+	</div><!-- // body -->
+	<!--Bootstrap -->
+	<ut:script src="${contextPath}/js/framework/bootstrap/public/assets/lib/bootstrap/js/bootstrap.js"></ut:script>
+</body>
+</html>

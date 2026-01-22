@@ -1,0 +1,175 @@
+var v_CallbackName; 	//callback Function
+var v_FstLvlPop = true; //Popup Level
+var v_IsModal = false; 	//Modal Popup
+var v_Name;
+var callbackData = [];
+
+var ds_JtPartPopList = new DataSet([ "plantCode", "plantCodeNm", "factoryCode", "factoryCodeNm", "partCd", "partNm", "serialNo", "serialNm", "stockQty", "serialMngYn", "partTypeCd", "partTypeNm", "materialTp", "materialTpNm", "inputPartSerial", "wrhsCd", "wrhsNm", "rackCd"]);
+
+var ds_PlantCode = new DataSet([ "code", "value" ]); // 사업부코드
+var ds_FactoryCode  = new DataSet(["code", "value", "refCd1"]); // 사업장코드
+
+$(function () {
+    cf_InitParam();
+    cf_SetComponents();
+    cf_SetEventListener();
+    cf_SetBinding();
+    cf_InitForm();
+    fn_MlangSet();
+});
+
+function cf_InitParam() {
+    v_CallbackFunc = gf_IsNull(datas.callbackFunc) ? "" : datas.callbackFunc;
+    v_FstLvlPop = gf_IsNull(datas.fstLvlPop) ? v_FstLvlPop : eval(datas.fstLvlPop);
+    v_IsModal = gf_IsNull(datas.isModal) ? v_IsModal : eval(datas.isModal);
+}
+
+
+function cf_SetComponents() {
+	jtPartPopupGrid = new ax5.ui.grid({
+        target: $('#jtPartPopupGrid'),
+        fixedWidth: true,
+        columns: [
+                  {key: "plantCodeNm", label: "사업부명", width: 120, align: "center", sortable: true , sortSeq: "" },
+                  {key: "factoryCodeNm", label: "사업장명", width: 120, align: "center", sortable: true , sortSeq: "" },
+                  {key: "partCd", label: "치공구코드", width: 100, align: "center", sortable: true , sortSeq: "" },
+                  {key: "partNm", label: "치공구명", width: 140, align: "left", sortable: true , sortSeq: "" },
+                  {key: "serialNo", label: "시리얼번호", width: 80, align: "center", sortable: true , sortSeq: "" },
+                  {key: "serialNm", label: "시리얼명", width: 100, align: "left", sortable: true , sortSeq: "" },
+                  {key: "stockQty", label: "재고수량", width: 80, align: "right", sortable: true , sortSeq: "" },
+                  {key: "plantCode", label: "사업부코드", hidden : true, sortable: true , sortSeq: "" },
+                  {key: "factoryCode", label: "사업장코드", hidden : true, sortable: true , sortSeq: "" }
+        ]
+	});
+}
+
+function cf_SetBinding() {
+	ds_JtPartPopList.bind(jtPartPopupGrid);
+
+	ds_PlantCode.bind($("#plantCodeS")[0], {val: "code", text: "value"});
+	ds_FactoryCode.bind($("#factoryCodeS")[0], {val: "code", text: "value"});
+
+}
+
+function cf_SetEventListener() {
+	jtPartPopupGrid.setEvents({
+        body: {
+            onDblClick: function (obj) {
+                if (!gf_IsNull(v_CallbackFunc)) {
+		    		if(ds_JtPartPopList.get(obj.dindex, "stockQty") == 0) {
+							gf_AlertMsg("재고수량이 0인 공구입니다.");
+			    			return false;
+			    	}
+                	callbackData.push(obj.item) ;
+                	opener.eval(v_CallbackFunc)(callbackData);
+
+                }
+                self.close();
+            }
+        }
+    });
+
+    $("#searchForm").on("submit", function () {
+        return false;
+    }).delegate("input", "keypress", function (e) {
+        var code = e.keyCode ? e.keyCode : e.which;
+        if (code.toString() === '13')
+        	cf_FindData();
+    });
+
+    $("#btnClose").on("click", function () {
+        self.close();
+    });
+
+    $("#btnRetrieve").on("click", function () {
+    	cf_FindData();
+    });
+
+    $("#btnConfirm").on("click", function () {
+
+    	var row = ds_JtPartPopList.getSelectedRows() ;
+    	var rowLength = ds_JtPartPopList.getSelectedRows().length ;
+
+    	for( var i = 0; i < ds_JtPartPopList.getSelectedRows().length ; i++ ) {
+    		if(ds_JtPartPopList.get(i, "stockQty") == 0) continue ;
+    		callbackData.push(ds_JtPartPopList.getAllData()[ds_JtPartPopList.getSelectedRows()[i]]) ;
+    	}
+
+    	if (!gf_IsNull(v_CallbackFunc)) {
+            opener.eval(v_CallbackFunc)(callbackData);
+        }
+
+        self.close();
+
+    });
+
+}
+
+function cf_InitForm() {
+    //$("#btnRetrieve").trigger("click");
+
+    $("#plantCodeS").val(datas.plantCd);
+    $('#plantCodeS').multipleSelect({width: 200});
+
+    $("#factoryCodeS").val(datas.factoryCd);
+    $('#factoryCodeS').multipleSelect({width: 200});
+
+    $("#partCdS").val(datas.partCd);
+
+    gf_GetCommCds("PLANT_CODE",  ds_PlantCode, function(){
+		ds_WorkPlace.insert(0, {
+			code: "",
+			value : ""
+		});
+	});
+
+	gf_GetCommCds("FACTORY_CODE",  ds_FactoryCode, function(){
+		ds_InstBusiness.insert(0, {
+			code: "",
+			value : ""
+		});
+	});
+
+	$("#plantCodeS").multipleSelect({width: 350});
+	$("#factoryCodeS").multipleSelect({width: 350});
+	$('.ms-parent').width('100%');
+
+	cf_FindData();
+
+}
+
+function cf_FindData(){
+	var plantCodeS = gf_MultiSelectParam($("#plantCodeS").val());
+	var factoryCodeS = gf_MultiSelectParam($("#factoryCodeS").val());
+
+
+    var params = {
+    		  plantCodeS   : plantCodeS
+    		, factoryCodeS : factoryCodeS
+    		, partCdS      : $("#partCdS").val()
+    		, partNmS      : $("#partNmS").val()
+    		, lineNoS      : datas.lineNoS
+        };
+
+		if ( datas.lineNoS == "" || datas.lineNoS == undefined ) {
+			gf_Transaction("SELECT_DATA", "/pw/pt/retrieveJtPartListPopup5.xpl", params, {}, f_Callback, true);
+		} else {
+			gf_Transaction("SELECT_DATA", "/pw/pt/retrieveJtPartListPopup4.xpl", params, {}, f_Callback, true);
+		}
+
+}
+
+function f_Callback(strSvcId, resultData) {
+
+    if (!gf_ChkTransaction(strSvcId, resultData, true)) {
+        return;
+    }
+
+    switch (strSvcId) {
+        case "SELECT_DATA":
+        	ds_JtPartPopList.setAllData(resultData.ds_JtPartPopList);
+            break;
+        default :
+            break;
+    }
+}

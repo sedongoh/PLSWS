@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--************************************************************************************
+* Program Name : 탈착품이력
+* Description : 탈착품이력
+* Author : jit13
+* Created Date :
+* SQL 목록
+***************************************************************************************
+* SQLID                 설명
+***************************************************************************************
+* retrieveIN0401    : 탈착품이력 조회
+*************************************************************************************-->
+<mapper namespace="pt1501">
+    <!-- 탈착품이력 조회 -->
+    <select id="retrievePT1501" parameterType="map" resultType="map" >
+        <![CDATA[ /* pt1501.retrievePT1501 */ ]]>
+        SELECT X.RECORD_SEQ
+             , X.RECORD_DIV
+             , X.PART_CD
+             , Z.PART_NM
+             , Z.SPEC
+             , X.PLANT_CODE
+             , X.FACTORY_CODE
+             , DBO.FN_NAME(X.RECORD_DIV, 'RECORD_DIV') RECORD_DIV_NM
+             , X.WO_NO
+             , Y.WO_TP
+             , DBO.FN_NAME(Y.WO_TP, 'WO_TP') WO_TP_NM
+             , X.RECORD_NO
+             , CONVERT(VARCHAR, X.FST_REG_DT, 23) AS FST_REG_DT
+             , X.FST_REG_USER_ID
+             , DBO.FN_NAME(X.FST_REG_USER_ID, 'USER') FST_REG_USER_NM
+             , Y.EQ_NO
+             , (SELECT EQ_NM FROM EQ0101M WHERE EQ_NO = Y.EQ_NO) AS EQ_NM
+             , (SELECT LineCode FROM EQ0201L WHERE FactoryCode = X.FACTORY_CODE AND LineID = (SELECT EQ_LOC FROM EQ0101M WHERE EQ_PRCS = (SELECT EQ_LINE FROM EQ0101M WHERE EQ_NO = Y.EQ_NO))) AS EQ_LINE
+             , (SELECT LineName FROM EQ0201L WHERE FactoryCode = X.FACTORY_CODE AND LineID = (SELECT EQ_LOC FROM EQ0101M WHERE EQ_PRCS = (SELECT EQ_LINE FROM EQ0101M WHERE EQ_NO = Y.EQ_NO))) AS EQ_LINE_NM
+             , CASE WHEN RECORD_DIV = 'WO0301' THEN (SELECT APPR_YMD FROM AF0101M WHERE APPR_TP = 'WOC' AND DUTY_NO = X.RECORD_NO AND APPR_STS = 'APP03')
+                    WHEN RECORD_DIV = 'PT1201' THEN (SELECT APPR_YMD FROM AF0101M WHERE APPR_TP = 'PT1201' AND DUTY_NO = X.RECORD_NO AND APPR_STS = 'APP03')
+                    WHEN RECORD_DIV = 'PT1401' THEN (SELECT APPR_YMD FROM AF0101M WHERE APPR_TP = 'PT1401' AND DUTY_NO = X.RECORD_NO AND APPR_STS = 'APP03')
+                    ELSE '' END AS APPR_YMD
+             , CASE WHEN RECORD_DIV = 'WO0301' THEN (SELECT USE_QTY FROM WO0301P WHERE WO_NO = X.RECORD_NO AND PART_CD = X.PART_CD AND PLANT_CODE = X.PLANT_CODE AND FACTORY_CODE = X.FACTORY_CODE)
+                    WHEN RECORD_DIV = 'PT1201' THEN (SELECT REPAIR_QTY FROM PT1201D WHERE REPAIR_CD = X.RECORD_NO AND PART_CD = X.PART_CD AND PLANT_CODE = X.PLANT_CODE AND FACTORY_CODE = X.FACTORY_CODE AND WO_NO = X.WO_NO)
+                    WHEN RECORD_DIV = 'PT1401' THEN (SELECT DISPOSAL_QTY FROM PT1401D WHERE DISPOSAL_CD = X.RECORD_NO AND PART_CD = X.PART_CD AND PLANT_CODE = X.PLANT_CODE AND FACTORY_CODE = X.FACTORY_CODE AND WO_NO = X.WO_NO)
+                    ELSE '' END AS QTY
+             , (SELECT IN_YMD FROM PT1201D WHERE REPAIR_CD = X.RECORD_NO AND PLANT_CODE = X.PLANT_CODE AND FACTORY_CODE = X.FACTORY_CODE AND PART_CD = X.PART_CD AND WO_NO = X.WO_NO) AS IN_YMD
+             , (SELECT REPAIR_COMPANY_CD FROM PT1201M WHERE REPAIR_CD = X.RECORD_NO) AS REPAIR_COMPANY_CD
+             , (SELECT REMARK FROM PT1201M WHERE REPAIR_CD = X.RECORD_NO) AS REPAIR_CMMNT
+             , (SELECT REMARK FROM PT1401M WHERE DISPOSAL_CD = X.RECORD_NO) AS DISPOSAL_CMMNT
+             , Z.UNIT_COST
+             , Z.UNIT_COST * (CASE WHEN RECORD_DIV = 'WO0301' THEN (SELECT USE_QTY FROM WO0301P WHERE WO_NO = X.RECORD_NO AND PART_CD = X.PART_CD AND PLANT_CODE = X.PLANT_CODE AND FACTORY_CODE = X.FACTORY_CODE)
+                    WHEN RECORD_DIV = 'PT1201' THEN (SELECT REPAIR_QTY FROM PT1201D WHERE REPAIR_CD = X.RECORD_NO AND PART_CD = X.PART_CD AND PLANT_CODE = X.PLANT_CODE AND FACTORY_CODE = X.FACTORY_CODE AND WO_NO = X.WO_NO)
+                    WHEN RECORD_DIV = 'PT1401' THEN (SELECT DISPOSAL_QTY FROM PT1401D WHERE DISPOSAL_CD = X.RECORD_NO AND PART_CD = X.PART_CD AND PLANT_CODE = X.PLANT_CODE AND FACTORY_CODE = X.FACTORY_CODE AND WO_NO = X.WO_NO)
+                    ELSE 0 END) AS TOT_UNIT_COST
+          FROM PT1501H X
+         INNER JOIN WO0201M Y ON (X.WO_NO = Y.WO_NO)
+         INNER JOIN PT0101M Z ON (X.PLANT_CODE = Z.PLANT_CODE AND X.FACTORY_CODE = Z.FACTORY_CODE AND X.PART_CD = Z.PART_CD)
+         WHERE 1=1
+         <if test="recordDivS != null &amp;&amp; recordDivS != ''">
+           AND X.RECORD_DIV IN (${recordDivS})
+         </if>
+         <if test="recordNoS != null &amp;&amp; recordNoS != ''">
+           AND X.RECORD_NO LIKE '%' + #{recordNoS} + '%'
+         </if>
+         <if test="woNoS != null &amp;&amp; woNoS != ''">
+           AND X.WO_NO LIKE '%' + #{woNoS} + '%'
+         </if>
+         <if test="partCdS != null &amp;&amp; partCdS != ''">
+           AND X.PART_CD LIKE '%' + #{partCdS} + '%'
+         </if>
+         <if test="lineNmS != null &amp;&amp; lineNmS != ''">
+           AND ((SELECT LineCode FROM EQ0201L WHERE FactoryCode = X.FACTORY_CODE AND LineID = (SELECT EQ_LOC FROM EQ0101M WHERE EQ_PRCS = (SELECT EQ_LINE FROM EQ0101M WHERE EQ_NO = Y.EQ_NO))) LIKE '%' + #{lineNmS} + '%'
+                OR (SELECT LineName FROM EQ0201L WHERE FactoryCode = X.FACTORY_CODE AND LineID = (SELECT EQ_LOC FROM EQ0101M WHERE EQ_PRCS = (SELECT EQ_LINE FROM EQ0101M WHERE EQ_NO = Y.EQ_NO))) LIKE '%' + #{lineNmS} + '%'
+               )
+         </if>
+         <if test="fStartYmd != null &amp;&amp; fStartYmd != ''">
+           AND CONVERT(VARCHAR, X.FST_REG_DT, 23) >= #{fStartYmd}
+         </if>
+         <if test="fEndYmd != null &amp;&amp; fEndYmd != ''">
+           AND CONVERT(VARCHAR, X.FST_REG_DT, 23) <![CDATA[ <= ]]> #{fEndYmd}
+         </if>
+    </select>
+
+
+</mapper>

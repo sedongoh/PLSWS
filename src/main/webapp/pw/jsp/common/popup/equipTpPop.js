@@ -3,7 +3,7 @@ var v_FstLvlPop = true; //Popup Level
 var v_IsModal = false; 	//Modal Popup
 var v_Name;
 
-var ds_EQ0201TpTree = new DataSet(["clsCd", "prntClsCd", "clsCdNm", "clsCapNm", "clsNm"]);
+var ds_EQ0201TpTree = new DataSet(["clsCd", "prntClsCd", "clsCdNm", "clsCapNm", "clsNm", "powerEfficient"]);
 var ds_EqNo 	= new DataSet();
 
 var v_SelectedEqNo;
@@ -57,7 +57,7 @@ var setting = {
 	  		treeObj.setting.view.fontCss["color"] = "" ;
 	  		treeObj.updateNode(oldTreeNode);
 			oldTreeNode = treeNode ;
-	  		
+
 			v_SelectedEqNo = treeNode.clsCd;
 			v_SelectedLeaf = treeNode.isParent;
 
@@ -117,7 +117,7 @@ function cf_SetEventListener() {
 			$('#findTreeName').focus();
 		}
 	});
-	
+
 	/*  Tree 초기화 */
 	$("#treeInit").click(function(){
 		$.fn.zTree.getZTreeObj(treeName).refresh();
@@ -131,7 +131,7 @@ function cf_SetEventListener() {
 					  treeName : treeName
 	                , findTreeName: findTreeName
 			}
-	
+
 			nodeList = findTreeNode(params) ;
 		} else {
 			if (findTreeIndx >= nodeList.length -1)  {
@@ -151,7 +151,7 @@ function cf_SetEventListener() {
 					  treeName : treeName
 	                , findTreeName: findTreeName
 			}
-	
+
 			nodeList = findTreeNode(params) ;
 		} else {
 			if (findTreeIndx == 0)  {
@@ -197,14 +197,14 @@ function cf_SetEventListener() {
 			treeObj = $.fn.zTree.getZTreeObj(treeName);
 			rootNode = treeObj.getNodeByParam("level", 2, null);
 			treeObj.expandAll(true);
-	
+
 		} else if ($("#treeExpand").find('svg').prevObject.children().attr('class') == 'far fa-minus-square') {
 			$("#treeExpand").find('svg').prevObject.children().attr('class', 'far fa-plus-square') ;
 			treeObj = $.fn.zTree.getZTreeObj(treeName);
 			treeObj.expandAll(false);
 			rootNode = treeObj.getNodeByParam("level", 2, null);
 			treeObj.expandNode(rootNode, true, false, true);
-	
+
 		} else {
 			$("#treeExpand").find('svg').attr('class','far fa-plus-square') ;
 			treeObj = $.fn.zTree.getZTreeObj(treeName);
@@ -224,12 +224,15 @@ function cf_InitForm() {
 function cf_RetrieveEquipTree(){
 	var params = {
 	                revNo : datas.revNo
-    		      , treeOrgCd : "10000002"
+	              , companyCd : datas.companyCd
+    		      , treeOrgCd : "EF00000001"
+    		      , clsType : "E"
+
 	};
 	var dataSets ={
 	};
 
-	gf_Transaction("RETRIEVE_EQ_NO", "/pw/eq/retrieveEQ0201TpTree.xpl", params, dataSets, "f_Callback", true);
+	gf_Transaction("RETRIEVE_EQ_NO", "/pw/eq/retrieveEQ0201TpTreePop.xpl", params, dataSets, "f_Callback", true);
 }
 
 function f_Callback(strSvcId, resultData) {
@@ -242,19 +245,19 @@ function f_Callback(strSvcId, resultData) {
 		case "RETRIEVE_EQ_NO":
 			ds_EQ0201TpTree.setAllData(resultData.ds_EQ0201TpTree);
 				f_TreeRender(null) ;
-				
-				if(datas.fEqTpNm != "") {
-		    		$("#findTreeName").val(datas.fEqTpNm);
-		        	if (oldFindTreeName != $("#findTreeName").val()) {
-			    		nodeList = null ;
-			    		$("#treeNext").trigger("click");
-						oldFindTreeName = $("#findTreeName").val();
-					} else {
-			    		$("#treeNext").trigger("click");
-						oldFindTreeName = $("#findTreeName").val();
-					}
-				} 
-				$('#findTreeName').focus();
+
+//				if(datas.eqTp != "" && datas.eqTp != undefined) {
+//		    		$("#findTreeName").val(datas.eqTp);
+//		        	if (oldFindTreeName != $("#findTreeName").val()) {
+//			    		nodeList = null ;
+//			    		$("#treeNext").trigger("click");
+//						oldFindTreeName = $("#findTreeName").val();
+//					} else {
+//			    		$("#treeNext").trigger("click");
+//						oldFindTreeName = $("#findTreeName").val();
+//					}
+//				}
+//				$('#findTreeName').focus();
 			break;
 	    default :
 	        break;
@@ -272,7 +275,7 @@ function f_TreeRender(oldNode){
 	$eqNoTree = $.fn.zTree.init($eqNoTree, setting, zNodes);
 
 	var treeObj = $.fn.zTree.getZTreeObj(treeName);
-	var rootNode = treeObj.getNodeByParam("level", 2, null);
+	var rootNode = treeObj.getNodeByParam("level", 0, null);
 	treeObj.expandNode(rootNode, true, false, true);
 
 	if(selectNode != null){
@@ -304,7 +307,8 @@ function selectProcess(v_SelectedEqNo){
 
 	var row = {
 			clsCd : selRowObj.get("clsCd"),
-			clsNm : selRowObj.get("clsNm")
+			clsNm : selRowObj.get("clsNm"),
+			powerEfficient : selRowObj.get("powerEfficient")
 		};
 	ds_EqNo.add(row);
 }
@@ -344,7 +348,7 @@ function findTreeNode(params) {
 
 //Find Next Node
 function findTreeNodeNext(treeName, nodeList, indx) {
-	
+
 	if(typeof(nodeList) == "undefined") {
 		gf_ToastMsg('설비를 찾으신후 작업 하십시요.', 'danger', 'N') ;
 		return ;

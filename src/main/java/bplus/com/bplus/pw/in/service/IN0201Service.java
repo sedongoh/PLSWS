@@ -49,12 +49,21 @@ public class IN0201Service {
 	private CommonDao dao;
 
 	/**
-	 * 설비별 점검데이터 목록 조회
+	 * 점검데이터 목록 조회
 	 *
 	 * @return List<Map<String, Object>>
 	 */
 	public List<Map<String, Object>> retrieveIN0201(Map<String, Object> data) {
 		return dao.queryForMapList("in0201.retrieveIN0201", data);
+	}
+
+	/**
+	 * 트리에서 점검데이터 목록 조회
+	 *
+	 * @return List<Map<String, Object>>
+	 */
+	public List<Map<String, Object>> retrieveIN0201ToTree(Map<String, Object> data) {
+		return dao.queryForMapList("in0201.retrieveIN0201ToTree", data);
 	}
 
 	/**

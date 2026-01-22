@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--************************************************************************************
+* Program Name : Code
+* Description : 자재반납
+* Author :
+* Created Date :
+* SQL 목록
+***************************************************************************************
+* SQLID                 설명
+***************************************************************************************
+* retrieveWO0901List : 자재반납 목록 조회
+* insertWO0901 : 자재반납 목록 추가
+* updateWO0901 : 자재반납 목록 수정
+* deleteWO0901 : 자재반납 목록 삭제
+*************************************************************************************-->
+<mapper namespace="wo0901">
+    <select id="retrieveWO0901List" parameterType="map" resultType="map" >
+       <![CDATA[ /* wo0901.retrieveWO0901List */ ]]>
+				SELECT
+                       A.PLANT_CODE
+                     , DBO.FN_NAME(A.PLANT_CODE, 'PLANT_CODE') AS PLANT_CODE_NM
+                     , A.FACTORY_CODE
+                     , DBO.FN_NAME(A.FACTORY_CODE, 'FACTORY_CODE') AS FACTORY_CODE_NM
+                     , B.WO_NO
+                     , B.WO_NM
+                     , CASE MOUNT_QTY
+                            WHEN 0 THEN '20'
+                            ELSE '10'
+                       END INPUT_WORK_DIV
+                     , CASE INPUT_ACT_STS
+                            WHEN '20' THEN '탈착'
+                            ELSE '장착'
+                       END INPUT_ACT_STS_NM
+                     , A.LINE_NO
+                     , (SELECT LINECODE FROM EQ0201L WHERE A.FACTORY_CODE = FACTORYCODE AND LINEID = A.LINE_NO) LINE_CODE
+                     , (SELECT LINENAME FROM EQ0201L WHERE A.FACTORY_CODE = FACTORYCODE AND LINEID = A.LINE_NO) LINE_NM
+                     , A.ITEM_ID
+                     , C.ITEM_NM
+                     , B.WO_REQ_YMD
+                     , A.FNL_EDIT_DT AS INPUT_ACT_YMD
+                     , B.INPUT_WORK_USER_ID
+                     , A.SET_CD
+                     , dbo.FN_PARTSETNAME(A.SET_CD, 'S' ) SET_NM
+                     , A.PART_CD
+                     , dbo.FN_PARTSETNAME(A.PART_CD, 'P' ) PART_NM
+                     , A.SERIAL_NO
+                     , (SELECT SERIAL_NM
+                          FROM PT0102S S
+                         INNER JOIN EQ0101M M ON S.FACTORY_CODE = M.FACTORY_CODE AND S.PLANT_CODE = M.PLANT_CODE AND S.PART_CD = M.PART_CD
+                         WHERE S.PLANT_CODE = A.PLANT_CODE AND S.FACTORY_CODE = A.FACTORY_CODE AND M.EQ_NO = A.PART_CD AND S.SERIAL_NO = A.SERIAL_NO
+                        ) SERIAL_NM
+                     , A.MOUNT_QTY ACT_QTY
+				  FROM JF0101M A
+				 LEFT OUTER JOIN JF0201M B ON B.WO_NO = A.WO_NO
+                 LEFT OUTER JOIN PT0101G C ON C.PLANT_CODE = A.PLANT_CODE AND C.FACTORY_CODE = A.FACTORY_CODE AND C.ITEM_ID = A.ITEM_ID
+                 WHERE 1= 1
+<!--                    AND A.MOUNT_QTY > 0 -->
+                   AND A.PLANT_CODE = #{plantCodeS}
+                <if test="factoryCodeS != null &amp;&amp; factoryCodeS != ''">
+                   AND A.FACTORY_CODE IN (${factoryCodeS})
+                </if>
+                <if test="fwoNo != null &amp;&amp; fwoNo != ''">
+                   AND UPPER(B.WO_NO) LIKE '%'  +  UPPER(#{fwoNo})  +  '%'
+                </if>
+<!--                 <if test="finputActSts != null &amp;&amp; finputActSts != ''"> -->
+<!--                    AND A.INPUT_WORK_DIV IN (${finputActSts}) -->
+<!--                 </if> -->
+                <if test="flineNo != null &amp;&amp; flineNo != ''">
+                   AND A.LINE_NO = #{flineNo}
+                </if>
+                <if test="fitemId != null &amp;&amp; fitemId != ''">
+                   AND (UPPER(A.ITEM_ID) LIKE '%'  +  UPPER(#{fitemId})  +  '%' OR UPPER(C.ITEM_NM) LIKE '%'  +  UPPER(#{fitemId})  +  '%' )
+                </if>
+                <if test="fwoUserId != null &amp;&amp; fwoUserId != ''">
+                   AND B.INPUT_WORK_USER_ID LIKE '%'  +  #{fwoUserId}  +  '%'
+                </if>
+                <if test="fStartDate != null &amp;&amp; fStartDate != '' &amp;&amp; fEndDate != null &amp;&amp; fEndDate != ''">
+                   AND CONVERT(VARCHAR, A.FNL_EDIT_DT,23)   BETWEEN   #{fStartDate} AND  #{fEndDate}
+                </if>
+		        <if test="lineNoS != null &amp;&amp; lineNoS != ''">
+		          AND A.LINE_NO IN (${lineNoS})
+		        </if>
+                ORDER BY B.WO_NO, A.FNL_EDIT_DT, A.SET_CD DESC, A.PART_CD, A.SERIAL_NO
+	      </select>
+</mapper>

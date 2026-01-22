@@ -1,0 +1,299 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--************************************************************************************
+* Program Name : 이상점검결과 검색
+* Description : 이상점검결과 검색
+* Author : jit13
+* Created Date :
+* SQL 목록
+***************************************************************************************
+* SQLID                 설명
+***************************************************************************************
+* retrieveTI0601    : 이상점검결과 리스트 조회
+* retrieveTI0601Sub : 이상점검결과 리스트 조회
+*************************************************************************************-->
+<mapper namespace="ti0601">
+    <!-- 미점검 리스트 조회 -->
+    <select id="retrieveTI0601" parameterType="map" resultType="map" >
+        <![CDATA[ /* ti0601.retrieveTI0601 */ ]]>
+        WITH TOOL_TP AS (
+            SELECT A.CLS_CD, A.CLS_NM, A.PRNT_CLS_CD, A.CLS_TYPE, A.EQ_CLS
+              FROM EQ0201M A
+             WHERE A.EQ_CLS = 'EQ_TP'
+               AND A.CLS_TYPE = 'T'
+               AND A.CLS_CD = ${eqNo}
+            UNION ALL
+            SELECT M.CLS_CD, M.CLS_NM, M.PRNT_CLS_CD, M.CLS_TYPE, M.EQ_CLS
+              FROM EQ0201M M
+             INNER JOIN TOOL_TP N ON (M.PRNT_CLS_CD = N.CLS_CD)
+             WHERE M.EQ_CLS = 'EQ_TP'
+               AND M.CLS_TYPE = 'T'
+        )
+        SELECT
+                CASE WHEN X.CHK_YN = 'Y' THEN 'Y'
+			        WHEN X.CHK_REPR_TP IS NULL THEN 'N'
+					ELSE 'Y'
+					END CHK_REPR_TP
+             , X.CHK_YMD
+             , A.ORG_CD
+             , dbo.FN_NAME(A.ORG_CD, 'DEPT') ORG_CD_DESC
+             , B.EQ_NO
+             , B.EQ_STS
+             , B.EQ_NM
+             , A.CHK_NM
+             , A.CYCLE_CD
+             , A.CYCLE_TP
+             , (A.CYCLE_CD + ' ' + dbo.FN_NAME(A.CYCLE_TP, 'PERIOD_TYPE')) CYCLE_DESC
+             , A.CHK_NO
+             , A.CHK_DIV
+             , Z.CHK_DTL_NM
+             , Z.CHK_PART_DESC
+             , X.CHK_STS
+             , X.FILE_ATCH_ID
+             , Z.UNIT_CD
+             , (SELECT UNIT_NM FROM CO0401M WHERE UNIT_CD = Z.UNIT_CD) UNIT_NM
+             , X.CMMNT
+             , X.REPR_METHD
+             , ISNULL(R.RETURN_PART_CD, NULL) WO_NO
+			 , ISNULL(dbo.FN_NAME(R.RETURN_PART_STS, 'RETURN_PART_STS'), NULL) WO_STS
+<!--              , ISNULL(WO.WO_NO, WR.WO_NO) WO_NO -->
+<!--              , ISNULL(dbo.FN_NAME(ISNULL(WO.WO_STS, WR.WO_STS), 'WO_STS'), dbo.FN_NAME(R.WO_REQ_STS, 'WO_REQ_STS')) WO_STS -->
+             , CASE WHEN Z.INPUT_TP = 'STS' THEN ''
+               ELSE CONVERT(VARCHAR, Z.CHK_STD_VAL) END CHK_STD_VAL
+             , CASE WHEN Z.INPUT_TP = 'STS' THEN ''
+               ELSE CONVERT(VARCHAR, Z.CHK_MIN_VAL) END CHK_MIN_VAL
+             , CASE WHEN Z.INPUT_TP = 'STS' THEN ''
+               ELSE CONVERT(VARCHAR, Z.CHK_MAX_VAL) END CHK_MAX_VAL
+             , CASE WHEN Z.INPUT_TP = 'STS' THEN ''
+               ELSE CONVERT(VARCHAR, Z.WARN_MIN_VAL) END WARN_MIN_VAL
+             , CASE WHEN Z.INPUT_TP = 'STS' THEN ''
+               ELSE CONVERT(VARCHAR, Z.WARN_MAX_VAL) END WARN_MAX_VAL
+             , CASE WHEN Z.INPUT_TP = 'STS' THEN ''
+               ELSE CONVERT(VARCHAR, X.CHK_VAL) END CHK_VAL
+             , X.RSLT_USER_ID
+             , dbo.FN_NAME(X.RSLT_USER_ID,'USER') RSLT_USER_NM
+             , RH.SERIAL_NO
+             , X.CHK_RSLT_NO
+         FROM TI0401D X
+		INNER JOIN TI0201D Z ON (Z.CHK_DTL_NO = X.CHK_DTL_NO)
+		INNER JOIN TI0201M A ON (A.CHK_NO = Z.CHK_NO)
+		INNER JOIN TI0401M RH ON (RH.CHK_NO = A.CHK_NO AND RH.CHK_SCHD_NO = X.CHK_SCHD_NO)
+		INNER JOIN EQ0101M B ON (B.EQ_NO = A.EQ_NO)
+		 LEFT OUTER JOIN PT1802M R ON (R.RETURN_PART_CD =  X.WO_NO)
+<!--          LEFT OUTER JOIN WO0101M R ON (R.REQ_NO = X.REQ_NO) -->
+<!-- 		 LEFT OUTER JOIN WO0201M WR ON (WR.REQ_NO = X.REQ_NO) -->
+<!-- 		 LEFT OUTER JOIN WO0201M WO ON (WO.WO_NO = X.WO_NO) -->
+        WHERE B.REV_NO = #{revNo}
+          AND EXISTS (SELECT 1 FROM TOOL_TP AA WHERE AA.CLS_CD = B.EQ_TP)
+       <if test="fStartDate != null &amp;&amp; fStartDate != ''">
+          AND X.CHK_YMD <![CDATA[ >= ]]> #{fStartDate}
+       </if>
+       <if test="fEndDate != null &amp;&amp; fEndDate != ''">
+          AND X.CHK_YMD <![CDATA[ <= ]]> #{fEndDate}
+       </if>
+       <if test="fwoNo != null &amp;&amp; fwoNo != ''">
+          AND R.RETURN_PART_CD = #{fwoNo}
+       </if>
+<!--        <if test="fwoNo != null &amp;&amp; fwoNo != ''"> -->
+<!--           AND (X.REQ_NO = #{fwoNo} -->
+<!--            OR WR.WO_NO = #{fwoNo} -->
+<!--            OR WO.WO_NO = #{fwoNo}) -->
+<!--        </if> -->
+       <if test="fchkNm != null &amp;&amp; fchkNm != ''">
+          AND UPPER(A.CHK_NM) LIKE  '%' + UPPER(#{fchkNm}) + '%'
+       </if>
+       <if test="forgCd != null &amp;&amp; forgCd != ''">
+          AND  A.ORG_CD = #{forgCd}
+       </if>
+       <if test="fchkUserId != null &amp;&amp; fchkUserId != ''">
+          AND X.CHK_USER_ID = #{fchkUserId}
+       </if>
+       <if test='fchkSts != null &amp;&amp; fchkSts.equals("X")'>
+          AND X.CHK_STS = #{fchkSts}
+       </if>
+       <if test='fchkYn != null &amp;&amp; !fchkYn.equals("A")'>
+         <if test='fchkYn.equals("Y")'>
+          AND X.CHK_YN = 'Y'
+         </if>
+         <if test='fchkYn.equals("N")'>
+          AND X.CHK_REPR_TP IS NULL
+          AND X.CHK_YN = 'N'
+         </if>
+       </if>
+         ORDER BY X.CHK_YMD DESC, A.ORG_CD, B.EQ_NO, A.CHK_NM, A.CHK_NO, Z.SEQ_NO
+    </select>
+
+    <!-- 작업설계 W/O 발행  -->
+    <insert id="saveTI0601List" parameterType="map" >
+        <![CDATA[ /* ti0601.saveTI0601List */ ]]>
+        INSERT INTO WO0201M (
+               WO_NO
+             , WO_NM
+             , WO_TP
+             , WO_STS
+             , WO_GRD
+             , WO_DIV
+             , PRIOR_CD
+             , EQ_NO
+             , EQ_GRD
+             , PLAN_ORG_CD
+             , PLAN_USER_ID
+             , PLAN_START_YMD
+             , PLAN_START_TIME
+             , PLAN_END_YMD
+             , PLAN_END_TIME
+             , NO_PLAN_YN
+             , CNCL_YN
+             , OUTSRC_YN
+             , HOLD_YN
+             , DEVICE_TP
+             , FST_REG_DT
+             , FST_REG_USER_ID
+             , FNL_EDIT_DT
+             , FNL_EDIT_USER_ID
+        )
+        VALUES (
+               #{woNo}
+             , #{woNm}
+             , 'WT02'
+             , 'BA'
+             , 'B'
+             , 'TI0601'
+             , 'P02'
+             , #{eqNo}
+             , (SELECT EQ_GRD FROM EQ0101M WHERE EQ_NO = #{eqNo})
+             , #{planOrgCd}
+             , #{planUserId}
+             , CONVERT(VARCHAR, GETDATE(), 23)
+             , '06:00'
+             , CONVERT(VARCHAR, GETDATE(), 23)
+             , '18:00'
+             , 'N'
+             , 'N'
+             , 'N'
+             , 'N'
+             , 'PC'
+             , GETDATE()
+             , #{fstRegUserId}
+             , GETDATE()
+             , #{fnlEditUserId}
+        )
+    </insert>
+
+    <!-- 작업설계 W/O 정보 수정  -->
+    <update id="updateTI0601ListWo" parameterType="map" >
+        <![CDATA[ /* ti0601.updateTI0601ListWo */ ]]>
+        UPDATE TI0401D
+           SET
+               WO_NO            = #{woNo}
+             , CHK_REPR_TP      = 'P'
+             , RSLT_USER_ID     = #{fnlEditUserId}
+             , CHK_YN           = 'Y'
+             , FNL_EDIT_DT      = GETDATE()
+             , FNL_EDIT_USER_ID = #{fnlEditUserId}
+         WHERE CHK_RSLT_NO = #{chkRsltNo}
+    </update>
+
+    <update id="updateTI0601ListReturn" parameterType="map" >
+        <![CDATA[ /* ti0601.updateTI0601ListReturn */ ]]>
+        UPDATE TI0401D
+           SET
+               WO_NO            = #{returnPartCd}
+             , CHK_REPR_TP      = 'P'
+             , RSLT_USER_ID     = #{fnlEditUserId}
+             , CHK_YN           = 'Y'
+             , FNL_EDIT_DT      = GETDATE()
+             , FNL_EDIT_USER_ID = #{fnlEditUserId}
+         WHERE CHK_RSLT_NO = #{chkRsltNo}
+    </update>
+
+    <!-- 조치비고 정보 수정  -->
+    <update id="updateTI0601List" parameterType="map" >
+        <![CDATA[ /* ti0601.updateTI0601List */ ]]>
+        UPDATE TI0401D
+          SET
+              RSLT_USER_ID     = #{fnlEditUserId}
+            , REPR_METHD       = #{reprMethd}
+            , CHK_YN           = 'Y'
+            , FNL_EDIT_DT      = GETDATE()
+            , FNL_EDIT_USER_ID = #{fnlEditUserId}
+        WHERE CHK_RSLT_NO = #{chkRsltNo}
+    </update>
+
+    <insert id="insertPT1802MList" parameterType="map" >
+        <![CDATA[ /* ti0601.insertPT1802MList */ ]]>
+        BEGIN TRY
+         INSERT INTO PT1802M (
+                     RETURN_PART_CD
+                   , PLANT_CODE
+                   , FACTORY_CODE
+                   , RETURN_PART_NM
+                   , RETURN_PART_STS
+                   , RETURN_PART_USER_ID
+                   , RETURN_PART_YMD
+                   , REMARK
+                   , FST_REG_DT
+                   , FST_REG_USER_ID
+                   , FNL_EDIT_DT
+                   , FNL_EDIT_USER_ID
+              )
+              VALUES (
+                     #{returnPartCd}
+                   , #{plantCode}
+                   , #{factoryCode}
+                   , #{returnPartNm}
+                   , #{returnPartSts}
+                   , #{returnPartUserId}
+                   , #{returnPartYmd}
+                   , #{remark}
+                   , GETDATE()
+                   , #{fstRegUserId}
+                   , GETDATE()
+                   , #{fnlEditUserId}
+              )
+          END TRY
+        BEGIN CATCH
+              IF @@TRANCOUNT > 0 ROLLBACK
+          END CATCH
+    </insert>
+
+    <insert id="insertPT1802D" parameterType="map" >
+        <![CDATA[ /* ti0601.insertPT1802D */ ]]>
+        BEGIN TRY
+         INSERT INTO PT1802D (
+                     RETURN_PART_CD
+                   , PLANT_CODE
+                   , FACTORY_CODE
+                   , LINE_NO
+                   , PART_CD
+                   , SET_CD
+                   , SERIAL_NO
+                   , RETURN_REQ_QTY
+                   , REMARK
+                   , FST_REG_DT
+                   , FST_REG_USER_ID
+                   , FNL_EDIT_DT
+                   , FNL_EDIT_USER_ID
+              )
+              VALUES (
+                     #{returnPartCd}
+                   , #{plantCode}
+                   , #{factoryCode}
+                   , ISNULL((SELECT LINE_NO FROM JF0101L WHERE PLANT_CODE = #{plantCode} AND FACTORY_CODE = #{factoryCode} AND PART_CD = #{partCd} AND SERIAL_NO = #{serialNo} ), '')
+                   , #{partCd}
+                   , ISNULL(#{setCd},'')
+                   , ISNULL(#{serialNo},'')
+                   , '1'
+                   , #{remark}
+                   , GETDATE()
+                   , #{fstRegUserId}
+                   , GETDATE()
+                   , #{fnlEditUserId}
+              )
+          END TRY
+        BEGIN CATCH
+              IF @@TRANCOUNT > 0 ROLLBACK
+          END CATCH
+    </insert>
+
+</mapper>

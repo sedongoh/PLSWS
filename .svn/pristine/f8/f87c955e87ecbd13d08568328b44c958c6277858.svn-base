@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--************************************************************************************
+* Program Name : Code
+* Description : 재고
+* Author :
+* Created Date :
+* SQL 목록
+***************************************************************************************
+* SQLID                 설명
+***************************************************************************************
+* retrievePT0201List : 0301재고 조회
+* insertPT0201 : 0301재고 추가
+* updatePT0201 : 0301재고 수정
+* deletePT0201 : 0301재고 삭제
+*************************************************************************************-->
+<mapper namespace="pt2701">
+    <select id="retrievePT2701MList" parameterType="map" resultType="map" >
+        <![CDATA[ /* pt2701.retrievePT2701MList */ ]]>
+        SELECT
+               X.PLANT_CODE
+             , X.FACTORY_CODE
+             , X.PART_CD
+             , Y.PART_NM
+             , Y.SPEC
+             , X.WRHS_CD
+             , (SELECT WRHS_NM FROM PT0901M WHERE PLANT_CODE = X.PLANT_CODE AND FACTORY_CODE = X.FACTORY_CODE AND WRHS_CD = X.WRHS_CD) AS WRHS_NM
+             , X.RACK_CD
+             , (SELECT RACK_NM FROM PT0901R WHERE WRHS_CD = X.WRHS_CD AND RACK_CD = X.RACK_CD) AS RACK_NM
+             , X.STOCK_QTY
+             , 0 AS MOVE_QTY
+          FROM PT0201I X
+         INNER JOIN PT0101M Y ON (X.PLANT_CODE = Y.PLANT_CODE AND X.FACTORY_CODE = Y.FACTORY_CODE AND X.PART_CD = Y.PART_CD)
+         WHERE 1=1
+           AND Y.PART_STS IN ('20', '40', '30')
+         <if test="plantCodeS != null &amp;&amp; plantCodeS != ''">
+           AND X.PLANT_CODE = #{plantCodeS}
+         </if>
+         <if test="factoryCodeS != null &amp;&amp; factoryCodeS != ''">
+           AND X.FACTORY_CODE IN (${factoryCodeS})
+         </if>
+         <if test="wrhsCdS != null &amp;&amp; wrhsCdS != ''">
+           AND X.WRHS_CD IN (${wrhsCdS})
+         </if>
+         <if test="partCdS != null &amp;&amp; partCdS != ''">
+           AND (UPPER(X.PART_CD) LIKE '%'  +  UPPER(#{partCdS})  +  '%' OR UPPER(Y.PART_NM) LIKE '%'  +  UPPER(#{partCdS})  +  '%' )
+         </if>
+         ORDER BY WRHS_CD ASC, RACK_CD ASC
+
+    </select>
+
+    <update id="updateStockQtyMinus" parameterType="map">
+        <![CDATA[ /* pt2701.updateStockQtyMinus */ ]]>
+        UPDATE PT0201I
+           SET STOCK_QTY = STOCK_QTY - #{moveQty}
+             , FNL_EDIT_DT = GETDATE()
+        	 , FNL_EDIT_USER_ID = #{fnlEditUserId}
+         WHERE PLANT_CODE = #{plantCode}
+          AND FACTORY_CODE = #{factoryCode}
+          AND WRHS_CD = #{wrhsCd}
+          AND RACK_CD = #{rackCd}
+          AND PART_CD = #{partCd}
+    </update>
+
+    <select id="retrieveRackChk" parameterType="map" resultType="int">
+        <![CDATA[ /* pt2701.retrieveRackChk */ ]]>
+        SELECT
+               COUNT(*) AS chkCnt
+          FROM PT0201I
+         WHERE PLANT_CODE = #{plantCode}
+           AND FACTORY_CODE = #{factoryCode}
+           AND WRHS_CD = #{moveWrhsCd}
+           AND RACK_CD = #{moveRackCd}
+           AND PART_CD = #{partCd}
+    </select>
+
+    <update id="updateStockQtyPlus" parameterType="map">
+        <![CDATA[ /* pt2701.updateStockQtyPlus */ ]]>
+        UPDATE PT0201I
+           SET STOCK_QTY = STOCK_QTY + #{moveQty}
+             , FNL_EDIT_DT = GETDATE()
+        	 , FNL_EDIT_USER_ID = #{fnlEditUserId}
+         WHERE PLANT_CODE = #{plantCode}
+           AND FACTORY_CODE = #{factoryCode}
+           AND WRHS_CD = #{moveWrhsCd}
+           AND RACK_CD = #{moveRackCd}
+           AND PART_CD = #{partCd}
+    </update>
+
+    <insert id="insertPT0201M" parameterType="map">
+        <![CDATA[ /* pt2701.updateStockQtyPlus */ ]]>
+        MERGE INTO PT0201M A
+        USING (SELECT #{plantCode} PLANT_CODE, #{factoryCode} FACTORY_CODE, #{partCd} PART_CD, #{moveWrhsCd} WRHS_CD) B
+           ON (A.PLANT_CODE = B.PLANT_CODE AND A.FACTORY_CODE = B.FACTORY_CODE AND A.PART_CD = B.PART_CD AND A.WRHS_CD = B.WRHS_CD)
+         WHEN NOT MATCHED THEN
+              INSERT (
+        	           PLANT_CODE
+        	         , FACTORY_CODE
+        	         , PART_CD
+        	         , WRHS_CD
+        	         , RESV_QTY
+                     , FST_REG_DT
+                     , FST_REG_USER_ID
+                     , FNL_EDIT_DT
+                     , FNL_EDIT_USER_ID
+              )
+              VALUES (
+                       #{plantCode}
+                     , #{factoryCode}
+                     , #{partCd}
+                     , #{moveWrhsCd}
+                     , 0
+                     , GETDATE()
+                     , #{fnlEditUserId}
+                     , GETDATE()
+                     , #{fnlEditUserId}
+              );
+    </insert>
+
+    <insert id="insertPT0201I" parameterType="map">
+        <![CDATA[ /* pt2701.updateStockQtyPlus */ ]]>
+        MERGE INTO PT0201I A
+        USING (SELECT #{plantCode} PLANT_CODE, #{factoryCode} FACTORY_CODE, #{partCd} PART_CD, #{moveWrhsCd} WRHS_CD, #{moveRackCd} RACK_CD) B
+           ON (A.PLANT_CODE = B.PLANT_CODE AND A.FACTORY_CODE = B.FACTORY_CODE AND A.PART_CD = B.PART_CD AND A.WRHS_CD = B.WRHS_CD AND A.RACK_CD = B.RACK_CD)
+         WHEN NOT MATCHED THEN
+              INSERT (
+        	           PLANT_CODE
+        	         , FACTORY_CODE
+        	         , WRHS_CD
+        	         , RACK_CD
+        	         , PART_CD
+        	         , STOCK_QTY
+                     , FST_REG_DT
+                     , FST_REG_USER_ID
+                     , FNL_EDIT_DT
+                     , FNL_EDIT_USER_ID
+              )
+              VALUES (
+                       #{plantCode}
+                     , #{factoryCode}
+                     , #{moveWrhsCd}
+                     , #{moveRackCd}
+                     , #{partCd}
+                     , #{moveQty}
+                     , GETDATE()
+                     , #{fnlEditUserId}
+                     , GETDATE()
+                     , #{fnlEditUserId}
+              );
+    </insert>
+
+    <delete id="deletePT0201I" parameterType="map">
+        <![CDATA[ /* pt2701.deletePT0201I */ ]]>
+        DELETE FROM PT0201I
+         WHERE PLANT_CODE = #{plantCode}
+           AND FACTORY_CODE = #{factoryCode}
+           AND WRHS_CD = #{wrhsCd}
+           AND RACK_CD = #{rackCd}
+           AND PART_CD = #{partCd}
+           AND STOCK_QTY = 0
+    </delete>
+
+    <delete id="deletePT0201M" parameterType="map">
+        <![CDATA[ /* pt2701.deletePT0201M */ ]]>
+        DELETE
+          FROM PT0201M
+         WHERE PLANT_CODE = #{plantCode}
+           AND FACTORY_CODE = #{factoryCode}
+           AND WRHS_CD = #{wrhsCd}
+           AND PART_CD = #{partCd}
+           AND 0 = (SELECT COUNT(*) CNT
+                      FROM PT0201I
+                     WHERE PLANT_CODE = #{plantCode}
+                       AND FACTORY_CODE = #{factoryCode}
+                       AND WRHS_CD = #{wrhsCd}
+                       AND PART_CD = #{partCd}
+                       AND STOCK_QTY != 0
+                   )
+    </delete>
+
+
+
+
+</mapper>

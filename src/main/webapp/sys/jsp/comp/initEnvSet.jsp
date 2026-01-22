@@ -52,7 +52,7 @@
 		<div class="col-lg-12">
 			<div class="box">
 				<div class="" style="text-align:right;">
-					<button type="button" class="btn btn-primary btn-sm" id="btnSave">저장</button>
+					<button type="button" class="btn btn-primary btn-sm" id="btnSave">save</button>
 				</div>
 			</div>
 			<div class="box" style="padding: 10px 0px;">
@@ -66,19 +66,27 @@
 								</div>
 							</div>
 						</div>
-						<div class="col-lg-12" style="margin: 10px 0px;">
-							<div class="col-lg-6">
-								<label class="col-lg-2 col-form-label" style="text-align:right;">Refresh Rate</label>
-								<div class="col-lg-6">
-									<select class="form-control" name="interval" id="interval"></select>
-								</div>
-							</div>
-						</div>
+<!-- 						<div class="col-lg-12" style="margin: 10px 0px;"> -->
+<!-- 							<div class="col-lg-6"> -->
+<!-- 								<label class="col-lg-2 col-form-label" style="text-align:right;">Refresh Rate</label> -->
+<!-- 								<div class="col-lg-6"> -->
+<!-- 									<select class="form-control" name="interval" id="interval"></select> -->
+<!-- 								</div> -->
+<!-- 							</div> -->
+<!-- 						</div> -->
 						<div class="col-lg-12" style="margin: 10px 0px;">
 							<div class="col-lg-6">
 								<label class="col-lg-2 col-form-label" style="text-align:right;">New Password</label>
 								<div class="col-lg-6">
 									<input type="password" class="form-control" name="pwd" id="pwd" />
+								</div>
+							</div>
+						</div>
+						<div class="col-lg-12" style="margin: 10px 0px;">
+							<div class="col-lg-6">
+								<label class="col-lg-2 col-form-label" style="text-align:right;">주사업장선택</label>
+								<div class="col-lg-6">
+									<select class="form-control" name="factoryCode" id="factoryCode"></select>
 								</div>
 							</div>
 						</div>

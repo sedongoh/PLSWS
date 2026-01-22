@@ -19,13 +19,13 @@
     ****************************************************************-->
     <select id="retrieveMasterFileInfo" parameterType="map" resultType="map" >
         <![CDATA[ /* commonFile.retrieveMasterFileInfo */ ]]>
-        SELECT 
-               ROWNUM
+        SELECT
+               ROW_NUMBER() OVER ( ORDER BY FILE_ATCH_ID) ROWNUM
              , FILE_ATCH_ID
              , USE_YN
-             , TO_CHAR(FST_REG_DT, 'YYYY-MM-DD') AS FST_REG_DT
+             , CONVERT(VARCHAR, FST_REG_DT, 23) AS FST_REG_DT
              , FST_REG_USER_ID
-             , TO_CHAR(FNL_EDIT_DT, 'YYYY-MM-DD') AS FNL_EDIT_DT
+             , CONVERT(VARCHAR, FNL_EDIT_DT, 23) AS FNL_EDIT_DT
              , FNL_EDIT_USER_ID
           FROM SC_FILE_ATCH
          WHERE FILE_ATCH_ID = #{fileAtchId}
@@ -39,8 +39,8 @@
     ****************************************************************-->
     <select id="retrieveFileList" parameterType="map" resultType="map" >
         <![CDATA[ /* commonFile.retrieveFileList */ ]]>
-        SELECT 
-               ROWNUM
+        SELECT
+               ROW_NUMBER() OVER(ORDER BY FILE_ID ASC) ROWNUM
              , FILE_ATCH_ID
              , FILE_ID
              , SYS_CD
@@ -48,9 +48,9 @@
              , FILE_NM
              , FILE_SIZE
              , USE_YN
-             , TO_CHAR(FST_REG_DT, 'YYYY-MM-DD') AS FST_REG_DT
+             , CONVERT(VARCHAR, FST_REG_DT, 23) AS FST_REG_DT
              , FST_REG_USER_ID
-             , TO_CHAR(FNL_EDIT_DT, 'YYYY-MM-DD') AS FNL_EDIT_DT
+             , CONVERT(VARCHAR, FNL_EDIT_DT, 23) AS FNL_EDIT_DT
              , FNL_EDIT_USER_ID
           FROM SC_FILE
          WHERE FILE_ATCH_ID = #{fileAtchId}
@@ -64,8 +64,11 @@
     ****************************************************************-->
     <select id="retrieveFileInfo" parameterType="map" resultType="map" >
         <![CDATA[ /* commonFile.retrieveFileInfo */ ]]>
-        SELECT 
-               ROWNUM
+        SELECT
+        	<if test="fileId == ''">
+               TOP 1
+            </if>
+               ROW_NUMBER() OVER(ORDER BY FILE_ID ASC) ROWNUM
              , FILE_ATCH_ID
              , FILE_ID
              , SYS_CD
@@ -73,18 +76,15 @@
              , FILE_NM
              , FILE_SIZE
              , USE_YN
-             , TO_CHAR(FST_REG_DT, 'YYYY-MM-DD') AS FST_REG_DT
+             , CONVERT(VARCHAR, FST_REG_DT, 23) AS FST_REG_DT
              , FST_REG_USER_ID
-             , TO_CHAR(FNL_EDIT_DT, 'YYYY-MM-DD') AS FNL_EDIT_DT
+             , CONVERT(VARCHAR, FNL_EDIT_DT, 23) AS FNL_EDIT_DT
              , FNL_EDIT_USER_ID
           FROM SC_FILE
          WHERE FILE_ATCH_ID = #{fileAtchId}
            AND USE_YN = 'Y'
         <if test="fileId != null &amp;&amp; fileId != ''">
            AND FILE_ID = #{fileId}
-        </if>
-        <if test="fileId == ''">
-           AND ROWNUM = 1
         </if>
     </select>
 
@@ -96,8 +96,7 @@
     ****************************************************************-->
     <select id="retrieveWebFileAtchId" parameterType="map" resultType="java.lang.String" >
         <![CDATA[ /* commonFile.retrieveWebFileAtchId */ ]]>
-        SELECT TO_CHAR(SC_FILE_ATCH_SQ_01.NEXTVAL) AS FILE_ATCH_ID
-          FROM DUAL
+        SELECT CONVERT(VARCHAR, NEXT VALUE FOR DBO.SC_FILE_ATCH_SQ_01) AS FILE_ATCH_ID
     </select>
 
 <!--***************************************************************
@@ -118,9 +117,9 @@
         VALUES (
                #{fileAtchId}
              , #{useYn}
-             , SYSDATE
+             , GETDATE()
              , #{fstRegUserId}
-             , SYSDATE
+             , GETDATE()
              , #{fstRegUserId}
         )
     </insert>
@@ -142,21 +141,21 @@
              , FILE_SIZE
              , USE_YN
              , FST_REG_DT
-             , FST_REG_USER_ID 
+             , FST_REG_USER_ID
              , FNL_EDIT_DT
              , FNL_EDIT_USER_ID
         )
         SELECT
                #{fileAtchId}
-             , NVL(MAX(FILE_ID)+1, 1)
+             , ISNULL(MAX(FILE_ID)+1, 1)
              , #{sysCd}
              , #{filePath}
              , #{fileNm}
              , #{fileSize}
              , #{useYn}
-             , SYSDATE
+             , GETDATE()
              , #{fstRegUserId}
-             , SYSDATE
+             , GETDATE()
              , #{fstRegUserId}
           FROM SC_FILE
          WHERE FILE_ATCH_ID = #{fileAtchId}
@@ -169,7 +168,7 @@
     ****************************************************************-->
     <select id="retrieveWebFileId" parameterType="map" resultType="java.lang.Integer" >
         <![CDATA[ /* commonFile.retrieveWebFileId */ ]]>
-        SELECT NVL(MAX(FILE_ID)+1, 1) AS FILE_ID
+        SELECT ISNULL(MAX(FILE_ID)+1, 1) AS FILE_ID
           FROM SC_FILE
          WHERE FILE_ATCH_ID = #{fileAtchId}
     </select>
@@ -182,7 +181,7 @@
     <delete id="deleteMasterFileInfo" parameterType="map">
         <![CDATA[ /* commonFile.deleteMasterFileInfo */ ]]>
         UPDATE SC_FILE_ATCH
-           SET 
+           SET
                USE_YN           = 'N'
              , FNL_EDIT_USER_ID = #{fnlEditUserId}
          WHERE FILE_ATCH_ID     = #{fileAtchId}
@@ -196,7 +195,7 @@
     <delete id="deleteFileInfo" parameterType="map">
         <![CDATA[ /* commonFile.deleteFileInfo */ ]]>
         UPDATE SC_FILE
-           SET 
+           SET
                USE_YN = 'N'
              , FNL_EDIT_USER_ID = #{fnlEditUserId}
          WHERE FILE_ATCH_ID     = #{fileAtchId}
@@ -248,12 +247,51 @@
              , FILE_NM
              , FILE_SIZE
              , USE_YN
-             , SYSDATE
+             , GETDATE()
              , FST_REG_USER_ID
-             , SYSDATE
+             , GETDATE()
              , FNL_EDIT_USER_ID
           FROM SC_FILE
          WHERE FILE_ATCH_ID = #{fileAtchId}
+    </insert>
+
+    <insert id="uploadWO0401M" parameterType="map" >
+    	<![CDATA[ /* wo0401.uploadCO0401M */ ]]>
+    	INSERT INTO WO0401M (
+               INPUT_NO
+             , INPUT_NM
+             , EQ_NO
+             , ORG_CD
+             , WORK_USER_ID
+             , WORK_DESC
+             , START_YMD
+             , START_TIME
+             , END_YMD
+             , END_TIME
+             , COMPANY_CD
+             , FST_REG_USER_ID
+             , FST_REG_DT
+             , FNL_EDIT_USER_ID
+             , FNL_EDIT_DT
+        )
+        VALUES
+        (
+        		NEXT VALUE FOR SQWO_INPUT_01
+        	  , #{inputNm}
+              , #{eqNo}
+              , #{orgCd}
+              , #{workUserId}
+              , #{workDesc}
+              , #{startYmd}
+              , #{startTime}
+              , #{endYmd}
+              , #{endTime}
+              , #{companyCd}
+              , #{fstRegUserId}
+              , GETDATE()
+              , #{fnlEditUserId}
+              , GETDATE()
+        )
     </insert>
 </mapper>
 

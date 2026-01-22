@@ -27,10 +27,10 @@
              AND A.MATERIAL_TP = #{materialTp}
 	    </if>
        	<if test="materialCd != null &amp;&amp; materialCd != ''">
-             AND UPPER(A.MATERIAL_CD) like '%'||UPPER(#{materialCd})||'%'
+             AND UPPER(A.MATERIAL_CD) like '%' + UPPER(#{materialCd}) + '%'
 	    </if>
        	<if test="materialName != null &amp;&amp; materialName != ''">
-             AND UPPER(A.MATERIAL_NAME) like '%'||UPPER(#{materialName})||'%'
+             AND UPPER(A.MATERIAL_NAME) like '%' + UPPER(#{materialName}) + '%'
 	    </if>
     </select>
 
@@ -48,13 +48,13 @@
        WHERE A.BIZ_CD = #{bizCd}
          AND A.USE_YN = 'Y'
        	<if test="partnerCd != null &amp;&amp; partnerCd != ''">
-	         AND UPPER(A.PARTNER_CD) like '%'||UPPER(#{partnerCd})||'%'
+	         AND UPPER(A.PARTNER_CD) like '%' + UPPER(#{partnerCd}) + '%'
 	    </if>
        	<if test="partnerName != null &amp;&amp; partnerName != ''">
-             AND UPPER(A.PARTNER_NAME) like '%'||UPPER(#{partnerName})||'%'
+             AND UPPER(A.PARTNER_NAME) like '%' + UPPER(#{partnerName}) + '%'
 	    </if>
        	<if test="businessName != null &amp;&amp; businessName != ''">
-             AND UPPER(A.BUSINESS_NAME) like '%'||UPPER(#{businessName})||'%'
+             AND UPPER(A.BUSINESS_NAME) like '%' + UPPER(#{businessName}) + '%'
 	    </if>
     </select>
 
@@ -70,13 +70,13 @@
        WHERE A.BIZ_CD = #{bizCd}
          AND A.USE_YN = 'Y'
        	<if test="processCd != null &amp;&amp; processCd != ''">
-             AND UPPER(A.PROCESS_CD) like '%'||UPPER(#{processCd})||'%'
+             AND UPPER(A.PROCESS_CD) like '%' + UPPER(#{processCd}) + '%'
 	    </if>
        	<if test="processName != null &amp;&amp; processName != ''">
-             AND UPPER(A.PROCESS_NAME) like '%'||UPPER(#{processName})||'%'
+             AND UPPER(A.PROCESS_NAME) like '%' + UPPER(#{processName}) + '%'
 	    </if>
        	<if test="processDiv != null &amp;&amp; processDiv != ''">
-             AND UPPER(A.PROCESS_DIV) like '%'||UPPER(#{processDiv})||'%'
+             AND UPPER(A.PROCESS_DIV) like '%' + UPPER(#{processDiv}) + '%'
 	    </if>
 	  ORDER BY A.PROCESS_CD
     </select>
@@ -93,10 +93,10 @@
        WHERE A.BIZ_CD = #{bizCd}
          AND A.USE_YN = 'Y'
        	<if test="revisionCd != null &amp;&amp; revisionCd != ''">
-             AND UPPER(A.REVISION_CD) like '%'||UPPER(#{revisionCd})||'%'
+             AND UPPER(A.REVISION_CD) like '%' + UPPER(#{revisionCd}) + '%'
 	    </if>
        	<if test="revisionName != null &amp;&amp; revisionName != ''">
-             AND UPPER(A.REVISION_NAME) like '%'||UPPER(#{revisionName})||'%'
+             AND UPPER(A.REVISION_NAME) like '%' + UPPER(#{revisionName}) + '%'
 	    </if>
 	  ORDER BY A.REVISION_CD
     </select>

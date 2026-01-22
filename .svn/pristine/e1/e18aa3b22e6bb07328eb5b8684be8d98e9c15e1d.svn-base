@@ -1,0 +1,191 @@
+package com.bqs.sys.usermgmt.service;
+
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
+import java.io.OutputStream;
+import java.io.OutputStreamWriter;
+import java.net.URL;
+import java.util.HashMap;
+//import javax.net.ssl.HttpsURLConnection;
+import java.net.HttpURLConnection;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+import org.springframework.stereotype.Component;
+import org.springframework.stereotype.Service;
+
+import idr.basis.data.GridData;
+
+
+@Service
+@Component
+public class SendPOMService{
+
+	public void POMSendMsg(final GridData<HashMap> gridData1){
+		try {
+			HttpURLConnection conn = null;
+			OutputStream writer = null;
+			BufferedReader reader = null;
+			InputStreamReader isr = null;
+			URL url = null;
+
+			JSONObject header = new JSONObject();
+			JSONObject body = new JSONObject();
+			JSONObject reply = new JSONObject();
+			JSONObject jsonObject = new JSONObject();
+			//JSONObject bodyData = new JSONObject();
+			//JSONObject bodySubData = new JSONObject();
+			JSONArray bodyData = new JSONArray();
+
+			for (int z = 0; z < gridData1.size(); z++) {
+				HashMap<String, Object> map = new HashMap<>();
+				map = gridData1.get(z);
+				JSONObject bodySubData = new JSONObject();
+				bodySubData.clear();
+				bodySubData.put("EMSBMREQNO",map.get("reqNo"));
+				bodySubData.put("COMPLETETIME",map.get("compTime"));
+				bodySubData.put("ACTIONDETAIL",map.get("actionDetail"));
+				bodyData.put(bodySubData);
+			}
+
+			url = new URL("http://momtest.ctr.co.kr/kr01/mom/pom/uix/EmsEquipmentRepair/EquipmentRepairCompleted");
+			conn = (HttpURLConnection) url.openConnection();
+			conn.setRequestProperty("Content-type", "application/json");
+			conn.setRequestProperty("charset", "utf-8");
+			conn.setRequestMethod("POST");
+			conn.setDoOutput(true);
+
+
+			header.put("MessageName",  "EmsEquipmentRepair/EquipmentRepairCompleted");
+			header.put("CommunicationType", "SendRequest");
+			header.put("FactoryId",  "KR01");
+			header.put("UserId", gridData1.get(0).get("userId"));
+			header.put("SourceSystem",  "MOM.WEB");
+			header.put("TargetSystem",  "MOM.POM.UIX");
+			header.put("SourceUrl",  "");
+			header.put("SourceTopic",  "CTR.KR01.MOM.JIYOON.POM.ECS");
+			header.put("TargetTopic",  "CTR.KR01.MOM.JIYOON.POM.UIX");
+			header.put("EventUser",  gridData1.get(0).get("userId"));
+			header.put("EventTime", "");
+			header.put("Language",  "ko");
+			header.put("Encoding",  "UTF-8");
+			header.put("SecretToken",  "");
+			header.put("Tid", "EMS");
+			header.put("TimeStamp", gridData1.get(0).get("appYmd"));
+			body.put("EVENTUSER",  gridData1.get(0).get("userId"));
+			body.put("EVENTCOMMENT",  "EMSCompleteInput");
+
+			body.put("EMSLIST",  bodyData);
+
+			jsonObject.put("Header", header);
+			jsonObject.put("Body", body);
+			jsonObject.put("Reply", reply);
+
+			String sendData = jsonObject.toString();
+			System.out.println(sendData);
+
+			OutputStream os = conn.getOutputStream();
+
+			OutputStreamWriter wr = new OutputStreamWriter(os);
+			wr.write(sendData);
+			wr.flush();
+			wr.close();
+
+			int responseCode = conn.getResponseCode();
+
+			isr = new InputStreamReader(conn.getInputStream());
+			reader = new BufferedReader(isr);
+			final StringBuffer buffer = new StringBuffer();
+			String line;
+			while((line = reader.readLine()) != null) {
+				buffer.append(line);
+			}
+			String responseParam = buffer.toString();
+			System.out.println(responseParam);
+		}catch(Exception e) {
+
+		}
+	}
+
+	public void POMCancelSendMsg(final GridData<HashMap> gridData1)throws Exception{
+		HttpURLConnection conn = null;
+		OutputStream writer = null;
+		BufferedReader reader = null;
+		InputStreamReader isr = null;
+		URL url = null;
+
+		JSONObject header = new JSONObject();
+		JSONObject body = new JSONObject();
+		JSONObject reply = new JSONObject();
+		JSONObject jsonObject = new JSONObject();
+		//JSONObject bodyData = new JSONObject();
+		//JSONObject bodySubData = new JSONObject();
+		JSONArray bodyData = new JSONArray();
+
+		for (int z = 0; z < gridData1.size(); z++) {
+			HashMap<String, Object> map = new HashMap<>();
+			map = gridData1.get(z);
+			JSONObject bodySubData = new JSONObject();
+			bodySubData.clear();
+			bodySubData.put("EMSBMREQNO",map.get("reqNo"));
+			bodySubData.put("ACTIONDETAIL",map.get("woNm"));
+			bodyData.put(bodySubData);
+		}
+
+		url = new URL("http://momtest.ctr.co.kr/kr01/mom/pom/uix/EmsEquipmentRepair/EquipmentRepairCanceled");
+		conn = (HttpURLConnection) url.openConnection();
+		conn.setRequestProperty("Content-type", "application/json");
+		conn.setRequestProperty("charset", "utf-8");
+		conn.setRequestMethod("POST");
+		conn.setDoOutput(true);
+
+
+		header.put("MessageName",  "EmsEquipmentRepair/EquipmentRepairCanceled");
+		header.put("CommunicationType", "SendRequest");
+		header.put("FactoryId",  "KR01");
+		header.put("UserId", gridData1.get(0).get("returnUserId"));
+		header.put("SourceSystem",  "MOM.WEB");
+		header.put("TargetSystem",  "MOM.POM.UIX");
+		header.put("SourceUrl",  "");
+		header.put("SourceTopic",  "CTR.KR01.MOM.JIYOON.POM.ECS");
+		header.put("TargetTopic",  "CTR.KR01.MOM.JIYOON.POM.UIX");
+		header.put("EventUser",  gridData1.get(0).get("returnUserId"));
+		header.put("EventTime", "");
+		header.put("Language",  "ko");
+		header.put("Encoding",  "UTF-8");
+		header.put("SecretToken",  "");
+		header.put("Tid", "EMS");
+		header.put("TimeStamp", gridData1.get(0).get("timeStamp"));
+		body.put("EVENTUSER",  gridData1.get(0).get("returnUserId"));
+		body.put("EVENTCOMMENT",  "EMSCancelInput");
+
+		body.put("EMSLIST",  bodyData);
+
+		jsonObject.put("Header", header);
+		jsonObject.put("Body", body);
+		jsonObject.put("Reply", reply);
+
+		String sendData = jsonObject.toString();
+		System.out.println(sendData);
+
+		OutputStream os = conn.getOutputStream();
+
+		OutputStreamWriter wr = new OutputStreamWriter(os);
+		wr.write(sendData);
+		wr.flush();
+		wr.close();
+
+		int responseCode = conn.getResponseCode();
+
+		isr = new InputStreamReader(conn.getInputStream());
+		reader = new BufferedReader(isr);
+		final StringBuffer buffer = new StringBuffer();
+		String line;
+		while((line = reader.readLine()) != null) {
+			buffer.append(line);
+		}
+		String responseParam = buffer.toString();
+		System.out.println(responseParam);
+	}
+
+}

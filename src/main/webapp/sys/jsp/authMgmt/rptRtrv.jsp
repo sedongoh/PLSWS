@@ -46,8 +46,11 @@
 					<div class="col-lg-12">
 						<div class="box">
 							<header>
-								<div class="icons">
-									<i class="fa fa-th-large"></i>
+								<div class="icons" id="menuFavorites">
+									<img id=menuFavoritesImg src="${contextPath}/images/common/favorOff.png"">
+								</div>
+								<div class="icons" id="menuHelp">
+									<img id=menuHelpImg src="${contextPath}/images/common/help.png">
 								</div>
 								<h5 id="menuPath">시스템관리 > 레포트관리 > 레포트조회</h5>
 								<div class="col-lg-8">
@@ -61,7 +64,7 @@
 								<div class="toolbar">
 
 									<nav style="padding: 6px;">
-										<button type="button" class="btn btn-primary" id="rptRetrieve">조회</button>
+										<button type="button" class="btn btn-primary" id="rptRetrieve">retrieve</button>
 									</nav>
 								</div>
 							</header>

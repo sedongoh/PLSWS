@@ -187,4 +187,20 @@ public class CompController {
 		response.setList("ds_CommEmp", CommEmpList);
 	}
 
+	/**
+	 * <pre>
+	 *  User PopUp Retrieve
+	 * </pre>
+	 * @param request
+	 * @param response
+	 */
+	@RequestMapping("retrieveUserDs.*")
+	public void retrieveUserDs(BqsRequest request, BqsResponse response){
+	    Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+
+	    List<Map<String, Object>> UserDs = service.retrieveUserDs(map);
+
+		response.setList("ds", UserDs);
+	}
+
 }

@@ -1,0 +1,1817 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--************************************************************************************
+* Program Name : EQ0101
+* Description : 설비
+* Author :
+* Created Date :
+* SQL 목록
+***************************************************************************************
+* SQLID                 설명
+***************************************************************************************
+* retrieveEQ0101List : 메뉴 목록 조회
+* insertEQ0101 : 설비 목록 추가
+* updateEQ0101 : 설비 목록 수정
+* deleteEQ0101 : 설비 목록 삭제
+*************************************************************************************-->
+<mapper namespace="eq0701">
+	<!-- 금형종류 트리에서 조회된 리스트 -->
+    <select id="retrieveEQ0701TpList" parameterType="map" resultType="map" >
+        <![CDATA[ /* eq0701.retrieveEQ0701TpList */ ]]>
+        WITH TOOL_TP AS (
+            SELECT A.CLS_CD, A.CLS_NM, A.PRNT_CLS_CD, A.CLS_TYPE, A.EQ_CLS
+              FROM EQ0201M A
+             WHERE A.EQ_CLS = 'EQ_TP'
+               AND A.CLS_TYPE = 'T'
+               AND A.CLS_CD = ${eqNo}
+            UNION ALL
+            SELECT M.CLS_CD, M.CLS_NM, M.PRNT_CLS_CD, M.CLS_TYPE, M.EQ_CLS
+              FROM EQ0201M M
+             INNER JOIN TOOL_TP N ON (M.PRNT_CLS_CD = N.CLS_CD)
+             WHERE M.EQ_CLS = 'EQ_TP'
+               AND M.CLS_TYPE = 'T'
+        )
+        SELECT
+               X.REV_NO
+             , X.EQ_NO
+             , X.EQ_NM
+             , X.EQ_TP
+             , dbo.FN_NAME(X.EQ_TP,'EQ_TP') AS EQ_TP_NM
+             , X.EQ_REV_NO
+             , R.EQ_REV_SEQ
+             , CONVERT(VARCHAR, R.EQ_REV_START_YMD, 23) AS EQ_REV_START_YMD
+             , R.EQ_REV_STS
+             , X.MNG_DIV
+             , X.MODEL_NO
+             , X.MATERIAL
+             , X.PLANT_CODE
+             , X.FACTORY_CODE
+             , X.INST_DIV
+             , X.OUT_INST_CORP
+             , (SELECT TRADE_NM FROM CO0601M A WHERE A.TRADE_CD = X.OUT_INST_CORP) AS OUT_INST_CORP_NM
+             , X.INST_PLANT
+             , X.INST_FACTORY
+             , X.PREV_CHK_YN
+             , (SELECT SERIAL_MNG_YN FROM PT0101M WHERE PART_CD = X.PART_CD AND PLANT_CODE = X.PLANT_CODE AND FACTORY_CODE = X.FACTORY_CODE) AS SERIAL_MNG_YN
+             , X.FILE_ATCH_ID
+             , X.CMMNT
+             , X.EQ_DIV
+             , X.PART_CD
+             , (SELECT PART_NM FROM PT0101M WHERE PART_CD = X.PART_CD AND PLANT_CODE = X.PLANT_CODE AND FACTORY_CODE = X.FACTORY_CODE ) AS PART_NM
+             , X.PROPERTY_TOOL_YN
+             , ISNULL((SELECT UNIT_COST FROM PT0101M WHERE PART_CD = X.PART_CD AND PLANT_CODE = X.PLANT_CODE AND FACTORY_CODE = X.FACTORY_CODE ),0) AS PURCHASE_COST
+             , ISNULL(X.BOX_QTY, 0) AS BOX_QTY
+             , X.STORAGE_YN
+             , X.MNFCTR_VNDR
+             , (SELECT TRADE_NM FROM CO0601M A WHERE A.TRADE_CD = X.MNFCTR_VNDR) AS MNFCTR_VNDR_NM
+             , ISNULL((SELECT VENDOR_CD FROM PT0101M WHERE PART_CD = X.PART_CD AND PLANT_CODE = X.PLANT_CODE AND FACTORY_CODE = X.FACTORY_CODE ),'') VENDOR_CD
+             , ISNULL((SELECT TRADE_NM FROM CO0601M A WHERE A.TRADE_CD = (SELECT VENDOR_CD FROM PT0101M WHERE PART_CD = X.PART_CD AND PLANT_CODE = X.PLANT_CODE AND FACTORY_CODE = X.FACTORY_CODE )),'') VENDOR_NM
+<!--              , (SELECT TRADE_NM FROM CO0601M A WHERE A.TRADE_CD = X.VENDOR_CD) AS VENDOR_NM -->
+             , X.WRHS_CD
+             , (SELECT WRHS_NM FROM PT0901M WHERE WRHS_CD = X.WRHS_CD) AS WRHS_CD_NM
+             , X.RACK_LOC
+             , (SELECT RACK_NM FROM PT0901R WHERE WRHS_CD = X.WRHS_CD AND RACK_CD = X.RACK_LOC) AS RACK_LOC_NM
+             , X.USE_YN
+             , X.LOCK_YN
+             , X.LOCK_USER_ID
+             , (SELECT USER_NM FROM SC_USER WHERE USER_ID = X.LOCK_USER_ID) AS LOCK_USER_NM
+             , (SELECT REV_CNFRM_YN FROM EQ0101R WHERE EQ_REV_SEQ = ( SELECT MAX(EQ_REV_SEQ) FROM EQ0101R WHERE REV_NO = X.REV_NO AND EQ_NO = X.EQ_NO ) AND EQ_NO = X.EQ_NO) REV_CNFRM_YN
+             , (SELECT MAX(EQ_REV_SEQ) FROM EQ0101R WHERE REV_NO = X.REV_NO AND EQ_NO = X.EQ_NO ) EQ_REV_SEQ_MAX
+             , (SELECT PART_TYPE_CD FROM PT0101M WHERE PART_CD = X.PART_CD AND PLANT_CODE = X.PLANT_CODE AND FACTORY_CODE = X.FACTORY_CODE ) AS PART_TYPE_CD
+             , X.FNL_EDIT_USER_ID
+             , ISNULL(U.USER_NM, X.FNL_EDIT_USER_ID) FNL_EDIT_USER_NM
+          FROM EQ0101M X
+          LEFT OUTER JOIN EQ0101R R ON (X.EQ_REV_NO = R.EQ_REV_NO)
+          LEFT OUTER JOIN SC_USER U ON (X.FNL_EDIT_USER_ID = U.USER_ID)
+         WHERE X.EQ_DIV = 'T'
+           AND EXISTS (SELECT 1 FROM TOOL_TP A WHERE A.CLS_CD = X.EQ_TP)
+           <if test="eqNoS != null &amp;&amp; eqNoS != ''">
+           AND (X.EQ_NO LIKE '%' + #{eqNoS} + '%' OR UPPER(X.EQ_NM) LIKE '%' + UPPER(#{eqNoS}) + '%')
+           </if>
+           <if test="mngDivS != null &amp;&amp; mngDivS != ''">
+           AND X.MNG_DIV IN (${mngDivS})
+           </if>
+           <if test="useYnS != null &amp;&amp; useYnS != ''">
+           AND X.USE_YN = #{useYnS}
+           </if>
+           AND X.PLANT_CODE = #{plantCodeS}
+           <if test="factoryCodeS != null &amp;&amp; factoryCodeS != ''">
+           AND X.FACTORY_CODE IN (${factoryCodeS})
+           </if>
+           <if test="userIdS != null &amp;&amp; userIdS != ''">
+           AND (X.FNL_EDIT_USER_ID LIKE '%' + #{userIdS} + '%' OR UPPER(U.USER_NM) LIKE '%' + UPPER(#{userIdS}) + '%')
+           </if>
+
+         ORDER BY X.EQ_NO ASC
+    </select>
+
+    <!-- 투입설비, My설비 트리에서 조회된 리스트 -->
+    <select id="retrieveEQ0701EqList" parameterType="map" resultType="map" >
+        <![CDATA[ /* eq0701.retrieveEQ0701EqList */ ]]>
+        WITH EQ
+        AS (
+            SELECT REV_NO,EQ_NO, PRNT_EQ_NO, EQ_NM, EQ_STS, EQ_PRCS, EQ_TP, EQ_LOC, EQ_GRD, EQ_DIV, MNFCTR_VNDR, MNG_ORG_CD, MNFCTR_YMD, TAG_NO, MODEL_NO, SERIAL_NO, CONST_VNDR, INST_YMD, CMMNT, FILE_ATCH_ID, EQ_REV_NO, MNG_REC_NO, MNG_REC_NM, ASSET_STS, PROD_RECOM_LIFE, AML_CODE, SUPPLIER_CD, PREV_CHK_YN, CALIBRATION_YN, PREV_MAINT_YN, PLANT_CODE, FACTORY_CODE, INST_DIV, OUT_INST_CORP, INST_PLANT, INST_FACTORY, INST_WORK_GROUP, PROD_TRANS, 1 AS ARRAY_ORD
+             FROM EQ0101M
+         WHERE EQ_NO IN (${eqNo})
+           AND REV_NO = #{revNo}
+         UNION ALL
+         SELECT M.REV_NO,M.EQ_NO, M.PRNT_EQ_NO, M.EQ_NM, M.EQ_STS, M.EQ_PRCS, M.EQ_TP, M.EQ_LOC, M.EQ_GRD, M.EQ_DIV, M.MNFCTR_VNDR, M.MNG_ORG_CD, M.MNFCTR_YMD, M.TAG_NO, M.MODEL_NO, M.SERIAL_NO, M.CONST_VNDR, M.INST_YMD, M.CMMNT, M.FILE_ATCH_ID, M.EQ_REV_NO, M.MNG_REC_NO, M.MNG_REC_NM, M.ASSET_STS, M.PROD_RECOM_LIFE, M.AML_CODE, M.SUPPLIER_CD, M.PREV_CHK_YN, M.CALIBRATION_YN, M.PREV_MAINT_YN, M.PLANT_CODE, M.FACTORY_CODE, M.INST_DIV, M.OUT_INST_CORP, M.INST_PLANT, M.INST_FACTORY, M.INST_WORK_GROUP, M.PROD_TRANS, ARRAY_ORD + 1
+           FROM EQ0101M M
+           JOIN EQ N ON M.PRNT_EQ_NO = N.EQ_NO
+          WHERE M.REV_NO = #{revNo}
+        ),
+        EQ_PRCS_MAIN
+        AS (
+            SELECT REV_NO,EQ_NO, PRNT_EQ_NO, EQ_NM, EQ_STS, EQ_PRCS, EQ_TP, EQ_LOC, EQ_GRD, EQ_DIV, MNFCTR_VNDR, MNG_ORG_CD, MNFCTR_YMD, TAG_NO, MODEL_NO, SERIAL_NO, CONST_VNDR, INST_YMD, CMMNT, FILE_ATCH_ID,EQ_REV_NO, MNG_REC_NO, MNG_REC_NM, ASSET_STS, PROD_RECOM_LIFE, AML_CODE, SUPPLIER_CD, PREV_CHK_YN, CALIBRATION_YN, PREV_MAINT_YN,PLANT_CODE, FACTORY_CODE, INST_DIV, OUT_INST_CORP, INST_PLANT, INST_FACTORY, INST_WORK_GROUP, PROD_TRANS, 1 AS ARRAY_ORD
+             FROM EQ0101M
+         WHERE PRNT_EQ_NO IN ('!')
+           AND REV_NO = #{revNo}
+         UNION ALL
+         SELECT M.REV_NO,M.EQ_NO, M.PRNT_EQ_NO, M.EQ_NM, M.EQ_STS, M.EQ_PRCS, M.EQ_TP, M.EQ_LOC, M.EQ_GRD, M.EQ_DIV, M.MNFCTR_VNDR, M.MNG_ORG_CD, M.MNFCTR_YMD, M.TAG_NO, M.MODEL_NO, M.SERIAL_NO, M.CONST_VNDR, M.INST_YMD, M.CMMNT, M.FILE_ATCH_ID, M.EQ_REV_NO, M.MNG_REC_NO, M.MNG_REC_NM, M.ASSET_STS, M.PROD_RECOM_LIFE, M.AML_CODE, M.SUPPLIER_CD, M.PREV_CHK_YN, M.CALIBRATION_YN, M.PREV_MAINT_YN, M.PLANT_CODE, M.FACTORY_CODE, M.INST_DIV, M.OUT_INST_CORP, M.INST_PLANT, M.INST_FACTORY, M.INST_WORK_GROUP, M.PROD_TRANS, ARRAY_ORD + 1
+           FROM EQ0101M M
+           JOIN EQ_PRCS_MAIN N ON M.PRNT_EQ_NO = N.EQ_NO
+          WHERE M.REV_NO = #{revNo}
+        ),
+        EQ_PRCS_SUB
+        AS (
+            SELECT CLS_CD, PRNT_CLS_CD
+         FROM EQ0201M
+         WHERE EQ_CLS = 'EQ_PRCS' AND CLS_CD IN (${eqNo}) AND REV_NO = #{revNo}
+         UNION ALL
+         SELECT M.CLS_CD, M.PRNT_CLS_CD
+         FROM  EQ0201M M
+         JOIN EQ_PRCS_SUB N ON M.PRNT_CLS_CD = N.CLS_CD
+           WHERE M.REV_NO = #{revNo}
+        )
+		SELECT
+               DISTINCT X.EQ_NO
+             , X.REV_NO
+             , X.EQ_NM
+             , X.EQ_TP
+             , dbo.FN_NAME(X.EQ_TP,'EQ_TP') AS EQ_TP_NM
+             , X.EQ_REV_NO
+             , R.EQ_REV_SEQ
+             , CONVERT(VARCHAR, R.EQ_REV_START_YMD, 23) AS EQ_REV_START_YMD
+             , R.EQ_REV_STS
+             , X.MNG_DIV
+             , X.MODEL_NO
+             , X.MATERIAL
+             , X.PLANT_CODE
+             , X.FACTORY_CODE
+             , X.INST_DIV
+             , X.OUT_INST_CORP
+             , (SELECT TRADE_NM FROM CO0601M A WHERE A.TRADE_CD = X.OUT_INST_CORP) AS OUT_INST_CORP_NM
+             , X.INST_PLANT
+             , X.INST_FACTORY
+             , X.PREV_CHK_YN
+             , (SELECT SERIAL_MNG_YN FROM PT0101M WHERE PART_CD = X.PART_CD AND PLANT_CODE = X.PLANT_CODE AND FACTORY_CODE = X.FACTORY_CODE) AS SERIAL_MNG_YN
+             , X.FILE_ATCH_ID
+             , X.CMMNT
+             , X.EQ_DIV
+             , X.PART_CD
+             , (SELECT PART_NM FROM PT0101M WHERE PART_CD = X.PART_CD AND PLANT_CODE = X.PLANT_CODE AND FACTORY_CODE = X.FACTORY_CODE) AS PART_NM
+             , X.PROPERTY_TOOL_YN
+             , X.USE_YN
+             , X.LOCK_YN
+             , X.LOCK_USER_ID
+             , (SELECT USER_NM FROM SC_USER WHERE USER_ID = X.LOCK_USER_ID) AS LOCK_USER_NM
+             , (SELECT REV_CNFRM_YN FROM EQ0101R WHERE EQ_REV_SEQ = ( SELECT MAX(EQ_REV_SEQ) FROM EQ0101R WHERE REV_NO = X.REV_NO AND EQ_NO = X.EQ_NO ) AND EQ_NO = X.EQ_NO) REV_CNFRM_YN
+             , (SELECT MAX(EQ_REV_SEQ) FROM EQ0101R WHERE REV_NO = X.REV_NO AND EQ_NO = X.EQ_NO ) EQ_REV_SEQ_MAX
+          FROM EQ0101M X
+          LEFT OUTER JOIN EQ0101R R ON (X.EQ_REV_NO = R.EQ_REV_NO)
+          LEFT JOIN EQ0101S Y ON (X.EQ_NO = Y.EQ_NO)
+         WHERE Y.INPUT_EQ_NO IN(
+            <if test="eqCls == 'EQ_PRCS' || eqCls == 'EQ_MY'">
+               SELECT
+                      M.EQ_NO
+                 FROM EQ_PRCS_MAIN M
+                WHERE M.REV_NO = #{revNo}
+                  AND M.EQ_PRCS IN (SELECT CLS_CD FROM EQ_PRCS_SUB)
+            </if>
+            <if test="eqCls == 'EQ'">
+               SELECT
+                      M.EQ_NO
+                 FROM EQ M
+                WHERE M.REV_NO = #{revNo}
+            </if>
+               )
+
+           <if test="eqNoS != null &amp;&amp; eqNoS != ''">
+           AND x.EQ_NO LIKE '%' + #{eqNoS} + '%'
+           </if>
+           <if test="eqNmS != null &amp;&amp; eqNmS != ''">
+           AND UPPER(x.EQ_NM) LIKE '%' + UPPER(#{eqNmS}) + '%'
+           </if>
+           AND X.PLANT_CODE = #{plantCodeS}
+           <if test="factoryCodeS != null &amp;&amp; factoryCodeS != ''">
+           AND X.FACTORY_CODE IN (${factoryCodeS})
+           </if>
+    </select>
+
+    <select id="retrieveEQ0701SpecList" parameterType="map" resultType="map" >
+        <![CDATA[ /* eq0701.retrieveEQ0701SpecList */ ]]>
+        SELECT
+               SEQ_NO
+             , EQ_SPEC_NM
+             , EQ_SPEC_VAL
+             , CMMNT
+             , EQ_SPEC_NO
+             , EQ_NO
+             , EQ_MAX_VAL
+             , EQ_MIN_VAL
+             , UNIT_CD
+             , UNIT_NM
+             , ARRAY_ORD
+          FROM EQ0102M
+         WHERE EQ_NO = #{eqNo}
+         ORDER BY ARRAY_ORD ASC
+    </select>
+
+	<!-- 해당 치공구정보 저장 -->
+    <insert id="insertEQ0101" parameterType="map" >
+        <![CDATA[ /* eq0701.insertEQ0101 */ ]]>
+        INSERT INTO EQ0101M (
+               REV_NO
+             , EQ_REV_NO
+             , EQ_NO
+             , EQ_NM
+             , EQ_DIV
+             , EQ_TP
+             , MODEL_NO
+             , MNG_DIV
+             , MATERIAL
+             , PREV_CHK_YN
+             , PLANT_CODE
+             , FACTORY_CODE
+             , INST_DIV
+             , OUT_INST_CORP
+             , INST_PLANT
+             , INST_FACTORY
+             , SERIAL_MNG_YN
+             , FILE_ATCH_ID
+             , CMMNT
+             , PART_CD
+             , PROPERTY_TOOL_YN
+             , VENDOR_CD
+             , PURCHASE_COST
+             , STORAGE_YN
+             , PART_TYPE_CD
+             , MNFCTR_VNDR
+             , RACK_LOC
+             , WRHS_CD
+             , BOX_QTY
+             , USE_YN
+             , LOCK_YN
+             , LOCK_USER_ID
+             , FST_REG_USER_ID
+             , FST_REG_DT
+             , FNL_EDIT_USER_ID
+             , FNL_EDIT_DT
+        )
+        VALUES (
+               #{revNo}
+             , #{eqRevNo}
+             , #{eqNo}
+             , #{eqNm}
+             , #{eqDiv}
+             , #{eqTp}
+             , #{modelNo}
+             , #{mngDiv}
+             , #{material}
+             , #{prevChkYn}
+             , #{plantCode}
+             , #{factoryCode}
+             , #{instDiv}
+             , #{outInstCorp}
+             , #{instPlant}
+             , #{instFactory}
+             , #{serialMngYn}
+             <if test="fileAtchId == ''">
+             , null
+             </if>
+             <if test="fileAtchId != ''">
+             , #{fileAtchId}
+             </if>
+             , #{cmmnt}
+             , #{partCd}
+             , #{propertyToolYn}
+             , #{vendorCd}
+             , #{purchaseCost}
+             , #{storageYn}
+             , #{partTypeCd}
+             , #{mnfctrVndr}
+             , #{rackLoc}
+             , #{wrhsCd}
+             , #{boxQty}
+             , #{useYn}
+             , 'F'
+             , ''
+             , #{fstRegUserId}
+             , GETDATE()
+             , #{fnlEditUserId}
+             , GETDATE()
+        )
+    </insert>
+
+    <!-- 해당 치공구정보 수정 -->
+    <update id="updateEQ0101" parameterType="map" >
+        <![CDATA[ /* eq0701.updateEQ0101 */ ]]>
+        UPDATE EQ0101M
+           SET
+               LOCK_YN           = 'S'
+             , LOCK_USER_ID      = #{fnlEditUserId}
+             , FNL_EDIT_DT       = GETDATE()
+             , FNL_EDIT_USER_ID  = #{fnlEditUserId}
+         WHERE REV_NO            = #{revNo}
+           AND EQ_NO             = #{eqNo}
+    </update>
+
+    <!-- 해당 치공구정보 수정 -->
+    <update id="updateLockEQ0101" parameterType="map" >
+        <![CDATA[ /* eq0701.updateLockEQ0101 */ ]]>
+        UPDATE EQ0101M
+           SET
+               LOCK_YN           = 'P'
+             , LOCK_USER_ID      = #{fnlEditUserId}
+             , FNL_EDIT_DT       = GETDATE()
+             , FNL_EDIT_USER_ID  = #{fnlEditUserId}
+         WHERE REV_NO            = #{revNo}
+           AND EQ_NO             = #{eqNo}
+    </update>
+
+    <update id="updateConfirmRevisionEQ0701" parameterType="map" >
+        <![CDATA[ /* eq0701.updateConfirmRevisionEQ0701 */ ]]>
+        UPDATE EQ0101R
+           SET
+               REV_CNFRM_YN      = 'Y'
+             , FNL_EDIT_DT       = GETDATE()
+             , FNL_EDIT_USER_ID  = #{fnlEditUserId}
+         WHERE REV_NO            = #{revNo}
+           AND EQ_NO             = #{eqNo}
+           AND EQ_REV_SEQ        = #{eqRevSeq}
+    </update>
+
+    <!-- 해당 금형번호 삭제 -->
+    <delete id="deleteEQ0101" parameterType="map" >
+        <![CDATA[ /* eq0701.deleteEQ0101 */ ]]>
+        DELETE
+          FROM EQ0101M
+         WHERE REV_NO  = #{revNo}
+           AND EQ_NO = #{eqNo}
+    </delete>
+
+    <!-- 스펙 정보 저장  -->
+    <insert id="insertSpec" parameterType="map" >
+        <![CDATA[ /* eq0701.insertSpec */ ]]>
+        INSERT INTO EQ0102M (
+               EQ_NO
+             , EQ_SPEC_NO
+             , SEQ_NO
+             , EQ_SPEC_NM
+             , EQ_SPEC_VAL
+             , EQ_MIN_VAL
+             , EQ_MAX_VAL
+             , UNIT_CD
+             , UNIT_NM
+             , CMMNT
+             , ARRAY_ORD
+             , FST_REG_USER_ID
+             , FST_REG_DT
+             , FNL_EDIT_USER_ID
+             , FNL_EDIT_DT
+        )
+        VALUES (
+               #{eqNo}
+             , #{eqSpecNo}
+             , #{seqNo}
+             , #{eqSpecNm}
+             , #{eqSpecVal}
+             , #{eqMinVal}
+             , #{eqMaxVal}
+             , #{unitCd}
+             , #{unitNm}
+             , #{cmmnt}
+             , #{arrayOrd}
+             , #{fstRegUserId}
+             , GETDATE()
+             , #{fnlEditUserId}
+             , GETDATE()
+        )
+    </insert>
+
+    <!-- 해당 스펙ID 수정 -->
+    <update id="updateSpec" parameterType="map" >
+        <![CDATA[ /* eq0701.updateSpec */ ]]>
+        UPDATE EQ0102M
+           SET
+               SEQ_NO            = #{seqNo}
+             , EQ_SPEC_NM        = #{eqSpecNm}
+             , EQ_SPEC_VAL       = #{eqSpecVal}
+             , EQ_MIN_VAL        = #{eqMinVal}
+             , EQ_MAX_VAL        = #{eqMaxVal}
+             , UNIT_CD           = #{unitCd}
+             , UNIT_NM           = #{unitNm}
+             , CMMNT             = #{cmmnt}
+             , ARRAY_ORD         = #{arrayOrd}
+             , FNL_EDIT_DT       = GETDATE()
+             , FNL_EDIT_USER_ID  = #{fnlEditUserId}
+         WHERE EQ_SPEC_NO        = #{eqSpecNo}
+    </update>
+
+    <!-- 해당 스펙ID 삭제 -->
+    <delete id="deleteSpec" parameterType="map" >
+        <![CDATA[ /* eq0701.deleteSpec */ ]]>
+        DELETE
+          FROM EQ0102M
+         WHERE EQ_SPEC_NO = #{eqSpecNo}
+    </delete>
+
+    <select id="retrieveEqDoc" parameterType="map" resultType="map" >
+        <![CDATA[ /* eq0701.retrieveEqDoc */ ]]>
+        SELECT
+               X.TECH_NO
+             , Y.TECH_NM
+             , Z.FILE_NM
+             , Z.FILE_SIZE
+             , Z.FILE_ATCH_ID
+          FROM EQ0301D X
+         INNER JOUIN EQ0301M Y ON (X.TECH_NO = Y.TECH_NO)
+         INNER JOUIN CO0301M Z ON (Y.FILE_ATCH_ID = Z.FILE_ATCH_ID)
+         WHERE X.EQ_NO = #{eqNo}
+    </select>
+
+
+    <!-- 점검이력 TAB 마스터조회 -->
+    <select id="retrieveEQ0701Insp" parameterType="map" resultType="map" >
+        <![CDATA[ /* eq0701.retrieveEQ0701Insp */ ]]>
+        SELECT
+               W.PLANT_CODE
+             , DBO.FN_NAME(W.PLANT_CODE, 'PLANT_CODE') AS PLANT_NM
+             , W.FACTORY_CODE
+             , DBO.FN_NAME(W.FACTORY_CODE, 'FACTORY_CODE') AS FACTORY_NM
+             , M.CHK_NM
+             , D.PM_TP
+             , DBO.FN_NAME(D.PM_TP, 'PM_TP') AS PM_TP_NM
+             , D.CYCLE_TP
+             , DBO.FN_NAME(D.CYCLE_TP, 'CYCLE_TP') AS CYCLE_TP_NM
+             , W.CHK_YMD
+             , W.CHK_NO
+             , W.SEQ_NO
+             , W.EQ_NO
+             , A.EQ_NM
+             , W.SERIAL_NO
+             , S.SERIAL_NM
+             , W.FILE_ATCH_ID
+             , W.CHK_VAL
+             , W.CHK_STS
+             , W.WORK_USER_ID
+             , DBO.FN_NAME(W.WORK_USER_ID, 'USER') AS WORK_USER_NM
+             , W.WORK_YMD
+             , W.WORK_TIME
+             , W.CMMNT
+             , W.CMPLT_YN
+             , D.CHK_DTL_NM
+             , D.CHK_PART_DESC
+             , D.CHK_METHOD
+             , D.ABNORMAL_METHOD
+             , D.FILE_ATCH_ID
+             , D.INPUT_TP
+             , DBO.FN_NAME(D.INPUT_TP, 'INPUT_TP') AS INPUT_TP_NM
+             , D.CHK_STD_VAL
+             , D.CHK_MIN_VAL
+             , D.CHK_MAX_VAL
+             , D.UNIT_CD
+             , (SELECT UNIT_NM FROM CO0401M WHERE UNIT_CD = D.UNIT_CD) UNIT_NM
+             , D.UBM_CYCLE_CD
+             , DBO.FN_NAME(D.UBM_CYCLE_CD, 'UBM_CYCLE_CD') AS UBM_CYCLE_NM
+             , D.UBM_CYCLE_TP
+             , DBO.FN_NAME(D.UBM_CYCLE_TP, 'UBM_CYCLE_TP') AS UBM_CYCLE_TP_NM
+             , D.UBM_CREATE_PER
+             , D.CMMNT
+             , W.RETURN_PART_CD
+          FROM TI1001W W
+         INNER JOIN TI1001E E ON (W.PLANT_CODE = E.PLANT_CODE AND W.FACTORY_CODE = E.FACTORY_CODE AND W.CHK_NO = E.CHK_NO AND W.EQ_NO = E.EQ_NO)
+         INNER JOIN TI1001M M ON (W.PLANT_CODE = M.PLANT_CODE AND W.FACTORY_CODE = M.FACTORY_CODE AND W.CHK_NO = M.CHK_NO)
+         INNER JOIN TI1001D D ON (D.PLANT_CODE = W.PLANT_CODE AND D.FACTORY_CODE = W.FACTORY_CODE AND D.CHK_NO = W.CHK_NO AND D.SEQ_NO = W.SEQ_NO)
+         INNER JOIN EQ0101M A ON (W.PLANT_CODE = A.PLANT_CODE AND W.FACTORY_CODE = A.FACTORY_CODE AND W.EQ_NO = A.EQ_NO)
+         INNER JOIN PT0102S S ON (S.PLANT_CODE = A.PLANT_CODE AND S.FACTORY_CODE = A.FACTORY_CODE AND S.PART_CD = A.PART_CD AND S.SERIAL_NO = W.SERIAL_NO)
+		 WHERE W.PLANT_CODE = #{plantCodeS}
+           AND W.FACTORY_CODE = #{factoryCodeS}
+           AND W.EQ_NO = #{eqNoS}
+           AND W.CHK_YMD <![CDATA[ >= ]]> #{fChkYmdS}
+           AND W.CHK_YMD <![CDATA[ <= ]]> #{tChkYmdS}
+		 ORDER BY W.CHK_NO, W.SEQ_NO, W.EQ_NO, W.SERIAL_NO, W.CHK_YMD
+     </select>
+
+
+
+
+    <select id="retrieveEQ0701RList" parameterType="map" resultType="map" >
+        <![CDATA[ /* eq0701.retrieveEQ0701RList */ ]]>
+        SELECT
+               R.REV_NO
+             , R.EQ_REV_SEQ
+             , R.EQ_REV_NO
+             , CONVERT(VARCHAR,R.EQ_REV_START_YMD,120) AS EQ_REV_START_YMD
+             , R.EQ_REV_STS
+             , DBO.FN_NAME(R.EQ_REV_STS,'EQ_REV_STS') AS EQ_REV_STS_NM
+             , R.EQ_NO
+             , R.PRNT_EQ_NO
+             , R.EQ_NM
+             , R.EQ_STS
+             , DBO.FN_NAME(R.EQ_STS,'EQ_STS') AS EQ_STS_NM
+             , R.EQ_TP
+             , DBO.FN_NAME(R.EQ_TP,'EQ_TP') AS EQ_TP_NM
+             , R.EQ_DIV
+             , R.MODEL_NO
+             , R.MATERIAL
+             , R.MNG_DIV
+             , R.PLANT_CODE
+             , R.FACTORY_CODE
+             , R.INST_DIV
+             , R.OUT_INST_CORP
+             , (SELECT TRADE_NM FROM CO0601M A WHERE A.TRADE_CD = R.OUT_INST_CORP) AS OUT_INST_CORP_NM
+             , R.INST_PLANT
+             , R.INST_FACTORY
+             , R.SERIAL_MNG_YN
+             , R.FILE_ATCH_ID
+             , R.CMMNT
+             , R.PART_CD
+             , (SELECT PART_NM FROM PT0101M WHERE PART_CD = R.PART_CD AND PLANT_CODE = R.PLANT_CODE AND FACTORY_CODE = R.FACTORY_CODE) AS PART_NM
+             , R.CMMNT
+             , R.USE_YN USE_YN_REV
+             , R.USE_YN
+             , R.PROPERTY_TOOL_YN
+             , CASE R.PREV_CHK_YN WHEN 'Y' THEN 'Y' ELSE 'N' END PREV_CHK_YN
+             , R.FST_REG_USER_ID
+             , (SELECT USER_NM FROM SC_USER WHERE USER_ID = R.FST_REG_USER_ID) AS FST_REG_USER_NM
+             , CONVERT(VARCHAR,R.FST_REG_DT,120) AS FST_REG_DT
+             , R.REV_CNFRM_YN
+             , R.WRHS_CD
+             , (SELECT WRHS_NM FROM PT0901M WHERE WRHS_CD = R.WRHS_CD) AS WRHS_CD_NM
+             , R.RACK_LOC
+             , (SELECT RACK_NM FROM PT0901R WHERE WRHS_CD = R.WRHS_CD AND RACK_CD = R.RACK_LOC) AS RACK_LOC_NM
+             , R.BOX_QTY
+             , R.PURCHASE_COST
+             , R.PART_TYPE_CD
+             , R.MNFCTR_VNDR
+             , (SELECT TRADE_NM FROM CO0601M A WHERE A.TRADE_CD = R.MNFCTR_VNDR) AS MNFCTR_VNDR_NM
+             , R.VENDOR_CD
+             , (SELECT TRADE_NM FROM CO0601M A WHERE A.TRADE_CD = R.VENDOR_CD) AS VENDOR_NM
+          FROM EQ0101R R
+         WHERE REV_NO = #{revNo}
+           AND EQ_NO = #{eqNo}
+<!--             AND REV_CNFRM_YN = 'Y' -->
+         ORDER BY CONVERT(INT,R.EQ_REV_SEQ) DESC
+    </select>
+
+    <select id="retrieveEQ0701RListRevision" parameterType="map" resultType="map" >
+        <![CDATA[ /* eq0701.retrieveEQ0701RListRevision */ ]]>
+        SELECT
+               R.REV_NO
+             , R.EQ_REV_SEQ
+             , R.EQ_REV_NO
+             , CONVERT(VARCHAR,R.EQ_REV_START_YMD,120) AS EQ_REV_START_YMD
+             , R.EQ_REV_STS
+             , DBO.FN_NAME(R.EQ_REV_STS,'EQ_REV_STS') AS EQ_REV_STS_NM
+             , R.EQ_NO
+             , R.PRNT_EQ_NO
+             , R.EQ_NM
+             , R.EQ_STS
+             , DBO.FN_NAME(R.EQ_STS,'EQ_STS') AS EQ_STS_NM
+             , R.EQ_TP
+             , DBO.FN_NAME(R.EQ_TP,'EQ_TP') AS EQ_TP_NM
+             , R.EQ_DIV
+             , R.MODEL_NO
+             , R.MATERIAL
+             , R.MNG_DIV
+             , R.PLANT_CODE
+             , R.FACTORY_CODE
+             , R.INST_DIV
+             , R.OUT_INST_CORP
+             , (SELECT TRADE_NM FROM CO0601M A WHERE A.TRADE_CD = R.OUT_INST_CORP) AS OUT_INST_CORP_NM
+             , R.INST_PLANT
+             , R.INST_FACTORY
+             , R.SERIAL_MNG_YN
+             , R.FILE_ATCH_ID
+             , R.CMMNT
+             , R.PART_CD
+             , (SELECT PART_NM FROM PT0101M WHERE PART_CD = R.PART_CD AND PLANT_CODE = R.PLANT_CODE AND FACTORY_CODE = R.FACTORY_CODE) AS PART_NM
+             , R.CMMNT
+             , R.USE_YN USE_YN_REV
+             , R.USE_YN
+             , R.PROPERTY_TOOL_YN
+             , CASE R.PREV_CHK_YN WHEN 'Y' THEN 'Y' ELSE 'N' END PREV_CHK_YN
+             , R.FST_REG_USER_ID
+             , (SELECT USER_NM FROM SC_USER WHERE USER_ID = R.FST_REG_USER_ID) AS FST_REG_USER_NM
+             , CONVERT(VARCHAR,R.FST_REG_DT,120) AS FST_REG_DT
+             , R.REV_CNFRM_YN
+             , R.WRHS_CD
+             , (SELECT WRHS_NM FROM PT0901M WHERE WRHS_CD = R.WRHS_CD) AS WRHS_CD_NM
+             , R.RACK_LOC
+             , (SELECT RACK_NM FROM PT0901R WHERE WRHS_CD = R.WRHS_CD AND RACK_CD = R.RACK_LOC) AS RACK_LOC_NM
+             , R.BOX_QTY
+             , R.PURCHASE_COST
+             , R.PART_TYPE_CD
+             , R.MNFCTR_VNDR
+             , (SELECT TRADE_NM FROM CO0601M A WHERE A.TRADE_CD = R.MNFCTR_VNDR) AS MNFCTR_VNDR_NM
+             , R.VENDOR_CD
+             , (SELECT TRADE_NM FROM CO0601M A WHERE A.TRADE_CD = R.VENDOR_CD) AS VENDOR_NM
+          FROM EQ0101R R
+         WHERE EQ_REV_SEQ = #{eqRevSeq}
+         ORDER BY CONVERT(INT,R.EQ_REV_SEQ) DESC
+    </select>
+
+
+    <insert id="insertEQ0101R" parameterType="map">
+        <![CDATA[ /* eq0701.insertEQ0101R */ ]]>
+        INSERT INTO EQ0101R (
+               REV_NO
+             , EQ_REV_NO
+             , EQ_REV_SEQ
+             , EQ_REV_STS
+             , EQ_REV_START_YMD
+             , EQ_NO
+             , EQ_NM
+             , EQ_DIV
+             , EQ_TP
+             , MNG_DIV
+             , MATERIAL
+             , MODEL_NO
+             , PREV_CHK_YN
+             , PLANT_CODE
+             , FACTORY_CODE
+             , INST_DIV
+             , OUT_INST_CORP
+             , INST_PLANT
+             , INST_FACTORY
+             , SERIAL_MNG_YN
+             , FILE_ATCH_ID
+             , CMMNT
+             , PART_CD
+             , PROPERTY_TOOL_YN
+             , VENDOR_CD
+             , PURCHASE_COST
+             , STORAGE_YN
+             , PART_TYPE_CD
+             , MNFCTR_VNDR
+             , RACK_LOC
+             , WRHS_CD
+             , BOX_QTY
+             , USE_YN
+             , REV_CNFRM_YN
+             , FST_REG_USER_ID
+             , FST_REG_DT
+             , FNL_EDIT_USER_ID
+             , FNL_EDIT_DT
+        )
+        VALUES (
+               #{revNo}
+             , #{eqRevNo}
+             , #{eqRevSeq}
+             , #{eqRevSts}
+             <if test="eqRevSts == '30'">
+             , GETDATE()
+             </if>
+             <if test="eqRevSts != '30'">
+             , #{eqRevStartYmd}
+             </if>
+             , #{eqNo}
+             , #{eqNm}
+             , 'T'
+             , #{eqTp}
+             , #{mngDiv}
+             , #{material}
+             , #{modelNo}
+             , #{prevChkYn}
+             , #{plantCode}
+             , #{factoryCode}
+             , #{instDiv}
+             , #{outInstCorp}
+             , #{instPlant}
+             , #{instFactory}
+             , #{serialMngYn}
+             <if test="fileAtchId == ''">
+             , null
+             </if>
+             <if test="fileAtchId != ''">
+             , #{fileAtchId}
+             </if>
+             , #{cmmnt}
+             , #{partCd}
+             , #{propertyToolYn}
+             , #{vendorCd}
+             , #{purchaseCost}
+             , #{storageYn}
+             , #{partTypeCd}
+             , #{mnfctrVndr}
+             , #{rackLoc}
+             , #{wrhsCd}
+             , #{boxQty}
+             , #{useYn}
+             , 'N'
+             , #{fstRegUserId}
+             , GETDATE()
+             , #{fnlEditUserId}
+             , GETDATE()
+        )
+    </insert>
+
+    <insert id="insertEQ0101RNew" parameterType="map">
+        <![CDATA[ /* eq0701.insertEQ0101RNew */ ]]>
+        INSERT INTO EQ0101R (
+               REV_NO
+             , EQ_REV_NO
+             , EQ_REV_SEQ
+             , EQ_REV_STS
+             , EQ_REV_START_YMD
+             , EQ_NO
+             , EQ_NM
+             , EQ_DIV
+             , EQ_TP
+             , MNG_DIV
+             , MATERIAL
+             , MODEL_NO
+             , PREV_CHK_YN
+             , PLANT_CODE
+             , FACTORY_CODE
+             , INST_DIV
+             , OUT_INST_CORP
+             , INST_PLANT
+             , INST_FACTORY
+             , SERIAL_MNG_YN
+             , FILE_ATCH_ID
+             , CMMNT
+             , PART_CD
+             , PROPERTY_TOOL_YN
+             , VENDOR_CD
+             , PURCHASE_COST
+             , STORAGE_YN
+             , PART_TYPE_CD
+             , MNFCTR_VNDR
+             , RACK_LOC
+             , WRHS_CD
+             , BOX_QTY
+             , USE_YN
+             , REV_CNFRM_YN
+             , FST_REG_USER_ID
+             , FST_REG_DT
+             , FNL_EDIT_USER_ID
+             , FNL_EDIT_DT
+        )
+        VALUES (
+               #{revNo}
+             , #{eqRevNo}
+             , #{eqRevSeq}
+             , #{eqRevSts}
+             <if test="eqRevSts == '30'">
+             , GETDATE()
+             </if>
+             <if test="eqRevSts != '30'">
+             , #{eqRevStartYmd}
+             </if>
+             , #{eqNo}
+             , #{eqNm}
+             , 'T'
+             , #{eqTp}
+             , #{mngDiv}
+             , #{material}
+             , #{modelNo}
+             , #{prevChkYn}
+             , #{plantCode}
+             , #{factoryCode}
+             , #{instDiv}
+             , #{outInstCorp}
+             , #{instPlant}
+             , #{instFactory}
+             , #{serialMngYn}
+             <if test="fileAtchId == ''">
+             , null
+             </if>
+             <if test="fileAtchId != ''">
+             , #{fileAtchId}
+             </if>
+             , #{cmmnt}
+             , #{partCd}
+             , #{propertyToolYn}
+             , #{vendorCd}
+             , #{purchaseCost}
+             , #{storageYn}
+             , #{partTypeCd}
+             , #{mnfctrVndr}
+             , #{rackLoc}
+             , #{wrhsCd}
+             , #{boxQty}
+             , #{useYn}
+             , 'Y'
+             , #{fstRegUserId}
+             , GETDATE()
+             , #{fnlEditUserId}
+             , GETDATE()
+        )
+    </insert>
+
+    <select id="retrieveEqRevSeqNextValue" parameterType="map" resultType="String" >
+    	<![CDATA[ /* eq0701.retrieveEqRevSeqNextValue */ ]]>
+    	SELECT NEXT VALUE FOR DBO.EQ_REV_SEQ_01 AS EQ_REV_SEQ
+    </select>
+
+    <select id="retrieveEqRevNoNextValue" parameterType="map" resultType="String" >
+    	<![CDATA[ /* eq0701.retrieveEqRevNoNextValue */ ]]>
+    	SELECT NEXT VALUE FOR DBO.EQ_REV_NO_SEQ_01 AS EQ_REV_NO
+    </select>
+
+    <select id="retrieveEQ0702RList" parameterType="map" resultType="map" >
+        <![CDATA[ /* eq0701.retrieveEQ0702RList */ ]]>
+        SELECT
+               SEQ_NO
+             , EQ_REV_SEQ
+             , EQ_SPEC_NM
+             , EQ_SPEC_VAL
+             , CMMNT
+             , EQ_SPEC_NO
+             , EQ_NO
+             , EQ_MIN_VAL
+             , EQ_MAX_VAL
+             , UNIT_CD
+             , UNIT_NM
+             , ARRAY_ORD
+          FROM EQ0102R
+         WHERE EQ_REV_SEQ = #{eqRevSeq}
+         ORDER BY ARRAY_ORD ASC
+    </select>
+
+    <select id="retrieveEqSpecNoNextValue" parameterType="map" resultType="String" >
+    	<![CDATA[ /* eq0701.retrieveEqSpecNoNextValue */ ]]>
+    	SELECT NEXT VALUE FOR DBO.SQEQ_SPEC_NO_01 AS EQ_SPEC_NO
+    </select>
+
+    <!-- 리비전 스펙 정보 저장  -->
+    <insert id="insertEQ0102R" parameterType="map" >
+        <![CDATA[ /* eq0701.insertEQ0102R */ ]]>
+        INSERT INTO EQ0102R (
+               EQ_NO
+             , EQ_REV_SEQ
+             , EQ_SPEC_NO
+             , SEQ_NO
+             , EQ_SPEC_NM
+             , EQ_SPEC_VAL
+             , EQ_MIN_VAL
+             , EQ_MAX_VAL
+             , UNIT_CD
+             , UNIT_NM
+             , CMMNT
+             , ARRAY_ORD
+             , FST_REG_USER_ID
+             , FST_REG_DT
+             , FNL_EDIT_USER_ID
+             , FNL_EDIT_DT
+        )
+        VALUES (
+               #{eqNo}
+             , #{eqRevSeq}
+             , #{eqSpecNo}
+             , #{seqNo}
+             , #{eqSpecNm}
+             , #{eqSpecVal}
+             , #{eqMinVal}
+             , #{eqMaxVal}
+             , #{unitCd}
+             , #{unitNm}
+             , #{cmmnt}
+             , #{arrayOrd}
+             , #{fstRegUserId}
+             , GETDATE()
+             , #{fnlEditUserId}
+             , GETDATE()
+        )
+    </insert>
+
+    <!-- 리비전 스펙 정보 수정 -->
+    <update id="updateEQ0102R" parameterType="map" >
+        <![CDATA[ /* eq0701.updateEQ0102R */ ]]>
+        INSERT INTO EQ0102R (
+               EQ_NO
+             , EQ_REV_SEQ
+             , EQ_SPEC_NO
+             , SEQ_NO
+             , EQ_SPEC_NM
+             , EQ_SPEC_VAL
+             , EQ_MIN_VAL
+             , EQ_MAX_VAL
+             , UNIT_CD
+             , UNIT_NM
+             , CMMNT
+             , ARRAY_ORD
+             , FST_REG_USER_ID
+             , FST_REG_DT
+             , FNL_EDIT_USER_ID
+             , FNL_EDIT_DT
+        )
+        VALUES (
+               #{eqNo}
+             , #{eqRevSeq}
+             , #{eqSpecNo}
+             , #{seqNo}
+             , #{eqSpecNm}
+             , #{eqSpecVal}
+             , #{eqMinVal}
+             , #{eqMaxVal}
+             , #{unitCd}
+             , #{unitNm}
+             , #{cmmnt}
+             , #{arrayOrd}
+             , #{fstRegUserId}
+             , GETDATE()
+             , #{fnlEditUserId}
+             , GETDATE()
+        )
+    </update>
+
+    <!-- 설비 공통규격 조회  -->
+    <select id="retrieveEQ0708MList" parameterType="map" resultType="map" >
+        <![CDATA[ /* eq0701.retrieveEQ0708MList */ ]]>
+        SELECT
+               EQ_NO
+        	 , MNFCTR_COST
+        	 , MNFCTR_COST_CD
+        	 , EQ_WEIGHT
+        	 , HORIZONTAL
+        	 , VERTICAL
+        	 , HEIGHT
+        	 , REMARKS
+        	 , MODEL_NO
+        	 , MATERIAL
+          FROM EQ0108M
+         WHERE EQ_NO = #{eqNo}
+    </select>
+
+     <!-- 설비 리비전 공통규격 조회  -->
+    <select id="retrieveEQ0708RList" parameterType="map" resultType="map" >
+        <![CDATA[ /* eq0701.retrieveEQ0708RList */ ]]>
+        SELECT
+               EQ_NO
+        	 , EQ_REV_SEQ
+        	 , MNFCTR_COST
+        	 , MNFCTR_COST_CD
+        	 , EQ_WEIGHT
+        	 , HORIZONTAL
+        	 , VERTICAL
+        	 , HEIGHT
+        	 , REMARKS
+        	 , MODEL_NO
+        	 , MATERIAL
+          FROM EQ0108R
+         WHERE EQ_NO = #{eqNo}
+           AND EQ_REV_SEQ = #{eqRevSeq}
+    </select>
+
+   <select id="retrieveEQ0701RSList" parameterType="map" resultType="map" >
+        <![CDATA[ /* eq0701.retrieveEQ0701RSList */ ]]>
+        SELECT
+               PLANT_CODE
+             , FACTORY_CODE
+             , PART_CD
+             , (SELECT PART_NM FROM PT0101M WHERE PART_CD = X.PART_CD AND PLANT_CODE = X.PLANT_CODE AND FACTORY_CODE = X.FACTORY_CODE) AS PART_NM
+             , WRHS_CD
+             , (SELECT WRHS_NM FROM PT0901M WHERE WRHS_CD = X.WRHS_CD) AS WRHS_NM
+             , RACK_CD
+             , EQ_REV_SEQ
+             , (SELECT RACK_NM FROM PT0901R WHERE WRHS_CD = X.WRHS_CD AND RACK_CD = X.RACK_CD) AS RACK_NM
+             , (SELECT WRHS_NM FROM PT0901M WHERE WRHS_CD = X.WRHS_CD) + ' | ' + X.RACK_CD AS CURRENT_LOC
+             , SERIAL_NO
+             , SERIAL_NM
+             , INPUT_EQ_NO
+             , JT_OPER_STS
+             , ASSET_FACTORY
+             , ASSET_PLANT
+             , INST_FACTORY
+             , INST_PLANT
+             , ASSET_STS
+             , JT_GRD
+             , COMPANY_LOC
+             , WRHS_CD
+             , RACK_CD
+             , ISNULL(CUMULATIVE_LIFE,0) CUMULATIVE_LIFE
+             , ISNULL(TOTAL_LIFE,0) TOTAL_LIFE
+             , NUM_CORRECTION
+             , MNFCTR_VNDR
+             , (SELECT TRADE_NM FROM CO0601M C WHERE C.TRADE_CD = X.MNFCTR_VNDR) AS MNFCTR_VNDR_NM
+             , MNFCTR_YMD
+             , ISNULL(MNFCTR_COST,0) AS MNFCTR_COST
+             , ISNULL(MNFCTR_UNIT, 'KRW') AS MNFCTR_UNIT
+             , BUYER_CD
+             , (SELECT TRADE_NM FROM CO0601M C WHERE C.TRADE_CD = X.BUYER_CD) AS BUYER_NM
+             , ISNULL(PURCHASE_COST,0) AS PURCHASE_COST
+             , ISNULL(COST_UNIT, 'KRW') AS COST_UNIT
+             , PURCHASE_YMD
+             , CMMNT
+             , INST_DIV
+             , ASSET_STS
+             , USE_YN USE_YN_SER
+             , USE_YN
+             , INST_ORG
+             , DEFAULT_WRHS_LOC
+             , (SELECT WRHS_NM FROM PT0901M WHERE WRHS_CD = X.DEFAULT_WRHS_LOC) AS DEFAULT_WRHS_NM
+             , DEFAULT_RACK_LOC
+             , (SELECT RACK_NM FROM PT0901R WHERE WRHS_CD = X.DEFAULT_WRHS_LOC AND RACK_CD = X.DEFAULT_RACK_LOC) AS DEFAULT_RACK_NM
+             , (SELECT WRHS_NM FROM PT0901M WHERE WRHS_CD = X.DEFAULT_WRHS_LOC) + ' | ' + X.DEFAULT_RACK_LOC AS DEFAULT_WRHS_LOC_NM
+             , STOCK_QTY
+             , X.SERIAL_STS
+             , dbo.FN_NAME(X.SERIAL_STS,'SERIAL_STS') AS SERIAL_STS_NM
+          FROM PT0102R X
+         WHERE EQ_REV_SEQ = #{eqRevSeq}
+    </select>
+
+
+
+     <!-- 리비전 내용 수정을 위한 EQ_REV_SEQ MAX번호 가져오기   -->
+    <select id="retrieveEQ0101RSeqList" parameterType="map" resultType="map" >
+        <![CDATA[ /* eq0701.retrieveEQ0101RSeqList */ ]]>
+        SELECT MAX(EQ_REV_SEQ)
+          FROM EQ0101R
+         WHERE EQ_NO = #{eqNo}
+           AND EQ_REV_NO IS NULL
+    </select>
+
+    <!-- 설비 공통규격 리비전 정보 저장  -->
+    <insert id="insertEQ0108R" parameterType="map" >
+        <![CDATA[ /* eq0701.insertEQ0108R */ ]]>
+        INSERT INTO EQ0108R (
+               EQ_NO
+             , EQ_REV_SEQ
+             , MNFCTR_COST
+             , MNFCTR_COST_CD
+             , EQ_WEIGHT
+             , HORIZONTAL
+             , VERTICAL
+             , HEIGHT
+             , REMARKS
+        	 , MODEL_NO
+        	 , MATERIAL
+             , FST_REG_USER_ID
+             , FST_REG_DT
+             , FNL_EDIT_USER_ID
+             , FNL_EDIT_DT
+        )
+        VALUES (
+               #{eqNo}
+             , #{eqRevSeq}
+<!--              , REPLACE(#{mnfctrCost}, '', 0) -->
+             , 0
+             , #{mnfctrCostCd}
+             , #{eqWeight}
+             , #{horizontal}
+             , #{vertical}
+             , #{height}
+             , #{remarks}
+        	 , #{modelNo}
+        	 , #{material}
+             , #{fstRegUserId}
+             , GETDATE()
+             , #{fnlEditUserID}
+             , GETDATE()
+        )
+    </insert>
+
+    <update id="updateEQ0108R" parameterType="map" >
+        <![CDATA[ /* eq0701.updateEQ0108R */ ]]>
+        UPDATE EQ0108R
+           SET MNFCTR_COST      = 0
+             , MNFCTR_COST_CD   = #{mnfctrCostCd}
+             , EQ_WEIGHT        = #{eqWeight}
+             , HORIZONTAL       = #{horizontal}
+             , VERTICAL         = #{vertical}
+             , HEIGHT           = #{height}
+             , REMARKS          = #{remarks}
+        	 , MODEL_NO         = #{modelNo}
+        	 , MATERIAL         = #{material}
+             , FNL_EDIT_USER_ID = #{fnlEditUserID}
+             , FNL_EDIT_DT      = GETDATE()
+         WHERE EQ_NO            = #{eqNo}
+           AND EQ_REV_SEQ       = #{eqRevSeq}
+    </update>
+
+    <update id="updateEQ0101R" parameterType="map" >
+        <![CDATA[ /* eq0701.updateEQ0101R */ ]]>
+        UPDATE EQ0101R
+           SET   EQ_NM               = #{eqNm}
+               , EQ_DIV              = #{eqDiv}
+               , EQ_TP               = #{eqTp}
+               , MNG_DIV             = #{mngDiv}
+               , MATERIAL            = #{material}
+               , MODEL_NO            = #{modelNo}
+               , PREV_CHK_YN         = #{prevChkYn}
+               , PLANT_CODE          = #{plantCode}
+               , FACTORY_CODE        = #{factoryCode}
+               , INST_DIV            = #{instDiv}
+               , OUT_INST_CORP       = #{outInstCorp}
+               , INST_PLANT          = #{instPlant}
+               , INST_FACTORY        = #{instFactory}
+               , SERIAL_MNG_YN       = #{serialMngYn}
+               , FILE_ATCH_ID        = #{fileAtchId}
+               , CMMNT               = #{cmmnt}
+               , USE_YN              = #{useYn}
+               , REV_CNFRM_YN        = #{revCnfrmYn}
+               , FNL_EDIT_USER_ID    = #{fnlEditUserId}
+               , FNL_EDIT_DT         = GETDATE()
+         WHERE EQ_NO                 = #{eqNo}
+           AND EQ_REV_SEQ            = #{eqRevSeq}
+    </update>
+
+    <!-- 설비 공통규격 정보 저장  -->
+    <insert id="insertEQ0108M" parameterType="map" >
+        <![CDATA[ /* eq0701.insertEQ0108M */ ]]>
+        INSERT INTO EQ0108M (
+               EQ_NO
+             , MNFCTR_COST
+             , MNFCTR_COST_CD
+             , EQ_WEIGHT
+             , HORIZONTAL
+             , VERTICAL
+             , HEIGHT
+             , REMARKS
+        	 , MODEL_NO
+        	 , MATERIAL
+             , FST_REG_USER_ID
+             , FST_REG_DT
+             , FNL_EDIT_USER_ID
+             , FNL_EDIT_DT
+        )
+        VALUES (
+               #{eqNo}
+             , 0
+             , #{mnfctrCostCd}
+             , #{eqWeight}
+             , #{horizontal}
+             , #{vertical}
+             , #{height}
+             , #{remarks}
+        	 , #{modelNo}
+        	 , #{material}
+             , #{fstRegUserId}
+             , GETDATE()
+             , #{fnlEditUserID}
+             , GETDATE()
+        )
+    </insert>
+
+
+    <select id="retrieveEQ0701SpecItemList" parameterType="map" resultType="map" >
+        <![CDATA[ /* eq0701.retrieveEQ0701SpecItemList */ ]]>
+        SELECT
+               SEQ_NO
+             , SPEC_DTL_NO AS EQ_SPEC_NO
+             , SPEC_DESC AS EQ_SPEC_NM
+             , UNIT_CD
+             , UNIT_NM
+             , ARRAY_ORD
+          FROM CO0101D
+         WHERE SPEC_NO = #{specNo}
+         ORDER BY ARRAY_ORD
+    </select>
+
+	<!-- 치공구 종류 선택시 자동으로 규격 추가하기 -->
+    <select id="retrieveEQ0701SpecItemList2" parameterType="map" resultType="map" >
+        <![CDATA[ /* eq0701.retrieveEQ0701SpecItemList2 */ ]]>
+        SELECT
+               SEQ_NO
+             , SPEC_DTL_NO AS EQ_SPEC_NO
+             , SPEC_DESC AS EQ_SPEC_NM
+             , UNIT_CD
+             , UNIT_NM
+             , ARRAY_ORD
+          FROM CO0101D
+         WHERE SPEC_NO = ( SELECT A.SPEC_NO
+                             FROM CO0101M A
+                            INNER JOIN EQ0201M B ON (B.CLS_CD = A.EQ_TP AND REV_NO = #{revNo})
+                            WHERE A.SPEC_DIV = 'JI'
+		                      AND B.CLS_CD = #{clsCd} )
+         ORDER BY ARRAY_ORD
+    </select>
+
+
+    <select id="retrieveEQ0701SerialList" parameterType="map" resultType="map" >
+        <![CDATA[ /* eq0701.retrieveEQ0701SerialList */ ]]>
+        SELECT
+               PLANT_CODE
+             , FACTORY_CODE
+             , PART_CD
+             , (SELECT PART_NM FROM PT0101M WHERE PART_CD = X.PART_CD AND PLANT_CODE = X.PLANT_CODE AND FACTORY_CODE = X.FACTORY_CODE) AS PART_NM
+             , WRHS_CD
+             , (SELECT WRHS_NM FROM PT0901M WHERE WRHS_CD = X.WRHS_CD) AS WRHS_NM
+             , RACK_CD
+             , (SELECT RACK_NM FROM PT0901R WHERE WRHS_CD = X.WRHS_CD AND RACK_CD = X.RACK_CD) AS RACK_NM
+             , (SELECT WRHS_NM FROM PT0901M WHERE WRHS_CD = X.WRHS_CD) + ' | ' + X.RACK_CD AS CURRENT_LOC
+             , SERIAL_NO
+             , SERIAL_NM
+             , INPUT_EQ_NO
+             , JT_OPER_STS
+             , ASSET_FACTORY
+             , ASSET_PLANT
+             , INST_FACTORY
+             , INST_PLANT
+             , ASSET_STS
+             , JT_GRD
+             , COMPANY_LOC
+             , WRHS_CD
+             , RACK_CD
+             , ISNULL(CUMULATIVE_LIFE,0) CUMULATIVE_LIFE
+             , ISNULL(TOTAL_LIFE,0) TOTAL_LIFE
+             , NUM_CORRECTION
+             , MNFCTR_VNDR
+             , (SELECT TRADE_NM FROM CO0601M C WHERE C.TRADE_CD = X.MNFCTR_VNDR) AS MNFCTR_VNDR_NM
+             , MNFCTR_YMD
+             , ISNULL(MNFCTR_COST,0) AS MNFCTR_COST
+             , ISNULL(MNFCTR_UNIT, 'KRW') AS MNFCTR_UNIT
+             , BUYER_CD
+             , (SELECT TRADE_NM FROM CO0601M C WHERE C.TRADE_CD = X.BUYER_CD) AS BUYER_NM
+             , ISNULL(PURCHASE_COST,0) AS PURCHASE_COST
+             , ISNULL(COST_UNIT, 'KRW') AS COST_UNIT
+             , PURCHASE_YMD
+             , CMMNT
+             , INST_DIV
+             , ASSET_STS
+             , USE_YN USE_YN_SER
+             , INST_ORG
+             , DEFAULT_WRHS_LOC
+             , (SELECT WRHS_NM FROM PT0901M WHERE WRHS_CD = X.DEFAULT_WRHS_LOC) AS DEFAULT_WRHS_NM
+             , DEFAULT_RACK_LOC
+             , (SELECT RACK_NM FROM PT0901R WHERE WRHS_CD = X.DEFAULT_WRHS_LOC AND RACK_CD = X.DEFAULT_RACK_LOC) AS DEFAULT_RACK_NM
+             , (SELECT WRHS_NM FROM PT0901M WHERE WRHS_CD = X.DEFAULT_WRHS_LOC) + ' | ' + X.DEFAULT_RACK_LOC AS DEFAULT_WRHS_LOC_NM
+             , STOCK_QTY
+             , X.SERIAL_STS
+             , dbo.FN_NAME(X.SERIAL_STS,'SERIAL_STS') AS SERIAL_STS_NM
+          FROM PT0102S X
+         WHERE PART_CD = #{partCd}
+         ORDER BY X.RACK_CD, SERIAL_NO ASC
+
+    </select>
+
+    <!-- 치공구 Serial list 저장  -->
+    <insert id="insertEQ0102S" parameterType="map" >
+        <![CDATA[ /* eq0701.insertEQ0102S */ ]]>
+        INSERT INTO PT0102S (
+               PLANT_CODE
+             , FACTORY_CODE
+             , PART_CD
+             , SERIAL_NO
+             , SERIAL_NM
+             , INST_DIV
+             , ASSET_PLANT
+             , ASSET_FACTORY
+             , ASSET_STS
+             , INST_PLANT
+             , INST_FACTORY
+             , INST_ORG
+             , JT_OPER_STS
+             , CUMULATIVE_LIFE
+             , NUM_CORRECTION
+             , MNFCTR_VNDR
+             , MNFCTR_YMD
+             , BUYER_CD
+             , PURCHASE_COST
+             , COST_UNIT
+             , MNFCTR_COST
+             , MNFCTR_UNIT
+             , PURCHASE_YMD
+             , CMMNT
+             , USE_YN
+             , STOCK_QTY
+             , WRHS_CD
+             , DEFAULT_WRHS_LOC
+             , DEFAULT_RACK_LOC
+             , RACK_CD
+             , SERIAL_STS
+             , FST_REG_USER_ID
+             , FST_REG_DT
+             , FNL_EDIT_DT
+             , FNL_EDIT_USER_ID
+        )
+        VALUES (
+               #{plantCode}
+             , #{factoryCode}
+             , #{partCd}
+             , ISNULL(#{serialNo}, '')
+             , #{serialNm}
+             , #{instDiv}
+             , #{assetPlant}
+             , #{assetFactory}
+             , #{assetSts}
+             , #{instPlant}
+             , #{instFactory}
+             , #{instOrg}
+             , #{jtOperSts}
+             , #{cumulativeLife}
+             , #{numCorrection}
+             , #{mnfctrVndr}
+             , #{mnfctrYmd}
+             , #{buyerCd}
+             , #{purchaseCost}
+             , #{costUnit}
+             , #{mnfctrCost}
+             , #{mnfctrUnit}
+             , #{purchaseYmd}
+             , #{cmmnt}
+             , #{useYnSer}
+             , '1'
+             , #{wrhsCd}
+             , #{wrhsCd}
+             , #{rackCd}
+             , #{rackCd}
+             , #{serialSts}
+             , #{fstRegUserId}
+             , GETDATE()
+             , #{fnlEditUserID}
+             , GETDATE()
+        )
+    </insert>
+
+    <!-- 치공구 Serial list 저장  -->
+    <insert id="insertPT0102R" parameterType="map" >
+        <![CDATA[ /* eq0701.insertPT0102R */ ]]>
+        INSERT INTO PT0102R (
+               PLANT_CODE
+             , FACTORY_CODE
+             , EQ_REV_SEQ
+             , PART_CD
+             , SERIAL_NO
+             , SERIAL_NM
+             , INST_DIV
+             , ASSET_PLANT
+             , ASSET_FACTORY
+             , ASSET_STS
+             , INST_PLANT
+             , INST_FACTORY
+             , INST_ORG
+             , JT_OPER_STS
+             , CUMULATIVE_LIFE
+             , NUM_CORRECTION
+             , MNFCTR_VNDR
+             , MNFCTR_YMD
+             , BUYER_CD
+             , PURCHASE_COST
+             , COST_UNIT
+             , MNFCTR_COST
+             , MNFCTR_UNIT
+             , PURCHASE_YMD
+             , CMMNT
+             , USE_YN
+             , STOCK_QTY
+             , WRHS_CD
+             , DEFAULT_WRHS_LOC
+             , DEFAULT_RACK_LOC
+             , RACK_CD
+             , SERIAL_STS
+             , FST_REG_USER_ID
+             , FST_REG_DT
+             , FNL_EDIT_USER_ID
+             , FNL_EDIT_DT
+        )
+        VALUES (
+               #{plantCode}
+             , #{factoryCode}
+             , #{eqRevSeq}
+             , #{partCd}
+             , ISNULL(#{serialNo}, '')
+             , #{serialNm}
+             , #{instDiv}
+             , #{assetPlant}
+             , #{assetFactory}
+             , #{assetSts}
+             , #{instPlant}
+             , #{instFactory}
+             , #{instOrg}
+             , #{jtOperSts}
+             , #{cumulativeLife}
+             , #{numCorrection}
+             , #{mnfctrVndr}
+             , #{mnfctrYmd}
+             , #{buyerCd}
+             , #{purchaseCost}
+             , #{costUnit}
+             , #{mnfctrCost}
+             , #{mnfctrUnit}
+             , #{purchaseYmd}
+             , #{cmmnt}
+             , #{useYnSer}
+             , #{stockQty}
+             , #{wrhsCd}
+             , #{wrhsCd}
+             , #{rackCd}
+             , #{rackCd}
+             , #{serialSts}
+             , #{fstRegUserId}
+             , GETDATE()
+             , #{fnlEditUserID}
+             , GETDATE()
+        )
+    </insert>
+
+    <!-- 치공구 Serial list 수정  -->
+    <update id="updateEQ0102S" parameterType="map" >
+        <![CDATA[ /* eq0701.updateEQ0102S */ ]]>
+        UPDATE PT0102S
+           SET
+               SERIAL_NM          = #{serialNm}
+             , INST_DIV           = #{instDiv}
+             , ASSET_PLANT        = #{assetPlant}
+             , ASSET_FACTORY      = #{assetFactory}
+             , ASSET_STS          = #{assetSts}
+             , INST_PLANT         = #{instPlant}
+             , INST_FACTORY       = #{instFactory}
+             , WRHS_CD            = #{wrhsCd}
+             , RACK_CD            = #{rackCd}
+             , DEFAULT_WRHS_LOC   = #{defaultWrhsLoc}
+             , DEFAULT_RACK_LOC   = #{defaultRackLoc}
+             , INST_ORG           = #{instOrg}
+             , JT_OPER_STS        = #{jtOperSts}
+             , CUMULATIVE_LIFE    = #{cumulativeLife}
+             , NUM_CORRECTION     = #{numCorrection}
+             , MNFCTR_VNDR        = #{mnfctrVndr}
+             , MNFCTR_YMD         = #{mnfctrYmd}
+             , BUYER_CD           = #{buyerCd}
+             , PURCHASE_COST      = #{purchaseCost}
+             , COST_UNIT          = #{costUnit}
+             , MNFCTR_COST        = #{mnfctrCost}
+             , MNFCTR_UNIT        = #{mnfctrUnit}
+             , PURCHASE_YMD       = #{purchaseYmd}
+             , CMMNT              = #{cmmnt}
+             , USE_YN             = #{useYnSer}
+             , FNL_EDIT_DT        = GETDATE()
+             , FNL_EDIT_USER_ID   = #{fnlEditUserId}
+         WHERE SERIAL_NO = #{serialNo}
+           AND PART_CD = #{partCd}
+    </update>
+
+    <update id="updatePT0102R" parameterType="map" >
+        <![CDATA[ /* eq0701.updatePT0102R */ ]]>
+        UPDATE PT0102R
+           SET
+               SERIAL_NM          = #{serialNm}
+             , INST_DIV           = #{instDiv}
+             , ASSET_PLANT        = #{assetPlant}
+             , ASSET_FACTORY      = #{assetFactory}
+             , ASSET_STS          = #{assetSts}
+             , INST_PLANT         = #{instPlant}
+             , INST_FACTORY       = #{instFactory}
+             , WRHS_CD            = #{wrhsCd}
+             , RACK_CD            = #{rackCd}
+             , DEFAULT_WRHS_LOC   = #{defaultWrhsLoc}
+             , DEFAULT_RACK_LOC   = #{defaultRackLoc}
+             , INST_ORG           = #{instOrg}
+             , JT_OPER_STS        = #{jtOperSts}
+             , CUMULATIVE_LIFE    = #{cumulativeLife}
+             , NUM_CORRECTION     = #{numCorrection}
+             , MNFCTR_VNDR        = #{mnfctrVndr}
+             , MNFCTR_YMD         = #{mnfctrYmd}
+             , BUYER_CD           = #{buyerCd}
+             , PURCHASE_COST      = #{purchaseCost}
+             , COST_UNIT          = #{costUnit}
+             , MNFCTR_COST        = #{mnfctrCost}
+             , MNFCTR_UNIT        = #{mnfctrUnit}
+             , PURCHASE_YMD       = #{purchaseYmd}
+             , CMMNT              = #{cmmnt}
+             , USE_YN             = #{useYnSer}
+             , FNL_EDIT_DT        = GETDATE()
+             , FNL_EDIT_USER_ID   = #{fnlEditUserId}
+         WHERE SERIAL_NO          = #{serialNo}
+           AND PART_CD            = #{partCd}
+           AND EQ_REV_SEQ         = #{eqRevSeq}
+    </update>
+
+
+    <!-- 치공구 Serial list 삭제  -->
+    <delete id="deleteEQ0102S" parameterType="map" >
+        <![CDATA[ /* eq0701.deleteEQ0102S */ ]]>
+        DELETE
+          FROM PT0102S
+         WHERE SERIAL_NO = #{serialNo}
+           AND PART_CD = #{partCd}
+    </delete>
+
+    <delete id="deleteEQ0102R" parameterType="map" >
+        <![CDATA[ /* eq0701.deleteEQ0102R */ ]]>
+        DELETE
+          FROM EQ0102R
+         WHERE EQ_REV_SEQ = #{eqRevSeq}
+    </delete>
+
+    <delete id="deletePT0102R" parameterType="map" >
+        <![CDATA[ /* eq0701.deletePT0102R */ ]]>
+        DELETE
+          FROM PT0102R
+         WHERE EQ_REV_SEQ = #{eqRevSeq}
+    </delete>
+
+
+    <!-- 치공구마스터 생산적용품목 리스트 조회 -->
+    <select id="retrieveEQ0701PList" parameterType="map" resultType="map" >
+        <![CDATA[ /* eq0701.retrieveEQ0701PList */ ]]>
+        SELECT
+              M.EQ_NO PART_CD
+            , M.EQ_NM PART_NM
+            , A.ITEM_ID
+            , B.ITEM_NM
+            , A.LINE_NO
+            , (SELECT CLS_NM FROM EQ0201M WHERE CLS_CD = A.LINE_NO AND CLS_TYPE = 'E') AS LINE_NM
+            , A.PROCESS_ID
+            , D.PROCESSNAME PROCESS_NM
+            , A.COUNT_TP
+            , A.CORNER_COUNT
+            , A.CORNER_CYCLE
+            , A.TOTAL_LIFE
+            , A.MOUNT_COUNT
+            , A.UNIT_COST
+            , A.PART_AMT
+            , A.CUL_TP
+            , A.PART_WEIGHT
+            , M.MNG_DIV
+            , A.USE_YN
+            , A.REMARK
+         FROM PT0101R A
+        INNER JOIN EQ0101M M ON A.PLANT_CODE = M.PLANT_CODE AND A.FACTORY_CODE = M.FACTORY_CODE AND A.PART_CD = M.EQ_NO
+		INNER JOIN PT0101G B ON B.PLANT_CODE = A.PLANT_CODE AND B.FACTORY_CODE = A.FACTORY_CODE AND B.ITEM_ID = A.ITEM_ID
+        INNER JOIN PT0101M C ON C.PLANT_CODE = M.PLANT_CODE AND C.FACTORY_CODE = M.FACTORY_CODE AND C.PART_CD = M.PART_CD
+		INNER JOIN EQ0201P D ON A.PROCESS_ID = D.PROCESSID
+		WHERE A.PART_CD = (SELECT TOP 1 EQ_NO FROM EQ0101M WHERE EQ_DIV = 'T' AND EQ_NO = #{eqNo})
+    </select>
+
+    <!-- 생산적용품목 등록  -->
+    <insert id="insertEQ0701P" parameterType="map" >
+        <![CDATA[ /* eq0701.insertEQ0701P */ ]]>
+        INSERT INTO EQ0701P (
+               EQ_NO
+             , PROD_CD
+             , PROD_NM
+             , INPUT_EQ_NO
+             , CORNER_CNT
+             , CORNER_CHANGE_CYCLE
+             , MOUNTING_CNT
+             , FST_REG_USER_ID
+             , FST_REG_DT
+             , FNL_EDIT_USER_ID
+             , FNL_EDIT_DT
+        )
+        VALUES (
+               #{eqNo}
+             , #{prodCd}
+             , #{prodNm}
+             , #{inputEqNo}
+             , #{cornerCnt}
+             , #{cornerChangeCycle}
+             , #{mountingCnt}
+             , #{fstRegUserId}
+             , GETDATE()
+             , #{fnlEditUserId}
+             , GETDATE()
+        )
+    </insert>
+
+    <!-- 생산적용품목 수정  -->
+    <update id="updateEQ0701P" parameterType="map" >
+        <![CDATA[ /* eq0701.updateEQ0701P */ ]]>
+        UPDATE EQ0701P
+           SET
+               PROD_NM              = #{prodNm}
+             , INPUT_EQ_NO          = #{inputEqNo}
+             , CORNER_CNT           = #{cornerCnt}
+             , CORNER_CHANGE_CYCLE  = #{cornerChangeCycle}
+             , MOUNTING_CNT         = #{mountingCnt}
+             , FNL_EDIT_DT          = GETDATE()
+             , FNL_EDIT_USER_ID     = #{fnlEditUserId}
+         WHERE EQ_NO                = #{eqNo}
+           AND PROD_CD              = #{prodCd}
+    </update>
+
+    <!-- 생산적용품목 삭제  -->
+    <delete id="deleteEQ0701P" parameterType="map" >
+        <![CDATA[ /* eq0701.deleteEQ0701P */ ]]>
+        DELETE
+          FROM EQ0701P
+         WHERE EQ_NO   = #{eqNo}
+           AND PROD_CD = #{prodCd}
+    </delete>
+
+    <insert id="insertIfEms007Bop" parameterType="map" >
+        <![CDATA[ /* eq0701.insertIfEms007Bop */ ]]>
+        INSERT INTO IF_EMS_007_BOP (
+               REV_NO
+             , EQ_NO
+             , EQ_NM
+             , EQ_DIV
+             , EQ_TP
+             , CMMNT
+             , EQ_REV_NO
+             , PREV_CHK_YN
+             , PLANT_CODE
+             , FACTORY_CODE
+             , INST_DIV
+             , OUT_INST_CORP
+             , INST_PLANT
+             , INST_FACTORY
+             , MGN_STROKE
+             , GRT_STROKE
+             , CAVITY
+             , MNG_DIV
+             , MATERIAL
+             , SERIAL_MNG_YN
+             , IOIACTIONFLAG_
+             , CREATE_DT_
+        )
+        VALUES (
+               #{revNo}
+             , #{eqNo}
+             , #{eqNm}
+             , #{eqDiv}
+             , #{eqTp}
+             , #{cmmnt}
+             , #{eqRevNo}
+             , #{prevChkYn}
+             , #{plantCode}
+             , #{factoryCode}
+             , #{instDiv}
+             , #{outInstCorp}
+             , #{instPlant}
+             , #{instFactory}
+             , null
+             , null
+             , null
+             , #{mngDiv}
+             , #{material}
+             , #{serialMngYn}
+             , 'I'
+             , GETDATE()
+        )
+    </insert>
+
+    <insert id="insertCopyEQ0101R" parameterType="map">
+        <![CDATA[ /* eq0701.insertCopyEQ0101R */ ]]>
+        INSERT INTO EQ0101R (
+               REV_NO
+             , EQ_REV_NO
+             , EQ_REV_SEQ
+             , EQ_REV_STS
+             , EQ_REV_START_YMD
+             , EQ_NO
+             , EQ_NM
+             , EQ_DIV
+             , EQ_TP
+             , MNG_DIV
+             , MATERIAL
+             , MODEL_NO
+             , PREV_CHK_YN
+             , PLANT_CODE
+             , FACTORY_CODE
+             , INST_DIV
+             , OUT_INST_CORP
+             , INST_PLANT
+             , INST_FACTORY
+             , SERIAL_MNG_YN
+             , FILE_ATCH_ID
+             , CMMNT
+             , USE_YN
+             , REV_CNFRM_YN
+             , FST_REG_USER_ID
+             , FST_REG_DT
+             , FNL_EDIT_USER_ID
+             , FNL_EDIT_DT
+        )
+        SELECT
+        	   REV_NO
+             , #{eqRevNo}
+             , #{eqRevSeq}
+             , #{eqRevSts}
+             , #{eqRevStartYmd}
+             , EQ_NO
+             , EQ_NM
+             , EQ_DIV
+             , EQ_TP
+             , MNG_DIV
+             , MATERIAL
+             , MODEL_NO
+             , PREV_CHK_YN
+             , PLANT_CODE
+             , FACTORY_CODE
+             , INST_DIV
+             , OUT_INST_CORP
+             , INST_PLANT
+             , INST_FACTORY
+             , SERIAL_MNG_YN
+             , FILE_ATCH_ID
+             , CMMNT
+             , USE_YN
+             , REV_CNFRM_YN
+             , #{fstRegUserId}
+             , GETDATE()
+             , #{fnlEditUserId}
+             , GETDATE()
+          FROM EQ0101M
+         WHERE EQ_NO = #{eqNo}
+    </insert>
+
+    <insert id="insertPT0101M" parameterType="map">
+        <![CDATA[ /* eq0701.insertPT0101M */ ]]>
+        MERGE INTO PT0101M A
+        USING (SELECT #{plantCode} PLANT_CODE, #{factoryCode} FACTORY_CODE, #{partCd} PART_CD) B
+           ON (A.PLANT_CODE = B.PLANT_CODE AND A.FACTORY_CODE = B.FACTORY_CODE AND A.PART_CD = B.PART_CD)
+         WHEN MATCHED THEN
+              UPDATE
+                 SET EQ_NO = #{eqNo}
+                   , TOOL_MATERIAL_TP = #{toolMaterialTp}
+                   , USE_YN = #{useYn}
+         WHEN NOT MATCHED THEN
+              INSERT (
+        	           PLANT_CODE
+        	         , FACTORY_CODE
+        	         , PART_CD
+        	         , PART_NM
+        	         , EQ_NO
+        	         , MATERIAL_TP
+        	         , TOOL_MATERIAL_TP
+        	         , SERIAL_MNG_YN
+        	         , USE_YN
+                     , FST_REG_DT
+                     , FST_REG_USER_ID
+                     , FNL_EDIT_DT
+                     , FNL_EDIT_USER_ID
+              )
+              VALUES (
+                       #{plantCode}
+                     , #{factoryCode}
+                     , #{partCd}
+                     , #{partNm}
+                     , #{eqNo}
+                     , 'STO3'
+                     , #{toolMaterialTp}
+                     , #{serialMngYn}
+                     , #{useYn}
+                     , GETDATE()
+                     , #{fstRegUserId}
+                     , GETDATE()
+                     , #{fnlEditUserId}
+              );
+    </insert>
+
+    <select id="retrieveJtListPopup" parameterType="map" resultType="map">
+        <![CDATA[ /* eq0701.retrieveJtListPopup */ ]]>
+        SELECT DBO.FN_NAME(PLANT_CODE, 'PLANT_CODE') AS PLANT_CODE_NM
+             , DBO.FN_NAME(FACTORY_CODE, 'FACTORY_CODE') AS FACTORY_CODE_NM
+             , PLANT_CODE
+             , FACTORY_CODE
+             , EQ_NO
+             , EQ_NM
+          FROM EQ0101M
+         WHERE EQ_DIV = 'T'
+         <if test="plantCodeS != null &amp;&amp; plantCodeS != ''">
+            AND PLANT_CODE IN (${plantCodeS})
+         </if>
+         <if test="factoryCodeS != null &amp;&amp; factoryCodeS != ''">
+            AND FACTORY_CODE IN (${factoryCodeS})
+         </if>
+         <if test="eqNoS != null &amp;&amp; eqNoS != ''">
+           AND EQ_NO LIKE '%' + #{eqNoS} + '%'
+         </if>
+         <if test="eqNmS != null &amp;&amp; eqNmS != ''">
+           AND UPPER(EQ_NM) LIKE '%' + UPPER(#{eqNmS}) + '%'
+         </if>
+    </select>
+
+	<!-- 구매금액 입력시 자재마스터에 update 처리 -->
+    <update id="updatePT0101M" parameterType="map" >
+        <![CDATA[ /* eq0701.updatePT0101M */ ]]>
+        UPDATE PT0101M
+           SET
+               UNIT_COST          = #{purchaseCost}
+             , FNL_EDIT_DT        = GETDATE()
+             , FNL_EDIT_USER_ID   = #{fnlEditUserId}
+         WHERE PART_CD = #{partCd}
+    </update>
+
+    <select id="retrieveSeqSerialNo" parameterType="map" resultType="map">
+        <![CDATA[ /* eq0701.retrieveSeqSerialNo */ ]]>
+        SELECT ISNULL(MAX(SERIAL_NO + 0), 0) + 1 AS SEQ_SERIAL
+          FROM PT0102S
+         WHERE PLANT_CODE   = #{plantCode}
+           AND FACTORY_CODE = #{factoryCode}
+           AND PART_CD      = #{partCd}
+    </select>
+
+	<!-- 개별관리품 상태코드 update 처리 -->
+    <update id="updatePT0102SSts" parameterType="map" >
+        <![CDATA[ /* eq0701.updatePT0102SSts */ ]]>
+        UPDATE PT0102S
+           SET
+               SERIAL_STS = #{serialSts}
+         WHERE SERIAL_NO  = #{serialNo}
+
+        UPDATE PT0102R
+           SET
+               SERIAL_STS = #{serialSts}
+         WHERE SERIAL_NO  = #{serialNo}
+           AND EQ_REV_SEQ = (SELECT MAX(EQ_REV_SEQ) FROM PT0102R WHERE SERIAL_NO  = #{serialNo})
+    </update>
+
+</mapper>
+
+

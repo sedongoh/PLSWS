@@ -17,7 +17,7 @@
 <mapper namespace="mlangCd">
     <select id="retrieveMlangCdList" parameterType="map" resultType="map" >
         <![CDATA[ /* mlangCd.retrieveMlangCdList */ ]]>
-        SELECT 
+        SELECT
                SYS_CD
              , MLANG_ID
              , LOCL_CD
@@ -30,10 +30,10 @@
            AND LOCL_CD = #{loclCdS}
        </if>
        <if test="mlangIdS != null &amp;&amp; mlangIdS != ''">
-           AND UPPER(MLANG_ID) LIKE '%'||UPPER(#{mlangIdS})||'%'
+           AND UPPER(MLANG_ID) LIKE '%' + UPPER(#{mlangIdS}) + '%'
        </if>
        <if test="mlangNmS != null &amp;&amp; mlangNmS != ''">
-           AND UPPER(MLANG_NM) LIKE '%'||UPPER(#{mlangNmS})||'%'
+           AND UPPER(MLANG_NM) LIKE '%' + UPPER(#{mlangNmS}) + '%'
        </if>
          ORDER BY SYS_CD, MLANG_ID, LOCL_CD
     </select>
@@ -59,9 +59,9 @@
              , #{mlangNm}
              , #{mlangExpl}
              , #{useYn}
-             , SYSDATE
+             , GETDATE()
              , #{fstRegUserId}
-             , SYSDATE
+             , GETDATE()
              , #{fnlEditUserId}
         )
     </insert>
@@ -72,7 +72,7 @@
            SET MLANG_NM      = #{mlangNm}
              , MLANG_EXPL       = #{mlangExpl}
              , USE_YN      = #{useYn}
-             , FNL_EDIT_DT    = SYSDATE
+             , FNL_EDIT_DT    = GETDATE()
              , FNL_EDIT_USER_ID = #{fnlEditUserId}
          WHERE SYS_CD   = #{sysCd}
            AND MLANG_ID = #{mlangId}

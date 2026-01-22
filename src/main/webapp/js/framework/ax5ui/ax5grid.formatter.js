@@ -117,15 +117,34 @@ var _typeof = typeof Symbol === "function" && typeof Symbol.iterator === "symbol
 
         return this.value;
     };
+    
+    var iconButton = function (col) {
+//        var formatter = col.formatter || {};
+//        var imageUri = gv_ContextPath + "/images/common/btn_search.png";
+//        var str = this.value == null ? "" : (this.value + "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+//        var $div = [];
+//
+//        if (formatter.images)
+//            imageUri = formatter.images;
+//
+//        $div.push("<div style='width:100%; height:100%; position: relative; display:block; overflow:hidden'>");
+//        $div.push(str);
+//        $div.push("<img src='" + imageUri + "' style=' position: absolute; top:0; right:0;' data-extend-event='true'/>");
+//        $div.push("</div>");
+//
+//        return $div.join("");
+
+        return this.value;
+    };
+    
 
     var attchButton = function (col) {
         var formatter = col.formatter || {};
 //        var imageUri = (this.value == "") ? gv_ContextPath + "/images/common/attch_icon.png" : gv_ContextPath + "/images/common/icon_file.png";
-        var imageUri = (this.item.fileCnt == "") ? "<a><i class='fas fa-paperclip' data-extend-event='true' style='font-size:1.5em; margin-top: 3px;'></i></a>"
+        var imageUri = (this.item.fileCnt == "0" || this.item.fileCnt == '') ? "<a><i class='fab fa-sistrix' data-extend-event='true' style='font-size:1.5em; margin-top: 3px;'></i></a>"
         		: "<a><i class='far fa-save' data-extend-event='true' style='font-size:1.5em; margin-top: 3px;'></i></a>";	// 파일 갯수에 따라 아이콘 변경
         var str = this.value == null ? "" : (this.value + "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
         var $div = [];
-
         if (formatter.images)
             imageUri = formatter.images;
 
@@ -148,7 +167,8 @@ var _typeof = typeof Symbol === "function" && typeof Symbol.iterator === "symbol
          }
          else
          {
-             $div.push("<div style=\"border:0;background:url('/images/common/bar1-2.gif') no-repeat;background-size:100% 17px;\"><font style=font-size:7.7pt>");
+			var imgUri = gv_ContextPath + "/images/common/bar1-2.gif";
+             $div.push("<div style=\"border:0;background:url('"+imgUri+"') no-repeat;background-size:100% 17px;\"><font style=font-size:7.7pt>");
              $div.push(str);
              $div.push("</div>");
              return $div.join("");

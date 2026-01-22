@@ -15,7 +15,7 @@
  <!-- 조건에 의한 사용자 검색 조회 -->
     <select id="selectCoUserList" parameterType="map" resultType="map">
         <![CDATA[ /* CoUser.selectCoUserList */ ]]>
-        SELECT 
+        SELECT
              , USER_ID
              , ORG_CD
              , USER_TP_CD
@@ -38,7 +38,7 @@
            AND USE_YN = #{useYn}
           </if>
           <if test="searchVal != null &amp;&amp; searchVal != ''">
-           AND (UPPER(USER_NM) LIKE '%'||UPPER(#{searchVal})||'%' OR UPPER(USER_ID) LIKE UPPER(#{searchVal})||'%')
+           AND (UPPER(USER_NM) LIKE '%' + UPPER(#{searchVal}) + '%' OR UPPER(USER_ID) LIKE UPPER(#{searchVal}) + '%')
           </if>
           <if test="userTpCd != null &amp;&amp; userTpCd != ''">
            AND USER_TP_CD = #{userTpCd}

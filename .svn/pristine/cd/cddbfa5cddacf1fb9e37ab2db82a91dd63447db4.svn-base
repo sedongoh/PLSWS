@@ -1,0 +1,92 @@
+package com.bplus.pw.pt.service;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.stereotype.Service;
+
+import idr.basis.data.GridData;
+import idr.common.code.CodeCache;
+import idr.extend.core.exception.BizException;
+import idr.extend.core.mvc.context.WebContext;
+import idr.extend.iam.UserInfo;
+import idr.extend.query.CommonDao;
+import idr.extend.query.callback.AbstractRowStatusCallback;
+import idr.extend.util.SpringUtil;
+
+/**
+ * <pre>
+ * ---------------------------------------------------------------
+ * System Class : 공통모듈
+ * Program Name : PT0901DService
+ * Description : 공통코드 등록/수정/삭제를 위한 @Service 클래스
+ * Author : Jun.
+ * Created Date : 2013-12-10
+ * History
+ * ---------------------------------------------------------------
+ * Updated Date          Name    Reason
+ * ---------------------------------------------------------------
+ *
+ * ---------------------------------------------------------------
+ * </pre>
+ *
+ * @version 1.0
+ */
+@Service
+public class PT2201Service {
+	/**
+	 * log 처리를 위한 변수 선언
+	 */
+	private static final Logger logger = LoggerFactory.getLogger(PT2201Service.class);
+
+	/**
+	 * DB처리를 위한 공통 dao
+	 */
+	@Autowired
+	@Qualifier("mainDB")
+	private CommonDao dao;
+
+	public List<Map<String, Object>> retrievePT2201List(Map<String, Object> data) {
+		return dao.queryForMapList("pt2201.retrievePT2201List", data);
+	}
+
+	public void repairPT2201M(Map<String, Object> data) {
+		data.put("fstRegUserId", UserInfo.getUserId());
+		data.put("fnlEditUserId", UserInfo.getUserId());
+
+		dao.update("pt2201.insertPT1201M", data);
+	}
+
+	public void repairPT2201D(Map<String, Object> data) {
+		data.put("fstRegUserId", UserInfo.getUserId());
+		data.put("fnlEditUserId", UserInfo.getUserId());
+
+		dao.update("pt2201.insertPT1201D", data);
+
+		data.put("serialSts", "80");		//수리요청
+		dao.update("eq0701.updatePT0102SSts", data);
+	}
+
+	public void disposalPT2201M(Map<String, Object> data) {
+		data.put("fstRegUserId", UserInfo.getUserId());
+		data.put("fnlEditUserId", UserInfo.getUserId());
+
+		dao.update("pt2201.insertPT1401M", data);
+	}
+
+	public void disposalPT2201D(Map<String, Object> data) {
+		data.put("fstRegUserId", UserInfo.getUserId());
+		data.put("fnlEditUserId", UserInfo.getUserId());
+
+		dao.update("pt2201.insertPT1401D", data);
+		data.put("serialSts", "110");		//폐기요청
+		dao.update("eq0701.updatePT0102SSts", data);
+	}
+
+}
+

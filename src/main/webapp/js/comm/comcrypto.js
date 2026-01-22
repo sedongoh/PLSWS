@@ -28,7 +28,7 @@ function gf_GetRSAKey(frm) {
 }
 
 //RSA 암호화 후 인증 요청
-function gf_EncryptedLogin(user_id, pass_wd, frm, loclCd) {
+function gf_EncryptedLogin(user_id, pass_wd, frm, loclCd, menuSysDiv) {
     var userId = gf_Hangle(user_id);
     var passwd = gf_Hangle(pass_wd);
 
@@ -46,6 +46,7 @@ function gf_EncryptedLogin(user_id, pass_wd, frm, loclCd) {
     /*var ifm = cfGetPoppyFrame(document);
      frm.target = ifm.name;*/
     frm.loclCd.value = gf_IsNull(loclCd) ? "en_US" : loclCd;
+    frm.menuSysDiv.value = gf_IsNull(menuSysDiv) ? "EMS" : menuSysDiv;
     frm.j_username.value = securedUserId;
     frm.j_password.value = securedPasswd;
 

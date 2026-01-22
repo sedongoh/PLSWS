@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--************************************************************************************
+* Program Name : 팝업 공통
+* Description : 팝업 공통  Management
+* Author : Jason PARK
+* Created Date : 2017.03.15
+* SQL 목록
+***************************************************************************************
+* SQLID                 Description
+***************************************************************************************
+* retrieve : 자재 Retrieve
+*************************************************************************************-->
+<mapper namespace="commonLink">
+	<!-- 작업자재 Retrieve  -->
+	<select id="retrieveWorkMatPup" parameterType="map" resultType="map" >
+    <![CDATA[ /* commonLink.retrieveWorkMatPup */ ]]>
+        SELECT A.MATERIAL_TP
+             , A.MATERIAL_CD
+             , A.MATERIAL_NAME
+             , A.SPEC
+             , A.UNIT
+        FROM WP_MATERIAL_MSTR A
+       WHERE A.BIZ_CD = #{bizCd}
+         AND A.USE_YN = 'Y'
+       	<if test="materialTp != null &amp;&amp; materialTp != ''">
+             AND A.MATERIAL_TP = #{materialTp}
+	    </if>
+       	<if test="materialCd != null &amp;&amp; materialCd != ''">
+             AND UPPER(A.MATERIAL_CD) like '%' + UPPER(#{materialCd}) + '%'
+	    </if>
+       	<if test="materialName != null &amp;&amp; materialName != ''">
+             AND UPPER(A.MATERIAL_NAME) like '%' + UPPER(#{materialName}) + '%'
+	    </if>
+    </select>
+
+    <!-- 인력 Retrieve  -->
+	<select id="retrieveWorkManPup" parameterType="map" resultType="map" >
+    <![CDATA[ /* commonLink.retrieveWorkManPup */ ]]>
+        SELECT A.PARTNER_CD
+             , A.PARTNER_NAME
+             , A.BUSINESS_NAME
+             , A.DUTY_CD
+             , (SELECT P.COMM_CD_NM FROM SC_COMM_CD P WHERE P.COMM_GRP_CD = 'WP004' AND P.COMM_CD = A.DUTY_CD) DUTY_NAME
+             , A.GRADE_CD
+             , (SELECT P.COMM_CD_NM FROM SC_COMM_CD P WHERE P.COMM_GRP_CD = 'WP005' AND P.COMM_CD = A.GRADE_CD) GRADE_NAME
+        FROM WP_MANPOWER_MSTR A
+       WHERE A.BIZ_CD = #{bizCd}
+         AND A.USE_YN = 'Y'
+       	<if test="partnerCd != null &amp;&amp; partnerCd != ''">
+	         AND UPPER(A.PARTNER_CD) like '%' + UPPER(#{partnerCd}) + '%'
+	    </if>
+       	<if test="partnerName != null &amp;&amp; partnerName != ''">
+             AND UPPER(A.PARTNER_NAME) like '%' + UPPER(#{partnerName}) + '%'
+	    </if>
+       	<if test="businessName != null &amp;&amp; businessName != ''">
+             AND UPPER(A.BUSINESS_NAME) like '%' + UPPER(#{businessName}) + '%'
+	    </if>
+    </select>
+
+    <!-- 공정 Retrieve  -->
+	<select id="retrieveProcessMstrPup" parameterType="map" resultType="map" >
+    <![CDATA[ /* commonLink.retrieveProcessMstrPup */ ]]>
+        SELECT A.PROCESS_CD
+             , A.PROCESS_NAME
+             , A.HIGH_PROCESS_CD
+             , A.PROCESS_DIV
+             , A.PROCESS_LVL
+        FROM WP_PROCESS_MSTR A
+       WHERE A.BIZ_CD = #{bizCd}
+         AND A.USE_YN = 'Y'
+       	<if test="processCd != null &amp;&amp; processCd != ''">
+             AND UPPER(A.PROCESS_CD) like '%' + UPPER(#{processCd}) + '%'
+	    </if>
+       	<if test="processName != null &amp;&amp; processName != ''">
+             AND UPPER(A.PROCESS_NAME) like '%' + UPPER(#{processName}) + '%'
+	    </if>
+       	<if test="processDiv != null &amp;&amp; processDiv != ''">
+             AND UPPER(A.PROCESS_DIV) like '%' + UPPER(#{processDiv}) + '%'
+	    </if>
+	  ORDER BY A.PROCESS_CD
+    </select>
+
+    <!-- 리비전 Retrieve  -->
+	<select id="retrieveRevisionMstrPup" parameterType="map" resultType="map" >
+    <![CDATA[ /* commonLink.retrieveRevisionMstrPup */ ]]>
+        SELECT A.REVISION_CD
+             , A.REVISION_NAME
+             , A.PROCESS_TP
+             , (SELECT P.COMM_CD_NM FROM SC_COMM_CD P WHERE P.COMM_GRP_CD = 'WP006' AND P.COMM_CD = A.PROCESS_TP) PROCESS_TP_NAME
+             , REM
+        FROM WP_REVISION_MSTR A
+       WHERE A.BIZ_CD = #{bizCd}
+         AND A.USE_YN = 'Y'
+       	<if test="revisionCd != null &amp;&amp; revisionCd != ''">
+             AND UPPER(A.REVISION_CD) like '%' + UPPER(#{revisionCd}) + '%'
+	    </if>
+       	<if test="revisionName != null &amp;&amp; revisionName != ''">
+             AND UPPER(A.REVISION_NAME) like '%' + UPPER(#{revisionName}) + '%'
+	    </if>
+	  ORDER BY A.REVISION_CD
+    </select>
+</mapper>

@@ -65,13 +65,11 @@ public class IN0801Service {
 	public void saveIN0801List(GridData<HashMap> gridData) {
 		gridData.forEachRow(new AbstractRowStatusCallback<HashMap>() {
 
-			public void insert(HashMap record, int index) {
-			}
-
-
 			public void update(HashMap newRecord, HashMap oldRecord, int arg2) {
+				// 점검결과번호가 없는 경우
 				if ( "".equals(oldRecord.get("chkRsltNo")) ){
-					if ("".equals(oldRecord.get("chkUserId"))){
+					// 점검자값 없을때 로그인자를 점검자로 등록
+					if ("".equals(newRecord.get("chkUserId"))){
 						newRecord.put("chkUserId", UserInfo.getUserId());
 					}
 					newRecord.put("fstRegUserId", UserInfo.getUserId());
@@ -83,13 +81,10 @@ public class IN0801Service {
 
 					dao.update("in0801.updateIN0801List", newRecord);
 				}
-				dao.update("updateIN0801CompleteCheck", newRecord);
-				dao.update("updateIN0801LastCheckYmd", newRecord);
+				dao.update("in0801.updateIN0801CompleteCheck", newRecord);
+//				dao.update("in0801.updateIN0801LastCheckYmd", newRecord);
 			}
 
-			public void delete(HashMap record, int index) {
-
-			}
 		});
 	}
 

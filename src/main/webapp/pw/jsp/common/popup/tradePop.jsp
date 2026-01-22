@@ -51,7 +51,7 @@
 		<div class="col-md-12">
 			<div class="box">
 				<div class="" style="text-align:right; ">
-					<button type="button" class="btn btn-primary btn-sm" id="btnRetrieve">Retrieve</button>
+					<button type="button" class="btn btn-primary btn-sm" id="btnRetrieve">retrieve</button>
 				</div>
 			</div>
 			<div class="box" style="padding:5px 0px;">

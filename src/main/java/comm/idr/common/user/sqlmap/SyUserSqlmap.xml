@@ -21,7 +21,7 @@
              , USER_KNM
              , USER_ENM
              , USE_YN
-             , (SELECT FN_SY_GET_ORG_NM(ORG_CD) FROM DUAL) AS ORG_NM
+             , (SELECT FN_SY_GET_ORG_NM(ORG_CD)) AS ORG_NM
              , MPHONE_NO
           FROM SY_USER
         <where>
@@ -29,7 +29,7 @@
            AND USE_YN = #{useYn}
           </if>
              <if test="searchVal != null &amp;&amp; searchVal != ''">
-           AND (USER_KNM LIKE #{searchVal}||'%' OR USER_ID LIKE #{searchVal}||'%')
+           AND (USER_KNM LIKE #{searchVal} + '%' OR USER_ID LIKE #{searchVal} + '%')
           </if>
              <if test="userTpCd != null &amp;&amp; userTpCd != ''">
            AND USER_TP_CD = #{userTpCd}

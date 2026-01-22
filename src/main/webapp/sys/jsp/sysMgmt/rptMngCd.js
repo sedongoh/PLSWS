@@ -183,6 +183,8 @@ function cf_SetEventListener()
 		body: {
 			onRowChanged: function(rowId, status, e){
 				comCdRowNum = rowId.dindex ;
+
+				if (rowId.dindex == -1) return ;
 				cf_RetrieverptMngDList();
 	    	}
 		}

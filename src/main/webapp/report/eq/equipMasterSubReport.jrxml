@@ -2,10 +2,10 @@
 <!-- Created with Jaspersoft Studio version last-->
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="equipMasterSubReport" pageWidth="595" pageHeight="842" columnWidth="595" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="14fad8a4-d485-42a4-87c7-054527cf34f4">
 	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
-	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="BQSPLUS DB"/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="oracle"/>
 	<parameter name="equipNo" class="java.lang.String"/>
 	<queryString language="SQL">
-		<![CDATA[SELECT X.PM_NO,
+		<![CDATA[ SELECT X.PM_NO,
       (SELECT COMM_CD_NM FROM SC_COMM_CD WHERE COMM_GRP_CD = 'WO_GRD' AND COMM_CD = X.WO_GRD) WO_GRADE,
       (SELECT COMM_CD_NM FROM SC_COMM_CD WHERE COMM_GRP_CD = 'PRIOR_CD' AND COMM_CD = X.PRIOR_CD) PRIORITY,
       X.PM_NM DESCRIPTION,
@@ -21,13 +21,9 @@
       X.CMMNT REMARK,
       X.WORK_DESC
   FROM MT0101M X
- WHERE X.EQ_NO =   $P{equipNo}
- 
- 
- 
- ]]>
+ WHERE X.EQ_NO =   $P{equipNo}]]>
 	</queryString>
-	<field name="PM_NO" class="java.math.BigDecimal">
+	<field name="PM_NO" class="java.lang.String">
 		<property name="com.jaspersoft.studio.field.label" value="PM_NO"/>
 	</field>
 	<field name="WO_GRADE" class="java.lang.String">

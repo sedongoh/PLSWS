@@ -1,0 +1,188 @@
+package com.bplus.pw.pt.controller;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.RequestMapping;
+
+import com.bplus.pw.pt.service.PT0602Service;
+
+import idr.basis.data.GridData;
+import idr.common.utils.RequestUtil;
+import idr.extend.core.mvc.BqsRequest;
+import idr.extend.core.mvc.BqsResponse;
+import idr.extend.core.mvc.context.WebContext;
+
+/**2019-07-30
+ * <pre>
+ * ---------------------------------------------------------------
+ * System Class :
+ * Program Name : PT0602Controller
+ * Description : 출고요청 등록/수정/삭제를 위한 controller 클래스
+ * Author : Jun.
+ * Created Date : 2021-05-14
+ * History
+ * ---------------------------------------------------------------
+ * Updated Date          Name    Reason
+ * ---------------------------------------------------------------
+ *
+ * ---------------------------------------------------------------
+ * </pre>
+ * @author jun
+ * @version 1.0
+ */
+@Controller
+@RequestMapping("/pw/pt/*")
+public class PT0602Controller {
+	/**
+	 * log 처리를 위한 변수 선언
+	 */
+	private static final Logger logger = LoggerFactory.getLogger(PT0602Controller.class);
+
+	@Autowired
+	private PT0602Service service;
+
+	/**
+	 * <pre>
+	 *  출고요청 목록 조회
+	 * </pre>
+	 * @param request
+	 * @param response
+	 */
+	@RequestMapping("retrievePT0602MList.*")
+	public void retrievePT0602MList(BqsRequest request, BqsResponse response) {
+
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		List<Map<String, Object>> pt0602MList = service.retrievePT0602MList(map);
+		response.setList("ds_PT0602MList", pt0602MList);
+
+	}
+
+	/**
+	 * <pre>
+	 *  출고요청자재 목록 조회
+	 * </pre>
+	 * @param request
+	 * @param response
+	 */
+	@RequestMapping("retrievePT0602DList.*")
+	public void retrievePT0602DList(BqsRequest request, BqsResponse response) {
+
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		List<Map<String, Object>> pt0602DList = service.retrievePT0602DList(map);
+		response.setList("ds_PT0602DList", pt0602DList);
+
+	}
+
+
+	/**
+	 * <pre>
+	 *  출고요청공구 목록 조회
+	 * </pre>
+	 * @param request
+	 * @param response
+	 */
+	@RequestMapping("retrievePT0602DJIList.*")
+	public void retrievePT0602DJIList(BqsRequest request, BqsResponse response) {
+
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		List<Map<String, Object>> pt0602DList = service.retrievePT0602DJIList(map);
+		response.setList("ds_PT0602DList", pt0602DList);
+
+	}
+
+
+	/**
+	 * <pre>
+	 *  출고자재 목록 조회
+	 * </pre>
+	 * @param request
+	 * @param response
+	 */
+	@RequestMapping("retrievePT0602IList.*")
+	public void retrievePT0602IList(BqsRequest request, BqsResponse response) {
+
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		List<Map<String, Object>> pt0602IList = service.retrievePT0602IList(map);
+		response.setList("ds_PT0602IList", pt0602IList);
+
+	}
+
+
+	/**
+	 * <pre>
+	 *  불출자공구목록 조회
+	 * </pre>
+	 * @param request
+	 * @param response
+	 */
+	@RequestMapping("retrievePT0602IJIList.*")
+	public void retrievePT0602IJIList(BqsRequest request, BqsResponse response) {
+
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		List<Map<String, Object>> pt0602IList = service.retrievePT0602IJIList(map);
+		response.setList("ds_PT0602IList", pt0602IList);
+
+	}
+
+	/**
+	 * <pre>
+	 *  출고요청 목록 추가/수정/삭제
+	 * </pre>
+	 * @param request
+	 * @param response
+	 */
+	@RequestMapping("savePT0602M.*")
+	public void savePT0602M(BqsRequest request, BqsResponse response) {
+		GridData<HashMap> pt0602IList= request.getGridData("ds_PT0602IList", HashMap.class); //출고요청 기본정보;
+		service.saveProcess(pt0602IList);
+	}
+
+	/**
+	 * <pre>
+	 *  출고요청 목록 추가/수정/삭제
+	 * </pre>
+	 * @param request
+	 * @param response
+	 */
+	@RequestMapping("savePT0602MJI.*")
+	public void savePT0602MJI(BqsRequest request, BqsResponse response) {
+		GridData<HashMap> pt0602IList= request.getGridData("ds_PT0602IList", HashMap.class); //출고요청 기본정보;
+		service.saveProcessJI(pt0602IList);
+	}
+	/**
+	 * <pre>
+	 *  출고완료 프로세스
+	 * </pre>
+	 * @param request
+	 * @param response
+	 */
+	@RequestMapping("confirmPT0602I.*")
+	public void confirmPT0602I(BqsRequest request, BqsResponse response) {
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		GridData<HashMap> pt0602IList= request.getGridData("ds_ConfirmList", HashMap.class); //구매요청 기본정보;
+		service.confirmPT0602I(map, pt0602IList);
+	}
+
+
+	/**
+	 * <pre>
+	 *  요청취소 프로세스
+	 * </pre>
+	 * @param request
+	 * @param response
+	 */
+	@RequestMapping("cancelPT0602I.*")
+	public void cancelPT0602I(BqsRequest request, BqsResponse response) {
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		GridData<HashMap> pt0602IList= request.getGridData("ds_CancelList", HashMap.class); //구매요청 기본정보;
+		service.cancelPT0602I(map, pt0602IList);
+	}
+
+
+}

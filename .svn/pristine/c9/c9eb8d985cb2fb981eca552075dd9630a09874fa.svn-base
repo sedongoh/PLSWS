@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--************************************************************************************
+* Program Name : 입고현황
+* Description : 입고현황
+* Author :
+* Created Date :
+* SQL 목록
+***************************************************************************************
+* SQLID                 설명
+***************************************************************************************
+* retrievePT2901List : 0301재고 조회
+*************************************************************************************-->
+<mapper namespace="pt2902">
+    <select id="retrievePT2902List" parameterType="map" resultType="map" >
+        <![CDATA[ /* pt2902.retrievePT2902List */ ]]>
+        SELECT A.PART_TYPE_CD
+             , ISNULL((SELECT DBO.FN_NAME(PR_TYPE, 'PR_TYPE') FROM PT0301M WHERE PR_NO = C.PR_NO),DBO.FN_NAME(C.PO_TP, 'PO_TP')) AS PR_TYPE_NM
+             , dbo.FN_NAME(A.PART_TYPE_CD, 'PART_TYPE') PART_TYPE_NM
+             , M.EQ_NO
+             , M.EQ_NM
+             , A.PART_CD
+             , A.PART_NM
+             , A.SPEC
+             , CONVERT(VARCHAR, X.INPUT_DT,23) INPUT_DT
+             , X.BEFORE_INPUT_QTY
+             , X.INPUT_QTY
+             , ISNULL(X.BEFORE_INPUT_QTY,0) + ISNULL(X.INPUT_QTY,0) AS AFTER_INPUT_QTY
+             , ISNULL(X.RETURN_QTY,0) RETURN_QTY
+             , ISNULL(X.BEFORE_INPUT_QTY,0) + ISNULL(X.INPUT_QTY,0) - ISNULL(X.RETURN_QTY,0) AS AFTER_CANCEL_QTY
+             , A.MIN_STOCK_QTY
+             , A.MAX_STOCK_QTY
+             , X.UNIT_COST
+             , ISNULL(X.INPUT_QTY,0) * ISNULL(X.UNIT_COST,0) AS INPUT_AMT
+             , ISNULL(X.RETURN_QTY,0) * ISNULL(X.UNIT_COST,0) AS RETURN_AMT
+             , X.WRHS_CD
+             , (SELECT WRHS_NM FROM PT0901M WHERE WRHS_CD = X.WRHS_CD) AS WRHS_NM
+             , X.RACK_CD
+             , X.INPUT_USER_ID
+             , dbo.FN_NAME(X.INPUT_USER_ID, 'USER') INPUT_USER_NM
+             , A.VENDOR_CD
+             , (SELECT TRADE_NM FROM CO0601M WHERE TRADE_CD = A.VENDOR_CD) AS VENDOR_NM
+             , X.INPUT_STS
+             , dbo.FN_NAME(X.INPUT_STS, 'INPUT_STS') INPUT_STS_NM
+             , B.REQ_USER_ID
+             , dbo.FN_NAME(B.REQ_USER_ID, 'USER') REQ_USER_NM
+             , CONVERT(VARCHAR, B.PO_DT,23) PO_DT
+             , '' INPUT_DIV
+             , X.INPUT_NO
+             , (ISNULL(X.INPUT_QTY, 0) - ISNULL(X.RETURN_QTY, 0)) * ISNULL(X.UNIT_COST, 0) AS LAST_AMT
+         FROM PT0401M X
+        INNER JOIN PT0101M A ON (X.PLANT_CODE = A.PLANT_CODE AND X.FACTORY_CODE = A.FACTORY_CODE AND X.PART_CD = A.PART_CD AND (A.PART_CD LIKE 'C%' OR A.PART_CD LIKE 'M%'))
+         LEFT OUTER JOIN PT0401P B ON (X.PO_NO = B.PO_NO AND X.PO_SEQ = B.PO_SEQ)
+        INNER JOIN PT0401O C ON (X.PO_NO = C.PO_NO)
+         LEFT OUTER JOIN EQ0101M M ON (M.PLANT_CODE = X.PLANT_CODE AND M.FACTORY_CODE = X.FACTORY_CODE AND M.PART_CD = X.PART_CD)
+        WHERE 1= 1
+         <if test="plantCodeS != null &amp;&amp; plantCodeS != ''">
+           AND X.PLANT_CODE = #{plantCodeS}
+         </if>
+         <if test="factoryCodeS != null &amp;&amp; factoryCodeS != ''">
+           AND X.FACTORY_CODE IN (${factoryCodeS})
+         </if>
+        <if test="fInputDtS != null &amp;&amp; fInputDtS != '' &amp;&amp; tInputDtS != null &amp;&amp; tInputDtS != ''">
+          AND CONVERT(VARCHAR, X.INPUT_DT,23)   BETWEEN   #{fInputDtS} AND  #{tInputDtS}
+        </if>
+         <if test="partCdS != null &amp;&amp; partCdS != ''">
+           AND (UPPER(A.PART_CD) LIKE '%'  +  UPPER(#{partCdS})  +  '%' OR UPPER(A.PART_NM) LIKE '%'  +  UPPER(#{partCdS})  +  '%' )
+         </if>
+         <if test="wrhsCdS != null &amp;&amp; wrhsCdS != ''">
+           AND X.WRHS_CD IN (${wrhsCdS})
+         </if>
+         <if test="partTypeCdS != null &amp;&amp; partTypeCdS != ''">
+           AND A.PART_TYPE_CD IN (${partTypeCdS})
+         </if>
+         ORDER BY X.INPUT_DT, X.PART_CD
+    </select>
+</mapper>

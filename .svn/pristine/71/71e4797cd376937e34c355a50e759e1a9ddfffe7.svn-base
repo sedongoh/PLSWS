@@ -1,0 +1,136 @@
+package com.bplus.pw.pt.controller;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.RequestMapping;
+
+import com.bplus.pw.pt.service.PT2002Service;
+
+import idr.basis.data.GridData;
+import idr.common.utils.RequestUtil;
+import idr.extend.core.mvc.BqsRequest;
+import idr.extend.core.mvc.BqsResponse;
+import idr.extend.core.mvc.context.WebContext;
+
+/**2019-07-30
+ * <pre>
+ * ---------------------------------------------------------------
+ * System Class :
+ * Program Name : PT1101Controller
+ * Description : 탈착품 등록/수정/삭제를 위한 controller 클래스
+ * Author : Jun.
+ * Created Date : 2019-07-30
+ * History
+ * ---------------------------------------------------------------
+ * Updated Date          Name    Reason
+ * ---------------------------------------------------------------
+ *
+ * ---------------------------------------------------------------
+ * </pre>
+ * @author jun
+ * @version 1.0
+ */
+@Controller
+@RequestMapping("/pw/pt/*")
+public class PT2002Controller {
+	/**
+	 * log 처리를 위한 변수 선언
+	 */
+	private static final Logger logger = LoggerFactory.getLogger(PT2002Controller.class);
+
+	@Autowired
+	private PT2002Service service;
+
+	/**
+	 * <pre>
+	 *  창고 목록 조회
+	 * </pre>
+	 * @param request
+	 * @param response
+	 */
+	@RequestMapping("retrievePT2002List.*")
+	public void retrievePT2002List(BqsRequest request, BqsResponse response) {
+
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		List<Map<String, Object>> pt2002List = service.retrievePT2002List(map);
+		response.setList("ds_PT2002List", pt2002List);
+	}
+
+	@RequestMapping("retrievePopPT2002List1.*")
+	public void retrievePopPT2002List1(BqsRequest request, BqsResponse response) {
+
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		List<Map<String, Object>> pt2002PopList = service.retrievePopPT2002List1(map);
+		response.setList("ds_PT2002PopList", pt2002PopList);
+	}
+
+	@RequestMapping("retrievePopPT2002List2.*")
+	public void retrievePopPT2002List2(BqsRequest request, BqsResponse response) {
+
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		List<Map<String, Object>> pt2002PopList2 = service.retrievePopPT2002List2(map);
+		response.setList("ds_PT2002PopList2", pt2002PopList2);
+	}
+
+	@RequestMapping("retrievePT2002Sub01List.*")
+	public void retrievePT2002Sub01List(BqsRequest request, BqsResponse response) {
+
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		List<Map<String, Object>> pt2002Sub01List = service.retrievePT2002Sub01List(map);
+		response.setList("ds_PT2002Sub01List", pt2002Sub01List);
+	}
+
+	@RequestMapping("retrievePopPT2002Sub01List1.*")
+	public void retrievePopPT2002Sub01List1(BqsRequest request, BqsResponse response) {
+
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		List<Map<String, Object>> pt2002Sub01PopList = service.retrievePopPT2002Sub01List1(map);
+		response.setList("ds_PT2002Sub01PopList", pt2002Sub01PopList);
+	}
+
+	@RequestMapping("retrievePopPT2002Sub01List2.*")
+	public void retrievePopPT2002Sub01List2(BqsRequest request, BqsResponse response) {
+
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		List<Map<String, Object>> pt2002Sub01PopList2 = service.retrievePopPT2002Sub01List2(map);
+		response.setList("ds_PT2002Sub01PopList2", pt2002Sub01PopList2);
+	}
+
+
+	@RequestMapping("savePT2002Sub01List.*")
+	public void savePT2002Sub01List(BqsRequest request, BqsResponse response) {
+
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+
+		GridData<HashMap> pt2002Sub01List = request.getGridData("ds_PT2002Sub01List", HashMap.class);
+
+		service.savePT2002Sub01List(pt2002Sub01List);
+
+	}
+
+	@RequestMapping("retrievePartSetListPopup.*")
+	public void retrievePartSetListPopup(BqsRequest request, BqsResponse response) {
+
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		List<Map<String, Object>> partSetPopList = service.retrievePartSetListPopup(map);
+		response.setList("ds_PartSetPopList", partSetPopList);
+	}
+
+	@RequestMapping("savePT2002SubPopList2.*")
+	public void savePT2002SubPopList2(BqsRequest request, BqsResponse response) {
+
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+
+		GridData<HashMap> pt2002Sub01PopList2 = request.getGridData("ds_PT2002Sub01PopList2", HashMap.class);
+
+		service.savePT2002SubPopList2(pt2002Sub01PopList2);
+
+	}
+
+}

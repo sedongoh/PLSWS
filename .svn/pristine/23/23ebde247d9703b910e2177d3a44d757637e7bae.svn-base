@@ -1,0 +1,342 @@
+package com.bplus.pw.pt.service;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.stereotype.Service;
+
+import idr.basis.data.GridData;
+import idr.common.code.CodeCache;
+import idr.common.org.domain.OrgInfo;
+import idr.extend.core.exception.BizException;
+import idr.extend.core.mvc.context.WebContext;
+import idr.extend.iam.UserInfo;
+import idr.extend.query.CommonDao;
+import idr.extend.query.callback.AbstractRowStatusCallback;
+import idr.extend.util.SpringUtil;
+
+/**
+ * <pre>
+ * ---------------------------------------------------------------
+ * System Class : 자재발주자재
+ * Program Name : PT0401DService
+ * Description : 자재발주자재 등록/수정/삭제를 위한 @Service 클래스
+ * Author : Jun.
+ * Created Date : 2021-05-06
+ * History
+ * ---------------------------------------------------------------
+ * Updated Date          Name    Reason
+ * ---------------------------------------------------------------
+ *
+ * ---------------------------------------------------------------
+ * </pre>
+ *
+ * @version 1.0
+ */
+@Service
+public class PT0401Service {
+	/**
+	 * log 처리를 위한 변수 선언
+	 */
+	private static final Logger logger = LoggerFactory.getLogger(PT0401Service.class);
+
+	/**
+	 * DB처리를 위한 공통 dao
+	 */
+	@Autowired
+	@Qualifier("mainDB")
+	private CommonDao dao;
+
+	/**
+	 * 발주목록 조회
+	 *
+	 * @return List<Map<String, Object>>
+	 */
+	public List<Map<String, Object>> retrievePT0401OList(Map<String, Object> data) {
+		return dao.queryForMapList("pt0401.retrievePT0401OList", data);
+	}
+	/**
+	 * 발주자재 목록 조회
+	 *
+	 * @return List<Map<String, Object>>
+	 */
+	public List<Map<String, Object>> retrievePT0401PList(Map<String, Object> data) {
+		return dao.queryForMapList("pt0401.retrievePT0401PList", data);
+	}
+
+	/**
+	 * 자재입고 목록 조회
+	 *
+	 * @return List<Map<String, Object>>
+	 */
+	public List<Map<String, Object>> retrievePT0401MList(Map<String, Object> data) {
+		return dao.queryForMapList("pt0401.retrievePT0401MList", data);
+	}
+
+	/**
+	 * 발주자재입고 처리
+	 * @return void
+	 */
+	public void savePT0401M(GridData<HashMap>  gridData) {
+		gridData.forEachRow(new AbstractRowStatusCallback<HashMap>() {
+
+			public void normal(HashMap record, int index) {
+			}
+
+			@SuppressWarnings("unchecked")
+			public void insert(HashMap record, int index) {
+				record.put("fstRegUserId", UserInfo.getUserId());
+				record.put("fnlEditUserId", UserInfo.getUserId());
+
+				dao.update("pt0401.insertPT0401M", record);
+			}
+
+			@SuppressWarnings("unchecked")
+			public void update(HashMap newRecord, HashMap oldRecord, int arg2) {
+				newRecord.put("fstRegUserId", UserInfo.getUserId());
+				newRecord.put("fnlEditUserId", UserInfo.getUserId());
+				dao.update("pt0401.updatePT0401M", newRecord);
+			}
+
+			@SuppressWarnings("unchecked")
+			public void delete(HashMap record, int index) {
+				record.put("fstRegUserId", UserInfo.getUserId());
+				record.put("fnlEditUserId", UserInfo.getUserId());
+				dao.update("pt0401.deletePT0401M", record);
+			}
+		});
+	}
+
+	/**
+	 * 발주자재입고 처리
+	 * @return void
+	 */
+	public void confirmPT0401M(GridData<HashMap>  gridData) {
+		gridData.forEachRow(new AbstractRowStatusCallback<HashMap>() {
+			public void insert(HashMap record, int index) {
+				record.put("fstRegUserId", UserInfo.getUserId());
+				record.put("fnlEditUserId", UserInfo.getUserId());
+
+				// 입고상태 update(입고확정)
+				int updateCnt = dao.update("pt0401.updateInputSts", record);
+
+				// 입고상태가 변한 데이터가 있는경우
+				if(updateCnt > 0) {
+
+					// 입고자재를 보관한 창고의 개수를 조회
+					Map<String, Object> pt0201MCnt = dao.queryForMap("pt0201.retrievePT0201MCnt", record);
+					// 입고자재를 보관한 Rack의 개수를 조회
+					Map<String, Object> pt0201ICnt = dao.queryForMap("pt0201.retrievePT0201ICnt", record);
+
+					// 입고자재를 보관한 Rack이 있는 경우
+					if((int)pt0201ICnt.get("rackCnt") > 0) {
+						// 해당 Rack의 재고 수량 update
+						// 자재가 수량미관리품자재 인 경우 재고 안쌓임
+						dao.update("pt0401.updateStockQty", record);
+					} else {
+						// 입고자재를 보관한 창고가 없는 경우
+						if((int)pt0201MCnt.get("wrhsCnt") == 0) {
+							// 창고 재고테이블에 저장할 자재코드와 창고코드 insert
+							dao.update("pt0401.insertPT0201M", record);
+						}
+						// Rack재고테이블에 자재와 입고수량 insert
+						dao.update("pt0401.insertPT0201I", record);
+					}
+
+					dao.update("pt0401.updatePT0101MUnitCost", record);
+
+					// 입고품목이 시리얼관리대상여부인지 조회
+					Map<String, Object> serialMngYn = dao.queryForMap("pt0401.retrieveSerialMngYn", record);
+					// 시리얼관리대상품목인 경우
+					if("Y".equals(serialMngYn.get("serialMngYn"))) {
+						int inputQty = (int) record.get("inputQty");
+						// 입고수량만큼 시리얼 채번
+						for(int i=0; i < inputQty; i++) {
+							Map<String, Object> pt0102SMap = record;
+							pt0102SMap.put("fstRegUserId", UserInfo.getUserId());
+							pt0102SMap.put("fnlEditUserId", UserInfo.getUserId());
+							dao.update("pt0101.insertPT0102S", pt0102SMap);
+						}
+					}
+
+					/*[INPUT_STS] 실제입고된 자재의 입고상태
+					 * 10 : 미입고
+					 * 20 : 입고이월
+					 * 30 : 입고확정
+					 */
+
+					/*[PO_INPUT_STS] 구매오더품목의 입고상태
+					 * 10 : 미입고
+					 * 20 : 입고중
+					 * 30 : 입고완료
+					 */
+
+					/*[PO_STS] 구매오더 상태
+					 * 10 : 미입고
+					 * 20 : 입고중
+					 * 30 : 입고완료
+					 * 40 : 결재중
+					 * 50 : 결재취소
+					 * 60 : 결재완료
+					 */
+
+					// 해당 구매오더품목의 실제 입고된 상태값 조회
+					List<Map<String, Object>> inputStsList = dao.queryForMapList("pt0401.retrieveInputSts", record);
+					// 실제 입고된 자재의 상태값 중 입고확정이 아닌게 있으면 구매오더품목의 입고상태는 입고중, 모두 입고확정이면 입고완료
+					for(int i=0; i < inputStsList.size(); i++) {
+						if(!"30".equals(inputStsList.get(i).get("inputSts"))) {
+							record.put("poInputSts", "20");
+							break;
+						} else {
+							record.put("poInputSts", "30");
+						}
+					}
+
+					// 구매오더품목의 상태가 입고완료인 경우
+					if(record.get("poInputSts") == "30") {
+						// 해당 구매오더품목의 발주수량과 총 입고수량을 조회
+						Map<String, Object> chkQty = dao.queryForMap("pt0401.retrieveCheckQty", record);
+
+						if(Double.parseDouble(String.valueOf(chkQty.get("poQty"))) > 0) {
+							// 발주수량과 총 입고수량이 다르면 구매오더품목의 상태를 입고중으로 변경
+							if(!chkQty.get("poQty").equals(chkQty.get("inputQty"))) {
+								record.put("poInputSts", "20");
+							}
+						} else {
+							// 발주수량과 총 입고수량이 다르면 구매오더품목의 상태를 입고중으로 변경
+							if(!chkQty.get("poQtyOrigin").equals(chkQty.get("inputQty"))) {
+								record.put("poInputSts", "20");
+							}
+						}
+
+						// 구매오더품목의 상태값 update
+						dao.update("pt0401.updatePoInputSts", record);
+
+						// 구매오더의 품목들 상태값 조회
+						List<Map<String, Object>> poInputStsList = dao.queryForMapList("pt0401.retrievePoInputSts", record);
+						for(int i=0; i < poInputStsList.size(); i++) {
+							// 구매오더품목상태값이 입고완료가 아닌 경우 구매오더상태는 입고중
+							if(!"30".equals(poInputStsList.get(i).get("poInputSts"))) {
+								record.put("poSts", "20");
+								break;
+						    // 구매오더품목상태값이 입고완료인 경우 구매오더상태는 입고완료
+							} else {
+								record.put("poSts", "30");
+							}
+						}
+						// 구매오더의 상태값 update
+						dao.update("pt0401.updatePoSts", record);
+						// 구매오더품목의 상태가 입고완료가 아닌 경우
+					} else {
+						// 구매오더품목의 상태값 update
+						dao.update("pt0401.updatePoInputSts", record);
+					}
+
+					// 구매입고 인터페이스 테이블에 데이터 INSERT
+					// 자재종류가 관리품(PART_TYPE_CD = '10') 이고 관리유형이 수량관리품(PART_STS = '20')인 자재
+					dao.update("pt0401.insertIfEms0505", record);
+					// 구매입고내역 저장
+					dao.update("pt0401.insertPT0401H", record);
+				}
+			}
+
+		});
+	}
+
+
+	/**
+	 * 오더수량변경/오더취소 시 I/F테이블에 데이터 INSERT
+	 * @param data
+	 */
+	public List<Map<String, Object>> ifEmsK004Insert(Map<String, Object> data) {
+
+		data.put("delIndicator", data.get("updDiv"));
+
+		// 구매오더취소 IF테이블 INSERT
+		int cnt = dao.update("pt0401.insertIfEmsK004", data);
+		if(cnt > 0 ) {
+			// 오더변경인 경우 오더품목상태를 20(오더변경)상태로 수정
+			if("N".equals(data.get("updDiv"))){
+				data.put("poSeqSts", "30");
+			// 오더취소인 경우 오더품목상태를 30(오더취소)상태로 수정
+			} else if("X".equals(data.get("updDiv"))){
+				data.put("poSeqSts", "20");
+			}
+			dao.update("pt0401.updatePT0401P", data);
+		}
+		Map<String, Object> resultMap = new HashMap<String, Object>();
+		resultMap.put("cnt", cnt);
+		List<Map<String, Object>> rstl = new ArrayList<Map<String, Object>>();
+		rstl.add(resultMap);
+		return rstl;
+
+	}
+
+	/**
+	 * 발주자재입고 취소
+	 * @return void
+	 */
+	public void cancelPT0401M(GridData<HashMap>  gridData, Map<String, Object> param) {
+		gridData.forEachRow(new AbstractRowStatusCallback<HashMap>() {
+
+			public void normal(HashMap record, int index) {
+			}
+			public void insert(HashMap record, int index) {
+				record.put("fstRegUserId", UserInfo.getUserId());
+				record.put("fnlEditUserId", UserInfo.getUserId());
+
+				// 입고된 수량을 조회
+				Map<String, Object> inputTotalQtyMap = dao.queryForMap("pt0401.retrieveInputTotalQty", record);
+
+				// 입고상태 update(입고취소)
+				dao.update("pt0401.updateInputCancel", record);
+
+				// 입고자재를 보관한 Rack의 개수를 조회
+				Map<String, Object> pt0201ICnt = dao.queryForMap("pt0201.retrievePT0201ICnt", record);
+
+				// 입고자재를 보관한 Rack이 있는 경우
+				if((int)pt0201ICnt.get("rackCnt") > 0) {
+					// 해당 Rack의 재고 수량 update
+					dao.update("pt0401.updateCancelStockQty", record);
+				}
+
+				// 구매입고 인터페이스 테이블에 데이터 INSERT
+				dao.update("pt0401.insertIfEms0505Cancel", record);
+				// 구매입고내역 저장
+				dao.update("pt0401.insertPT0401H", record);
+
+				/* 구매오더품목 상태 변경
+				 * A. 발주수량을 모두 취소한 경우 -> 미입고
+				 * B. 발주수량의 일부를 취소한 경우 - > 입고중
+				 */
+
+				int inputTotalQty = Integer.parseInt(inputTotalQtyMap.get("inputTotalQty").toString());
+				int returnQty = Integer.parseInt(record.get("inputQty").toString());
+
+				if(inputTotalQty == returnQty) {
+					record.put("poInputSts", "10");
+				} else if(inputTotalQty > returnQty) {
+					record.put("poInputSts", "20");
+				}
+				dao.update("pt0401.updatePT0401PStatus", record);
+				/* 구매오더 상태 변경
+				 * A. 구매오더품목의 상태가 모두 입고완료인 경우 구매오더는 입고완료
+				 * B. 구매오더품목의 상태가 모두 미입고인 경우 구매오더는 미입고
+				 * C. 그외 입고중
+				 */
+				Map<String, Object> poStsMap = dao.queryForMap("pt0401.retrievePT0401OStatus", record);
+				record.put("poSts", poStsMap.get("poSts"));
+				dao.update("pt0401.updatePT0401OStatus", record);
+
+			}
+
+		});
+	}
+
+}

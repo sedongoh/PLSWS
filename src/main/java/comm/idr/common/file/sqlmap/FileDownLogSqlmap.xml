@@ -31,7 +31,10 @@
              , OGG_TIME
         )
         SELECT DISTINCT
-               (SELECT NVL (MAX (SEQ), 0) + 1 FROM CO_ATCH_FILE_DWLD_LOG)
+        <if test="fileId == ''">
+               TOP 1
+        </if>
+               (SELECT ISNULL(MAX (SEQ), 0) + 1 FROM CO_ATCH_FILE_DWLD_LOG)
              , #{userId}
              , #{clntIp}
         <if test="ecmNo != null &amp;&amp; ecmNo != ''">
@@ -44,10 +47,10 @@
         </if>
              , ECM_NO
              , FILE_NM
-             , SYSDATE
-             , SYSDATE
+             , GETDATE()
+             , GETDATE()
              , #{userId}
-             , SYSDATE
+             , GETDATE()
              , #{userId}
              , #{oggCd}
              , TO_TIMESTAMP (#{oggTime}, 'YYYYMMDDHH24MISSFF')
@@ -57,9 +60,6 @@
            AND FILE_ATCH_ID = #{fileAtchId}
           <if test="fileId != null &amp;&amp; fileId != ''">
            AND FILE_ID = TO_NUMBER(#{fileId})
-          </if>
-          <if test="fileId == ''">
-           AND ROWNUM = 1
           </if>
         </if>
         <if test="ecmNo != null &amp;&amp; ecmNo != ''">

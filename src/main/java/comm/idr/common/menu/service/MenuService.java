@@ -79,6 +79,10 @@ public class MenuService {
 				inputData.put("loclCd", UserInfo.getLoclCd());
 			}
 
+			if ( !ObjUtil.isNull(inputData.get("P2")) ) {
+				inputData.put("menuSysDiv", inputData.get("P2").toString());
+			}
+
 			inputData.put("userId", UserInfo.getUserId());
 			inputData.put("orgCd", UserInfo.getOrgCd());
 			return dao.queryForMapList("menuSys.retrieveMenu", inputData);

@@ -28,7 +28,7 @@
 	      FROM WP_REVISION_MSTR A
 		 <where>
        		<if test="basicNm != null &amp;&amp; basicNm != ''">
-		    	AND (UPPER(A.REVISION_CD) LIKE '%'||UPPER(#{basicNm})||'%' OR UPPER(A.REVISION_NAME) LIKE '%'||UPPER(#{basicNm})||'%' )
+		    	AND (UPPER(A.REVISION_CD) LIKE '%' + UPPER(#{basicNm}) + '%' OR UPPER(A.REVISION_NAME) LIKE '%' + UPPER(#{basicNm}) + '%' )
 		    </if>
 		 </where>
 	  	 ORDER BY A.REVISION_CD
@@ -51,7 +51,7 @@
 	      FROM WP_PROCESS_MSTR A
 		 <where>
        		<if test="basicNm != null &amp;&amp; basicNm != ''">
-		    	AND (UPPER(A.PROCESS_CD) LIKE '%'||UPPER(#{basicNm})||'%' OR UPPER(A.PROCESS_NAME) LIKE '%'||UPPER(#{basicNm})||'%' )
+		    	AND (UPPER(A.PROCESS_CD) LIKE '%' + UPPER(#{basicNm}) + '%' OR UPPER(A.PROCESS_NAME) LIKE '%' + UPPER(#{basicNm}) + '%' )
 		    </if>
 		 </where>
          START WITH A.PROCESS_LVL = '1'
@@ -75,7 +75,7 @@
 	      FROM WP_MATERIAL_MSTR A
 		 <where>
        		<if test="basicNm != null &amp;&amp; basicNm != ''">>
-		    	AND (UPPER(A.MATERIAL_CD) LIKE '%'||UPPER(#{basicNm})||'%' OR UPPER(A.MATERIAL_NAME) LIKE '%'||UPPER(#{basicNm})||'%' )
+		    	AND (UPPER(A.MATERIAL_CD) LIKE '%' + UPPER(#{basicNm}) + '%' OR UPPER(A.MATERIAL_NAME) LIKE '%' + UPPER(#{basicNm}) + '%' )
 		    </if>
 		 </where>
 	  	 ORDER BY A.ARRAY_ORD, A.MATERIAL_CD
@@ -100,7 +100,7 @@
 	      FROM WP_MANPOWER_MSTR A
 		 <where>
        		<if test="basicNm != null &amp;&amp; basicNm != ''">
-		    	AND (UPPER(A.PARTNER_CD) LIKE '%'||UPPER(#{basicNm})||'%' OR UPPER(A.PARTNER_NAME) LIKE '%'||UPPER(#{basicNm})||'%' )
+		    	AND (UPPER(A.PARTNER_CD) LIKE '%' + UPPER(#{basicNm}) + '%' OR UPPER(A.PARTNER_NAME) LIKE '%' + UPPER(#{basicNm}) + '%' )
 		    </if>
 		 </where>
 	  	 ORDER BY A.ARRAY_ORD, A.PARTNER_CD
@@ -131,9 +131,9 @@
                  , #{useYn}
                  , #{retrieveYn}
                  , #{rem}
-                 , SYSDATE
+                 , GETDATE()
                  , #{fstRegUserId}
-                 , SYSDATE
+                 , GETDATE()
                  , #{fnlEditUserId}
 				)
     </insert>
@@ -165,9 +165,9 @@
                  , 'Y'
                  , 'Y'
                  , '1'
-                 , SYSDATE
+                 , GETDATE()
                  , #{fstRegUserId}
-                 , SYSDATE
+                 , GETDATE()
                  , #{fnlEditUserId}
 				)
     </insert>
@@ -226,9 +226,9 @@
                  , #{retrieveYn}
                  , #{arrayOrd}
                  , #{rem}
-                 , SYSDATE
+                 , GETDATE()
                  , #{fstRegUserId}
-                 , SYSDATE
+                 , GETDATE()
                  , #{fnlEditUserId}
 				)
     </insert>
@@ -246,7 +246,7 @@
                , RETRIEVE_YN          = #{retrieveYn}
                , ARRAY_ORD            = #{arrayOrd}
                , REM                  = #{rem}
-		       , FNL_EDIT_DT 	      = SYSDATE
+		       , FNL_EDIT_DT 	      = GETDATE()
 		       , FNL_EDIT_USER_ID     = #{fnlEditUserId}
 		 WHERE BIZ_CD = #{bizCd}
 		   AND PROCESS_CD = #{processCd}
@@ -291,9 +291,9 @@
                  , #{retrieveYn}
                  , #{arrayOrd}
                  , #{rem}
-                 , SYSDATE
+                 , GETDATE()
                  , #{fstRegUserId}
-                 , SYSDATE
+                 , GETDATE()
                  , #{fnlEditUserId}
 				)
     </insert>
@@ -310,7 +310,7 @@
                , RETRIEVE_YN          = #{retrieveYn}
                , ARRAY_ORD            = #{arrayOrd}
                , REM                  = #{rem}
-		       , FNL_EDIT_DT 	      = SYSDATE
+		       , FNL_EDIT_DT 	      = GETDATE()
 		       , FNL_EDIT_USER_ID     = #{fnlEditUserId}
 		 WHERE BIZ_CD = #{bizCd}
 		   AND MATERIAL_CD = #{materialCd}
@@ -361,9 +361,9 @@
                  , #{retrieveYn}
                  , #{arrayOrd}
                  , #{rem}
-                 , SYSDATE
+                 , GETDATE()
                  , #{fstRegUserId}
-                 , SYSDATE
+                 , GETDATE()
                  , #{fnlEditUserId}
 				)
     </insert>
@@ -383,7 +383,7 @@
                , RETRIEVE_YN          = #{retrieveYn}
                , ARRAY_ORD            = #{arrayOrd}
                , REM                  = #{rem}
-		       , FNL_EDIT_DT 	      = SYSDATE
+		       , FNL_EDIT_DT 	      = GETDATE()
 		       , FNL_EDIT_USER_ID     = #{fnlEditUserId}
 		 WHERE BIZ_CD = #{bizCd}
 		   AND PARTNER_CD = #{partnerCd}

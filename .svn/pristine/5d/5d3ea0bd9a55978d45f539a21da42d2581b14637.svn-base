@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--************************************************************************************
+* Program Name : 기초재고
+* Description : 기초재고
+* Author : JASON
+* Created Date :
+* SQL 목록
+***************************************************************************************
+* SQLID                 설명
+***************************************************************************************
+* retrieveST0801     : 점검데이터 목록 조회
+*************************************************************************************-->
+<mapper namespace="st1301">
+    <select id="retrieveST1301List" parameterType="map" resultType="map" >
+        <![CDATA[ /* st1301.retrieveST1301List */ ]]>
+        SELECT
+               D.STOCK_YMD STOCK_YM
+             , M.PART_TYPE_CD
+             , dbo.FN_NAME(M.PART_TYPE_CD, 'PART_TYPE') PART_TYPE_NM
+             , '' PART_GROUP
+             , D.PART_CD
+             , M.PART_NM
+             , D.CURRENCY_CD
+             , D.UNIT_CD
+             , D.BASE_QTY
+             , D.BASE_AMT
+             , D.IN_QTY
+             , D.IN_AMT
+             , D.STOCK_QTY
+             , D.STOCK_AMT
+             , D.OUT_QTY
+             , D.OUT_AMT
+             , D.MONTH_QTY MONTH_END_QTY
+             , D.MONTH_AMT MONTH_END_AMT
+             , D.BASE_COST PRE_MONTH_COST
+             , D.MONTH_COST THIS_MONTH_COST
+             , D.BASE_COST - D.MONTH_COST DIFF_MONTH_COST
+        FROM PT0201D D
+        LEFT OUTER JOIN PT0101M M ON (D.PLANT_CODE = M.PLANT_CODE AND D.FACTORY_CODE = M.FACTORY_CODE AND D.PART_CD = M.PART_CD)
+        WHERE M.PART_TYPE_CD = '10'
+         <if test="plantCodeS != null &amp;&amp; plantCodeS != ''">
+           AND D.PLANT_CODE IN (${plantCodeS})
+         </if>
+         <if test="factoryCodeS != null &amp;&amp; factoryCodeS != ''">
+           AND D.FACTORY_CODE IN (${factoryCodeS})
+         </if>
+         <if test="fStockYmS != null &amp;&amp; fStockYmS != '' &amp;&amp; tStockYmS != null &amp;&amp; tStockYmS != ''">
+           AND D.STOCK_YMD BETWEEN #{fStockYmS} AND  #{tStockYmS}
+         </if>
+         <if test="partCdS != null &amp;&amp; partCdS != ''">
+           AND (UPPER(M.PART_CD) LIKE '%'  +  UPPER(#{partCdS})  +  '%' OR UPPER(M.PART_NM) LIKE '%'  +  UPPER(#{partCdS})  +  '%' )
+         </if>
+         ORDER BY D.PART_CD, D.STOCK_YMD
+    </select>
+</mapper>

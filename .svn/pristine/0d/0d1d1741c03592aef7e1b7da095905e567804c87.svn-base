@@ -1,0 +1,302 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--************************************************************************************
+* Program Name : User
+* Description : User Management
+* Author : Jason PARK
+* Created Date : 2013.12.20
+* SQL 목록
+***************************************************************************************
+* SQLID                 Description
+***************************************************************************************
+* retrieveOrgDrop : Organization List Retrieve
+* retrieveUserList : User List Retrieve
+* retrieveUserListFromAddr : User List Retrieve
+* insertUser : User Insert
+* updateUser : User Update
+* deleteUser : User Delete
+*************************************************************************************-->
+<mapper namespace="user">
+    <select id="retrieveOrgDrop" parameterType="map" resultType="map" >
+        <![CDATA[ /* user.retrieveOrgDrop */ ]]>
+        SELECT ORG_CD CODE
+             , ORG_NM VALUE
+          FROM SC_ORG
+         WHERE USE_YN = 'Y'
+           AND COMPANY_CD = #{companyCd}
+    </select>
+
+    <select id="retrieveUserList" parameterType="map" resultType="map" >
+        <![CDATA[ /* user.retrieveUserList */ ]]>
+        SELECT A.USER_ID
+             , A.COMPANY_CD
+             , A.ORG_CD
+             , B.ORG_NM
+             , A.USER_TP_CD
+             , A.USER_NM
+             , A.PWD
+             , A.PWD_CHG_DT
+             , A.EMAIL EMAIL
+             , A.TELNO TELNO
+             , A.MPHONE_NO MPHONE_NO
+             , A.ADDR
+             , A.NAT_CD
+             , A.USER_POSIT_CD
+             , A.USER_RPSWRK_CD
+             , A.USER_JOBSP_CD
+             , A.USER_DUTY_CD
+             , A.LOCL_CD
+             , A.USE_YN
+             , A.DEC_EMP_NO
+             , A.DEC_ORG_CD
+             , ISNULL(A.MSG_USE_YN, 'N') MSG_USE_YN
+             , A.FST_REG_DT
+             , A.FST_REG_USER_ID
+             , A.FNL_EDIT_DT
+             , A.FNL_EDIT_USER_ID
+             , A.TRADE_CD
+             , C.TRADE_NM
+          FROM SC_USER A
+          LEFT OUTER JOIN SC_ORG B ON (A.ORG_CD = B.ORG_CD AND A.COMPANY_CD = B.COMPANY_CD)
+          LEFT OUTER JOIN CO0601M C ON (A.TRADE_CD = C.TRADE_CD AND A.COMPANY_CD = C.COMPANY_CD)
+         WHERE 1=1
+           AND A.COMPANY_CD = #{companyCd}
+        <if test="orgCd != null &amp;&amp; orgCd != ''">
+           AND A.ORG_CD IN (
+                 SELECT ORG_CD
+                   FROM SC_ORG
+                  WHERE ORG_CD IN (${orgCd})
+                    AND COMPANY_CD = #{companyCd}
+               )
+        </if>
+        <if test="userId != null &amp;&amp; userId != ''">
+           AND A.USER_ID = #{userId}
+        </if>
+        <if test="userNm != null &amp;&amp; userNm != ''">
+           AND (UPPER(A.USER_NM) LIKE '%' + UPPER(#{userNm}) + '%' OR UPPER(A.USER_ID) LIKE '%' + UPPER(#{userNm}) + '%')
+        </if>
+         ORDER BY A.USER_TP_CD, A.ORG_CD, A.USER_ID
+    </select>
+
+    <select id="retrieveUserListFromAddr" parameterType="map" resultType="map" >
+        <![CDATA[ /* user.retrieveUserListFromAddr */ ]]>
+        WITH ORG AS (
+            SELECT A.*
+              FROM SC_ORG A
+               WHERE A.ORG_CD = ISNULL(#{orgCd}, '1100')
+                 AND A.COMPANY_CD = #{companyCd}
+            UNION ALL
+            SELECT M.*
+            FROM SC_ORG M
+           INNER JOIN ORG N (ON M.HGR_ORG_CD = N.ORG_CD AND M.COMPANY_CD = N.COMPANY_CD)
+        )
+            SELECT A.USER_ID
+                 , A.COMPANY_CD
+                 , A.ORG_CD
+                 , ORG.ORG_NM
+                 , A.USER_TP_CD
+                 , A.USER_NM
+                 , A.PWD
+                 , A.PWD_CHG_DT
+                 , A.EMAIL EMAIL
+                 , A.TELNO TELNO
+                 , A.MPHONE_NO MPHONE_NO
+                 , A.ADDR
+                 , A.NAT_CD
+                 , A.USER_POSIT_CD
+                 , A.USER_RPSWRK_CD
+                 , A.USER_JOBSP_CD
+                 , A.USER_DUTY_CD
+                 , A.LOCL_CD
+                 , A.USE_YN
+                 , A.DEC_EMP_NO
+                 , A.DEC_ORG_CD
+                 , ISNULL(A.MSG_USE_YN, 'N') MSG_USE_YN
+                 , A.FST_REG_DT
+                 , A.FST_REG_USER_ID
+                 , A.FNL_EDIT_DT
+                 , A.FNL_EDIT_USER_ID
+             FROM ORG
+            INNER JOIN SC_USER A ON (A.ORG_CD = ORG.ORG_CD AND ORG.USE_YN = 'Y' AND A.COMPANY_CD = ORG.COMPANY_CD)
+            WHERE 1=1
+              AND ORG.COMPANY_CD = #{companyCd}
+          <if test="searchText != null &amp;&amp; searchText != ''">
+             AND UPPER($searchField$) like '%' + UPPER(#{searchText}) + '%'
+          </if>
+           ORDER BY A.USER_ID
+    </select>
+
+    <insert id="insertUser" parameterType="map" >
+        <![CDATA[ /* user.insertUser */ ]]>
+        INSERT INTO SC_USER (
+               USER_ID
+             , COMPANY_CD
+             , ORG_CD
+             , USER_TP_CD
+             , USER_NM
+             , PWD
+             , PWD_CHG_DT
+             , EMAIL
+             , TELNO
+             , MPHONE_NO
+             , ADDR
+             , NAT_CD
+             , USER_POSIT_CD
+             , USER_RPSWRK_CD
+             , USER_JOBSP_CD
+             , USER_DUTY_CD
+             , LOCL_CD
+             , USE_YN
+             , DEC_EMP_NO
+             , DEC_ORG_CD
+             , MSG_USE_YN
+             , TRADE_CD
+             , FST_REG_DT
+             , FST_REG_USER_ID
+             , FNL_EDIT_DT
+             , FNL_EDIT_USER_ID
+        )
+        VALUES (
+               #{userId}
+             , #{companyCd}
+             , #{orgCd}
+             , #{userTpCd}
+             , #{userNm}
+             , #{pwd}
+             , #{pwdChgDt}
+             , #{email}
+             , #{telno}
+             , #{mphoneNo}
+             , #{addr}
+             , #{natCd}
+             , #{userPositCd}
+             , #{userRpswrkCd}
+             , #{userJobspCd}
+             , #{userDutyCd}
+             , #{loclCd}
+             , #{useYn}
+             , #{decEmpNo}
+             , #{decOrgCd}
+             , #{msgUseYn}
+             , #{tradeCd}
+             , GETDATE()
+             , #{fstRegUserId}
+             , GETDATE()
+             , #{fnlEditUserId}
+        )
+    </insert>
+
+    <update id="updateUser" parameterType="map" >
+        <![CDATA[ /* user.updateUser */ ]]>
+        UPDATE SC_USER
+           SET ORG_CD             = #{orgCd}
+             , USER_TP_CD         = #{userTpCd}
+             , USER_NM            = #{userNm}
+        <if test="pwdChgYn != null &amp;&amp; pwdChgYn != ''">
+             , PWD                = #{pwd}
+             , PWD_CHG_DT         = GETDATE()
+        </if>
+             , EMAIL              = #{email}
+             , TELNO              = #{telno}
+             , MPHONE_NO          = #{mphoneNo}
+             , ADDR               = #{addr}
+             , NAT_CD             = #{natCd}
+             , USER_POSIT_CD      = #{userPositCd}
+             , USER_RPSWRK_CD     = #{userRpswrkCd}
+             , USER_JOBSP_CD      = #{userJobspCd}
+             , USER_DUTY_CD       = #{userDutyCd}
+             , LOCL_CD            = #{loclCd}
+             , DEC_EMP_NO         = #{decEmpNo}
+             , DEC_ORG_CD         = #{decOrgCd}
+             , USE_YN             = #{useYn}
+             , MSG_USE_YN         = #{msgUseYn}
+             , TRADE_CD           = #{tradeCd}
+             , FNL_EDIT_DT    = GETDATE()
+             , FNL_EDIT_USER_ID  = #{fnlEditUserId}
+         WHERE USER_ID  = #{userId}
+           AND COMPANY_CD = #{companyCd}
+    </update>
+
+    <delete id="deleteUser" parameterType="map" >
+        <![CDATA[ /* user.deleteUser */ ]]>
+        DELETE
+          FROM SC_USER
+         WHERE USER_ID = #{userId}
+           AND COMPANY_CD = #{companyCd}
+    </delete>
+
+    <insert id="insertApptP" parameterType="map" >
+        <![CDATA[ /* user.insertApptP */ ]]>
+        INSERT INTO SC_APPT (
+               USER_ID
+             , COMPANY_CD
+             , APPT_SEQ
+             , APPT_CLS
+             , INPUT_CLS
+             , ORG_CD
+             , USER_POSIT_CD
+             , USER_RPSWRK_CD
+             , USER_JOBSP_CD
+             , USER_DUTY_CD
+             , APPT_ST_YMD
+             , APPT_ED_YMD
+             , FST_REG_DT
+             , FST_REG_USER_ID
+             , FNL_EDIT_DT
+             , FNL_EDIT_USER_ID
+        )
+        VALUES (
+               #{userId}
+             , #{companyCd}
+             , (SELECT ISNULL(MAX(APPT_SEQ)+ 1,1) FROM SC_APPT WHERE USER_ID = #{userId})
+             , '01'
+             , 'A'
+             , #{orgCd}
+             , #{userPositCd}
+             , #{userRpswrkCd}
+             , #{userJobspCd}
+             , #{userDutyCd}
+             , CONVERT(VARCHAR, GETDATE(), 23)
+             , '2999-12-31'
+             , GETDATE()
+             , #{fstRegUserId}
+             , GETDATE()
+             , #{fnlEditUserId}
+        )
+    </insert>
+
+    <update id="updateApptP" parameterType="map" >
+         <![CDATA[ /* user.updateApptP */ ]]>
+         UPDATE SC_APPT
+            SET
+                ORG_CD        = #{orgCd}
+              , USER_POSIT_CD   = #{userPositCd}
+              , USER_RPSWRK_CD   = #{userRpswrkCd}
+              , USER_JOBSP_CD   = #{userJobspCd}
+              , USER_DUTY_CD    = #{userDutyCd}
+              , APPT_ST_YMD    = CONVERT(VARCHAR, GETDATE(), 23)
+              , APPT_ED_YMD    = '2999-12-31'
+              , FNL_EDIT_DT    = GETDATE()
+              , FNL_EDIT_USER_ID  = #{fnlEditUserId}
+          WHERE USER_ID  = #{userId}
+            AND APPT_CLS  = '01'
+            AND COMPANY_CD = #{companyCd}
+    </update>
+
+    <delete id="deleteApptP" parameterType="map" >
+        <![CDATA[ /* user.deleteApptP */ ]]>
+        DELETE
+          FROM SC_APPT
+         WHERE USER_ID = #{userId}
+           AND APPT_CLS  = '01'
+           AND COMPANY_CD = #{companyCd}
+    </delete>
+
+    <delete id="deletePriv" parameterType="map" >
+        <![CDATA[ /* user.deletePriv */ ]]>
+        DELETE
+          FROM SC_USER_CTG_PRIV
+         WHERE USER_ID = #{userId}
+           AND COMPANY_CD = #{companyCd}
+    </delete>
+</mapper>

@@ -1,0 +1,115 @@
+<%@ page language="java" contentType="text/html; charset=UTF-8"
+         pageEncoding="UTF-8" %>
+<%@include file="/jsp/comm/include/baseSetting.jsp" %>
+<html>
+<head>
+    <jsp:include page="/jsp/comm/include/clientLib.jsp">
+        <jsp:param value="자재폐기정보" name="title"/>
+        <jsp:param value="popup" name="type"/>
+    </jsp:include>
+
+    <!-- Bootstrap -->
+    <ut:link href="${contextPath}/js/framework/bootstrap/public/assets/lib/bootstrap/css/bootstrap.css" rel="stylesheet"></ut:link>
+
+	<!-- Font Awesome -->
+	<ut:link href="${contextPath}/js/framework/bootstrap/public/assets/lib/font-awesome/css/font-awesome.css" rel="stylesheet"></ut:link>
+
+    <!-- Metis core stylesheet -->
+    <ut:link href="${contextPath}/js/framework/bootstrap/public/assets/css/main.css" rel="stylesheet"></ut:link>
+
+	<!-- 파일  관리 컴포넌드 -->
+	<jsp:include page="/jsp/comp/fileupload/uploadComp.jsp"/>
+    <ut:script src="${contextPath}/pw/jsp/common/popup/pt1401DetailPop.js"/>
+
+
+	<script type="text/javascript">
+       var gContextPath = "${contextPath}";
+       var datas = ${param.datas};
+    </script>
+
+    <style>
+		.col-form-label { padding: 0px; font-size: 12px;}
+		.form-control { font-weight: bold; font-size: 12px;}
+		.form-row { margin-bottom: 3px;}
+	</style>
+
+</head>
+<body>
+	<div class="row">
+		<div class="col-md-12">
+			<div class="box">
+				<header>
+					<div class="icons">
+						<i class="fa fa-th-large"></i>
+					</div>
+					<h5>[결재정보]-자재폐기</h5>
+
+					<div class="toolbar">
+						<nav style="padding: 6px;">
+							<a href="#" onclick="return false;" class="close" id="btnClose" >
+								<i class="fa fa-window-close" style="font-size:25px;"></i>
+							</a>
+						</nav>
+					</div>
+				</header>
+			</div>
+		</div>
+	</div>
+	<div id="content">
+		<div class="row">
+			<div class="box">
+				<form id="pt1401Form" action="" >
+					<div class="col-md-12 form-row">
+						<label class="col-md-1 col-form-label" style="text-align:right;line-height: 250%;">폐기코드</label>
+						<div class="col-md-4">
+							<input class="form-control form-control-sm" name="disposalCd" id="disposalCd" type="text" readonly="readonly"/>
+						</div>
+						<label class="col-md-1 col-form-label" style="text-align:right;line-height: 250%;">폐기명</label>
+						<div class="col-md-4">
+							<input class="form-control form-control-sm" name="disposalNm" id="disposalNm" type="text" readonly="readonly"/>
+						</div>
+					</div>
+					<div class="col-md-12 form-row">
+						<label class="col-md-1 col-form-label" style="text-align:right;line-height: 250%;">폐기일자</label>
+						<div class="col-md-4">
+							<input class="form-control form-control-sm" name="disposalYmd" id="disposalYmd" type="text" readonly="readonly"/>
+						</div>
+					</div>
+
+					<div class="col-md-12 form-row">
+						<label class="col-md-1 col-form-label" style="text-align:right;line-height: 250%;">폐기사유</label>
+						<div class="col-md-9">
+							<textarea class="form-control form-control-sm" rows="3" name="remark"readonly="readonly"></textarea>
+						</div>
+					</div>
+				</form>
+			</div>
+		</div>
+		<div class="col-md-12">
+			<div class="box ui-sortable-handle">
+				<header>
+					<h5>자재</h5>
+				</header>
+			</div>
+			<div id="defaultTable1" class="body collapse in">
+				<div style="position: grid;height:200px;">
+				    <div id="apprMaterialList" data-ax5grid="apprMaterialList" data-ax5grid-config="{ showLineNumber: true, showRowSelector: false, sortable: true, header: {align:'center'}, dsNm:'ds_MaterialList', grdNm:'자재' }" style="height: 100%;"></div>
+				</div>
+			</div>
+		</div>
+		<div class="col-md-12">
+			<div class="box ui-sortable-handle">
+				<header>
+					<h5>첨부파일</h5>
+				</header>
+			</div>
+			<div class="col-lg-12">
+				<form id="atchForm" action="" >
+					<input class="form-control" name="fileAtchId" id="fileAtchId" type="hidden" style="display:inline-block;width:90%;" readonly="readonly"/>
+				</form>
+				<div name="fileComponent" class="upload" style="width:96%;"></div>
+			</div>
+		</div>
+	</div>
+</body>
+</html>

@@ -111,7 +111,8 @@ function cf_FindData(){
     var params = {
     		prntUnitCd: $("#prntUnitCd").val(),
     		unitNm: $("#unitNm").val(),
-    		unitCd: $("#unitCd").val()
+    		unitCd: $("#unitCd").val(),
+    		companyCd : datas.companyCd
         };
 
         gf_Transaction("SELECT_DATA", "/pw/common/retrievePrntUnitCdList.xpl", params, {}, f_Callback, true);
@@ -120,6 +121,7 @@ function cf_FindData(){
 function cf_RetrieveUnitCdList(unitCd){
 	var params = {
 			prntUnitCd : unitCd,
+			companyCd : datas.companyCd,
     		unitNm: $("#unitNm").val(),
     		unitCd: $("#unitCd").val()
 	};

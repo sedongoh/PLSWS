@@ -25,8 +25,8 @@ function cf_SetComponents() {
         target: $('#causeList'),
         fixedWidth: true,
         columns: [
-                  {key: "actCd", label: "원인코드", width: 100, align: "center"},
-                  {key: "actNm", label: "원인명", width: 300, align: "left"}
+                  {key: "actCd", label: "원인코드", width: 100, align: "center", sortable: true , sortSeq: "" },
+                  {key: "actNm", label: "원인명", width: 300, align: "left", sortable: true , sortSeq: "" }
         ]
 	});
 }

@@ -97,16 +97,16 @@
                     itemPadding: 2
                 },
                 lang: {
-                    yearHeading: "Choose the year",
-                    monthHeading: "Choose the month",
+                    yearHeading: "년 선택",
+                    monthHeading: "월 선택",
                     yearTmpl: "%s",
-                    months: ax5.info.months || ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'],
+                    months: ax5.info.months || ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
                     dayTmpl: "%s"
                 },
                 multipleSelect: false,
-                selectMode: 'day',
-                defaultMarkerTheme: 'holiday',
-                defaultPeriodTheme: 'period'
+                selectMode: '일자',
+                defaultMarkerTheme: '유일',
+                defaultPeriodTheme: '기간'
             };
 
             cfg = this.config;

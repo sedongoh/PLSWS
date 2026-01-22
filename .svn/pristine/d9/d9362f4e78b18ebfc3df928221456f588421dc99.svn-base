@@ -1,0 +1,340 @@
+package com.bplus.pw.eq.controller;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.RequestMapping;
+
+import com.bplus.pw.eq.service.EQ0101Service;
+import com.bplus.pw.eq.service.EQ0201Service;
+import com.bplus.pw.eq.service.EQ0701Service;
+
+import idr.basis.data.GridData;
+import idr.common.utils.RequestUtil;
+import idr.extend.core.mvc.BqsRequest;
+import idr.extend.core.mvc.BqsResponse;
+import idr.extend.core.mvc.context.WebContext;
+
+/**
+ * <pre>
+ * ---------------------------------------------------------------
+ * System Class :
+ * Program Name : EQ0101Controller
+ * Description : 설비 등록/수정/삭제를 위한 controller 클래스
+ * Author : Jun.
+ * Created Date : 2013-12-10
+ * History
+ * ---------------------------------------------------------------
+ * Updated Date          Name    Reason
+ * ---------------------------------------------------------------
+ *
+ * ---------------------------------------------------------------
+ * </pre>
+ * @author jun
+ * @version 1.0
+ */
+@Controller
+@RequestMapping("/pw/eq/*")
+public class EQ0701Controller {
+	/**
+	 * log 처리를 위한 변수 선언
+	 */
+	private static final Logger logger = LoggerFactory.getLogger(EQ0701Controller.class);
+
+	@Autowired
+	private EQ0701Service service;
+
+	/**
+	 * <pre>
+	 *  공구 종류별 목록 조회
+	 * </pre>
+	 * @param request
+	 * @param response
+	 */
+	@RequestMapping("retrieveEQ0701TpList.*")
+	public void retrieveEQ0701List(BqsRequest request, BqsResponse response) {
+
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		List<Map<String, Object>> eq0101List = service.retrieveEQ0701TpList(map);
+		response.setList("ds_EQ0701List", eq0101List);
+	}
+
+	/**
+	 * <pre>
+	 *  공구 투입설비별 목록 조회
+	 * </pre>
+	 * @param request
+	 * @param response
+	 */
+	@RequestMapping("retrieveEQ0701EqList.*")
+	public void retrieveEQ0701EqList(BqsRequest request, BqsResponse response) {
+
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		List<Map<String, Object>> eq0101List = service.retrieveEQ0701EqList(map);
+		response.setList("ds_EQ0701List", eq0101List);
+	}
+
+	/**
+	 * <pre>
+	 *  스펙 목록 조회
+	 * </pre>
+	 * @param request
+	 * @param response
+	 */
+	@RequestMapping("retrieveEQ0701SpecList.*")
+	public void retrieveEQ0701SpecList(BqsRequest request, BqsResponse response) {
+
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+
+		List<Map<String, Object>> specList = service.retrieveEQ0701SpecList(map);
+		response.setList("ds_EQ0701SpecList", specList);
+
+	}
+
+	/**
+	 * <pre>
+	 *  설비 목록 추가/수정/삭제
+	 * </pre>
+	 * @param request
+	 * @param response
+	 */
+	@RequestMapping("saveEQ0701.*")
+	public void saveEQ0701(BqsRequest request, BqsResponse response) {
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		GridData<HashMap> eq0701List= request.getGridData("ds_EQ0701List", HashMap.class); //설비 정보;
+		GridData<HashMap> specList= request.getGridData("ds_EQ0701SpecList", HashMap.class); //스펙 정보;
+		GridData<HashMap> eq0708MList= request.getGridData("ds_EQ0708MList", HashMap.class); //자산정보;
+		GridData<HashMap> eq0701SList= request.getGridData("ds_EQ0701SList", HashMap.class); //Serial 정보;
+		GridData<HashMap> eq0701PList= request.getGridData("ds_EQ0701PList", HashMap.class); //생산가능품목 정보;
+
+		service.saveEqProcessAll(eq0701List,specList, eq0708MList, eq0701SList, eq0701PList, map);
+	}
+
+	/**
+	 * <pre>
+	 *  점검이력 Tab 조회
+	 * </pre>
+	 * @param request
+	 * @param response
+	 */
+	@RequestMapping("retrieveEQ0701InspHist.*")
+	public void retrieveEQ0701InspHist(BqsRequest request, BqsResponse response) {
+
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+
+		List<Map<String, Object>> ds_InspHistList = service.retrieveEQ0701InspHist(map);
+		response.setList("ds_EQ0701InspHistList", ds_InspHistList);
+
+	}
+
+	/**
+	 * <pre>
+	 *  점검이력 Tab 마스터 조회
+	 * </pre>
+	 * @param request
+	 * @param response
+	 */
+	@RequestMapping("retrieveEQ0701Insp.*")
+	public void retrieveEQ0701Insp(BqsRequest request, BqsResponse response) {
+
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+
+		List<Map<String, Object>> ds_InspList = service.retrieveEQ0701Insp(map);
+		response.setList("ds_EQ0701InspList", ds_InspList);
+
+	}
+
+	/**
+	 * <pre>
+	 *  Revision 목록 조회
+	 * </pre>
+	 * @param request
+	 * @param response
+	 */
+	@RequestMapping("retrieveEQ0701RList.*")
+	public void retrieveEQ0701RList(BqsRequest request, BqsResponse response) {
+
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		List<Map<String, Object>> eq0701RList = service.retrieveEQ0701RList(map);
+		response.setList("ds_EQ0701RList", eq0701RList);
+	}
+
+	@RequestMapping("retrieveEQ0701RListRevision.*")
+	public void retrieveEQ0701RListRevision(BqsRequest request, BqsResponse response) {
+
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		List<Map<String, Object>> eq0701RList = service.retrieveEQ0701RListRevision(map);
+		response.setList("ds_EQ0701RList", eq0701RList);
+	}
+
+
+	/**
+	 * <pre>
+	 *  Revision 스펙 목록 조회
+	 * </pre>
+	 * @param request
+	 * @param response
+	 */
+	@RequestMapping("retrieveEQ0702RList.*")
+	public void retrieveEQ0702RList(BqsRequest request, BqsResponse response) {
+
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		List<Map<String, Object>> eq0702RList = service.retrieveEQ0702RList(map);
+		response.setList("ds_EQ0702RList", eq0702RList);
+	}
+
+	/**
+	 * <pre>
+	 *  설비 공통규격 목록 조회
+	 * </pre>
+	 * @param request
+	 * @param response
+	 */
+	@RequestMapping("retrieveEQ0708MList.*")
+	public void retrieveEQ0708MList(BqsRequest request, BqsResponse response) {
+
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		List<Map<String, Object>> eq0708MList = service.retrieveEQ0708MList(map);
+		response.setList("ds_EQ0708MList", eq0708MList);
+	}
+
+	/**
+	 * <pre>
+	 *  설비 공통규격 리비전 목록 조회
+	 * </pre>
+	 * @param request
+	 * @param response
+	 */
+	@RequestMapping("retrieveEQ0708RList.*")
+	public void retrieveEQ0708RList(BqsRequest request, BqsResponse response) {
+
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		List<Map<String, Object>> eq0708RList = service.retrieveEQ0708RList(map);
+		response.setList("ds_EQ0708RList", eq0708RList);
+	}
+
+	@RequestMapping("retrieveEQ0701RSList.*")
+	public void retrieveEQ0701RSList(BqsRequest request, BqsResponse response) {
+
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		List<Map<String, Object>> eq0701RSList = service.retrieveEQ0701RSList(map);
+		response.setList("ds_EQ0701RSList", eq0701RSList);
+	}
+
+	/**
+	 * <pre>
+	 *  표준규격 적용 시 규격항목 데이터 조회
+	 * </pre>
+	 * @param request
+	 * @param response
+	 */
+	@RequestMapping("retrieveEQ0701SpecItemList.*")
+	public void retrieveEQ0701SpecItemList(BqsRequest request, BqsResponse response) {
+
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		List<Map<String, Object>> specItemList = service.retrieveEQ0701SpecItemList(map);
+		response.setList("ds_SpecItemList", specItemList);
+
+	}
+
+	/**
+	 * <pre>
+	 *  치공구 종류 선택시 해당하는 규격항목 데이터 조회
+	 * </pre>
+	 * @param request
+	 * @param response
+	 */
+	@RequestMapping("retrieveEQ0701SpecItemList2.*")
+	public void retrieveEQ0701SpecItemList2(BqsRequest request, BqsResponse response) {
+
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		List<Map<String, Object>> specItemList = service.retrieveEQ0701SpecItemList2(map);
+		response.setList("ds_SpecItemList", specItemList);
+
+	}
+
+	/**
+	 * <pre>
+	 *  치공구마스터 Serial 리스트 조회
+	 * </pre>
+	 * @param request
+	 * @param response
+	 */
+	@RequestMapping("retrieveEQ0701SerialList.*")
+	public void retrieveEQ0701SerialList(BqsRequest request, BqsResponse response) {
+
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		List<Map<String, Object>> serialList = service.retrieveEQ0701SerialList(map);
+		response.setList("ds_EQ0701SList", serialList);
+
+	}
+
+	/**
+	 * <pre>
+	 *  치공구마스터 생산적용품목 리스트 조회
+	 * </pre>
+	 * @param request
+	 * @param response
+	 */
+	@RequestMapping("retrieveEQ0701PList.*")
+	public void retrieveEQ0701PList(BqsRequest request, BqsResponse response) {
+
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		List<Map<String, Object>> eq0701PList = service.retrieveEQ0701PList(map);
+		response.setList("ds_EQ0701PList", eq0701PList);
+
+	}
+
+	/**
+	 * <pre>
+	 *  치공구마스터 재고품목 리스트 조회
+	 * </pre>
+	 * @param request
+	 * @param response
+	 */
+	@RequestMapping("retrieveEQ0701IList.*")
+	public void retrieveEQ0701IList(BqsRequest request, BqsResponse response) {
+
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		List<Map<String, Object>> eq0701IList = service.retrieveEQ0701IList(map);
+		response.setList("ds_EQ0701IList", eq0701IList);
+
+	}
+
+	/**
+	 * <pre>
+	 *  공구리스트 팝업 조회
+	 * </pre>
+	 * @param request
+	 * @param response
+	 */
+	@RequestMapping("retrieveJtListPopup.*")
+	public void retrieveJtListPopup(BqsRequest request, BqsResponse response) {
+
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		List<Map<String, Object>> eq0101List = service.retrieveJtListPopup(map);
+		response.setList("ds_JtList", eq0101List);
+	}
+
+	@RequestMapping("updateConfirmRevisionEQ0701.*")
+	public void updateConfirmRevisionEQ0701(BqsRequest request, BqsResponse response) {
+
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		service.updateConfirmRevisionEQ0701(map);
+		//response.setList("ds_JtList", eq0101List);
+	}
+
+    @RequestMapping("retrieveSeqSerialNo.*")
+    public void retrieveSeqSerialNo(BqsRequest request, BqsResponse response) {
+        Map<String, Object> inputData = RequestUtil.getParam(request, WebContext.getRequest());
+        List<Map<String, Object>> ds_SerialNo = service.retrieveSeqSerialNo(inputData);
+		response.setList("ds_SerialNo", ds_SerialNo);
+    }
+
+
+}

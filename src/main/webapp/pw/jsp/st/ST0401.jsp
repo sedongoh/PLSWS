@@ -66,7 +66,7 @@
 
 								<div class="toolbar">
 									<nav style="padding: 6px;">
-										<button type="button" class="btn btn-primary" id="formRetrieve">조회</button>
+										<button type="button" class="btn btn-primary" id="formRetrieve">retrieve</button>
 									</nav>
 								</div>
 							</header>
@@ -79,9 +79,9 @@
 											<label class="col-lg-3 col-form-label" style="text-align:right;line-height: 250%;">요청 일자</label>
 											<div class="col-lg-9">
 												<div class="input-group" data-ax5picker="basic">
-										            <input type="text" class="form-control" placeholder="yyyy-mm-dd" id="fStartDate" name="fStartDate" disabled="disabled">
+										            <input type="text" class="form-control" placeholder="yyyy-mm" id="fStartDate" name="fStartDate" disabled="disabled">
 										            <span class="input-group-addon">~</span>
-										            <input type="text" class="form-control" placeholder="yyyy-mm-dd" id="fEndDate" name="fEndDate">
+										            <input type="text" class="form-control" placeholder="yyyy-mm" id="fEndDate" name="fEndDate">
 										        </div>
 											</div>
 										</div>

@@ -63,6 +63,29 @@ public class IN0101Controller {
 		response.setList("ds_IN0101List", ds_IN0101List);
 	}
 
+	@RequestMapping("retrieveIN0101Cnt.*")
+	public void retrieveIN0101Cnt(BqsRequest request, BqsResponse response) {
+
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		List<Map<String, Object>> ds_IN0101ListCnt = service.retrieveIN0101Cnt(map);
+		response.setList("ds_IN0101ListCnt", ds_IN0101ListCnt);
+	}
+
+	/**
+	 * <pre>
+	 *  트리에서 점검데이터 목록 조회
+	 * </pre>
+	 * @param request
+	 * @param response
+	 */
+	@RequestMapping("retrieveIN0101ToTree.*")
+	public void retrieveIN0101ToTree(BqsRequest request, BqsResponse response) {
+
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		List<Map<String, Object>> ds_IN0101List = service.retrieveIN0101ToTree(map);
+		response.setList("ds_IN0101List", ds_IN0101List);
+	}
+
 	/**
 	 * <pre>
 	 *  점검항목 목록 조회
@@ -74,8 +97,8 @@ public class IN0101Controller {
 	public void retrieveIN0101Sub(BqsRequest request, BqsResponse response) {
 
 		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
-		List<Map<String, Object>> ds_IN0101Sub01List = service.retrieveIN0101Sub(map);
-		response.setList("ds_IN0101Sub01List", ds_IN0101Sub01List);
+		List<Map<String, Object>> in0201DList = service.retrieveIN0101Sub(map);
+		response.setList("ds_IN0201DList", in0201DList);
 	}
 
 	/**
@@ -104,24 +127,103 @@ public class IN0101Controller {
 	public void saveIN0101List(BqsRequest request, BqsResponse response) {
 		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
 		GridData<HashMap> ds_IN0101List= request.getGridData("ds_IN0101List", HashMap.class);
-		GridData<HashMap> ds_IN0101Sub01List = request.getGridData("ds_IN0101Sub01List", HashMap.class);
-		service.saveIN0101List(ds_IN0101List, ds_IN0101Sub01List);
+		GridData<HashMap> ds_IN0201DList = request.getGridData("ds_IN0201DList", HashMap.class);
+		GridData<HashMap> ds_IN0201PList = request.getGridData("ds_IN0201PList", HashMap.class);
+		service.saveIN0101List(ds_IN0101List, ds_IN0201DList, ds_IN0201PList, map);
 
 	}
 
 	/**
 	 * <pre>
-	 *  점검항목 목록 추가/수정/삭제
+	 *  리비전 코멘트 저장
 	 * </pre>
 	 * @param request
 	 * @param response
 	 */
-	@RequestMapping("saveIN0101ListSub.*")
-	public void saveIN0101ListSub(BqsRequest request, BqsResponse response) {
+	@RequestMapping("saveIN0101RListCmmnt.*")
+	public void saveIN0101RListCmmnt(BqsRequest request, BqsResponse response) {
 		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
-		GridData<HashMap> ds_IN0101Sub01List = request.getGridData("ds_IN0101Sub01List", HashMap.class);
-		service.saveIN0101ListSub(ds_IN0101Sub01List);
+		GridData<HashMap> ds_IN0101RList= request.getGridData("ds_IN0101RList", HashMap.class);
+		service.saveIN0101RListCmmnt(ds_IN0101RList);
 
+	}
+
+
+	/**
+	 * <pre>
+	 *  예방점검 리비전 목록 조회
+	 * </pre>
+	 * @param request
+	 * @param response
+	 */
+	@RequestMapping("retrieveIN0101RList.*")
+	public void retrieveIN0101RList(BqsRequest request, BqsResponse response) {
+
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		List<Map<String, Object>> in0101RList = service.retrieveIN0101RList(map);
+		response.setList("ds_IN0101RList", in0101RList);
+	}
+
+
+	/**
+	 * <pre>
+	 *  점검항목 리비전 목록 조회
+	 * </pre>
+	 * @param request
+	 * @param response
+	 */
+	@RequestMapping("retrieveIN0201DRList.*")
+	public void retrieveIN0201DRList(BqsRequest request, BqsResponse response) {
+
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		List<Map<String, Object>> in0201DRList = service.retrieveIN0201DRList(map);
+		response.setList("ds_IN0201DRList", in0201DRList);
+	}
+
+	/**
+	 * <pre>
+	 *  점검부서 리스트 조회(점검마스터 항목 중 점검부서로 지정된 부서리스트 조회)
+	 * </pre>
+	 * @param request
+	 * @param response
+	 */
+	@RequestMapping("retrieveChkOrgList.*")
+	public void retrieveChkOrgList(BqsRequest request, BqsResponse response) {
+
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		List<Map<String, Object>> chkOrgList = service.retrieveChkOrgList(map);
+		response.setList("ds_ChkOrgList", chkOrgList);
+	}
+
+
+	/**
+	 * <pre>
+	 *  점검마스터 담당자 목록 조회
+	 * </pre>
+	 * @param request
+	 * @param response
+	 */
+	@RequestMapping("retrieveIN0201PList.*")
+	public void retrieveIN0201PList(BqsRequest request, BqsResponse response) {
+
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		List<Map<String, Object>> in0201PList = service.retrieveIN0201PList(map);
+		response.setList("ds_IN0201PList", in0201PList);
+	}
+
+	/**
+	 * <pre>
+	 *  예방점검마스터 일정생성
+	 * </pre>
+	 * @param request
+	 * @param response
+	 */
+	@RequestMapping("createSchedule.*")
+	public void createSchedule(BqsRequest request, BqsResponse response) {
+
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		List<Map<String, Object>> ds_IN0301M = service.createSchedule(map);
+		response.setList("ds_IN0301M", ds_IN0301M);
 	}
 
 }

@@ -1,0 +1,550 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--************************************************************************************
+* Program Name : ProcessForm
+* Description : 작업 절차서 기본
+* Author : Jason
+* Created Date :
+* SQL 목록
+***************************************************************************************
+* SQLID                 설명
+***************************************************************************************
+* retrieveWorkInfo : 작업기본관리 목록 조회
+* insertWorkInfo : 작업기본관리 목록 추가
+* updateWorkInfo : 작업기본관리 목록 수정
+* deleteWorkInfo : 작업기본관리 목록 삭제
+*************************************************************************************-->
+<mapper namespace="wkInfo">
+	<!-- 작업기본관리 조회 -->
+	<select id="retrieveWorkInfo" parameterType="map" resultType="map" >
+    <![CDATA[ /* wkInfo.retrieveWorkInfo */ ]]>
+    SELECT   A.BIZ_CD
+             , A.REVISION_CD
+             , B.REVISION_NAME
+             , A.ORDER_VER
+             , A.ORDER_CD
+             , A.ORDER_NAME
+             , A.PROCESS_TP
+             , (SELECT P.COMM_CD_NM FROM SC_COMM_CD P WHERE P.COMM_GRP_CD = 'WP006' AND P.COMM_CD = A.PROCESS_TP) PROCESS_TP_NAME
+             , A.WORK_CHARGE
+             , A.REPAIR_CHARGE
+             , A.SAFE_CHARGE
+             , A.QUALITY_CHARGE
+             , A.WORK_PLACE
+             , A.FILE_ATCH_ID
+             , A.REM
+        FROM WP_WORK_INFO A, WP_REVISION_MSTR B
+       WHERE A.BIZ_CD = B.BIZ_CD
+         AND A.REVISION_CD = B.REVISION_CD
+         AND A.BIZ_CD = #{bizCd}
+       	<if test="orderVer != null &amp;&amp; orderVer != ''">
+	    	AND A.ORDER_VER = #{orderVer}
+	    </if>
+       	<if test="orderCd != null &amp;&amp; orderCd != ''">
+	    	AND A.ORDER_CD = #{orderCd}
+	    </if>
+       	<if test="infoNm != null &amp;&amp; infoNm != ''">
+             AND (UPPER(A.ORDER_CD) like '%' + UPPER(#{infoNm}) + '%' OR UPPER(A.ORDER_NAME) like '%' + UPPER(#{infoNm}) + '%')
+	    </if>
+       ORDER BY A.ORDER_CD, A.ORDER_VER, A.REVISION_CD
+	</select>
+
+	<!-- 작업기본관리 정보 저장  -->
+    <insert id="insertWorkInfo" parameterType="map" >
+    	<![CDATA[ /* wkInfo.insertWorkInfo */ ]]>
+    	INSERT INTO WP_WORK_INFO
+    	         (
+                   BIZ_CD
+                 , REVISION_CD
+                 , ORDER_VER
+                 , ORDER_CD
+                 , ORDER_NAME
+                 , PROCESS_TP
+                 , WORK_CHARGE
+                 , REPAIR_CHARGE
+                 , SAFE_CHARGE
+                 , QUALITY_CHARGE
+                 , WORK_PLACE
+                 , FILE_ATCH_ID
+                 , REM
+                 , FST_REG_DT
+                 , FST_REG_USER_ID
+                 , FNL_EDIT_DT
+                 , FNL_EDIT_USER_ID
+				 )
+          VALUES (
+    	           #{bizCd}
+    	         , #{revisionCd}
+                 , #{orderVer}
+                 , #{orderCd}
+                 , #{orderName}
+                 , #{processTp}
+                 , #{workCharge}
+                 , #{repairCharge}
+                 , #{safeCharge}
+                 , #{qualityCharge}
+                 , #{workPlace}
+                 , #{fileAtchId}
+                 , #{rem}
+                 , GETDATE()
+                 , #{fstRegUserId}
+                 , GETDATE()
+                 , #{fnlEditUserId}
+				)
+    </insert>
+
+	<!-- 작업기본관리 정보 수정	-->
+    <update id="updateWorkInfo" parameterType="map" >
+    	<![CDATA[ /* wkInfo.updateWorkInfo */ ]]>
+    	UPDATE WP_WORK_INFO
+		     SET
+                 ORDER_NAME           = #{orderName}
+               , PROCESS_TP           = #{processTp}
+               , WORK_CHARGE          = #{workCharge}
+               , REPAIR_CHARGE        = #{repairCharge}
+               , SAFE_CHARGE          = #{safeCharge}
+               , QUALITY_CHARGE       = #{qualityCharge}
+               , WORK_PLACE           = #{workPlace}
+               , FILE_ATCH_ID         = #{fileAtchId}
+               , REM                  = #{rem}
+		       , FNL_EDIT_DT 	      = GETDATE()
+		       , FNL_EDIT_USER_ID     = #{fnlEditUserId}
+		 WHERE BIZ_CD = #{bizCd}
+		   AND REVISION_CD = #{revisionCd}
+		   AND ORDER_CD    = #{orderCd}
+		   AND ORDER_VER   = #{orderVer}
+    </update>
+
+   	<!-- 작업기본관리 정보 삭제	-->
+    <delete id="deleteWorkInfo" parameterType="map" >
+    	<![CDATA[ /* wkInfo.deleteWorkInfo */ ]]>
+        DELETE WP_WORK_INFO
+         WHERE BIZ_CD = #{bizCd}
+		   AND REVISION_CD = #{revisionCd}
+		   AND ORDER_CD    = #{orderCd}
+		   AND ORDER_VER   = #{orderVer}
+    </delete>
+	<!-- 작업기본관리 조회 -->
+	<select id="retrieveWorkInfoMaxVer" parameterType="map" resultType="Integer" >
+    <![CDATA[ /* wkInfo.retrieveWorkInfoMaxVer */ ]]>
+      SELECT MAX(ORDER_VER) + 1
+        FROM WP_WORK_INFO A
+       WHERE A.BIZ_CD = #{bizCd}
+	     AND A.ORDER_CD = #{orderCd}
+	</select>
+
+	<!-- 작업기본관리 정보 저장  -->
+    <insert id="insertworkProcessNew" parameterType="map" >
+    	<![CDATA[ /* wkInfo.insertworkProcessNew */ ]]>
+    	INSERT INTO WP_WORK_PROCESS
+    	         (
+                   BIZ_CD
+                 , ORDER_VER
+                 , ORDER_CD
+                 , PROCESS_CD
+                 , PROCESS_NAME
+                 , HIGH_PROCESS_CD
+                 , PROCESS_DIV
+                 , PROCESS_LVL
+                 , WORK_CONDITION
+                 , FST_REG_DT
+                 , FST_REG_USER_ID
+                 , FNL_EDIT_DT
+                 , FNL_EDIT_USER_ID
+				 )
+         ( SELECT  BIZ_CD
+                 , 1
+                 , #{orderCd}
+                 , PROCESS_CD
+                 , PROCESS_NAME
+                 , HIGH_PROCESS_CD
+                 , PROCESS_DIV
+                 , PROCESS_LVL
+                 , 'WD'
+                 , GETDATE()
+                 , #{fstRegUserId}
+                 , GETDATE()
+                 , #{fnlEditUserId}
+             FROM WP_PROCESS_MSTR
+            WHERE BIZ_CD = #{bizCd}
+    	      AND REVISION_CD = #{revisionCd}
+				)
+    </insert>
+
+	<!-- 작업기본관리 정보 저장  -->
+    <insert id="insertWorkInfoVer" parameterType="map" >
+    	<![CDATA[ /* wkInfo.insertWorkInfoVer */ ]]>
+    	INSERT INTO WP_WORK_INFO
+    	         (
+                   BIZ_CD
+                 , REVISION_CD
+                 , ORDER_VER
+                 , ORDER_CD
+                 , ORDER_NAME
+                 , PROCESS_TP
+                 , WORK_CHARGE
+                 , REPAIR_CHARGE
+                 , SAFE_CHARGE
+                 , QUALITY_CHARGE
+                 , WORK_PLACE
+                 , FILE_ATCH_ID
+                 , REM
+                 , FST_REG_DT
+                 , FST_REG_USER_ID
+                 , FNL_EDIT_DT
+                 , FNL_EDIT_USER_ID
+				 )
+          VALUES (
+    	           #{bizCd}
+    	         , #{revisionCd}
+                 , #{orderVerNew}
+                 , #{orderCd}
+                 , #{orderName}  +  '_Copy'
+                 , #{processTp}
+                 , #{workCharge}
+                 , #{repairCharge}
+                 , #{safeCharge}
+                 , #{qualityCharge}
+                 , #{workPlace}
+                 , #{fileAtchId}
+                 , #{rem}
+                 , GETDATE()
+                 , #{fstRegUserId}
+                 , GETDATE()
+                 , #{fnlEditUserId}
+				)
+    </insert>
+
+	<!-- 작업기본관리 정보 저장  -->
+    <insert id="insertworkProcessVer" parameterType="map" >
+    	<![CDATA[ /* wkInfo.insertworkProcessVer */ ]]>
+    	INSERT INTO WP_WORK_PROCESS
+    	         (
+                   BIZ_CD
+                 , ORDER_VER
+                 , ORDER_CD
+                 , PROCESS_CD
+                 , PROCESS_NAME
+                 , HIGH_PROCESS_CD
+                 , PROCESS_DIV
+                 , PROCESS_LVL
+                 , WORK_CONDITION
+                 , FILE_ATCH_ID
+                 , REM
+                 , FST_REG_DT
+                 , FST_REG_USER_ID
+                 , FNL_EDIT_DT
+                 , FNL_EDIT_USER_ID
+				 )
+         ( SELECT  BIZ_CD
+                 , #{orderVerNew}
+                 , ORDER_CD
+                 , PROCESS_CD
+                 , PROCESS_NAME
+                 , HIGH_PROCESS_CD
+                 , PROCESS_DIV
+                 , PROCESS_LVL
+                 , 'WD'
+                 , FILE_ATCH_ID
+                 , REM
+                 , GETDATE()
+                 , #{fstRegUserId}
+                 , GETDATE()
+                 , #{fnlEditUserId}
+             FROM WP_WORK_PROCESS
+            WHERE BIZ_CD = #{bizCd}
+    	      AND ORDER_VER = #{orderVer}
+    	      AND ORDER_CD = #{order_cd}
+		)
+    </insert>
+	<!-- 작업자재 Insert  -->
+    <insert id="insertWorkMatVer" parameterType="map" >
+    	<![CDATA[ /* wkInfo.insertWorkMatVer */ ]]>
+    	INSERT INTO WP_WORK_MAT
+    	         (
+                   BIZ_CD
+                 , ORDER_VER
+                 , ORDER_CD
+                 , PROCESS_CD
+                 , MATERIAL_CD
+                 , PLAN_QTY
+                 , REM
+                 , FST_REG_DT
+                 , FST_REG_USER_ID
+                 , FNL_EDIT_DT
+                 , FNL_EDIT_USER_ID
+				 )
+          ( SELECT
+    	           BIZ_CD
+                 , #{orderVerNew}
+                 , ORDER_CD
+                 , PROCESS_CD
+                 , MATERIAL_CD
+                 , PLAN_QTY
+                 , REM
+                 , GETDATE()
+                 , #{fstRegUserId}
+                 , GETDATE()
+                 , #{fnlEditUserId}
+             FROM WP_WORK_MAT
+            WHERE BIZ_CD = #{bizCd}
+    	      AND ORDER_VER = #{orderVer}
+    	      AND ORDER_CD = #{orderCd}
+		  )
+    </insert>
+	<!-- 작업인력 Insert  -->
+    <insert id="insertWorkManVer" parameterType="map" >
+    	<![CDATA[ /* wkInfo.insertWorkManVer */ ]]>
+    	INSERT INTO WP_WORK_MAN
+    	         (
+                   BIZ_CD
+                 , ORDER_VER
+                 , ORDER_CD
+                 , PROCESS_CD
+                 , PARTNER_CD
+                 , PARTNER_NAME
+                 , DUTY_CD
+                 , GRADE_CD
+                 , PLAN_MANHOUR
+                 , START_PLAN_YYYYMMDD
+                 , END_PLAN_YYYYMMDD
+                 , REM
+                 , FST_REG_DT
+                 , FST_REG_USER_ID
+                 , FNL_EDIT_DT
+                 , FNL_EDIT_USER_ID
+				 )
+          ( SELECT
+    	           BIZ_CD
+                 , #{orderVerNew}
+                 , ORDER_CD
+                 , PROCESS_CD
+                 , PARTNER_CD
+                 , PARTNER_NAME
+                 , DUTY_CD
+                 , GRADE_CD
+                 , PLAN_MANHOUR
+                 , START_PLAN_YYYYMMDD
+                 , END_PLAN_YYYYMMDD
+                 , REM
+                 , GETDATE()
+                 , #{fstRegUserId}
+                 , GETDATE()
+                 , #{fnlEditUserId}
+             FROM WP_WORK_MAN
+            WHERE BIZ_CD = #{bizCd}
+    	      AND ORDER_VER = #{orderVer}
+    	      AND ORDER_CD = #{orderCd}
+    	 )
+    </insert>
+
+	<!-- 사고사례(참고사항) Insert  -->
+    <insert id="insertReferenceVer" parameterType="map" >
+    	<![CDATA[ /* wkInfo.insertReferenceVer */ ]]>
+    	INSERT INTO WP_REFERENCE
+    	         (
+                   BIZ_CD
+                 , ORDER_VER
+                 , ORDER_CD
+                 , PROCESS_CD
+                 , REFERENCE_SEQ
+                 , REFERENCE_CONT
+                 , FST_REG_DT
+                 , FST_REG_USER_ID
+                 , FNL_EDIT_DT
+                 , FNL_EDIT_USER_ID
+				 )
+          ( SELECT
+    	           BIZ_CD
+                 , #{orderVerNew}
+                 , ORDER_CD
+                 , PROCESS_CD
+                 , REFERENCE_SEQ
+                 , REFERENCE_CONT
+                 , GETDATE()
+                 , #{fstRegUserId}
+                 , GETDATE()
+                 , #{fnlEditUserId}
+             FROM WP_REFERENCE
+            WHERE BIZ_CD = #{bizCd}
+    	      AND ORDER_VER = #{orderVer}
+    	      AND ORDER_CD = #{orderCd}
+    	 )
+    </insert>
+
+	<!-- 워크시트 Insert  -->
+    <insert id="insertWorksheetVer" parameterType="map" >
+    	<![CDATA[ /* wkInfo.insertWorksheetVer */ ]]>
+    	INSERT INTO WP_WORKSHEET
+    	         (
+                   BIZ_CD
+                 , ORDER_VER
+                 , ORDER_CD
+                 , PROCESS_CD
+                 , WORKSHEET_SEQ
+                 , WORKSHEET_CONT
+                 , FST_REG_DT
+                 , FST_REG_USER_ID
+                 , FNL_EDIT_DT
+                 , FNL_EDIT_USER_ID
+				 )
+          ( SELECT
+    	           BIZ_CD
+                 , #{orderVerNew}
+                 , ORDER_CD
+                 , PROCESS_CD
+                 , WORKSHEET_SEQ
+                 , WORKSHEET_CONT
+                 , GETDATE()
+                 , #{fstRegUserId}
+                 , GETDATE()
+                 , #{fnlEditUserId}
+             FROM WP_WORKSHEET
+            WHERE BIZ_CD = #{bizCd}
+    	      AND ORDER_VER = #{orderVer}
+    	      AND ORDER_CD = #{orderCd}
+    	 )
+    </insert>
+
+	<!-- 안전요소 Insert  -->
+    <insert id="insertSafeVer" parameterType="map" >
+    	<![CDATA[ /* wkInfo.insertSafeVer */ ]]>
+    	INSERT INTO WP_SAFE
+    	         (
+                   BIZ_CD
+                 , ORDER_VER
+                 , ORDER_CD
+                 , PROCESS_CD
+                 , SAFE_SEQ
+                 , SAFE_CONT
+                 , FST_REG_DT
+                 , FST_REG_USER_ID
+                 , FNL_EDIT_DT
+                 , FNL_EDIT_USER_ID
+				 )
+          ( SELECT
+    	           BIZ_CD
+                 , #{orderVerNew}
+                 , ORDER_CD
+                 , PROCESS_CD
+                 , SAFE_SEQ
+                 , SAFE_CONT
+                 , GETDATE()
+                 , #{fstRegUserId}
+                 , GETDATE()
+                 , #{fnlEditUserId}
+             FROM WP_SAFE
+            WHERE BIZ_CD = #{bizCd}
+    	      AND ORDER_VER = #{orderVer}
+    	      AND ORDER_CD = #{orderCd}
+    	 )
+    </insert>
+
+	<!-- 주의사항 Insert  -->
+    <insert id="insertNoticeVer" parameterType="map" >
+    	<![CDATA[ /* wkInfo.insertNoticeVer */ ]]>
+    	INSERT INTO WP_NOTICE
+    	         (
+                   BIZ_CD
+                 , ORDER_VER
+                 , ORDER_CD
+                 , PROCESS_CD
+                 , NOTICE_SEQ
+                 , NOTICE_CONT
+                 , FST_REG_DT
+                 , FST_REG_USER_ID
+                 , FNL_EDIT_DT
+                 , FNL_EDIT_USER_ID
+				 )
+          ( SELECT
+    	           BIZ_CD
+                 , #{orderVerNew}
+                 , ORDER_CD
+                 , PROCESS_CD
+                 , NOTICE_SEQ
+                 , NOTICE_CONT
+                 , GETDATE()
+                 , #{fstRegUserId}
+                 , GETDATE()
+                 , #{fnlEditUserId}
+             FROM WP_NOTICE
+            WHERE BIZ_CD = #{bizCd}
+    	      AND ORDER_VER = #{orderVer}
+    	      AND ORDER_CD = #{orderCd}
+    	 )
+    </insert>
+
+	<!-- 수행자확인 Insert  -->
+    <insert id="insertPerformerVer" parameterType="map" >
+    	<![CDATA[ /* wkInfo.insertPerformerVer */ ]]>
+    	INSERT INTO WP_PERFORMER
+    	         (
+                   BIZ_CD
+                 , ORDER_VER
+                 , ORDER_CD
+                 , PROCESS_CD
+                 , PERFORM_CD
+                 , PERFORM_NAME
+                 , PERFORM_YYYYMMDD
+                 , FST_REG_DT
+                 , FST_REG_USER_ID
+                 , FNL_EDIT_DT
+                 , FNL_EDIT_USER_ID
+				 )
+          ( SELECT
+    	           BIZ_CD
+                 , #{orderVerNew}
+                 , ORDER_CD
+                 , PROCESS_CD
+                 , PERFORM_CD
+                 , PERFORM_NAME
+                 , PERFORM_YYYYMMDD
+                 , GETDATE()
+                 , #{fstRegUserId}
+                 , GETDATE()
+                 , #{fnlEditUserId}
+             FROM WP_PERFORMER
+            WHERE BIZ_CD = #{bizCd}
+    	      AND ORDER_VER = #{orderVer}
+    	      AND ORDER_CD = #{orderCd}
+    	 )
+    </insert>
+
+	<!-- 작업병행내역 Insert  -->
+    <insert id="insertParallelVer" parameterType="map" >
+    	<![CDATA[ /* wkInfo.insertParallelVer */ ]]>
+    	INSERT INTO WP_PARALLEL
+    	         (
+                   BIZ_CD
+                 , ORDER_VER
+                 , ORDER_CD
+                 , PROCESS_CD
+                 , PARALLEL_ORDER_VER
+                 , PARALLEL_ORDER_CD
+                 , PARALLEL_PROCESS_CD
+                 , REM
+                 , FST_REG_DT
+                 , FST_REG_USER_ID
+                 , FNL_EDIT_DT
+                 , FNL_EDIT_USER_ID
+				 )
+          ( SELECT
+    	           BIZ_CD
+                 , #{orderVerNew}
+                 , ORDER_CD
+                 , PROCESS_CD
+                 , PARALLEL_ORDER_VER
+                 , PARALLEL_ORDER_CD
+                 , PARALLEL_PROCESS_CD
+                 , REM
+                 , GETDATE()
+                 , #{fstRegUserId}
+                 , GETDATE()
+                 , #{fnlEditUserId}
+             FROM WP_PARALLEL
+            WHERE BIZ_CD = #{bizCd}
+    	      AND ORDER_VER = #{orderVer}
+    	      AND ORDER_CD = #{orderCd}
+    	 )
+    </insert>
+</mapper>

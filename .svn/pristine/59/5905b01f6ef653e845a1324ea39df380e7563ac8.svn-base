@@ -1,0 +1,569 @@
+﻿/**
+* @class Global variables can be used in the program as described below.
+* @author Jason
+* @since 2020-09-07
+* @version 1.0
+*/
+
+/*Organization Dataset */
+var ds_PT1401List = new DataSet(["disposalCd", "disposalNm", "disposalReqUserId", "disposalReqUserNm", "disposalYmd", "disposalSts", "remark", "fileAtchId", "woNo"]);
+var ds_PT1401Sub01List = new DataSet(["disposalCd", "plantCode", "factoryCode", "partCd", "partNm", "serialNo", "disposalQty", "dsrptQty", "disposalSts", "remark", "woNo", "dsrptSqty", "serialDesc", "unitCost", "disposalCost"]);
+/*Select List Dataset Declaration*/
+var picker = new ax5.ui.picker();
+
+/*Select List Dataset Declaration*/
+var ds_DisposalSts = new DataSet(["code", "value"]); // 폐기상태
+
+var v_GetPosition = 0 ;
+var CdRowNum = 0 ;
+var SubRowNum = 0 ;
+var fileAuth = "N";
+
+/**
+* @class After completion of the loading screen, perform the initial work required.
+*        1. Parameters Init
+*        2. Components Setting
+*        3. Event Listener Setting
+*        4. Program Inside Form Object Init
+*        5. MultiLanguage
+* @author Jason PARK
+* @since 2020-09-07
+* @version 1.0
+*/
+$(function() {
+	cf_InitParam();
+	cf_SetComponents();
+	cf_SetEventListener();
+	cf_SetBinding();
+	cf_InitForm();
+	fn_MlangSet();
+	gf_PostSetInit();
+});
+
+/**
+* @class Parameters Init
+* @author Jason PARK
+* @since 2020-09-07
+* @version 1.0
+*/
+function cf_InitParam()
+{
+
+}
+
+/**
+* @class When Form Onload - Component Setting
+* @author Jason PARK
+* @since 2020-09-07
+* @version 1.0
+*/
+function cf_SetComponents(){
+	//Wrhs List Grid
+	pt1401List = new ax5.ui.grid({
+        target: $('#pt1401List'),
+        columns: [
+		 			{key : "",	label : ""}
+        ]
+	});
+	pt1401List = eval(gf_EnvGrid(pt1401List)) ;
+
+	//Rack List Grid
+	pt1401Sub01List = new ax5.ui.grid({
+        target: $('#pt1401Sub01List'),
+        columns: [{}]
+	});
+	pt1401Sub01List = eval(gf_EnvGrid(pt1401Sub01List)) ;
+}
+
+/**
+* @class When Form Onload - DataSet Binding
+* @author Jason PARK
+* @since 2020-09-07
+* @version 1.0
+*/
+function cf_SetBinding()
+{
+	/*Grid Data Binding, editType Setting.*/
+	ds_PT1401List.bind(pt1401List);
+	ds_PT1401List.bind($("#inputForm")[0]);
+	ds_PT1401Sub01List.bind(pt1401Sub01List);
+
+	ds_DisposalSts.bind($("#disposalStsS")[0], {val: "code", text: "value"});
+}
+
+/**
+* @class When Form Onload - Element/Component Event Setting.
+* @author Jason PARK
+* @since 2020-09-07
+* @version 1.0
+*/
+function cf_SetEventListener()
+{
+	/* The text inside the search box form and pressed the Enter key to execute the search. */
+	$("#searchForm").on("submit",function(){
+		return false;
+	}).delegate("input", "keypress", function(e){
+        code = e.keyCode ? e.keyCode : e.which;
+        if(code.toString() == 13)
+    		$("#formRetrieve").trigger("click");
+	});
+
+	//요청자
+	$("#disposalUserIdBtn").on("click",function(event){
+		event.preventDefault();
+		var datas = {
+			 userId : $("#disposalUserIdS").val()
+		};
+		var newWin = gf_PostOpen("/pw/jsp/common/popup/userPop.jsp", "userPop", "toolbar=no,scrollbars=no,width=500,height=700", datas, false, true, function(data){
+			$("#disposalUserIdS").val(data["userId"]);
+        	$("#disposalUserNmS").val(data["userNm"]);
+		});
+	});
+
+	$("#disposalUserIdS").on("keyup", function(){
+        if ($("#disposalUserIdS").val() === "") {
+            $("#disposalUserNmS").val("");
+        }
+	});
+
+
+	$("#formRetrieve").click(function(){
+		cf_RetrievePT1401List();
+	});
+
+	$("#formSave").click(function(){
+		cf_SavePT1401List();
+	});
+
+	$("#formAppr").click(function(){
+		event.preventDefault();
+		var ds_ReqList = new DataSet(["apprNo", "apprSts", "title", "appYmd", "appUser", "apprTp", "dutyNo", "cmmnt", "userId", "orgCd"]);
+		ds_ReqList.clearData() ;
+
+		var row = ds_PT1401List.getPosition();
+
+    	if( ds_PT1401List.getAllData().length === 0  ){
+    		gf_ToastMsg('결재할 탈착품 폐기 자료가 없습니다.') ;
+    	} else {
+    		var msg = "";
+
+			if(ds_PT1401List.get(row,"disposalSts") != "10") {
+				msg = msg + '[결재요청불가 - '  + ds_PT1401List.get(row,"disposalNm") + ' 입니다.] \n' ;
+				gf_AlertMsg(msg);
+	    		return false ;
+			}
+			dutyNo = ds_PT1401List.get(row,"disposalCd") ;
+			apprTp = "PT1401" ;
+			title =  ds_PT1401List.get(row,"disposalCd") + "[" + ds_PT1401List.get(row,"disposalNm") + "] 탈착품 폐기 결재입니다."
+			cmmnt = ''
+
+			var apprRow = gf_DataSetAddRow(ds_ReqList) ;
+
+			ds_ReqList.set(apprRow, "apprNo", "");			//결재번호
+			ds_ReqList.set(apprRow, "apprSts", "APP01");	//결재상태
+			ds_ReqList.set(apprRow, "title", title);		//제목
+			ds_ReqList.set(apprRow, "appYmd", ax5.util.date((new Date()),{ return:'yyyy-MM-dd'}));		//결재일자
+			ds_ReqList.set(apprRow, "apprTp", apprTp);
+			ds_ReqList.set(apprRow, "appUser", gv_userNm);		//기안자
+			ds_ReqList.set(apprRow, "dutyNo", dutyNo);		//문서번호
+			ds_ReqList.set(apprRow, "userId", gv_userId);
+			ds_ReqList.set(apprRow, "orgCd", gv_orgCd);
+			ds_ReqList.set(apprRow, "cmmnt", cmmnt);
+
+	        datas = ds_ReqList.getAllData() ;
+			var newWin = gf_PostOpen("/pw/jsp/common/popup/afReqPop.jsp", "afReqPop", "toolbar=no,scrollbars=no,width=900,height=940", datas, false, true, function(data){
+     		      gf_ToastMsg("결재요청이 완료되었습니다.", 'primary', 'N') ;
+     		      cf_RetrievePT2401List();
+    		});
+		}
+	});
+
+//	$("#addRowSave").click(function(){
+//		if (ds_PT1401List.size() === 0) {
+//			gf_ToastMsg('bqs.err.noSelectedData', 'danger', 'N');
+//			return false;
+//		}else{
+//			var row = gf_DataSetAddRow(ds_PT1401Sub01List) ;
+//
+//			ds_PT1401Sub01List.set(row, "disposalCd", ds_PT1401List.get(CdRowNum, "disposalCd"));
+//		}
+//	});
+
+	$("#pt1401Del").click(function(){
+		if(gf_ConfirmMsg("bqs.cfm.delete")) {
+			if (ds_PT1401List.get(CdRowNum, "disposalSts") == "" || ds_PT1401List.get(CdRowNum, "disposalSts") == "10") {
+				var params = {
+				      disposalCd   : ds_PT1401List.get(CdRowNum, "disposalCd")
+				};
+
+				gf_Transaction("DELETE_PT1401", "/pw/pt/deletePT1401.xpl", params, {}, "f_Callback", true);
+			} else {
+				gf_AlertMsg("삭제할 수 없는 상태입니다.");
+				return false;
+			}
+		}
+
+
+	});
+
+
+	$("#copyCmmntBtn").click(function(){
+		if (ds_PT1401List.size() === 0) {
+			gf_ToastMsg('bqs.err.noSelectedData', 'danger', 'N');
+			return false;
+		}else{
+			if(ds_PT1401List.get(CdRowNum, "disposalSts") == '' || ds_PT1401List.get(CdRowNum, "disposalSts") == '10') {
+				if(gf_ConfirmMsg("폐기사유를 비고란에 복사하시겠습니까?\n(복사 후 저장하세요)")) {
+					for(var i = 0; i < ds_PT1401Sub01List.size(); i++ ) {
+						ds_PT1401Sub01List.set(i, "remark", ds_PT1401List.get(CdRowNum, "remark"));
+					}
+				}
+			} else {
+				gf_AlertMsg("수정 할 수 없는 상태입니다.");
+				return false;
+			}
+
+		}
+	});
+
+
+//	$("#delRowSave").click(function(){
+//		ds_PT1401Sub01List.removeAtSelectedRows();
+//	});
+
+//	$("#cancelBtnSave").click(function(){
+//		gf_InitObj(pt1401Sub01List) ;
+//		gf_DataSetCancRow(ds_PT1401Sub01List) ;
+//	});
+//
+	pt1401List.setEvents({
+		body: {
+			onRowChanged: function(obj){
+				CdRowNum = obj.dindex ;
+				var v_disposalCd = obj.list[obj.dindex].disposalCd;
+
+				ds_PT1401Sub01List.clear();
+
+				if (obj.dindex == -1) return ;
+				if(obj.list[obj.dindex].disposalSts == '20' || obj.list[obj.dindex].disposalSts == '30') {
+					fileAuth = "N";
+				} else {
+					fileAuth = "Y";
+				}
+
+				cf_RetrievePT1401Sub01List(v_disposalCd);
+			}
+		}
+	});
+
+	//Rack 그리드 이벤트
+	pt1401Sub01List.setEvents({
+		body: {
+			onRowChanged: function(obj){
+				SubRowNum = obj.dindex ;
+			},
+			onDataChanged : function (obj) {
+				if(obj.key == "disposalQty") {
+					ds_PT1401Sub01List.set(obj.dindex, "disposalCost", Number(ds_PT1401Sub01List.get(obj.dindex, "unitCost")) * Number(ds_PT1401Sub01List.get(obj.dindex, "disposalQty")));
+				}
+			},
+			onExtendClick : function(obj){
+				if(obj.key == "partCd") {
+					var orginData = [] ;
+					var cnt = ds_PT1401Sub01List.size() ;
+
+					for( var i = 0; i < cnt - 1; i++ ) {
+					  orginData.push(ds_PT1401Sub01List.getAllData()[i].partCd) ;
+					}
+
+					var datas = {
+					  orginData : orginData
+					};
+					var newWin = gf_PostOpen("/pw/jsp/common/popup/materialPop.jsp", "materialPop", "toolbar=no,scrollbars=no,width=1400,height=660", datas, false, true, function(data){
+						var sindex = obj.dindex ;
+						var rowLength = data.length ;
+
+						for( var i = 0 ; i < rowLength; i++ ) {
+							ds_PT1401Sub01List.set(sindex, "partCd", data[i].partCd);
+							ds_PT1401Sub01List.set(sindex, "partNm", data[i].partNm);
+							ds_PT1401Sub01List.set(sindex, "plantCode", data[i].plantCode);
+							ds_PT1401Sub01List.set(sindex, "factoryCode", data[i].factoryCode);
+
+						}
+					});
+				}
+			}
+
+		}
+	});
+
+	picker.bind({target: $('[data-ax5picker="basic"]'), direction: "top", content: {type: 'date'}}); // Multi date
+
+	$("#btnfileAtchPop").click(function(){
+		if (ds_PT1401List.size() === 0) {
+			gf_ToastMsg('bqs.err.noSelectedData', 'danger', 'N');
+			return false;
+		}
+		if(ds_PT1401List.getAllData().length != 0) {
+			var pos = ds_PT1401List.getPosition();
+			var param = {
+						fileAttach : ds_PT1401List.get(pos, "fileAtchId")
+						, saveYn : fileAuth	//권한에 따라 저장과 다운로드를 못하도록 설정함
+					};
+					gf_OpenFileAttachPop(true, true, param, "f_gridFilePopCallback");
+
+		}
+
+	});
+}
+
+/**
+* @class When Form Onload - Form Init
+* @author Jason PARK
+* @since 2013-12-11
+* @version 1.0
+*/
+function cf_InitForm()
+{
+	gf_InitObj(pt1401List) ;
+	var CONST_FILTER_EMPTY = {code: "", value: ""};
+
+	gf_GetCommCds("DISPOSAL_STS",  ds_DisposalSts);
+
+	$("#disposalStsS").multipleSelect({width: 300});
+
+	$('a[href="#tabs-1"]').tab('show');
+	$('#tabs-2').attr('class','tab-pane');
+
+	$("#disposalCd").attr("disabled", true);
+
+	$("#fStartDate").val(ax5.util.date(new Date(),{ add:{d:-6}, return:'yyyy-MM-dd'}));
+	$("#fEndDate").val(ax5.util.date(new Date(),{ return:'yyyy-MM-dd'}));
+
+	if(v_dispoNo != ''){
+		$("#disposalNmS").val(v_dispoNo);
+		$("#fStartDate").val("");
+		$("#fEndDate").val("");
+		cf_RetrievePT1401List();
+	}
+
+
+}
+
+/**
+* @class Organization Retrieve(List).
+* @author Jason PARK
+* @since 2020-09-07
+* @version 1.0
+*/
+function cf_RetrievePT1401List(){
+	var disposalStsS = gf_MultiSelectParam($("#disposalStsS").val());
+
+	var params = {
+	        disposalNm       : $("#disposalNmS").val()
+	      , disposalUserId   : $("#disposalUserIdS").val()
+		  , disposalSts      : disposalStsS
+		  , disposalStartYmd : $("#fStartDate").val()
+		  ,	disposalEndYmd   : $("#fEndDate").val()
+	};
+	var dataSets ={
+	};
+
+	v_GetPosition = ds_PT1401List.getPosition() ;
+
+	if ( v_GetPosition == "-1" ){
+		v_GetPosition = 0;
+	}
+
+	gf_Transaction("RETRIEVE_PT1401_LIST", "/pw/pt/retrievePT1401List.xpl", params, dataSets, "f_Callback", true);
+}
+
+function cf_SavePT1401List(){
+	//상태가 없거나 저장 상태는 수정가능 결재중 결재완료 상태는 저장불가능
+	if ( ds_PT1401List.get(CdRowNum, "disposalSts") != "" && ds_PT1401List.get(CdRowNum, "disposalSts") != "10"){
+		gf_ToastMsg('저장 가능 상태가 아닙니다.', 'danger', 'N') ;
+		return false;
+	}
+
+	if ( ds_PT1401List.get(CdRowNum, "disposalNm") == "" ){
+		gf_ToastMsg('폐기명 컬럼은 필수 입력입니다.', 'danger', 'N') ;
+		return false;
+	}
+
+	for (var i=0 ; i < ds_PT1401Sub01List.size();i++){
+		if (Number(ds_PT1401Sub01List.get(i, "disposalQty")) <= 0){
+			var msgPartCd = '[' + ds_PT1401Sub01List.get(i, "partCd") + ']' + ds_PT1401Sub01List.get(i, "partNm") + ' 폐기 수량은 0보다 커야 합니다.';
+			gf_ToastMsg(msgPartCd, 'danger', 'N') ;
+			return false ;
+		};
+
+		if(ds_PT1401Sub01List._rows[i]._rowStatus == "INSERT") {
+			if ( Number(ds_PT1401Sub01List.get(i, "dsrptQty")) < Number(ds_PT1401Sub01List.get(i, "disposalQty"))) {
+				var msgPartCd = '[' + ds_PT1401Sub01List.get(i, "partCd") + ']' + ds_PT1401Sub01List.get(i, "partNm") + ' 폐기 수량이 잔여수량보다 많습니다.';
+				gf_ToastMsg(msgPartCd, 'danger', 'N') ;
+				return false ;
+			};
+		} else if(ds_PT1401Sub01List._rows[i]._rowStatus == "UPDATE") {
+			if(ds_PT1401Sub01List._rows[i]._data.disposalQty != ds_PT1401Sub01List._rows[i]._orgData.disposalQty) {
+				if ( Number(ds_PT1401Sub01List._rows[i]._data.dsrptQty) + Number(ds_PT1401Sub01List._rows[i]._orgData.disposalQty) < Number(ds_PT1401Sub01List._rows[i]._data.disposalQty)) {
+					var msgPartCd = '[' + ds_PT1401Sub01List.get(i, "partCd") + ']' + ds_PT1401Sub01List.get(i, "partNm") + ' 폐기 수량이 잔여수량보다 많습니다.';
+					gf_ToastMsg(msgPartCd, 'danger', 'N') ;
+					return false ;
+				};
+			}
+
+		}
+
+
+
+	}
+
+	var params = {
+		     disposalCd  : ds_PT1401List.get(CdRowNum, "disposalCd")
+		   , disposalNm  : ds_PT1401List.get(CdRowNum, "disposalNm")
+		   , remark      : ds_PT1401List.get(CdRowNum, "remark")
+		   , fileAtchId  : ds_PT1401List.get(CdRowNum, "fileAtchId")
+		   , disposalSts : "10"
+	};
+
+	var dataSets = {
+	     ds_PT1401Sub01List : ds_PT1401Sub01List.getAllData("U")
+	};
+
+	v_GetPisition = ds_PT1401List.getPosition() ;
+
+	gf_Transaction("SAVE_PT1401", "/pw/pt/savePT1401List.xpl", params, dataSets, "f_Callback", true);
+}
+
+/**
+* @class Transaction Callback Function
+* @author Jason PARK
+* @since 2020-09-07
+* @version 1.0
+*/
+function f_Callback(strSvcId, resultData){
+
+	// Transaction Result Value
+	  if (!gf_ChkTransaction(strSvcId, resultData, true )) {
+		  return;
+	  }
+
+	  switch(strSvcId) {
+	  	case "RETRIEVE_PT1401_LIST" :
+	  		ds_PT1401List.setAllData(resultData.ds_PT1401List);
+	  		if(ds_PT1401List.size() > 0 ) {
+	  			ds_PT1401List.setPosition(v_GetPosition);
+	  		} else {
+	  			ds_PT1401Sub01List.clear();
+	  		}
+
+			break;
+	  	case "RETRIEVE_PT1401_SUB01_LIST" :
+	  		ds_PT1401Sub01List.setAllData(resultData.ds_PT1401Sub01List);
+	  		if(ds_PT1401Sub01List.size() > 0 ) {
+	  			ds_PT1401Sub01List.setPosition(0);
+	  		}
+			break;
+		case "SAVE_PT1401" :
+			ds_PT1401List.apply();
+			cf_RetrievePT1401List();
+			gf_ToastMsg('bqs_suc_save', 'primary', 'N') ;
+			break;
+		case "APPR_PT1401" :
+			ds_PT1401List.apply();
+			cf_RetrievePT1401List();
+			gf_ToastMsg('bqs_suc_save', 'primary', 'N') ;
+			break;
+		case "DELETE_PT1401" :
+			if(resultData.delCntMap[0].delCnt > 0) {
+				cf_RetrievePT1401List();
+				gf_ToastMsg('bqs.suc.delete', 'primary', 'N') ;
+			} else {
+				gf_AlertMsg("bqs.err.delete");
+			}
+
+			break;
+	  	default :
+	  		break;
+	  }
+}
+
+/**
+* @class Input Data Check
+* @author Jason PARK
+* @since 2020-09-07
+* @version 1.0
+*/
+function f_dataCheck(){
+//	for(var i=0 ; i < ds_PT1401List.size(); i++){
+//		if(ds_PT1401List.getStatus(i) == 'NORMAL'||ds_PT1401List.getStatus(i) == 'DELETE') continue ;
+//		if(!gf_Validate("required", ds_PT1401List.get(i, "wrhsId"), "")){
+//			gf_AlertMsg("bqs.err.required", [gf_FindLang('Wrhs ID')]);
+//			return false;
+//			break;
+//		}
+//		if(!gf_Validate("maxlength", ds_PT1401List.get(i, "wrhsId"), "20")) {
+//			gf_AlertMsg("bqs.err.maxLength1", [gf_FindLang('Wrhs ID'), "20"]);
+//			return false;
+//			break;
+//		}
+//	}
+
+	return true;
+}
+
+//Grid환경설정후 Call Back
+function cf_GridReSet() {
+	location.reload();		// 적용후 프레임 새로고침
+}
+
+/**
+* @class Close Check
+* @author
+* @since 2020-09-07
+* @version 1.0
+*/
+function cf_IsClosed(){
+    if(ds_PT1401List.isUpdate()){
+    	return gf_ConfirmMsg("bqs.cfm.tabClosed");
+    }
+}
+
+/**
+* @class Rack List Retrieve
+* @author
+* @since 2021-04-28
+* @version 1.0
+*/
+function cf_RetrievePT1401Sub01List(disposalCd){
+
+	var params = {
+			disposalCd : disposalCd
+	};
+	var dataSets ={
+	};
+
+	gf_Transaction("RETRIEVE_PT1401_SUB01_LIST", "/pw/pt/retrievePT1401Sub01List.xpl", params, dataSets, "f_Callback", true);
+}
+
+
+function f_apprCallBack() {
+	cf_RetrievePT1401List();
+	gf_ToastMsg("결재요청이 완료되었습니다.", 'primary', 'N') ;
+}
+
+function f_gridFilePopCallback(ds_FileAttach){
+	var rowPos = ds_PT1401List.getPosition() ;
+	if(ds_FileAttach.get(0,"fileCount") == 0) {		//파일수가 없을경우 fileAtchId 초기화
+		$("#atchIcon").attr('class', 'fab fa-sistrix') ;
+		ds_PT1401List.set(rowPos, "fileAtchId", "");
+	} else {
+		$("#atchIcon").attr('class', 'fas fa-save') ;
+		ds_PT1401List.set(rowPos, "fileAtchId", ds_FileAttach.get(0,"fileAtchId"));
+	}
+	if(ds_FileAttach.get(0,"fileModify") == "Y") {		//파일을 수정했을 경우
+		if(ds_PT1401List._rows[rowPos]._rowStatus == "NORMAL") {
+			ds_PT1401List._rows[rowPos]._rowStatus = "UPDATE" ;
+		}
+	}
+}

@@ -11,6 +11,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.RequestMapping;
 
 import com.bplus.pw.eq.service.EQ0401Service;
+import com.bplus.pw.kc.service.KC0301Service;
 
 import idr.basis.data.GridData;
 import idr.common.utils.RequestUtil;
@@ -22,8 +23,8 @@ import idr.extend.core.mvc.context.WebContext;
  * <pre>
  * ---------------------------------------------------------------
  * System Class :
- * Program Name : EQ0401Controller
- * Description : 종류 등록/수정/삭제를 위한 controller 클래스
+ * Program Name : EQ0301Controller
+ * Description : 기술문서 등록/수정/삭제를 위한 controller 클래스
  * Author : Jun.
  * Created Date : 2013-12-10
  * History
@@ -49,85 +50,33 @@ public class EQ0401Controller {
 
 	/**
 	 * <pre>
-	 *  종류 트리 목록 조회
+	 *  기술문서 목록 조회
 	 * </pre>
 	 * @param request
 	 * @param response
 	 */
-	@RequestMapping("retrieveEQ0401Tree.*")
-	public void retrieveEQ0401Tree(BqsRequest request, BqsResponse response) {
+	@RequestMapping("retrieveKC0201List.*")
+	public void retrieveKC0201List(BqsRequest request, BqsResponse response) {
 
 		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
-		List<Map<String, Object>> eq0401TpList = service.retrieveEQ0401TpTree(map);
-		List<Map<String, Object>> eq0401LocList = service.retrieveEQ0401LocTree(map);
-		response.setList("ds_EQ0401TpTree", eq0401TpList);
-		response.setList("ds_EQ0401LocTree", eq0401LocList);
-
+		List<Map<String, Object>> kc0201List = service.retrieveKC0201List(map);
+		response.setList("ds_KC0201List", kc0201List);
 	}
 
 	/**
 	 * <pre>
-	 *  종류 목록 조회
+	 *  기술문서 목록 추가/수정/삭제
 	 * </pre>
 	 * @param request
 	 * @param response
 	 */
-	@RequestMapping("retrieveEQ0401List.*")
-	public void retrieveEQ0401List(BqsRequest request, BqsResponse response) {
-
+	@RequestMapping("saveKC0201.*")
+	public void saveKC0201(BqsRequest request, BqsResponse response) {
 		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
-		List<Map<String, Object>> eq0401List = service.retrieveEQ0401List(map);
-		response.setList("ds_EQ0401List", eq0401List);
-	}
+		GridData<HashMap> kc0201List= request.getGridData("ds_KC0201List", HashMap.class); //기술문서 정보;
 
-	@RequestMapping("retrieveRevisionList.*")
-	public void retrieveRevisionList(BqsRequest request, BqsResponse response) {
-
-		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
-		List<Map<String, Object>> revisionList = service.retrieveRevisionList(map);
-		response.setList("ds_RevisionList", revisionList);
-	}
-
-
-	/**
-	 * <pre>
-	 *  종류 목록 추가/수정/삭제
-	 * </pre>
-	 * @param request
-	 * @param response
-	 */
-	@RequestMapping("saveEQ0401.*")
-	public void saveEQ0401(BqsRequest request, BqsResponse response) {
-		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
-		GridData<HashMap> eq0401List= request.getGridData("ds_EQ0401List", HashMap.class); //종류 정보;
-
-		service.saveEqProcessAll(eq0401List);
-		List<Map<String, Object>> rslEQ0401TpList = service.retrieveEQ0401TpTree(map);
-		List<Map<String, Object>> rslEQ0401LocList = service.retrieveEQ0401LocTree(map);
-		response.setList("ds_EQ0401TpTree", rslEQ0401TpList);
-		response.setList("ds_EQ0401LocTree", rslEQ0401LocList);
-	}
-
-	/**
-	 * <pre>
-	 *  종류 목록 추가/수정/삭제
-	 * </pre>
-	 * @param request
-	 * @param response
-	 */
-	@RequestMapping("saveEQ0401Move.*")
-	public void saveEQ0401Move(BqsRequest request, BqsResponse response) {
-
-		GridData<HashMap> eq0401Move= request.getGridData("ds_EQ0401Move", HashMap.class);
-		service.saveEQ0401Move(eq0401Move);
-	}
-
-
-
-	@RequestMapping("saveRevision.*")
-	public void saveRevision(BqsRequest request, BqsResponse response) {
-		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
-
-		service.saveRevision(map);
+		service.saveKC0201(kc0201List);
+		//List<Map<String, Object>> rslEQ0301List = service.retrieveEQ0301Tree(map);
+		//response.setList("ds_EQ0301Tree", rslEQ0301List);
 	}
 }

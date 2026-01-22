@@ -21,6 +21,10 @@
     <!-- Metis core stylesheet -->
     <ut:link href="${contextPath}/js/framework/bootstrap/public/assets/css/main.css" rel="stylesheet"></ut:link>
 
+    <!-- Bootstrap datetimepicker -->
+    <ut:link href="${contextPath}/js/framework/bootstrap/public/assets/lib/bootstrap/css/bootstrap-datetimepicker.css" rel="stylesheet"></ut:link>
+	<ut:script src="${contextPath}/js/framework/bootstrap/public/assets/lib/moment/moment.js"></ut:script>
+
     <!-- Common : Session Info -->
 	<ut:script src="${contextPath}/pw/jsp/common/utils/common.js"/>
 	<%@include file="/jsp/comm/include/sessionInfo.jsp" %>
@@ -53,7 +57,7 @@
 
 								<div class="toolbar">
 									<nav style="padding: 6px;">
-										<button type="button" class="btn btn-primary" id="formRetrieve">조회</button>
+										<button type="button" class="btn btn-primary" id="formRetrieve">retrieve</button>
 									</nav>
 								</div>
 							</header>
@@ -61,6 +65,39 @@
 						<div class="box">
 							<div class="row">
 								<form id="searchForm" action="" >
+									<div class="col-lg-12">
+										<div class="col-lg-4">
+											<label class="col-lg-3 col-form-label" style="text-align:right;line-height: 250%;">W/O No</label>
+											<div class="col-lg-9">
+												<input class="form-control form-control-sm" name="fWoNo" id="fWoNo" type="text"/>
+											</div>
+										</div>
+										<div class="col-lg-4">
+											<label class="col-lg-3 col-form-label" style="text-align:right;line-height: 250%;">요청번호(명)</label>
+											<div class="col-lg-9">
+												<input class="form-control form-control-sm" name="fReqNo" id="fReqNo" type="text"/>
+											</div>
+										</div>
+										<div class="col-lg-4">
+											<label class="col-lg-3 col-form-label" style="text-align:right;line-height: 250%;">woSts</label> <!-- 작업상태 -->
+											<div class="col-lg-9">
+												<select class="sel_st1" name="fWoSts" id="fWoSts" multiple="multiple"></select>
+											</div>
+										</div>
+									</div>
+									<div class="col-lg-12">
+										<div class="col-lg-4">
+											<label class="col-lg-3 col-form-label" style="text-align:right;line-height: 250%;">조회기간</label>
+											<div class="col-lg-9">
+												<div class="input-group" data-ax5picker="basic">
+										            <input type="text" class="form-control" placeholder="yyyy-mm-dd" id="fStartYmd" name="fStartYmd">
+										            <span class="input-group-addon">~</span>
+										            <input type="text" class="form-control" placeholder="yyyy-mm-dd" id="fEndYmd" name="fEndYmd">
+										            <span class="input-group-addon"><i class="far fa-calendar-alt"></i></span>
+										        </div>
+											</div>
+										</div>
+									</div>
 								</form>
 							</div>
 						</div>
@@ -69,10 +106,10 @@
 								<div class="box ui-sortable-handle">
 									<header>
 										<h5>작업진행상태</h5>
-									</header>  
+									</header>
 									<div class="panel-body" style="position:grid; height:600px; padding-top: 5px; padding-right: 0px; padding-left: 0px;">
 									    <div id="wo0501List" data-ax5grid="wo0501List" data-ax5grid-config="{ showLineNumber: true, showRowSelector: true, autowidth:true, sortable: false, header: {align:'center'}, dsNm:'ds_WO0501List', grdNm:'리스트'}" style="height: 100%;"></div>
-									</div>  
+									</div>
 							</div>
 						</div>
 					</div>
@@ -82,5 +119,6 @@
 	</div>
 	<!--Bootstrap -->
 	<ut:script src="${contextPath}/js/framework/bootstrap/public/assets/lib/bootstrap/js/bootstrap.js"></ut:script>
+	<ut:script src="${contextPath}/js/framework/bootstrap/public/assets/lib/bootstrap/js/bootstrap-datetimepicker.min.js"></ut:script>
 </body>
 </html>

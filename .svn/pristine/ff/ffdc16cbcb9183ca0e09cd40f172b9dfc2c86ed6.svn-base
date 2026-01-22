@@ -1,0 +1,321 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--************************************************************************************
+* Program Name :
+* 설      명 : 공통 처리
+* SQL 목록
+***************************************************************************************
+* SQLID                 설명
+***************************************************************************************
+* retrieveMenu : 메뉴상세정보 조회
+* retrieveMenuList : 메뉴목록 조회
+* retrieveDisabledMenuList : 사용하지않는 메뉴 목록 조회 CI Test
+*************************************************************************************-->
+<mapper namespace="loginXP">
+    <select id="userLogin" parameterType="map" resultType="map" >
+        <![CDATA[ /* loginXP.userLogin */ ]]>
+        SELECT
+               A.USER_ID
+             , A.USER_ID AS LOGIN_ID
+             , A.USER_ID AS EMPNO
+             , A.ORG_CD
+             , A.USER_TP_CD
+             , A.USER_NM AS USER_NM
+             , A.USER_NM USER_ENM
+             , A.PWD AS PASSWD
+             , A.PWD_CHG_DT
+             , A.EMAIL AS EMAIL
+             , A.TELNO AS PHONE
+             , A.MPHONE_NO AS M_PHONE
+             , '' FAXNO
+             , '' ZIPCD
+             , '' BAS_ADDR
+             , ADDR DTL_ADDR
+             , A.NAT_CD
+             , A.LOCL_CD
+             , A.USER_POSIT_CD
+             , A.USER_RPSWRK_CD
+             , A.USER_JOBSP_CD
+             , A.USE_YN
+             , A.COMPANY_CD
+         FROM SC_USER A
+        <where>
+          <if test="useYn != null &amp;&amp; useYn != ''">
+           AND A.USE_YN = #{useYn}
+          </if>
+          <if test="userId != null &amp;&amp; userId != ''">
+           AND A.USER_ID = #{userId}
+          </if>
+          <if test="loginId != null &amp;&amp; loginId != ''">
+           AND A.USER_ID = #{loginId}
+          </if>
+          <if test="email != null &amp;&amp; email != ''">
+           AND FN_SC_DECRYPT_HEX(A.EMAIL) = #{email}
+          </if>
+          <if test="userTpCd != null &amp;&amp; userTpCd != ''">
+           AND A.USER_TP_CD = #{userTpCd}
+          </if>
+          <if test="userTpCds != null &amp;&amp; userTpCds != ''">
+           AND A.USER_TP_CD IN (#{userTpCds})
+          </if>
+        </where>
+    </select>
+
+    <!-- 직위/직책/직종 정보 조회 -->
+    <select id="userEtcInfo" parameterType="map" resultType="map" >
+        <![CDATA[ /* loginXP.userEtcInfo */ ]]>
+        SELECT
+               A.USER_POSIT_CD
+             , A.USER_RPSWRK_CD
+             , A.USER_JOBSP_CD
+             , A.USER_DUTY_CD
+             , A.DEC_EMP_NO
+             , A.DEC_ORG_CD
+             , A.TRADE_CD
+             , (SELECT REV_NO FROM EQ0201R WHERE REV_START_YMD = (SELECT MAX(REV_START_YMD) FROM EQ0201R WHERE CONVERT(VARCHAR, GETDATE(),23) <![CDATA[ >= ]]> REV_START_YMD)) REV_NO
+             , A.PLANT_CODE AS PLANT_CD
+             , A.FACTORY_CODE AS FACTORY_CD
+             , CONVERT(VARCHAR, GETDATE(),20) LOGIN_DATE
+          FROM SC_USER A
+         WHERE 1=1
+        <if test="useYn != null &amp;&amp; useYn != ''">
+           AND A.USE_YN = #{useYn}
+        </if>
+        <if test="userId != null &amp;&amp; userId != ''">
+           AND A.USER_ID = #{userId}
+        </if>
+        <if test="loginId != null &amp;&amp; loginId != ''">
+           AND A.USER_ID = #{loginId}
+        </if>
+        <if test="email != null &amp;&amp; email != ''">
+           AND A.EMAIL = #{email}
+        </if>
+        <if test="userTpCd != null &amp;&amp; userTpCd != ''">
+           AND A.USER_TP_CD = #{userTpCd}
+        </if>
+        <if test="userTpCds != null &amp;&amp; userTpCds != ''">
+           AND A.USER_TP_CD IN (#{userTpCds})
+        </if>
+    </select>
+
+    <!-- 직위/직책/직종 정보 조회 -->
+    <select id="userEtcInfoChg" parameterType="map" resultType="map" >
+        <![CDATA[ /* loginXP.userEtcInfoChg */ ]]>
+        SELECT
+               A.USER_POSIT_CD
+             , A.USER_RPSWRK_CD
+             , A.USER_JOBSP_CD
+             , A.USER_DUTY_CD
+             , A.DEC_EMP_NO
+             , A.DEC_ORG_CD
+             , A.TRADE_CD
+             , (SELECT REV_NO FROM EQ0201R WHERE REV_START_YMD = (SELECT MAX(REV_START_YMD) FROM EQ0201R WHERE CONVERT(VARCHAR, GETDATE(),23) <![CDATA[ >= ]]> REV_START_YMD)) REV_NO
+             , A.PLANT_CODE AS PLANT_CD
+             , A.FACTORY_CODE AS FACTORY_CD
+             , CONVERT(VARCHAR, GETDATE(),20) LOGIN_DATE
+          FROM SC_USER A
+         WHERE 1 = 1
+        <if test="userId != null &amp;&amp; userId != ''">
+           AND A.USER_ID = #{userId}
+        </if>
+        <if test="orgCd != null &amp;&amp; orgCd != ''">
+           AND A.ORG_CD = #{orgCd}
+        </if>
+    </select>
+
+    <select id="chkUserLogin" parameterType="map" resultType="string" >
+        <![CDATA[ /* loginXP.chkUserLogin */ ]]>
+        SELECT
+               A.USER_ID
+             , A.PWD
+             , A.USE_YN
+             , A.USER_TP_CD
+             , A.EMAIL
+          FROM SC_USER A
+        <where>
+          <if test="useYn != null &amp;&amp; useYn != ''">
+           AND A.USE_YN = #{useYn}
+          </if>
+          <if test="userId != null &amp;&amp; userId != ''">
+           AND A.USER_ID = #{userId}
+          </if>
+          <if test="pwd != null &amp;&amp; pwd != ''">
+           AND A.PWD = #{pwd}
+          </if>
+          <if test="loginId != null &amp;&amp; loginId != ''">
+           AND A.USER_ID = #{loginId}
+          </if>
+          <if test="empno != null &amp;&amp; empno != ''">
+           AND A.EMPNO = #{empno}
+          </if>
+          <if test="email != null &amp;&amp; email != ''">
+           AND FN_SC_DECRYPT_HEX(A.EMAIL) = #{email}
+          </if>
+          <if test="userTpCd != null &amp;&amp; userTpCd != ''">
+           AND A.USER_TP_CD = #{userTpCd}
+          </if>
+          <if test="userTpCds != null &amp;&amp; userTpCds != ''">
+           AND A.USER_TP_CD IN (#{userTpCds})
+          </if>
+        </where>
+    </select>
+
+    <resultMap type="map" id="rmPrivList">
+        <result property="code" column="code"/>
+    </resultMap>
+
+    <select id="userPrivList" parameterType="map" resultType="map" >
+        <![CDATA[ /* loginXP.userPrivList */ ]]>
+        SELECT PRIV_CD AS CODE
+          FROM SC_USER_CTG_PRIV
+         WHERE USER_ID = #{userId}
+        <if test="today != null &amp;&amp; today != ''">
+           AND CONVERT(VARCHAR, GETDATE(),23) BETWEEN PRIV_ST_YMD AND PRIV_ED_YMD
+        </if>
+    </select>
+
+    <select id="chkPriv" parameterType="map" resultType="string" >
+     <![CDATA[ /* loginXP.chkPriv */ ]]>
+       SELECT PRIV_CD
+         FROM SC_USER_CTG_PRIV
+        WHERE (USER_ID = #{userId} OR (USER_ID IN (SELECT EMP_NO FROM HR_PER_INFO WHERE DEC_EMP_NO = #{userId})))
+          AND CONVERT(VARCHAR, GETDATE(),23) BETWEEN PRIV_ST_YMD AND PRIV_ED_YMD
+    </select>
+
+    <!-- 사용자 암호 수정 -->
+    <update id="changePwd" parameterType="map">
+        <![CDATA[ /* loginXP.changePwd */ ]]>
+        UPDATE SC_USER
+           SET
+               PWD = #{pwd}
+             , PWD_CHG_DT = GETDATE()
+             , FNL_EDIT_USER_ID = #{fnlEditUserId}
+             , FNL_EDIT_DT = GETDATE()
+         WHERE 1 = 1
+        <if test="userId != null &amp;&amp; userId != ''">
+           AND USER_ID = #{userId}
+        </if>
+    </update>
+
+    <select id="retrieveOrgList" parameterType="map" resultType="map" >
+        <![CDATA[ /* loginXP.retrieveOrgList */ ]]>
+        SELECT
+               A.ORG_CD
+             , A.HGR_ORG_CD
+             , A.ORG_NM
+             , A.USE_YN
+             , B.ORG_TP
+             , B.DEPT_TP
+             , B.NAT_CD
+             , B.ADDR
+             , B.ARRAY_ORD
+             , 'SP1' BIZ_CD
+             , 'IDR' BIZ_NM
+             , A.COMPANY_CD
+          FROM SC_ORG A
+          LEFT OUTER JOIN SC_ORG_ATTR B ON (A.ORG_CD = B.ORG_CD)
+         WHERE A.USE_YN = 'Y'
+        <if test="orgCd != null &amp;&amp; orgCd != ''">
+           AND A.ORG_CD = #{orgCd}
+        </if>
+        <if test="orgNm != null &amp;&amp; orgNm != ''">
+           AND A.ORG_NM LIKE '%' + #{orgNm} + '%'
+        </if>
+    </select>
+
+    <select id="topMenuList" parameterType="map" resultType="map" >
+        <![CDATA[ /* loginXP.topMenuList */ ]]>
+        SELECT
+               AA.DUTY_SYS_CD
+             , AA.MENU_ID
+             , AA.MENU_NM
+             , AA.MENU_EXPL
+             , AA.MENU_LVL
+             , AA.MENU_CD
+             , AA.MENU_URL
+             , AA.MENU_VAR
+             , AA.HGR_MENU_ID
+             , AA.ARRAY_ORD
+             , AA.QRY_YN
+         FROM
+       <if test="sysAdmin == ''">
+       (SELECT DISTINCT
+               DUTY_SYS_CD
+             , A.MENU_ID
+             , A.MENU_NM
+             , A.MENU_EXPL
+             , A.MENU_CD
+             , A.MENU_LVL
+             , A.MENU_URL
+             , A.MENU_VAR
+             , A.HGR_MENU_ID
+             , A.ARRAY_ORD
+             , A.QRY_YN
+          FROM SC_MENU A
+         WHERE A.MENU_LVL = 1
+           AND A.USE_YN = 'Y'
+           AND A.QRY_YN = 'Y')
+       </if>
+       <if test="sysAdmin != null &amp;&amp; sysAdmin != ''">
+       (SELECT DISTINCT
+               DUTY_SYS_CD
+             , A.MENU_ID
+             , A.MENU_NM
+             , A.MENU_EXPL
+             , A.MENU_LVL
+             , A.MENU_CD
+             , A.MENU_URL
+             , A.MENU_VAR
+             , A.HGR_MENU_ID
+             , A.ARRAY_ORD
+             , A.QRY_YN
+          FROM SC_MENU          A
+         INNER JOIN SC_PRIV_CTG_MENU B ON (A.MENU_ID = B.MENU_ID)
+         WHERE A.MENU_LVL = 1
+           AND A.USE_YN = 'Y'
+           AND A.QRY_YN = 'Y'
+           AND B.SYS_CD = #{sysCd}
+          <if test="privCd != null &amp;&amp; privCd != null">
+           AND B.PRIV_CD IN <foreach item="item" collection="privCd" open="(" close=")" separator=","> #{item} </foreach>
+          </if>
+        )
+        </if>
+          AA
+         ORDER BY ARRAY_ORD
+    </select>
+    <select id="checkPwd" parameterType="map" resultType="string" >
+        <![CDATA[ /* loginXP.checkPwd */ ]]>
+        SELECT A.PWD
+          FROM SC_USER A
+        <where>
+          <if test="useYn != null &amp;&amp; useYn != ''">
+           AND A.USE_YN = #{useYn}
+          </if>
+          <if test="userId != null &amp;&amp; userId != ''">
+           AND A.USER_ID = #{userId}
+          </if>
+          <if test="loginId != null &amp;&amp; loginId != ''">
+           AND A.USER_ID = #{loginId}
+          </if>
+          <if test="empno != null &amp;&amp; empno != ''">
+           AND A.EMPNO = #{empno}
+          </if>
+          <if test="email != null &amp;&amp; email != ''">
+           AND A.EMAIL = #{email}
+          </if>
+          <if test="userTpCd != null &amp;&amp; userTpCd != ''">
+           AND A.USER_TP_CD = #{userTpCd}
+          </if>
+          <if test="userTpCds != null &amp;&amp; userTpCds != ''">
+           AND A.USER_TP_CD IN (#{userTpCds})
+          </if>
+        </where>
+    </select>
+
+    <select id="checkPriv" parameterType="map" resultType="string" >
+        <![CDATA[ /* loginXP.checkPriv */ ]]>
+        SELECT TOP 1 A.PRIV_CD
+          FROM SC_USER_CTG_PRIV A
+         WHERE  A.USER_ID = #{userId}
+    </select>
+</mapper>

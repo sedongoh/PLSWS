@@ -139,4 +139,22 @@ public class CO0101Service {
 		saveCO0101M(co0101MList);
 		saveCO0101D(co0101DList);
 	}
+
+	/**
+	 * SPEC 팝업 - 표준규격(SPEC) 데이터 조회
+	 *
+	 * @return List<Map<String, Object>>
+	 */
+	public List<Map<String, Object>> retrieveStdSpecList(Map<String, Object> data) {
+		return dao.queryForMapList("co0101.retrieveStdSpecList", data);
+	}
+
+	/**
+	 * SPEC 팝업 - 규격항목 데이터 조회
+	 *
+	 * @return List<Map<String, Object>>
+	 */
+	public List<Map<String, Object>> retrieveSpecItemList(Map<String, Object> data) {
+		return dao.queryForMapList("co0101.retrieveSpecItemList", data);
+	}
 }

@@ -1,0 +1,524 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--************************************************************************************
+* Program Name : Code
+* Description : 자재반납
+* Author :
+* Created Date :
+* SQL 목록
+***************************************************************************************
+* SQLID                 설명
+***************************************************************************************
+* retrievePT2002List : 자재반납 목록 조회
+* insertPT2002 : 자재반납 목록 추가
+* updatePT2002 : 자재반납 목록 수정
+* deletePT2002 : 자재반납 목록 삭제
+*************************************************************************************-->
+<mapper namespace="pt2002">
+    <select id="retrievePT2002List" parameterType="map" resultType="map" >
+       <![CDATA[ /* pt2002.retrievePT2002List */ ]]>
+       SELECT A.PLANT_CODE
+            , A.FACTORY_CODE
+            , A.ITEM_ID AS ITEM_ID
+            , A.ITEM_NM AS ITEM_NM
+            , L.LINEID LINE_NO
+            , (SELECT LINECODE FROM EQ0201L WHERE A.FACTORY_CODE = FACTORYCODE AND LINEID = L.LINEID) LINE_CODE
+            , (SELECT LINENAME FROM EQ0201L WHERE A.FACTORY_CODE = FACTORYCODE AND LINEID = L.LINEID) LINE_NM
+            , U.COUNT_TP
+         FROM PT0101G A
+        INNER JOIN EQ0601R R ON (A.PLANT_CODE = R.PLANTCODE AND A.FACTORY_CODE = R.FACTORYCODE AND A.ITEM_ID = R.ITEMID)
+        INNER JOIN EQ0201L L ON (L.FACTORYCODE = R.FACTORYCODE AND L.LINECODE = R.PRODUCTIONVERSION)
+        LEFT OUTER JOIN PT0101U U ON (U.PLANT_CODE = R.PLANTCODE AND U.FACTORY_CODE = R.FACTORYCODE AND U.LINE_NO = L.LINEID AND U.ITEM_ID = R.ITEMID)
+        WHERE 1=1
+          AND A.PLANT_CODE = #{plantCodeS}
+        <if test="factoryCodeS != null &amp;&amp; factoryCodeS != ''">
+          AND A.FACTORY_CODE IN (${factoryCodeS})
+        </if>
+        <if test="itemNm != null &amp;&amp; itemNm != ''">
+          AND (UPPER(A.ITEM_ID) LIKE '%'  +  UPPER(#{itemNm})  +  '%' OR UPPER(A.ITEM_NM) LIKE '%'  +  UPPER(#{itemNm})  +  '%' )
+        </if>
+        <if test="partNm != null &amp;&amp; partNm != ''">
+          AND EXISTS (SELECT 1 FROM PT0101M M
+		                  INNER JOIN EQ0101M E ON E.PART_CD = M.PART_CD
+                          INNER JOIN PT0101R R ON R.PART_CD = E.EQ_NO
+                       WHERE A.ITEM_ID = R.ITEM_ID
+		                 AND (UPPER(R.PART_CD) LIKE '%'  +  UPPER(#{partNm})  +  '%'
+		                   OR UPPER(E.EQ_NM) LIKE '%'  +  UPPER(#{partNm})  +  '%' ) )
+        </if>
+        <if test="lineNoS != null &amp;&amp; lineNoS != ''">
+          AND L.LINEID IN (${lineNoS})
+        </if>
+        GROUP BY A.PLANT_CODE
+            , A.FACTORY_CODE
+            , A.ITEM_ID
+            , A.ITEM_NM
+            , L.LINEID
+            , U.COUNT_TP
+    </select>
+
+    <select id="retrievePopPT2002List1" parameterType="map" resultType="map" >
+       <![CDATA[ /* pt2002.retrievePopPT2002List1 */ ]]>
+       SELECT A.PLANT_CODE
+            , A.FACTORY_CODE
+            , A.ITEM_ID AS ITEM_ID
+            , A.ITEM_NM AS ITEM_NM
+            , L.LINEID LINE_NO
+            , (SELECT LINECODE FROM EQ0201L WHERE A.FACTORY_CODE = FACTORYCODE AND LINEID = L.LINEID) LINE_CODE
+            , (SELECT LINENAME FROM EQ0201L WHERE A.FACTORY_CODE = FACTORYCODE AND LINEID = L.LINEID) LINE_NM
+            , U.COUNT_TP
+<!--             , R.ProcessID PROCESS_ID -->
+         FROM PT0101G A
+        INNER JOIN EQ0601R R ON (A.PLANT_CODE = R.PLANTCODE AND A.FACTORY_CODE = R.FACTORYCODE AND A.ITEM_ID = R.ITEMID)
+        INNER JOIN EQ0201L L ON (L.FACTORYCODE = R.FACTORYCODE AND L.LINECODE = R.PRODUCTIONVERSION)
+        LEFT OUTER JOIN PT0101U U ON (U.PLANT_CODE = R.PLANTCODE AND U.FACTORY_CODE = R.FACTORYCODE AND U.LINE_NO = L.LINEID AND U.ITEM_ID = R.ITEMID)
+        WHERE 1=1
+          AND A.PLANT_CODE = #{plantCodeS}
+        <if test="factoryCodeS != null &amp;&amp; factoryCodeS != ''">
+          AND A.FACTORY_CODE IN (${factoryCodeS})
+        </if>
+        <if test="itemNm != null &amp;&amp; itemNm != ''">
+          AND (UPPER(A.ITEM_ID) LIKE '%'  +  UPPER(#{itemNm})  +  '%' OR UPPER(A.ITEM_NM) LIKE '%'  +  UPPER(#{itemNm})  +  '%' )
+        </if>
+        <if test="partNm != null &amp;&amp; partNm != ''">
+          AND EXISTS (SELECT 1 FROM PT0101M M
+		                  INNER JOIN EQ0101M E ON E.PART_CD = M.PART_CD
+                          INNER JOIN PT0101R R ON R.PART_CD = E.EQ_NO
+                       WHERE A.ITEM_ID = R.ITEM_ID
+		                 AND (UPPER(R.PART_CD) LIKE '%'  +  UPPER(#{partNm})  +  '%'
+		                   OR UPPER(E.EQ_NM) LIKE '%'  +  UPPER(#{partNm})  +  '%' ) )
+        </if>
+        <if test="lineNoS != null &amp;&amp; lineNoS != ''">
+          AND L.LINEID IN (${lineNoS})
+        </if>
+<!--           AND U.COUNT_TP IS NOT NULL -->
+        GROUP BY A.PLANT_CODE
+            , A.FACTORY_CODE
+            , A.ITEM_ID
+            , A.ITEM_NM
+            , L.LINEID
+            , U.COUNT_TP
+<!--             , R.ProcessID -->
+    </select>
+
+    <select id="retrievePopPT2002List2" parameterType="map" resultType="map" >
+       <![CDATA[ /* pt2002.retrievePopPT2002List2 */ ]]>
+       SELECT A.PLANT_CODE
+            , A.FACTORY_CODE
+            , A.ITEM_ID AS ITEM_ID
+            , A.ITEM_NM AS ITEM_NM
+            , L.LINEID LINE_NO
+            , (SELECT LINECODE FROM EQ0201L WHERE A.FACTORY_CODE = FACTORYCODE AND LINEID = L.LINEID) LINE_CODE
+            , (SELECT LINENAME FROM EQ0201L WHERE A.FACTORY_CODE = FACTORYCODE AND LINEID = L.LINEID) LINE_NM
+            , U.COUNT_TP
+         FROM PT0101G A
+        INNER JOIN EQ0601R R ON (A.PLANT_CODE = R.PLANTCODE AND A.FACTORY_CODE = R.FACTORYCODE AND A.ITEM_ID = R.ITEMID)
+        INNER JOIN EQ0201L L ON (L.FACTORYCODE = R.FACTORYCODE AND L.LINECODE = R.PRODUCTIONVERSION)
+        LEFT OUTER JOIN PT0101U U ON (U.PLANT_CODE = R.PLANTCODE AND U.FACTORY_CODE = R.FACTORYCODE AND U.LINE_NO = L.LINEID AND U.ITEM_ID = R.ITEMID)
+        WHERE 1=1
+          AND A.PLANT_CODE = #{plantCode}
+          AND A.FACTORY_CODE = #{factoryCode}
+          AND A.ITEM_ID = #{itemId}
+          AND L.LINEID = #{lineNo}
+        GROUP BY A.PLANT_CODE
+            , A.FACTORY_CODE
+            , A.ITEM_ID
+            , A.ITEM_NM
+            , L.LINEID
+            , U.COUNT_TP
+    </select>
+
+    <select id="retrievePT2002Sub01List" parameterType="map" resultType="map" >
+       <![CDATA[ /* pt2002.retrievePT2002Sub01List */ ]]>
+       SELECT
+              A.PLANT_CODE
+            , A.FACTORY_CODE
+            , M.EQ_NO PART_CD
+            , M.EQ_NM PART_NM
+            , A.ITEM_ID
+            , B.ITEM_NM
+            , A.LINE_NO
+            , (SELECT LINECODE FROM EQ0201L WHERE A.FACTORY_CODE = FACTORYCODE AND LINEID = A.LINE_NO) LINE_CODE
+            , A.PROCESS_ID
+            , D.PROCESSNAME PROCESS_NM
+            , A.COUNT_TP
+            , A.CORNER_COUNT
+            , A.CORNER_CYCLE
+            , A.TOTAL_LIFE
+            , A.MOUNT_COUNT
+            , A.UNIT_COST
+            , A.PART_AMT
+            , A.CUL_TP
+            , A.PART_WEIGHT
+            , M.MNG_DIV
+            , A.USE_YN
+            , A.REMARK
+         FROM PT0101R A
+        INNER JOIN EQ0101M M ON A.PLANT_CODE = M.PLANT_CODE AND A.FACTORY_CODE = M.FACTORY_CODE AND A.PART_CD = M.EQ_NO
+		INNER JOIN PT0101G B ON B.PLANT_CODE = A.PLANT_CODE AND B.FACTORY_CODE = A.FACTORY_CODE AND B.ITEM_ID = A.ITEM_ID
+        INNER JOIN PT0101M C ON C.PLANT_CODE = M.PLANT_CODE AND C.FACTORY_CODE = M.FACTORY_CODE AND C.PART_CD = M.PART_CD
+		INNER JOIN EQ0201P D ON A.PROCESS_ID = D.PROCESSID
+        WHERE 1= 1
+          AND A.PLANT_CODE   = #{plantCode}
+          AND A.FACTORY_CODE = #{factoryCode}
+          AND A.LINE_NO  = #{lineNo}
+          AND A.ITEM_ID  = #{itemId}
+        ORDER BY A.PART_CD
+    </select>
+
+    <select id="retrievePopPT2002Sub01List1" parameterType="map" resultType="map" >
+       <![CDATA[ /* pt2002.retrievePopPT2002Sub01List1 */ ]]>
+       SELECT
+              A.PLANT_CODE
+            , A.FACTORY_CODE
+            , M.EQ_NO PART_CD
+            , M.EQ_NM PART_NM
+            , A.ITEM_ID
+            , B.ITEM_NM
+            , A.LINE_NO
+            , (SELECT LINECODE FROM EQ0201L WHERE A.FACTORY_CODE = FACTORYCODE AND LINEID = A.LINE_NO) LINE_CODE
+            , A.PROCESS_ID
+            , D.PROCESSNAME PROCESS_NM
+            , A.COUNT_TP
+            , A.CORNER_COUNT
+            , A.CORNER_CYCLE
+            , A.TOTAL_LIFE
+            , A.MOUNT_COUNT
+            , A.UNIT_COST
+            , A.PART_AMT
+            , A.CUL_TP
+            , A.PART_WEIGHT
+            , M.MNG_DIV
+            , A.USE_YN
+            , A.REMARK
+         FROM PT0101R A
+        INNER JOIN EQ0101M M ON A.PLANT_CODE = M.PLANT_CODE AND A.FACTORY_CODE = M.FACTORY_CODE AND A.PART_CD = M.EQ_NO
+		INNER JOIN PT0101G B ON B.PLANT_CODE = A.PLANT_CODE AND B.FACTORY_CODE = A.FACTORY_CODE AND B.ITEM_ID = A.ITEM_ID
+		INNER JOIN PT0101M C ON B.PLANT_CODE = A.PLANT_CODE AND B.FACTORY_CODE = A.FACTORY_CODE AND C.PART_CD = M.PART_CD
+		INNER JOIN EQ0201P D ON A.PROCESS_ID = D.PROCESSID
+        WHERE 1= 1
+          AND A.PLANT_CODE   = #{plantCode}
+          AND A.FACTORY_CODE = #{factoryCode}
+          AND A.LINE_NO      = #{lineNo}
+          AND A.ITEM_ID      = #{itemId}
+<!--           AND A.PROCESS_ID   = #{processId} -->
+        ORDER BY A.PART_CD
+    </select>
+
+    <select id="retrievePopPT2002Sub01List2" parameterType="map" resultType="map" >
+       <![CDATA[ /* pt2002.retrievePopPT2002Sub01List2 */ ]]>
+       SELECT
+              A.PLANT_CODE
+            , A.FACTORY_CODE
+            , M.EQ_NO PART_CD
+            , M.EQ_NM PART_NM
+            , A.ITEM_ID
+            , B.ITEM_NM
+            , A.LINE_NO
+            , (SELECT LINECODE FROM EQ0201L WHERE A.FACTORY_CODE = FACTORYCODE AND LINEID = A.LINE_NO) LINE_CODE
+            , A.PROCESS_ID
+            , D.PROCESSNAME PROCESS_NM
+            , A.COUNT_TP
+            , A.CORNER_COUNT
+            , A.CORNER_CYCLE
+            , A.TOTAL_LIFE
+            , A.MOUNT_COUNT
+            , A.UNIT_COST
+            , A.PART_AMT
+            , A.CUL_TP
+            , A.PART_WEIGHT
+            , M.MNG_DIV
+            , A.USE_YN
+            , A.REMARK
+         FROM PT0101R A
+        INNER JOIN EQ0101M M ON A.PLANT_CODE = M.PLANT_CODE AND A.FACTORY_CODE = M.FACTORY_CODE AND A.PART_CD = M.EQ_NO
+		INNER JOIN PT0101G B ON B.PLANT_CODE = A.PLANT_CODE AND B.FACTORY_CODE = A.FACTORY_CODE AND B.ITEM_ID = A.ITEM_ID
+		INNER JOIN PT0101M C ON B.PLANT_CODE = A.PLANT_CODE AND B.FACTORY_CODE = A.FACTORY_CODE AND C.PART_CD = M.PART_CD
+		INNER JOIN EQ0201P D ON A.PROCESS_ID = D.PROCESSID
+        WHERE 1= 1
+          AND A.PLANT_CODE   = #{plantCode}
+          AND A.FACTORY_CODE = #{factoryCode}
+          AND A.LINE_NO      = #{lineNo}
+          AND A.ITEM_ID      = #{itemId}
+<!--           AND A.PROCESS_ID = #{processId} -->
+        ORDER BY A.PART_CD
+    </select>
+
+    <insert id="insertPT2002Sub01" parameterType="map" >
+        <![CDATA[ /* pt2002.insertPT2002Sub01 */ ]]>
+        BEGIN TRY
+              INSERT INTO PT0101R (
+                     PLANT_CODE
+                   , FACTORY_CODE
+                   , PART_CD
+                   , ITEM_ID
+                   , LINE_NO
+                   , PROCESS_ID
+                   , COUNT_TP
+                   , CORNER_COUNT
+                   , CORNER_CYCLE
+                   , TOTAL_LIFE
+                   , MOUNT_COUNT
+                   , UNIT_COST
+                   , PART_AMT
+                   , CUL_TP
+                   , PART_WEIGHT
+                   , USE_YN
+                   , REMARK
+                   , FST_REG_DT
+                   , FST_REG_USER_ID
+                   , FNL_EDIT_DT
+                   , FNL_EDIT_USER_ID
+              )
+              VALUES (
+                     #{plantCode}
+                   , #{factoryCode}
+                   , #{partCd}
+                   , #{itemId}
+                   , #{lineNo}
+                   , #{processId}
+                   , #{countTp}
+                   , #{cornerCount}
+                   , #{cornerCycle}
+                   , #{totalLife}
+                   , #{mountCount}
+                   , #{unitCost}
+                   , #{partAmt}
+                   , #{culTp}
+                   , #{partWeight}
+                   , #{useYn}
+                   , #{remark}
+                   , GETDATE()
+                   , #{fstRegUserId}
+                   , GETDATE()
+                   , #{fnlEditUserId}
+              )
+          END TRY
+        BEGIN CATCH
+              IF @@TRANCOUNT > 0 ROLLBACK
+          END CATCH
+    </insert>
+
+    <update id="updatePT2002Sub01" parameterType="map" >
+        <![CDATA[ /* pt2002.updatePT2002Sub01 */ ]]>
+        BEGIN TRY
+        UPDATE PT0101R
+           SET
+               COUNT_TP          = #{countTp}
+             , CORNER_COUNT      = #{cornerCount}
+             , CORNER_CYCLE      = #{cornerCycle}
+             , TOTAL_LIFE        = #{totalLife}
+             , MOUNT_COUNT       = #{mountCount}
+             , UNIT_COST         = #{unitCost}
+             , PART_AMT          = #{partAmt}
+             , CUL_TP            = #{culTp}
+             , PART_WEIGHT       = #{partWeight}
+             , USE_YN            = #{useYn}
+             , REMARK            = #{remark}
+             , FNL_EDIT_DT       = GETDATE()
+             , FNL_EDIT_USER_ID  = #{fnlEditUserId}
+         WHERE PLANT_CODE        = #{plantCode}
+           AND FACTORY_CODE      = #{factoryCode}
+           AND PART_CD           = #{partCd}
+           AND ITEM_ID           = #{itemId}
+           AND LINE_NO           = #{lineNo}
+           AND PROCESS_ID        = #{processId}
+        END TRY
+        BEGIN CATCH
+              ROLLBACK
+        END CATCH
+    </update>
+
+    <insert id="insertPT2001Sub01" parameterType="map" >
+        <![CDATA[ /* pt2001.insertPT2001Sub01 */ ]]>
+        BEGIN TRY
+              INSERT INTO PT0101R (
+                     PLANT_CODE
+                   , FACTORY_CODE
+                   , PART_CD
+                   , ITEM_ID
+                   , LINE_NO
+                   , PROCESS_ID
+                   , COUNT_TP
+                   , CORNER_COUNT
+                   , CORNER_CYCLE
+                   , TOTAL_LIFE
+                   , MOUNT_COUNT
+                   , UNIT_COST
+                   , PART_AMT
+                   , CUL_TP
+                   , PART_WEIGHT
+                   , USE_YN
+                   , REMARK
+                   , FST_REG_DT
+                   , FST_REG_USER_ID
+                   , FNL_EDIT_DT
+                   , FNL_EDIT_USER_ID
+              )
+              VALUES (
+                     #{plantCode}
+                   , #{factoryCode}
+                   , #{partCd}
+                   , #{itemId}
+                   , #{lineNo}
+                   , #{processId}
+                   , #{countTp}
+                   , #{cornerCount}
+                   , #{cornerCycle}
+                   , #{totalLife}
+                   , #{mountCount}
+                   , #{unitCost}
+                   , #{partAmt}
+                   , #{culTp}
+                   , #{partWeight}
+                   , #{useYn}
+                   , #{remark}
+                   , GETDATE()
+                   , #{fstRegUserId}
+                   , GETDATE()
+                   , #{fnlEditUserId}
+              )
+          END TRY
+        BEGIN CATCH
+              IF @@TRANCOUNT > 0 ROLLBACK
+          END CATCH
+    </insert>
+
+    <insert id="savePT2002SubPopList2" parameterType="map" >
+        <![CDATA[ /* pt2002.savePT2002SubPopList2 */ ]]>
+        MERGE INTO PT0101R A
+           USING( SELECT #{plantCode} PLANT_CODE, #{factoryCode} FACTORY_CODE, #{partCd} PART_CD, #{itemId} ITEM_ID, #{lineNo} LINE_NO, #{processId} PROCESS_ID ) B
+                  ON (B.PLANT_CODE = A.PLANT_CODE AND B.FACTORY_CODE = A.FACTORY_CODE AND B.PART_CD = A.PART_CD AND B.ITEM_ID = A.ITEM_ID AND B.LINE_NO = A.LINE_NO AND B.PROCESS_ID = A.PROCESS_ID )
+              WHEN MATCHED THEN
+                  UPDATE
+                     SET
+                          COUNT_TP          = #{countTp}
+                        , CORNER_COUNT      = #{cornerCount}
+                        , CORNER_CYCLE      = #{cornerCycle}
+                        , TOTAL_LIFE        = #{totalLife}
+                        , MOUNT_COUNT       = #{mountCount}
+                        , UNIT_COST         = #{unitCost}
+                        , PART_AMT          = #{partAmt}
+                        , CUL_TP            = #{culTp}
+                        , PART_WEIGHT       = #{partWeight}
+                        , USE_YN            = #{useYn}
+                        , REMARK            = #{remark}
+                        , FNL_EDIT_DT       = GETDATE()
+                        , FNL_EDIT_USER_ID  = #{fnlEditUserId}
+              WHEN NOT MATCHED THEN
+	              INSERT (
+                         PLANT_CODE
+                       , FACTORY_CODE
+                       , PART_CD
+                       , ITEM_ID
+                       , LINE_NO
+                       , PROCESS_ID
+                       , COUNT_TP
+                       , CORNER_COUNT
+                       , CORNER_CYCLE
+                       , TOTAL_LIFE
+                       , MOUNT_COUNT
+                       , UNIT_COST
+                       , PART_AMT
+                       , CUL_TP
+                       , PART_WEIGHT
+                       , USE_YN
+                       , REMARK
+                       , FST_REG_DT
+                       , FST_REG_USER_ID
+                       , FNL_EDIT_DT
+                       , FNL_EDIT_USER_ID
+	              )
+	              VALUES (
+                         #{plantCode}
+                       , #{factoryCode}
+                       , #{partCd}
+                       , #{itemId}
+                       , #{lineNo}
+                       , #{processId}
+                       , #{countTp}
+                       , #{cornerCount}
+                       , #{cornerCycle}
+                       , #{totalLife}
+                       , #{mountCount}
+                       , #{unitCost}
+                       , #{partAmt}
+                       , #{culTp}
+                       , #{partWeight}
+                       , #{useYn}
+                       , #{remark}
+	                   , GETDATE()
+	                   , #{fstRegUserId}
+	                   , GETDATE()
+	                   , #{fnlEditUserId}
+	              );
+    </insert>
+
+
+
+    <delete id="deletePT2002Sub01" parameterType="map" >
+        <![CDATA[ /* pt2002.deletePT2002Sub01 */ ]]>
+		BEGIN TRY
+        DELETE
+          FROM PT0101R
+         WHERE PLANT_CODE        = #{plantCode}
+           AND FACTORY_CODE      = #{factoryCode}
+           AND PART_CD           = #{partCd}
+           AND ITEM_ID           = #{itemId}
+           AND LINE_NO           = #{lineNo}
+           AND PROCESS_ID        = #{processId}
+        END TRY
+        BEGIN CATCH
+              ROLLBACK
+        END CATCH
+    </delete>
+
+    <update id="updatePT0102STotalLife" parameterType="map" >
+        <![CDATA[ /* pt2002.updatePT0102STotalLife */ ]]>
+        BEGIN TRY
+        UPDATE PT0102S
+           SET TOTAL_LIFE        = #{totalLife}
+         WHERE PLANT_CODE        = #{plantCode}
+           AND FACTORY_CODE      = #{factoryCode}
+           AND PART_CD           = ( SELECT A.PART_CD
+		                              FROM EQ0101M A
+			                          LEFT OUTER JOIN EQ0101R B ON (A.EQ_REV_NO = B.EQ_REV_NO)
+		                             WHERE A.EQ_NO = #{partCd} )
+           AND ISNULL(TOTAL_LIFE, '') = ''
+           AND '10' = ( SELECT A.MNG_DIV
+		                  FROM EQ0101M A
+			              LEFT OUTER JOIN EQ0101R B ON (A.EQ_REV_NO = B.EQ_REV_NO)
+		                 WHERE A.EQ_NO = #{partCd} )
+        END TRY
+        BEGIN CATCH
+              ROLLBACK
+        END CATCH
+    </update>
+
+    <select id="retrievePartSetListPopup" parameterType="map" resultType="map" >
+       <![CDATA[ /* pt2002.retrievePartSetListPopup */ ]]>
+           SELECT A.PLANT_CODE
+                , DBO.FN_NAME(A.PLANT_CODE, 'PLANT_CODE') AS PLANT_CODE_NM
+                , A.FACTORY_CODE
+                , DBO.FN_NAME(A.FACTORY_CODE, 'FACTORY_CODE') AS FACTORY_CODE_NM
+                , M.EQ_NO PART_CD
+                , M.EQ_NM PART_NM
+                , CASE WHEN (SELECT COUNT(*) FROM PT0102S B WHERE A.PART_CD = B.PART_CD) > 0 THEN 'Y'
+                       ELSE 'N'
+                  END SERIAL_YN
+                , MNG_DIV
+                , ISNULL(UNIT_COST, '0') UNIT_COST
+             FROM PT0101M A
+            INNER JOIN EQ0101M M ON (A.FACTORY_CODE = M.FACTORY_CODE AND A.PLANT_CODE = M.PLANT_CODE AND A.PART_CD = M.PART_CD)
+            WHERE 1=1
+           <if test="plantCodeS != null &amp;&amp; plantCodeS != ''">
+              AND M.PLANT_CODE IN (${plantCodeS})
+            </if>
+            <if test="factoryCodeS != null &amp;&amp; factoryCodeS != ''">
+              AND M.FACTORY_CODE IN (${factoryCodeS})
+            </if>
+            <if test="partCdS != null &amp;&amp; partCdS != ''">
+              AND (UPPER(M.EQ_NO) LIKE '%'  +  UPPER(#{partCdS})  +  '%' OR UPPER(M.EQ_NM) LIKE '%'  +  UPPER(#{partCdS})  +  '%' )
+            </if>
+        ORDER BY PART_CD
+    </select>
+</mapper>

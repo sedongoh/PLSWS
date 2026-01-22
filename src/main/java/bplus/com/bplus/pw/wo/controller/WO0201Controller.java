@@ -65,7 +65,7 @@ public class WO0201Controller {
 
 	/**
 	 * <pre>
-	 *  기술문서 목록 조회
+	 *  작업계획 목록 조회
 	 * </pre>
 	 * @param request
 	 * @param response
@@ -75,6 +75,21 @@ public class WO0201Controller {
 
 		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
 		List<Map<String, Object>> wo0201List = service.retrieveWO0201List(map);
+		response.setList("ds_WO0201List", wo0201List);
+	}
+
+	/**
+	 * <pre>
+	 *  트리에서 작업계획 목록 조회
+	 * </pre>
+	 * @param request
+	 * @param response
+	 */
+	@RequestMapping("retrieveWO0201ListToTree.*")
+	public void retrieveWO0201ListToList(BqsRequest request, BqsResponse response) {
+
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		List<Map<String, Object>> wo0201List = service.retrieveWO0201ListToTree(map);
 		response.setList("ds_WO0201List", wo0201List);
 	}
 
@@ -172,12 +187,12 @@ public class WO0201Controller {
 	 * @param request
 	 * @param response
 	 */
-	@RequestMapping("savePlanCancelWO0201.*")
-	public void savePlanCancelWO0201(BqsRequest request, BqsResponse response) {
+	@RequestMapping("updatePlanConfirmWO0201.*")
+	public void savePlanConfirmWO0201(BqsRequest request, BqsResponse response) {
 		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
-		GridData<HashMap> planCancel= request.getGridData("ds_PlanCancel", HashMap.class); //설계상세 정보;
+		GridData<HashMap> planConfirm= request.getGridData("ds_PlanConfirm", HashMap.class); //설계상세 정보;
 
-		service.savePlanCancelWO0201(planCancel);
+		service.updatePlanConfirmWO0201(planConfirm);
 	}
 
 
@@ -195,4 +210,30 @@ public class WO0201Controller {
 		List<Map<String, Object>> ds_WO0201Detail = service.retrieveWO0201Detail(map);
 		response.setList("ds_WO0201Detail", ds_WO0201Detail);
 	}
+
+	@RequestMapping("retrieveStNo2.*")
+	public void retrieveStNo2(BqsRequest request, BqsResponse response) {
+
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		List<Map<String, Object>> ds_StNoListGrid2 = service.retrieveStNo2(map);
+		response.setList("ds_StNoListGrid2", ds_StNoListGrid2);
+	}
+
+	@RequestMapping("retrieveStNo3.*")
+	public void retrieveStNo3(BqsRequest request, BqsResponse response) {
+
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		List<Map<String, Object>> ds_StNoListGrid3 = service.retrieveStNo3(map);
+		response.setList("ds_StNoListGrid3", ds_StNoListGrid3);
+	}
+
+	@RequestMapping("retrieveStNo4.*")
+	public void retrieveStNo4(BqsRequest request, BqsResponse response) {
+
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		List<Map<String, Object>> ds_StNoListGrid4 = service.retrieveStNo4(map);
+		response.setList("ds_StNoListGrid4", ds_StNoListGrid4);
+	}
+
 }
+

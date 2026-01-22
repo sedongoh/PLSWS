@@ -63,7 +63,7 @@
 								</div>
 
 								<!-- Default inline 3-->
-								<div class="custom-control custom-checkbox custom-control-inline">
+								<div class="custom-control custom-checkbox custom-control-inline" style="margin-left: 5%;">
 								  <input type="radio" class="custom-control-input" name="flowTp" id="flowTpD" value="D">
 								  <label class="custom-control-label" for="flowTpD">부서</label>
 								</div>

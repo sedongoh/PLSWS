@@ -4,11 +4,11 @@ var v_IsModal = false; 	//Modal Popup
 var v_Name;
 
 //var ds_ChkDivList = new DataSet(["commCd", "commCdNm"]);
-var ds_EquipNoList = new DataSet(["itemNo", "eqNm", "eqSts", "eqStsNm", "eqPrcs", "eqTp", "eqTpNm", "eqGrd", "eqGrdNm", "eqDiv", "eqDivNm", "mngfctrVndr", "fileAtchId", "eqNo","mngOrgCd","mngOrgNm","mnfctrYmd","modelNo","serialNo","constVndr","instYmd","cmmnt"]);
-    
-var ds_EquipNoPrcsList = new DataSet(["itemNo", "eqNm", "eqSts", "eqStsNm", "eqPrcs", "eqTp", "eqTpNm", "eqGrd", "eqGrdNm", "eqDiv", "eqDivNm", "mngfctrVndr", "fileAtchId", "eqNo","mngOrgCd","mngOrgNm","mnfctrYmd","modelNo","serialNo","constVndr","instYmd","cmmnt"]);
-var ds_EquipNoTpList = new DataSet(["itemNo", "eqNm", "eqSts", "eqStsNm", "eqPrcs", "eqTp", "eqTpNm", "eqGrd", "eqGrdNm", "eqDiv", "eqDivNm", "mngfctrVndr", "fileAtchId", "eqNo","mngOrgCd","mngOrgNm","mnfctrYmd","modelNo","serialNo","constVndr","instYmd","cmmnt"]);
-var ds_EquipNoLocList = new DataSet(["itemNo", "eqNm", "eqSts", "eqStsNm", "eqPrcs", "eqTp", "eqTpNm", "eqGrd", "eqGrdNm", "eqDiv", "eqDivNm", "mngfctrVndr", "fileAtchId", "eqNo","mngOrgCd","mngOrgNm","mnfctrYmd","modelNo","serialNo","constVndr","instYmd","cmmnt"]);
+var ds_EquipNoList = new DataSet(["itemNo", "eqNm", "eqSts", "eqStsNm", "eqPrcs", "eqTp", "eqTpNm", "eqGrd", "eqGrdNm", "eqDiv", "eqDivNm", "mngfctrVndr", "fileAtchId", "eqNo","mngOrgCd","mngOrgNm","mnfctrYmd","modelNo","serialNo","instYmd","cmmnt"]);
+
+var ds_EquipNoPrcsList = new DataSet(["itemNo", "eqNm", "eqSts", "eqStsNm", "eqPrcs", "eqTp", "eqTpNm", "eqGrd", "eqGrdNm", "eqDiv", "eqDivNm", "mngfctrVndr", "fileAtchId", "eqNo","mngOrgCd","mngOrgNm","mnfctrYmd","modelNo","serialNo","instYmd","cmmnt"]);
+var ds_EquipNoTpList = new DataSet(["itemNo", "eqNm", "eqSts", "eqStsNm", "eqPrcs", "eqTp", "eqTpNm", "eqGrd", "eqGrdNm", "eqDiv", "eqDivNm", "mngfctrVndr", "fileAtchId", "eqNo","mngOrgCd","mngOrgNm","mnfctrYmd","modelNo","serialNo","instYmd","cmmnt"]);
+var ds_EquipNoLocList = new DataSet(["itemNo", "eqNm", "eqSts", "eqStsNm", "eqPrcs", "eqTp", "eqTpNm", "eqGrd", "eqGrdNm", "eqDiv", "eqDivNm", "mngfctrVndr", "fileAtchId", "eqNo","mngOrgCd","mngOrgNm","mnfctrYmd","modelNo","serialNo","instYmd","cmmnt"]);
 
 
 var ds_EqClsTree = new DataSet(["commGrpCd", "code", "value", "hgrCommCd", "refCd1", "refCd2", "refCd3", "refCd4", "refCd5", "icon"]);
@@ -51,7 +51,7 @@ function cf_InitParam() {
     v_CallbackFunc = gf_IsNull(datas.callbackFunc) ? "" : datas.callbackFunc;
     v_FstLvlPop = gf_IsNull(datas.fstLvlPop) ? v_FstLvlPop : eval(datas.fstLvlPop);
     v_IsModal = gf_IsNull(datas.isModal) ? v_IsModal : eval(datas.isModal);
-    
+
     gf_GetCommCds("EQ_STS",  ds_eqStsCdDs);
 	gf_GetCommCds("EQ_GRD",  ds_eqGrdCdDs);
 	gf_GetCommCds("EQ_DIV",  ds_eqDivCdDs);
@@ -72,7 +72,7 @@ function cf_SetComponents() {
             {key: "eqDiv", label: "설비구분", width: 120, align: "left", editor: { type: "select", disabled:function(){return true;}, config: {  columnKeys: { optionValue: "code", optionText: "value" }, options: ds_eqDivCdDs }}},
         ]
 	});
-	
+
 	$("#treeTabs").tabs({
 		active : 0
 	});
@@ -92,7 +92,7 @@ function cf_SetEventListener() {
                 self.close();
             },
             onRowChanged: function(obj){
-			
+
 				if(obj.dindex == -1) {
 					if(eqClsDiv == "EQ_PRCS") {
 						if(CdRowNumPrcs > -1) {
@@ -105,8 +105,8 @@ function cf_SetEventListener() {
 					} else if(eqClsDiv == "EQ_LOC") {
 						if(CdRowNumLoc > -1) {
 							obj.dindex = CdRowNumLoc ;
-						}						
-					}	
+						}
+					}
 				}
 				CdRowNum = obj.dindex ;
 				if(eqClsDiv == "EQ_PRCS") {
@@ -145,12 +145,12 @@ function cf_SetEventListener() {
     $("#btnRetrieve").on("click", function () {
     	cf_FindData();
     });
-    
+
     /*  Tree Expand */
 	$("#treeExpand").click(function(){
 		cf_treeExpand(treeName) ;
 	});
-	
+
 	//=================== Tree 찾기 기능 시작==============================//
 	// 관련변수선언 : var findTreeIndx = 0;
 	var findTreeIndx = 0;
@@ -186,7 +186,7 @@ function cf_SetEventListener() {
 			$('#findTreeName').focus();
 		}
 	});
-	
+
 	/*  Tree 초기화 */
 	$("#treeInit").click(function(){
 		$.fn.zTree.getZTreeObj(treeName).refresh();
@@ -201,7 +201,7 @@ function cf_SetEventListener() {
 	                , findTreeName: findTreeName
 	                , retrieveYn: "Y"
 			}
-	
+
 			nodeList = findTreeNode(params) ;
 		} else {
 			if (findTreeIndx >= nodeList.length -1)  {
@@ -222,7 +222,7 @@ function cf_SetEventListener() {
 	                , findTreeName: findTreeName
 	                , retrieveYn: "Y"
 			}
-	
+
 			nodeList = findTreeNode(params) ;
 		} else {
 			if (findTreeIndx == 0)  {
@@ -234,7 +234,7 @@ function cf_SetEventListener() {
 		}
 	});
 	//=================== Tree 찾기 기능 끝==============================//
-	
+
 	//Tab 이동시 클릭 이벤트
 	$(".nav-link").click(function(){
 		if($(this).attr("href") == "#treeTabs-Prcs") {		//공정 Tree
@@ -255,24 +255,24 @@ function cf_SetEventListener() {
 		}
 		oldFindTreeName = "" ;
 	    nodeList = null ;
-		
+
 	});
 
 }
 
 function cf_InitForm() {
    $("#eqNoS").val(datas.eqNo);
-   
+
     //설비공정 Tree값 	gf_GetCommCds("EQ_PRCS",  ds_PrcsTree);
 	//설비종류 Tree값	gf_GetCommCds("EQ_TP",  ds_TpTree);
 	//설비위치 Tree값	gf_GetCommCds("EQ_LOC",  ds_LocTree);
 
 	cf_RetrieveEquipNoTree();
-	
+
 	$('a[href="#treeTabs-Prcs"]').tab('show');
 	$('#treeTabs-Tp').attr('class','tab-pane');
 	$('#treeTabs-Loc').attr('class','tab-pane');
-   
+
 }
 
 
@@ -283,7 +283,7 @@ function cf_RetrieveEquipNoTree(){
 	var treeDataset = [ds_PrcsTree, ds_TpTree, ds_LocTree];
 
 	var treeParams = {treeIdArr : treeId
-	                , dataSetArr: treeDataset 
+	                , dataSetArr: treeDataset
 	                , oldNode : null
 	                , listDataSet : ds_EquipNoList
 	                , funcName : cf_FindData
@@ -322,7 +322,7 @@ function f_Callback(strSvcId, resultData) {
 	  		} else if(eqClsDiv == "EQ_TP") {
 	  			ds_EquipNoTpList.setAllData(resultData.ds_EQ0101List);
 	  		} else if(eqClsDiv == "EQ_LOC") {
-	  			ds_EquipNoLocList.setAllData(resultData.ds_EQ0101List);  
+	  			ds_EquipNoLocList.setAllData(resultData.ds_EQ0101List);
 	  		}
 			break;
         default :
@@ -332,8 +332,9 @@ function f_Callback(strSvcId, resultData) {
 
 function f_GetTreeData() {
     var params = {
-    		userId: gv_userId, 
-    		treeOrgCd : "10000002"
+    		userId: gv_userId,
+    		treeOrgCd : "EF00000001",
+    		companyCd : gv_companyCd
     };
 
     var dataSets = {};
@@ -347,11 +348,11 @@ function f_GetTreeData() {
             case "RETRIEVE_TREE" :
 	            	ds_EqClsTree.setAllData(resultData.ds_EqClsTree);
 	            	ds_EqClsTree.filter("commGrpCd == 'EQ_PRCS_M' && refCd3 == 'EQ_PRCS'") ;	//설비 미포함 공정
-	            	ds_PrcsTree.setAllData(ds_EqClsTree.getViewAll());	
-	
+	            	ds_PrcsTree.setAllData(ds_EqClsTree.getViewAll());
+
 	            	ds_EqClsTree.filter("commGrpCd == 'EQ_TP_M' && refCd3 == 'EQ_TP'") ;		//설비 미포함 종류
 	            	ds_TpTree.setAllData(ds_EqClsTree.getViewAll());
-	            		
+
 	            	ds_EqClsTree.filter("commGrpCd == 'EQ_LOC_M' && refCd3 == 'EQ_LOC'") ;		//설비 미포함 위치
 	            	ds_LocTree.setAllData(ds_EqClsTree.getViewAll());
                 break;

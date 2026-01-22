@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--************************************************************************************
+* Program Name : Appt
+* Description : Additional Position Management
+* Author : Jason PARK
+* Created Date : 2013.12.11
+* SQL 목록
+***************************************************************************************
+* SQLID                 Description
+***************************************************************************************
+* retrieveApptList : Additional Position List Retrieve
+* insertAppt : Additional Position Insert
+* updateAppt : Additional Position Update
+* deleteAppt : Additional Position Delete
+*************************************************************************************-->
+<mapper namespace="appt">
+    <select id="retrieveUserList" parameterType="map" resultType="map" >
+        <![CDATA[ /* appt.retrieveUserList */ ]]>
+        SELECT A.USER_ID
+             , A.USER_NM
+             , B.ORG_NM
+          FROM SC_USER A
+         INNER JOIN SC_ORG B ON (A.ORG_CD = B.ORG_CD)
+         WHERE 1=1
+        <if test="userId != null &amp;&amp; userId != ''">
+           AND (UPPER(USER_ID) LIKE '%' + UPPER(#{userId}) + '%' OR UPPER(USER_NM) LIKE '%' + UPPER(#{userId}) + '%')
+        </if>
+         ORDER BY A.ORG_CD, A.USER_ID
+    </select>
+
+     <select id="retrieveApptList" parameterType="map" resultType="map" >
+         <![CDATA[ /* appt.retrieveApptList */ ]]>
+         SELECT
+                A.USER_ID
+              , A.APPT_SEQ
+              , A.APPT_CLS
+              , A.INPUT_CLS
+              , A.ORG_CD
+              , B.ORG_NM
+              , A.USER_POSIT_CD
+              , A.USER_RPSWRK_CD
+              , A.USER_JOBSP_CD
+              , A.USER_DUTY_CD
+              , FN_DATE_FORMAT(A.APPT_ST_YMD) APPT_ST_YMD
+              , FN_DATE_FORMAT(A.APPT_ED_YMD) APPT_ED_YMD
+              , A.FST_REG_DT
+              , A.FST_REG_USER_ID
+              , A.FNL_EDIT_DT
+              , A.FNL_EDIT_USER_ID
+           FROM SC_APPT A
+          INNER JOIN SC_ORG B ON (A.ORG_CD = B.ORG_CD)
+          WHERE USER_ID = #{userId}
+         <if test="apptSeq != null &amp;&amp; apptSeq != ''">
+            AND APPT_SEQ = #{apptSeq}
+         </if>
+          ORDER BY USER_ID, APPT_SEQ
+     </select>
+
+    <insert id="insertAppt" parameterType="map" >
+        <![CDATA[ /* appt.insertAppt */ ]]>
+        INSERT INTO SC_APPT (
+               USER_ID
+             , APPT_SEQ
+             , APPT_CLS
+             , INPUT_CLS
+             , ORG_CD
+             , USER_POSIT_CD
+             , USER_RPSWRK_CD
+             , USER_JOBSP_CD
+             , USER_DUTY_CD
+             , APPT_ST_YMD
+             , APPT_ED_YMD
+             , FST_REG_DT
+             , FST_REG_USER_ID
+             , FNL_EDIT_DT
+             , FNL_EDIT_USER_ID
+        )
+        VALUES (
+               #{userId}
+             , (SELECT ISNULL(MAX(APPT_SEQ)+ 1,1) FROM SC_APPT WHERE USER_ID = #{userId})
+             , #{apptCls}
+             , #{inputCls}
+             , #{orgCd}
+             , #{userPositCd}
+             , #{userRpswrkCd}
+             , #{userJobspCd}
+             , #{userDutyCd}
+             , FN_DATE_FORMAT(#{apptStYmd})
+             , FN_DATE_FORMAT(#{apptEdYmd})
+             , GETDATE()
+             , #{fstRegUserId}
+             , GETDATE()
+             , #{fnlEditUserId}
+        )
+    </insert>
+
+    <update id="updateAppt" parameterType="map" >
+        <![CDATA[ /* appt.updateAppt */ ]]>
+        UPDATE SC_APPT
+           SET APPT_CLS       = #{apptCls}
+             , INPUT_CLS       = #{inputCls}
+             , ORG_CD        = #{orgCd}
+             , USER_POSIT_CD   = #{userPositCd}
+             , USER_RPSWRK_CD   = #{userRpswrkCd}
+             , USER_JOBSP_CD   = #{userJobspCd}
+             , USER_DUTY_CD    = #{userDutyCd}
+             , APPT_ST_YMD    = FN_DATE_FORMAT(#{apptStYmd})
+             , APPT_ED_YMD    = FN_DATE_FORMAT(#{apptEdYmd})
+             , FNL_EDIT_DT    = GETDATE()
+             , FNL_EDIT_USER_ID  = #{fnlEditUserId}
+         WHERE USER_ID  = #{userId}
+           AND APPT_SEQ  = #{apptSeq}
+    </update>
+
+    <delete id="deleteAppt" parameterType="map" >
+        <![CDATA[ /* appt.deleteAppt */ ]]>
+        DELETE
+          FROM SC_APPT
+         WHERE USER_ID = #{userId}
+           AND APPT_SEQ = #{apptSeq}
+    </delete>
+</mapper>

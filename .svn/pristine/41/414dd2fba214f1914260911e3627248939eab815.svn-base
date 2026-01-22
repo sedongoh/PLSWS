@@ -1,0 +1,51 @@
+package com.bqs.sys.usermgmt.controller;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.RequestMapping;
+
+import com.bqs.sys.usermgmt.service.SendPOMService;
+
+import idr.basis.data.GridData;
+import idr.extend.core.mvc.BqsRequest;
+import idr.extend.core.mvc.BqsResponse;
+
+@Controller
+@RequestMapping("/sys/userMgmt/sendpom/*")
+public class SendPOMController {
+
+	private static final Logger logger = LoggerFactory.getLogger(SendPOMController.class);
+
+	@Autowired
+	private SendPOMService service;
+
+
+	@RequestMapping("sendmsg.*")
+	public void SendParameter(BqsRequest request, BqsResponse response){
+		GridData<HashMap> ds_ReqList = request.getGridData("ds_ReqList", HashMap.class);
+		try {
+			service.POMSendMsg(ds_ReqList);
+		}catch(Exception e) {
+			e.printStackTrace();
+		}
+
+
+	}
+
+	@RequestMapping("sendcancelmsg.*")
+	public void SendCancelParameter(BqsRequest request, BqsResponse response) {
+		GridData<HashMap> ds_ResultCancel = request.getGridData("ds_ResultCancel", HashMap.class);
+		try {
+			service.POMCancelSendMsg(ds_ResultCancel);
+		} catch (Exception e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}
+
+	}
+}

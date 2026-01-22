@@ -1,0 +1,188 @@
+<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
+<%@include file="/jsp/comm/include/baseSetting.jsp" %>
+<html>
+<head>
+	<!-- Common Library  -->
+	<jsp:include page="/jsp/comm/include/clientLib.jsp">
+		<jsp:param value="창고코드" name="title"/>
+		<jsp:param value="popup" name="type"/>
+	</jsp:include>
+
+	<!-- Bootstrap -->
+    <ut:link href="${contextPath}/js/framework/bootstrap/public/assets/lib/bootstrap/css/bootstrap.css" rel="stylesheet"></ut:link>
+
+	<!-- Font Awesome -->
+	<ut:link href="${contextPath}/js/framework/bootstrap/public/assets/lib/font-awesome/css/font-awesome.css" rel="stylesheet"></ut:link>
+
+    <!-- Metis core stylesheet -->
+    <ut:link href="${contextPath}/js/framework/bootstrap/public/assets/css/main.css" rel="stylesheet"></ut:link>
+
+    <!-- jquery barcode -->
+    <ut:script src="${contextPath}/js/framework/jquery-barcode.js"/>
+    <ut:script src="${contextPath}/js/framework/jquery.qrcode.min.js"/>
+
+    <!-- Common : Session Info -->
+	<ut:script src="${contextPath}/pw/jsp/common/utils/common.js"/>
+	<%@include file="/jsp/comm/include/sessionInfo.jsp" %>
+	<!-- JavaScript Logic 처리 -->
+	<ut:script src="${contextPath}/pw/jsp/wo/WO0801.js"></ut:script>
+
+	<!-- HTTP Request Parameter  -->
+	<script type="text/javascript">
+	</script>
+
+	<style>
+		.col-form-label { padding: 0px; font-size: 13px;}
+		.padding-side-0 { padding-right: 0px; padding-left: 0px; margin-top: 5px; }
+		.form-control { font-weight: bold; font-size: 12px;}
+	</style>
+
+
+</head>
+<body class="  ">
+<!--
+	Class Name 	: PT0901.jsp
+	Description : Warehouse Management - Add / Delete / Cancel
+ -->
+	<div class="bg-dark dk" id="wrap">
+		<div id="contents">
+			<div class="inner bg-light lter">
+				<div class="row">
+					<div class="col-lg-12">
+						<div class="box">
+							<header>
+								<div class="icons" id="menuFavorites">
+									<img id=menuFavoritesImg src="${contextPath}/images/common/favorOff.png"">
+								</div>
+								<div class="icons" id="menuHelp">
+									<img id=menuHelpImg src="${contextPath}/images/common/help.png">
+								</div>
+								<h5 id="menuPath">작업관리 > 공구투입계획관리</h5>
+
+								<div class="toolbar">
+									<nav style="padding: 6px;">
+										<button type="button" class="btn btn-primary" id="formAct">투입완료</button>
+										<button type="button" class="btn btn-primary" id="formSave">save</button>
+										<button type="button" class="btn btn-primary" id="formRetrieve">retrieve</button>
+									</nav>
+								</div>
+							</header>
+						</div>
+
+						<div class="box">
+							<div class="row">
+								<form id="searchForm" action="" >
+									<div class="col-lg-12">
+										<div class="col-lg-4">
+											<label class="col-lg-3 col-form-label" style="text-align:right;line-height: 250%;">투입번호</label>
+									    	<div class="col-lg-9">
+									      		<input class="form-control" name="finputActCd" id="finputActCd" type="text" placeholder="codeOrName"/>
+									    	</div>
+									    </div>
+
+										<div class="col-lg-4">
+											<label class="col-lg-3 col-form-label" style="text-align:right;line-height: 250%;">작업자</label>
+											<div class="col-lg-9">
+												<input class="form-control form-control-sm" name="returnUserIdS" id="returnUserIdS" type="text" style="display:inline-block;width:40%;"/>
+												<a id="returnUserIdBtn" href="javascript:" style="cursor:pointer;"><i class="fab fa-sistrix"></i></a>
+												<input class="form-control form-control-sm" name="returnUserNmS" id="returnUserNmS" type="text" readonly="readonly" style="display:inline-block;width:52%;"/>
+											</div>
+										</div>
+
+									</div>
+									<div class="col-lg-12">
+										<div class="col-lg-4">
+											<label class="col-lg-3 col-form-label" style="text-align:right;line-height: 250%;">상태</label>
+											<div class="col-lg-9">
+												<select class="sel_st1" name="fptActSts" id="fptActSts" multiple="multiple"></select>
+											</div>
+									    </div>
+
+										<div class="col-lg-4">
+											<label class="col-lg-3 col-form-label" style="text-align:right;line-height: 250%;">투입일자</label>
+											<div class="col-lg-9">
+												<div class="input-group" data-ax5picker="basic">
+										        	<input type="text" class="form-control" placeholder="yyyy-mm-dd" id="fStartDate" name="fStartDate">
+										        	<span class="input-group-addon">~</span>
+										        	<input type="text" class="form-control" placeholder="yyyy-mm-dd" id="fEndDate" name="fEndDate">
+										    		<span class="input-group-addon"><i class="far fa-calendar-alt"></i></span>
+										    	</div>
+										    </div>
+										</div>
+
+									</div>
+
+								</form>
+							</div>
+						</div>
+
+						<div class="box">
+							<div class="row">
+								<div class="col-lg-6" style="width:48%;">
+									<div class="box ui-sortable-handle">
+										<header>
+											<h5>투입관리-제품</h5>
+										</header>
+									</div>
+									<div class="panel-body" style="position:grid; height:280px;   padding-top: 5px; padding-right: 0px; padding-left: 0px;">
+								    	<div id="wo0801List" data-ax5grid="wo0801List" data-ax5grid-config="{ showLineNumber: true, showRowSelector: true, autowidth:true, sortable: false, header: {align:'center',columnHeight: 35}, body: {align:'center',columnHeight: 30}, dsNm:'ds_WO0801List', grdNm:'투입계획-제품 리스트'  }" style="height: 100%;"></div>
+									</div>
+									<div class="box ui-sortable-handle">
+										<header>
+											<h5>투입관리-작업별공구이력</h5>
+											<div class="" style="text-align:right;">
+												<button type="button" class="btn btn-light btn-sm" id="delBtnSave">delete</button>
+												<button type="button" class="btn btn-light btn-sm" id="cancelBtnSave">cancel</button>
+											</div>
+										</header>
+									</div>
+									<div class="panel-body" style="position:grid; height:280px;   padding-top: 5px; padding-right: 0px; padding-left: 0px;">
+								    	<div id="wo0801Sub01List" data-ax5grid="wo0801Sub01List" data-ax5grid-config="{ showLineNumber: true, showRowSelector: true, autowidth:true, sortable: false, header: {align:'center',columnHeight: 35}, body: {align:'center',columnHeight: 30}, dsNm:'ds_WO0801Sub01List', grdNm:'투입계획-제품별공구현황'  }" style="height: 100%;"></div>
+									</div>
+								</div>
+
+								<div class="col-lg-1" style="margin: 10% 0;width: 50px;padding-right: 1px;padding-left: 1px;">
+									<div class="btn-group">
+										<a data-placement="bottom" data-original-title="신규공구투입"
+											data-toggle="tooltip" class="btn btn-info btn-lg in"
+											id="sub02LeftArrow"> <i class="fas fa-caret-square-left"></i>
+										</a>
+									</div>
+									<div  style="padding-bottom: 300px;"> </div>
+									<div class="btn-group">
+										<a data-placement="bottom" data-original-title="공구탈작"
+											data-toggle="tooltip" class="btn btn-primary btn-lg out"
+											id="sub03LeftArrow"> <i class="fas fa-caret-square-left"></i>
+										</a>
+									</div>
+								</div>
+
+								<div class="col-lg-6" style="width:48%;">
+									<div class="box ui-sortable-handle">
+										<header>
+											<h5>공구관리-라인별공구현황</h5>
+										</header>
+									</div>
+									<div class="panel-body" style="position:grid; height:280px;   padding-top: 5px; padding-right: 0px; padding-left: 0px;">
+								    	<div id="wo0801Sub02List" data-ax5grid="wo0801Sub02List" data-ax5grid-config="{ showLineNumber: true, showRowSelector: true, autowidth:true, sortable: false, header: {align:'center',columnHeight: 35}, body: {align:'center',columnHeight: 30}, dsNm:'ds_WO0801Sub02List', grdNm:'공구관리-라인별공구현황'  }" style="height: 100%;"></div>
+									</div>
+									<div class="box ui-sortable-handle">
+										<header>
+											<h5>공구관리-제품별공구현황</h5>
+										</header>
+									</div>
+									<div class="panel-body" style="position:grid; height:280px;   padding-top: 5px; padding-right: 0px; padding-left: 0px;">
+								    	<div id="wo0801Sub03List" data-ax5grid="wo0801Sub03List" data-ax5grid-config="{ showLineNumber: true, showRowSelector: true, autowidth:true, sortable: false, header: {align:'center',columnHeight: 35}, body: {align:'center',columnHeight: 30}, dsNm:'ds_WO0801Sub03List', grdNm:'공구관리-계획별공구관리'  }" style="height: 100%;"></div>
+									</div>
+								</div>
+
+							</div>
+						</div>
+					</div><!-- // contents -->
+				</div><!-- // contents -->
+			</div><!-- // contents -->
+		</div><!-- // contents -->
+	</div><!-- // body -->
+	<ut:script src="${contextPath}/js/framework/bootstrap/public/assets/lib/bootstrap/js/bootstrap.js"></ut:script>
+</body>
+</html>

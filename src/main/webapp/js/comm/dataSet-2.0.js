@@ -492,7 +492,7 @@ DataSet.prototype.getAllData = function(type) {
 				rows.push(row);
 				//status.push("NORMAL");
 			}
-		} else if (type.toUpperCase() == "U" || type.toUpperCase() == "A") {
+		} else if (type.toUpperCase() == "U" ) {
 			for ( var i = 0; i < that._deleteRow.length; i++) {
 				var row = DataSet.Util.objectClone(that._deleteRow[i].getOrg());
 				row["rowStatus"] = "DELETE";
@@ -506,6 +506,25 @@ DataSet.prototype.getAllData = function(type) {
 				row["rowStatus"] = that._rows[i].getStatus();
 				if(row["rowStatus"] == "UPDATE")
 					row["jsOrignRowData"] = DataSet.Util.objectClone(that._rows[i].getOrg());
+				rows.push(row);
+			}
+		} else if (type.toUpperCase() == "A") {
+			for ( var i = 0; i < that._deleteRow.length; i++) {
+				var row = DataSet.Util.objectClone(that._deleteRow[i].getOrg());
+				row["rowStatus"] = "DELETE";
+				rows.push(row);
+			}
+			for ( var i = 0; i < that._rows.length; i++) {
+				if (that._rows[i].getStatus() == "NORMAL") {
+					var row = DataSet.Util.objectClone(that._rows[i].getCurrentData());
+					row["rowStatus"] = "NORMAL";
+				}
+
+				var row = DataSet.Util.objectClone(that._rows[i].getCurrentData());
+				row["rowStatus"] = that._rows[i].getStatus();
+				if(row["rowStatus"] == "UPDATE") {
+					row["jsOrignRowData"] = DataSet.Util.objectClone(that._rows[i].getOrg());
+				}
 				rows.push(row);
 			}
 		}

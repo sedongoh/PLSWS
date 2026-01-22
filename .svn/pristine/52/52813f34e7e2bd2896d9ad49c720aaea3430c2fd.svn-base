@@ -1,0 +1,313 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--************************************************************************************
+* Program Name : ProcessForm
+* Description : 메뉴
+* Author :
+* Created Date :
+* SQL 목록
+***************************************************************************************
+* SQLID                 설명
+***************************************************************************************
+* retrieveProcessFormList : 리비전관리 목록 조회
+* insertProcessForm : 리비전관리 목록 추가
+* updateProcessForm : 리비전관리 목록 수정
+* deleteProcessForm : 리비전관리 목록 삭제
+*************************************************************************************-->
+<mapper namespace="processForm">
+	<select id="retrieveProcessFormTree" parameterType="map" resultType="map" >
+    <![CDATA[ /* processForm.retrieveProcessFormTree */ ]]>
+    SELECT   A.BIZ_CD
+             , A.REVISION_CD
+             , A.PROCESS_CD
+             , A.PROCESS_NAME + '[' + A.PROCESS_CD + ']' PROCESS_NAME
+             , A.HIGH_PROCESS_CD
+             , A.PROCESS_DIV
+             , A.PROCESS_LVL
+             , A.USE_YN
+             , A.RETRIEVE_YN
+             , A.ARRAY_ORD
+             , A.REM
+        FROM WP_PROCESS_MSTR A
+       WHERE A.BIZ_CD = #{bizCd}
+         AND A.REVISION_CD = #{revisionCd}
+         AND A.USE_YN = 'Y'
+         AND A.RETRIEVE_YN = 'Y'
+<!--        START WITH A.PROCESS_LVL = '0'
+     CONNECT BY PRIOR A.PROCESS_CD = A.HIGH_PROCESS_CD -->
+       ORDER BY A.ARRAY_ORD, A.REVISION_CD, PROCESS_CD
+	</select>
+
+	<select id="retrieveProcessFormList" parameterType="map" resultType="map" >
+    <![CDATA[ /* processForm.retrieveProcessFormList */ ]]>
+    SELECT     A.BIZ_CD
+             , A.REVISION_CD
+             , A.PROCESS_CD
+             , A.PROCESS_NAME
+             , A.HIGH_PROCESS_CD
+             , A.PROCESS_DIV
+             , A.PROCESS_LVL
+             , A.USE_YN
+             , A.RETRIEVE_YN
+             , A.ARRAY_ORD
+             , A.REM
+        FROM WP_PROCESS_MSTR A
+       WHERE A.BIZ_CD = #{bizCd}
+         AND A.REVISION_CD = #{revisionCd}
+         AND A.HIGH_PROCESS_CD = #{processCd}
+    ORDER BY A.ARRAY_ORD, A.PROCESS_CD
+	</select>
+
+	<!-- 공정관리 리비전 리스트박스 정보 조회  -->
+	<select id="retrieveRevisionList" parameterType="map" resultType="map" >
+    <![CDATA[ /* processForm.retrieveRevisionList */ ]]>
+    SELECT   A.BIZ_CD
+           , A.REVISION_CD
+           , A.REVISION_NAME
+           , A.PROCESS_TP
+           , A.USE_YN
+           , A.RETRIEVE_YN
+           , A.REM
+      FROM WP_REVISION_MSTR A
+     WHERE A.BIZ_CD = #{bizCd}
+       AND A.USE_YN = 'Y'
+       AND A.RETRIEVE_YN = 'Y'
+	</select>
+
+	<!-- 공정관리 기존리비전 리스트박스 정보 조회  -->
+	<select id="retrieveRevisionListTemp" parameterType="map" resultType="map" >
+    <![CDATA[ /* processForm.retrieveRevisionListTemp */ ]]>
+    SELECT   A.BIZ_CD
+           , A.REVISION_CD
+           , A.REVISION_NAME
+           , A.PROCESS_TP
+           , A.USE_YN
+           , A.RETRIEVE_YN
+           , A.REM
+      FROM WP_REVISION_MSTR A
+     WHERE A.BIZ_CD = #{bizCd}
+	   AND A.REVISION_CD = #{revisionCd}
+       AND A.USE_YN = 'Y'
+       <!--  AND A.RETRIEVE_YN = 'Y' -->
+	</select>
+
+	<!-- 공정관리 정보 저장  -->
+    <insert id="insertProcessForm" parameterType="map" >
+    	<![CDATA[ /* processForm.insertProcessForm */ ]]>
+    	INSERT INTO WP_PROCESS_MSTR
+    	         (
+                   BIZ_CD
+                 , REVISION_CD
+                 , PROCESS_CD
+                 , PROCESS_NAME
+                 , HIGH_PROCESS_CD
+                 , PROCESS_DIV
+                 , PROCESS_LVL
+                 , USE_YN
+                 , RETRIEVE_YN
+                 , ARRAY_ORD
+                 , REM
+                 , FST_REG_DT
+                 , FST_REG_USER_ID
+                 , FNL_EDIT_DT
+                 , FNL_EDIT_USER_ID
+				 )
+          VALUES (
+    	           #{bizCd}
+    	         , #{revisionCd}
+                 , #{processCd}
+                 , #{processName}
+                 , #{highProcessCd}
+                 , #{processDiv}
+                 , #{processLvl}
+                 , #{useYn}
+                 , #{retrieveYn}
+                 , #{arrayOrd}
+                 , #{rem}
+                 , GETDATE()
+                 , #{fstRegUserId}
+                 , GETDATE()
+                 , #{fnlEditUserId}
+				)
+    </insert>
+
+	<!-- 공정관리 정보 수정	-->
+    <update id="updateProcessForm" parameterType="map" >
+    	<![CDATA[ /* processForm.updateProcessForm */ ]]>
+    	UPDATE WP_PROCESS_MSTR
+		     SET
+                 PROCESS_NAME         = #{processName}
+               , HIGH_PROCESS_CD      = #{highProcessCd}
+               , PROCESS_DIV          = #{processDiv}
+               , PROCESS_LVL          = #{processLvl}
+               , USE_YN               = #{useYn}
+               , RETRIEVE_YN          = #{retrieveYn}
+               , ARRAY_ORD            = #{arrayOrd}
+               , REM                  = #{rem}
+		       , FNL_EDIT_DT 	      = GETDATE()
+		       , FNL_EDIT_USER_ID     = #{fnlEditUserId}
+		 WHERE BIZ_CD = #{bizCd}
+		   AND PROCESS_CD = #{processCd}
+    </update>
+
+   	<!-- 공정관리삭제	-->
+    <delete id="deleteProcessForm" parameterType="map" >
+    	<![CDATA[ /* processForm.deleteProcessForm */ ]]>
+        DELETE WP_PROCESS_MSTR
+         WHERE BIZ_CD = #{bizCd}
+           AND PROCESS_CD  IN (SELECT PROCESS_CD
+                                 FROM WP_PROCESS_MSTR
+                                START WITH PROCESS_CD = #{processCd}
+                              CONNECT BY PRIOR PROCESS_CD = HIGH_PROCESS_CD
+                              )
+    </delete>
+
+   	<!-- 리비전관리 저장	-->
+    <insert id="insertRevisionList" parameterType="map" >
+    	<![CDATA[ /* processForm.insertRevisionList */ ]]>
+    	INSERT INTO WP_REVISION_MSTR
+    	         (
+                   BIZ_CD
+                 , REVISION_CD
+                 , REVISION_NAME
+                 , PROCESS_TP
+                 , USE_YN
+                 , RETRIEVE_YN
+                 , REM
+                 , FST_REG_DT
+                 , FST_REG_USER_ID
+                 , FNL_EDIT_DT
+                 , FNL_EDIT_USER_ID
+				 )
+          VALUES (
+    	           #{bizCd}
+                 , #{revisionCd}
+                 , #{revisionName}
+                 , #{processTp}
+                 , #{useYn}
+                 , #{retrieveYn}
+                 , #{rem}
+                 , GETDATE()
+                 , #{fstRegUserId}
+                 , GETDATE()
+                 , #{fnlEditUserId}
+				)
+    </insert>
+
+	<!-- 리비전 Insert후  공정 table에 상위코드생성-->
+    <insert id="insertRevisionProcess" parameterType="map" >
+    	<![CDATA[ /* processForm.insertRevisionProcess */ ]]>
+    	INSERT INTO WP_PROCESS_MSTR
+    	         (
+                   BIZ_CD
+                 , REVISION_CD
+                 , PROCESS_CD
+                 , PROCESS_NAME
+                 , PROCESS_LVL
+                 , USE_YN
+                 , RETRIEVE_YN
+                 , ARRAY_ORD
+                 , FST_REG_DT
+                 , FST_REG_USER_ID
+                 , FNL_EDIT_DT
+                 , FNL_EDIT_USER_ID
+				 )
+          VALUES (
+    	           #{bizCd}
+    	         , #{revisionCd}
+                 , 'P0'
+                 , #{revisionName}
+                 , '0'
+                 , 'Y'
+                 , 'Y'
+                 , '1'
+                 , GETDATE()
+                 , #{fstRegUserId}
+                 , GETDATE()
+                 , #{fnlEditUserId}
+				)
+    </insert>
+
+	<!-- 리비전 Update	-->
+    <update id="updateRevisionList" parameterType="map" >
+    	<![CDATA[ /* processForm.updateRevisionList */ ]]>
+    	UPDATE WP_REVISION_MSTR
+		     SET
+                 REVISION_NAME        = #{revisionName}
+               , USE_YN               = #{useYn}
+               , RETRIEVE_YN          = #{retrieveYn}
+		 WHERE BIZ_CD = #{bizCd}
+		   AND REVISION_CD = #{revisionCd}
+    </update>
+
+   	<!-- 리비전 Delete	-->
+    <delete id="deleteRevisionList" parameterType="map" >
+    	<![CDATA[ /* processForm.deleteRevisionList */ ]]>
+      	DELETE WP_REVISION_MSTR
+		 WHERE BIZ_CD = #{bizCd}
+		   AND REVISION_CD = ( SELECT REVISION_CD
+                                 FROM WP_PROCESS_MSTR
+                                WHERE REVISION_CD = #{revisionCd}
+                              )
+    </delete>
+
+	<!-- 리비전 Insert후  공정 table에 하위코드생성-->
+    <insert id="insertRevisionProcessCp" parameterType="map" >
+    	<![CDATA[ /* processForm.insertRevisionProcessCp */ ]]>
+    	INSERT INTO WP_PROCESS_MSTR
+    	         (
+                   BIZ_CD
+                 , REVISION_CD
+                 , PROCESS_CD
+                 , PROCESS_NAME
+                 , HIGH_PROCESS_CD
+                 , PROCESS_DIV
+                 , PROCESS_LVL
+                 , USE_YN
+                 , RETRIEVE_YN
+                 , ARRAY_ORD
+                 , FST_REG_DT
+                 , FST_REG_USER_ID
+                 , FNL_EDIT_DT
+                 , FNL_EDIT_USER_ID
+				 )
+       	<if test="revisionCdCp != null &amp;&amp; revisionCdCp != ''">
+         ( SELECT  BIZ_CD
+                 , #{revisionCd}
+                 , PROCESS_CD
+                 , CASE WHEN PROCESS_CD = 'P0' THEN #{revisionName} ELSE PROCESS_NAME END
+                 , HIGH_PROCESS_CD
+                 , PROCESS_DIV
+                 , PROCESS_LVL
+                 , USE_YN
+                 , RETRIEVE_YN
+                 , ARRAY_ORD
+                 , GETDATE()
+                 , #{fstRegUserId}
+                 , GETDATE()
+                 , #{fnlEditUserId}
+             FROM WP_PROCESS_MSTR
+            WHERE BIZ_CD = #{bizCd}
+    	      AND REVISION_CD = #{revisionCdCp}
+		)
+		</if>
+	    <if test="revisionCdCp = null &amp;&amp; revisionCdCp == ''">
+          VALUES (
+    	           #{bizCd}
+    	         , #{revisionCd}
+                 , 'P0'
+                 , #{revisionName}
+                 , ''
+                 , ''
+                 , '0'
+                 , 'Y'
+                 , 'Y'
+                 , '1'
+                 , GETDATE()
+                 , #{fstRegUserId}
+                 , GETDATE()
+                 , #{fnlEditUserId}
+				)
+		</if>
+    </insert>
+</mapper>

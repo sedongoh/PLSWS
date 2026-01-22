@@ -73,7 +73,8 @@ var _typeof = typeof Symbol === "function" && typeof Symbol.iterator === "symbol
 
                 height: 0,
                 columnMinWidth: 100,
-                lineNumberColumnWidth: 30,
+                //lineNumberColumnWidth: 30,  //라인넘버 width 조정 2021.08.31 박광섭
+                lineNumberColumnWidth: 40,
                 rowSelectorColumnWidth: 26,
                 sortable: undefined,
                 remoteSort: false,
@@ -413,8 +414,11 @@ var _typeof = typeof Symbol === "function" && typeof Symbol.iterator === "symbol
                 }
             };
             var alignGrid = function alignGrid(_isFirst) {
+                //console.log(this.$target.selector) ;
                 var list = this.proxyList ? this.proxyList : GRID.proxyData.getData.call(this);
                 // 대상이 크기가 컬럼의 최소 크기 보다 작업 금지
+                //console.log("this.$target.innerWidth() : "+this.$target.innerWidth()) ;
+                //console.log("this.$target.innerHeight() : "+this.$target.innerHeight()) ;
                 if (Math.min(this.$target.innerWidth(), this.$target.innerHeight()) < 5) {
                     return false;
                 }
@@ -457,7 +461,8 @@ var _typeof = typeof Symbol === "function" && typeof Symbol.iterator === "symbol
 
                 (function () {
                     //verticalScrollerWidth = CT_HEIGHT - headerHeight - pageHeight - footSumHeight < list.length * this.xvar.bodyTrHeight ? this.config.scroller.size : 0;
-                    verticalScrollerWidth = CT_HEIGHT - headerHeight - pageHeight - footSumHeight < GRID.proxyData.size.call(this) * this.xvar.bodyTrHeight ? this.config.scroller.size : 0;
+//                	if (this.$target.selector == 'eq0701SerialList' || this.$target.selector == 'eq0701List') {
+                   	verticalScrollerWidth = CT_HEIGHT - headerHeight - pageHeight - footSumHeight < GRID.proxyData.size.call(this) * this.xvar.bodyTrHeight ? this.config.scroller.size : 0;
                     // 남은 너비가 colGroup의 너비보다 넓을때. 수평 스크롤 활성화.
                     horizontalScrollerHeight = function () {
                         var totalColGroupWidth = 0;
@@ -580,7 +585,10 @@ var _typeof = typeof Symbol === "function" && typeof Symbol.iterator === "symbol
                                 css["height"] = CT_INNER_HEIGHT;
                                 css["bottom"] = scrollerHeight + pageHeight;
                             } else {
-                                isHide = true;
+                                css["width"] = scrollerWidth;
+                                css["height"] = CT_INNER_HEIGHT;
+                                css["bottom"] = scrollerHeight + pageHeight;
+                                //isHide = true;
                             }
                             break;
                         case "horizontal":
@@ -2609,7 +2617,9 @@ var _typeof = typeof Symbol === "function" && typeof Symbol.iterator === "symbol
                             width: cfg.lineNumberColumnWidth,
                             _width: cfg.lineNumberColumnWidth,
                             columnAttr: "lineNumber",
-                            label: "&nbsp;", key: "__d-index__"
+                            key: "__d-index__",
+                            //label: "&nbsp;"					//라인넘버 헤더에 전체건수나오도록 수정 2021.08.31 박광섭
+                            label:i.lineNumberColumnName,_label:i.lineNumberColumnName
                         });
                         data.rows[i].cols.push(_col);
                     }
@@ -3103,7 +3113,8 @@ var _typeof = typeof Symbol === "function" && typeof Symbol.iterator === "symbol
                                 var tdCSS_class = "";
                                 if (_col.styleClass) {
                                     if (U.isFunction(_col.styleClass)) {
-                                        tdCSS_class += _col.styleClass.call(this, {
+                                        //tdCSS_class += _col.styleClass.call(this, {
+                                        tdCSS_class += _col.styleClass.call({
                                                 column: _col,
                                                 key: _col.key,
                                                 item: _list[di],
@@ -3128,7 +3139,7 @@ var _typeof = typeof Symbol === "function" && typeof Symbol.iterator === "symbol
 	                        }(cellHeight), isGroupingRow ? getGroupingValue.call(this, _list[di], di, col) : getFieldValue.call(this, _list, _list[di], di, col), '</span>');
 //	                        SS.push('<img src="' + gv_ContextPath + '/images/common/btn_down.png" style=" position: absolute; top:0; right:0;" data-select-event="true">');
 //	                        SS.push('<i style="margin-top: 3px;" class="fas fa-caret-down" data-select-event="true"></i>');
-	                        SS.push('<a style="width:15%; font-size:15px"><i style="height:29px;"class="fas fa-caret-down" ></i></a>');
+	                        SS.push('<a style="width:15%; font-size:15px"><i style="height:29px;"class="fas fa-caret-down fa-w-10" ></i></a>');
 
 	                        SS.push('</td>');
                     	} else if (col.formatter == "textButton") {
@@ -3146,6 +3157,22 @@ var _typeof = typeof Symbol === "function" && typeof Symbol.iterator === "symbol
                             SS.push("</div>");
                             SS.push("</span>");
 	                        SS.push('</td>');
+                    	} else if (col.formatter == "iconButton") {
+	                        SS.push(function (_cellHeight) {
+	                            var lineHeight = cfg.body.columnHeight - cfg.body.columnPadding * 2 - cfg.body.columnBorderWidth;
+	                            if (!col.multiLine) {
+	                                _cellHeight = cfg.body.columnHeight - cfg.body.columnBorderWidth;
+	                            }
+	                            return '<span data-ax5grid-cellHolder="' + (col.multiLine ? 'multiLine' : '') + '" ' + (colAlign ? 'data-ax5grid-text-align="center"' : '') + '" style="height:' + _cellHeight + 'px;line-height: ' + lineHeight + 'px;">';
+	                        }(cellHeight), isGroupingRow ? getGroupingValue.call(this, _list[di], di, col) : "");
+                            SS.push("<div style='width:100%; height:100%; position: relative; display:block; overflow:hidden'>");
+                            SS.push( getFieldValue.call(this, _list, _list[di], di, col));
+//                            SS.push("'" + iconHtml + "'");
+                            SS.push("<i class='" + col.colIcon + "'></i>");
+//                            SS.push('<i class="far fa-image fa-2x"></i>');
+                            SS.push("</div>");
+                            SS.push("</span>");
+	                        SS.push('</td>');
                     	}
                     	else if (col.formatter == "date") {
                     		SS.push(function (_cellHeight) {
@@ -3155,7 +3182,7 @@ var _typeof = typeof Symbol === "function" && typeof Symbol.iterator === "symbol
 	                            }
 	                            return '<span data-ax5grid-cellHolder="' + (col.multiLine ? 'multiLine' : '') + '" ' + (colAlign ? 'data-ax5grid-text-align="' + colAlign + '"' : '') + '" style="width: 85%;display: inline-block;">';
 	                        }(cellHeight), isGroupingRow ? getGroupingValue.call(this, _list[di], di, col) : getFieldValue.call(this, _list, _list[di], di, col), '</span>');
-	                        SS.push('<a style="width:15%; font-size:15px"><i style="height:29px;" class="far fa-calendar-alt" data-calendar-event="true"></i></a>');
+	                        SS.push('<a style="width:15%; font-size:15px"><i style="height:29px;" class="far fa-calendar-alt fa-w-14" data-calendar-event="true"></i></a>');
 	                        SS.push('</td>');
                     	}
                     	else {
@@ -4318,13 +4345,21 @@ var _typeof = typeof Symbol === "function" && typeof Symbol.iterator === "symbol
                 if ($column && isScrollPanel) {
                     // 스크롤 패널 이라면~
                     var newLeft = function () {
-                        if ($column.position().left + $column.outerWidth() > Math.abs(this.$.panel[focusedColumn.panelName].position().left) + this.$.panel[containerPanelName].width()) {
-                            return $column.position().left + $column.outerWidth() - this.$.panel[containerPanelName].width();
-                        } else if (Math.abs(this.$.panel[focusedColumn.panelName].position().left) > $column.position().left) {
-                            return $column.position().left;
-                        } else {
-                            return;
-                        }
+                    	if (typeof $column.position() == "undefined")  {	//박광섭 수정 Left버튼으로 이동시 그리드와 딱 맞으면 "undefined"으로 에러 발생
+                    		if(_dx == 1) { //right
+                    			return this.$.panel[containerPanelName].width();
+                    		} else {
+								return 0;
+                    		}
+                    	} else {
+	                        if ($column.position().left + $column.outerWidth() > Math.abs(this.$.panel[focusedColumn.panelName].position().left) + this.$.panel[containerPanelName].width()) {
+	                            return $column.position().left + $column.outerWidth() - this.$.panel[containerPanelName].width();
+	                        } else if (Math.abs(this.$.panel[focusedColumn.panelName].position().left) > $column.position().left) {
+	                            return $column.position().left;
+	                        } else {
+	                            return;
+	                        }
+	                    }
                     }.call(this);
 
                     //console.log(newLeft);
@@ -4537,7 +4572,9 @@ var _typeof = typeof Symbol === "function" && typeof Symbol.iterator === "symbol
 
              // editor disabled 체크
                 if (U.isFunction(editor.disabled)) {
-                	if(this.data._rows[dindex]._rowStatus =="NORMAL" || this.data._rows[dindex]._rowStatus =="UPDATE" || this.data._rows[dindex]._rowStatus =="DELETE" ) {		//입력모두이거나
+                	if(this.data._rows[dindex]._rowStatus =="NORMAL" || this.data._rows[dindex]._rowStatus =="UPDATE" || this.data._rows[dindex]._rowStatus =="DELETE"
+                	|| (this.data._rows[dindex]._rowStatus =="INSERT" && col.keyYn == false)) {		//입력모두이거나
+//                	if(this.data._rows[dindex]._rowStatus =="NORMAL" || this.data._rows[dindex]._rowStatus =="UPDATE" || this.data._rows[dindex]._rowStatus =="DELETE" ) {		//입력모두이거나
 	                    if (editor.disabled.call({
 	                            list: GRID.proxyData.getData.call(this),	//this.list,
 	                            dindex: dindex,
@@ -4994,7 +5031,7 @@ var _typeof = typeof Symbol === "function" && typeof Symbol.iterator === "symbol
                 listLength++;
             }
         }
-        return U.number(value / (listLength || 1), { "round": 2 });
+        return U.number(value / (listLength || 1), { "round": 0 });
     };
 
     GRID.collector = {
@@ -6388,7 +6425,7 @@ var _typeof = typeof Symbol === "function" && typeof Symbol.iterator === "symbol
 
                         if (_col.headerStyleClass) {
                             if (U.isFunction(_col.headerStyleClass)) {
-                                tdCSS_class += _col.headerStyleClass.call(this, {
+                                tdCSS_class += _col.headerStyleClass.call({
                                         column: _col,
                                         key: _col.key
                                     }) + " ";

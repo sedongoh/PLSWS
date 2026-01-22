@@ -301,8 +301,8 @@ Category : Sub Page
 #tabMain>ul>li a { color:#666; padding: 0 10px 0 0; display: inline-block; height: 29px; line-height: 29px; text-decoration: none;}
 #tabMain>ul>li.ui-state-hover { background: #aaa; border-color: #aaa; }
 #tabMain>ul>li.ui-state-hover a { color: #fff; }
-#tabMain>ul>li.ui-state-active{ background: #3a3a3a; border-color: #808080; }
-#tabMain>ul>li.ui-state-active a{ color: #fff; }
+#tabMain>ul>li.ui-state-active{ background: #dcf0f8; border-color: #dcf0f8; }
+#tabMain>ul>li.ui-state-active a{ color: #000000; }
 /* #tabMain>ul>li a.close { background: url('../images/common/navtab_close_off.png') center center no-repeat; } */
 #tabMain>ul>li a.close { background: url('../images/common/navtab_close_off.png') center center no-repeat; }
 #tabMain>ul>li.active a.close { background-image: url('../images/common/navtab_close_on.png'); }
@@ -560,6 +560,9 @@ Etc :
 	background: #f3f3f3;
 }
 
+.grid-cell-total{
+	background: #a2b1e8;
+}
 .grid-cell-white{
 	background: #fff;
 }

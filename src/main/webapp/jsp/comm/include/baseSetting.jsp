@@ -12,8 +12,8 @@
 	java.util.Map<String, Object> constantsMap = MapUtil.objectToMap(new Constants());
 	request.setAttribute("constants", constantsMap);
 
-//	response.setHeader("X-Frame-Options", "ALLOW-FROM http://localhost:8080");
- 	response.setHeader("X-Frame-Options", "ALLOW-FROM http://211.32.143.121:8080");
+	response.setHeader("X-Frame-Options", "ALLOW-FROM http://localhost:8051/iframe/index.jsp");
+// 	response.setHeader("X-Frame-Options", "ALLOW-FROM http://idrenvision.iptime.org:8080");
 	response.setHeader("P3P","CP='CAO PSA CONi OTR OUR DEM ONL'");
 	response.addHeader("P3P","CP=\"IDC DSP COR ADM DEVi TAIi PSA PSD IVAi IVDi CONi HIS OUR IND CNT\"");
 

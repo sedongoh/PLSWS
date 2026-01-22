@@ -33,7 +33,8 @@
 	</script>
 
 	<style>
-		.col-form-label { padding: 0px; }
+		.col-form-label { padding: 0px; font-size: 13px;}
+		.form-control { font-weight: bold; font-size: 12px;}
 	</style>
 
 
@@ -57,7 +58,7 @@
 
 								<div class="toolbar">
 									<nav style="padding: 6px;">
-										<button type="button" class="btn btn-primary" id="formRetrieve">조회</button>
+										<button type="button" class="btn btn-primary" id="formRetrieve">retrieve</button>
 									</nav>
 								</div>
 							</header>
@@ -67,48 +68,48 @@
 								<form id="searchForm" action="" >
 									<div class="col-lg-12">
 										<div class="col-lg-4">
-											<label class="col-lg-3 col-form-label" style="text-align:right;line-height: 250%;">계획작업기간</label>
+											<label class="col-lg-3 col-form-label" style="text-align:right;line-height: 250%;">planYmd</label>	<!-- 계획작업기간 -->
 											<div class="col-lg-9">
 												<div class="input-group" data-ax5picker="basic">
-										            <input type="text" class="form-control" placeholder="yyyy-mm-dd" id="fStartDate" name="fStartDate">
+										            <input type="text" class="form-control" placeholder="yyyy-mm-dd" id="fStartDate" name="fStartDate" readonly="readonly">
 										            <span class="input-group-addon">~</span>
-										            <input type="text" class="form-control" placeholder="yyyy-mm-dd" id="fEndDate" name="fEndDate">
+										            <input type="text" class="form-control" placeholder="yyyy-mm-dd" id="fEndDate" name="fEndDate" readonly="readonly">
 										            <span class="input-group-addon"><i class="far fa-calendar-alt"></i></span>
 										        </div>
 											</div>
 										</div>
 
 										<div class="col-lg-4">
-											<label class="col-lg-3 col-form-label" style="text-align:right;line-height: 250%;">PM No</label>
+											<label class="col-lg-3 col-form-label" style="text-align:right;line-height: 250%;">pmNo</label>		<!-- 정비번호 -->
 											<div class="col-lg-9">
 												<input class="form-control form-control-sm" name="fpmNo" id="fpmNo" type="text" style="display:inline-block;width:40%;" placeholder="PM No"/>
 												<input class="form-control form-control-sm" name="fpmNm" id="fpmNm" type="text" style="display:inline-block;width:58%;" placeholder="정비명"/>
-											</div>												
+											</div>
 										</div>
 									</div>
 
 									<div class="col-lg-12">
 										<div class="col-lg-4">
-											<label class="col-lg-3 col-form-label" style="text-align:right;line-height: 250%;">설비번호</label>
+											<label class="col-lg-3 col-form-label" style="text-align:right;line-height: 250%;">eqNo</label>		<!-- 설비번호 -->
 											<div class="col-lg-9">
-												<input class="form-control form-control-sm" name="feqNo" id="feqNo" type="text" style="display:inline-block;width:40%;"/>
+												<input class="form-control form-control-sm" name="feqNo" id="feqNo" type="text" style="display:inline-block;width:40%;" ondblclick="inputDbclick('feqNm');"/>
 												<a id="feqNoBtn" href="javascript:" style="cursor:pointer;"><i class="fab fa-sistrix"></i></a>
-												<input class="form-control form-control-sm" name="feqNoDesc" id="feqNoDesc" type="text" readonly="readonly" style="display:inline-block;width:52%;"/>
+												<input class="form-control form-control-sm" name="feqNm" id="feqNm" type="text" readonly="readonly" style="display:inline-block;width:52%;"/>
 												<input name="fchildYn"  id="fchildYn" type="checkbox" value="Y"><label for="fchildYn" style="font-weight: normal;">하위폴더포함</label>
 											</div>
 										</div>
 
 										<div class="col-lg-4">
-											<label class="col-lg-3 col-form-label" style="text-align:right;line-height: 250%;">점검부서</label>
+											<label class="col-lg-3 col-form-label" style="text-align:right;line-height: 250%;">chkOrg</label>	<!-- 점검부서 -->
 											<div class="col-lg-9">
-												<input class="form-control form-control-sm" name="forgCd" id="forgCd" type="text" style="display:inline-block;width:40%;"/>
+												<input class="form-control form-control-sm" name="forgCd" id="forgCd" type="text" style="display:inline-block;width:40%;" ondblclick="inputDbclick('forgNm');"/>
 												<a id="forgCdBtn" href="javascript:" style="cursor:pointer;"><i class="fab fa-sistrix"></i></a>
-												<input class="form-control form-control-sm" name="forgCdDesc" id="forgCdDesc" type="text" readonly="readonly" style="display:inline-block;width:52%;"/>
+												<input class="form-control form-control-sm" name="forgNm" id="forgNm" type="text" readonly="readonly" style="display:inline-block;width:52%;"/>
 											</div>
 										</div>
 
 										<div class="col-lg-4">
-											<label class="col-lg-3 col-form-label" style="text-align:right;line-height: 250%;">주기</label>
+											<label class="col-lg-3 col-form-label" style="text-align:right;line-height: 250%;">cycle</label>		<!-- 주기 -->
 											<div class="col-lg-9">
 												<input class="form-control form-control-sm" name="fcycleCd" id="fcycleCd" type="text" style="display:inline-block;width:40%;"/>
 												<select class="form-control" name="fcycleTp" id="fcycleTp" style="display:inline-block;width:58%;"></select>
@@ -121,21 +122,24 @@
 						</div>
 						<div class="box ui-sortable-handle">
 							<header>
-								<h5>예방정비일정</h5>										
+								<h5>pmSchedule</h5>
 								<div class="toolbar">
-								<div class="" style="text-align:right;">
-									<input class="form-control form-control-sm" name="inputDays" id="inputDays" type="text" style="display:inline-block;width:20%;" placeholder="± 일수"/>
-									<button type="button" class="btn btn-light btn-sm" id="moveDay">계획일변경</button>
-<!-- 									<button type="button" class="btn btn-light btn-sm" id="moveDayMinus">계획일(-1일)변경</button> -->
-<!-- 									<button type="button" class="btn btn-light btn-sm" id="moveDayPlus">계획일(+1일)변경</button> -->
-									<button type="button" class="btn btn-light btn-sm" id="createRowSave">일정생성</button>
+									<div class="" style="text-align:right;width: 550px;">
+										<label class="col-lg-3 col-form-label" style="text-align:right;line-height: 100%;margin-top: 8px;border-left-width: 30px;padding-left: 0px;margin-left: 60px;">변경일수</label>
+										<input class="form-control form-control-sm" name="moveDays" id="moveDays" type="text" style="text-align:center;display:inline-block;width:20%;font-weight: bold;">
+	<!-- 									<button type="button" class="btn btn-light btn-sm" id="moveDayMinus">계획일(-1일)변경</button> -->
+	<!-- 									<button type="button" class="btn btn-light btn-sm" id="moveDayPlus">계획일(+1일)변경</button> -->
+										<button type="button" class="btn btn-light btn-sm" id="moveDayPlus" style="font-weight: bold;">( + ) 변경</button>
+										<button type="button" class="btn btn-light btn-sm" id="moveDayMinus" style="font-weight: bold;">( - ) 변경</button>
+										<button type="button" class="btn btn-light btn-sm" id="createRowSave">createSchedule</button>
+									</div>
 								</div>
 							</header>
 						</div>
 						<div class="row">
-							<div class="col-lg-12"> 
+							<div class="col-lg-12">
 								<div class="panel-body" style="position:grid; height:570px; padding-top: 5px; padding-right: 0px; padding-left: 0px;">
-								    <div id="mt0201List" data-ax5grid="mt0201List" data-ax5grid-config="{ showLineNumber: false, showRowSelector: true, autowidth:true, sortable: false, header: {align:'center'}, dsNm:'ds_MT0201List', grdNm:'점비일정 생성'}" style="height: 100%;"></div>
+								    <div id="mt0201List" data-ax5grid="mt0201List" data-ax5grid-config="{ showLineNumber: false, showRowSelector: true, autowidth:true, sortable: true, header: {align:'center'}, dsNm:'ds_MT0201List', grdNm:'점비일정 생성'}" style="height: 100%;"></div>
 								</div>
 							</div>
 						</div>

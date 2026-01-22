@@ -23,7 +23,7 @@ import idr.extend.core.mvc.context.WebContext;
  * ---------------------------------------------------------------
  * System Class :
  * Program Name : MT0401Controller
- * Description : 점검데이터작성를 위한 controller 클래스
+ * Description : 예방정비UBM작성를 위한 controller 클래스
  * Author : jit13.
  * Created Date : 2019-07-12
  * History
@@ -49,7 +49,7 @@ public class MT0401Controller {
 
 	/**
 	 * <pre>
-	 *  점검데이터 목록 조회
+	 *  예방정비UBM 목록 조회
 	 * </pre>
 	 * @param request
 	 * @param response
@@ -59,6 +59,21 @@ public class MT0401Controller {
 
 		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
 		List<Map<String, Object>> ds_MT0401List = service.retrieveMT0401(map);
+		response.setList("ds_MT0401List", ds_MT0401List);
+	}
+
+	/**
+	 * <pre>
+	 *  트리에서 예방정비UBM 목록 조회
+	 * </pre>
+	 * @param request
+	 * @param response
+	 */
+	@RequestMapping("retrieveMT0401ToTree.*")
+	public void retrieveMT0401ToTree(BqsRequest request, BqsResponse response) {
+
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		List<Map<String, Object>> ds_MT0401List = service.retrieveMT0401ToTree(map);
 		response.setList("ds_MT0401List", ds_MT0401List);
 	}
 

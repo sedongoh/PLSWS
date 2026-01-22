@@ -36,7 +36,9 @@ function gf_Transaction(strSvcID, strSvcAct, params, jsonParameter, strCallbackF
         if (typeof(params[key]) == "undefined" || params[key] == null) {
             params[key] = "";
         } else if (params[key].length > 0) {
-            params[key] = params[key].replaceAll("%", encodeURIComponent("%"));
+        	if(key != "paramsArr") {
+	            params[key] = params[key].replaceAll("%", encodeURIComponent("%"));
+        	}
         }
     }
 
@@ -100,16 +102,16 @@ function gf_Transaction(strSvcID, strSvcAct, params, jsonParameter, strCallbackF
             "Content-Type": "application/json+core; charset=utf-8"
         },
         success: function (data) {
-            /* 통신후 로딩이미지 제거*/
-            if (isBlock) {
-                top.$.unblockUI();
-            }
-
             //  call callback function
             if (!gf_IsNull(callFunction)) {
                 callbacks.add(callFunction);
                 callbacks.fire(strSvcID, data);
             }
+            /* 통신후 로딩이미지 제거*/
+            if (isBlock) {
+                top.$.unblockUI();
+            }
+
         },
         error: function (xhr, ajaxOptions, thrownError) {
             if (xhr.status != 0) {
@@ -119,6 +121,8 @@ function gf_Transaction(strSvcID, strSvcAct, params, jsonParameter, strCallbackF
             if (isBlock) {
                 top.$.unblockUI();
             }
+
+			location.reload();
         },
         async: bAsync
     });

@@ -51,7 +51,8 @@
 		<div class="col-md-12">
 			<div class="box">
 				<div class="" style="text-align:right; ">
-					<button type="button" class="btn btn-primary btn-sm" id="btnRetrieve">Retrieve</button>
+					<button type="button" class="btn btn-primary btn-sm" id="btnConfirm">확인</button>
+					<button type="button" class="btn btn-primary btn-sm" id="btnRetrieve">retrieve</button>
 				</div>
 			</div>
 			<div class="box" style="padding:5px 0px;">
@@ -59,8 +60,12 @@
 					<form id="searchForm" action="">
 						<div class="col-md-12">
 							<label class="col-md-1 col-form-label" style="text-align:right;line-height: 250%;">자재</label>
-							<div class="col-md-4">
+							<div class="col-md-2">
 								<input class="form-control form-control-sm" name="materialNmS" id="materialNmS" type="text"/>
+							</div>
+							<label class="col-md-1 col-form-label" style="text-align:right;line-height: 250%;">SPEC</label>
+							<div class="col-md-2">
+								<input class="form-control form-control-sm" name="specS" id="specS" type="text"/>
 							</div>
 						</div>
 					</form>
@@ -72,7 +77,7 @@
 	<div class="row">
 		<div class="col-md-12">
 			<div style="position: grid;height:500px; margin-bottom:5px;">
-			    <div id="materialPopupList" data-ax5grid="materialPopupList" data-ax5grid-config="{ showLineNumber: true, showRowSelector: false, sortable: true, header: {align:'center'} }" style="height: 100%;"></div>
+			    <div id="materialPopupList" data-ax5grid="materialPopupList" data-ax5grid-config="{ showLineNumber: true, showRowSelector: true, sortable: true, header: {align:'center'} }" style="height: 100%;"></div>
 			</div>
 		</div>
 	</div>

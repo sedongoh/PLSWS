@@ -57,13 +57,18 @@ var setting = {
 	  		treeObj.setting.view.fontCss["color"] = "" ;
 	  		treeObj.updateNode(oldTreeNode);
 			oldTreeNode = treeNode ;
-			
+
 			v_SelectedEqNo = treeNode.clsCd;
 			v_SelectedLeaf = treeNode.isParent;
+
 		},
 		// tree double click event
 		onDblClick: function ( evt, treeId, treeNode) {
-			f_Confirm();
+			if(treeNode.children == undefined) {
+				f_Confirm();
+			} else {
+				gf_ToastMsg('bqs.err.noSelectUpperEquipment', 'danger', 'N');
+			}
 		}
 
     }
@@ -116,7 +121,7 @@ function cf_SetEventListener() {
 			$('#findTreeName').focus();
 		}
 	});
-	
+
 	/*  Tree 초기화 */
 	$("#treeInit").click(function(){
 		$.fn.zTree.getZTreeObj(treeName).refresh();
@@ -130,7 +135,7 @@ function cf_SetEventListener() {
 					  treeName : treeName
 	                , findTreeName: findTreeName
 			}
-	
+
 			nodeList = findTreeNode(params) ;
 		} else {
 			if (findTreeIndx >= nodeList.length -1)  {
@@ -150,7 +155,7 @@ function cf_SetEventListener() {
 					  treeName : treeName
 	                , findTreeName: findTreeName
 			}
-	
+
 			nodeList = findTreeNode(params) ;
 		} else {
 			if (findTreeIndx == 0)  {
@@ -196,14 +201,14 @@ function cf_SetEventListener() {
 			treeObj = $.fn.zTree.getZTreeObj(treeName);
 			rootNode = treeObj.getNodeByParam("level", 2, null);
 			treeObj.expandAll(true);
-	
+
 		} else if ($("#treeExpand").find('svg').prevObject.children().attr('class') == 'far fa-minus-square') {
 			$("#treeExpand").find('svg').prevObject.children().attr('class', 'far fa-plus-square') ;
 			treeObj = $.fn.zTree.getZTreeObj(treeName);
 			treeObj.expandAll(false);
 			rootNode = treeObj.getNodeByParam("level", 2, null);
 			treeObj.expandNode(rootNode, true, false, true);
-	
+
 		} else {
 			$("#treeExpand").find('svg').attr('class','far fa-plus-square') ;
 			treeObj = $.fn.zTree.getZTreeObj(treeName);
@@ -223,12 +228,15 @@ function cf_InitForm() {
 function cf_RetrieveEquipTree(){
 	var params = {
 	                revNo : datas.revNo
-    		      , treeOrgCd : "10000002"
+    		      , treeOrgCd : datas.prntClsCd
+    		      , treeDiv : datas.commGrpCd
+    		      , treeLvl : datas.treeLvl
+    		      , companyCd : datas.companyCd
 	};
 	var dataSets ={
 	};
 
-	gf_Transaction("RETRIEVE_EQ_NO", "/pw/eq/retrieveEQ0201PrcsTree.xpl", params, dataSets, "f_Callback", true);
+	gf_Transaction("RETRIEVE_EQ_NO", "/pw/eq/retrieveEQ0201PrcsTreePop.xpl", params, dataSets, "f_Callback", true);
 }
 
 function f_Callback(strSvcId, resultData) {
@@ -241,18 +249,18 @@ function f_Callback(strSvcId, resultData) {
 		case "RETRIEVE_EQ_NO":
 			ds_EQ0201PrcsTree.setAllData(resultData.ds_EQ0201PrcsTree);
 				f_TreeRender(null) ;
-				if(datas.eqPrcsNm != "") {
-		    		$("#findTreeName").val(datas.eqPrcsNm);
-		        	if (oldFindTreeName != $("#findTreeName").val()) {
-			    		nodeList = null ;
-			    		$("#treeNext").trigger("click");
-						oldFindTreeName = $("#findTreeName").val();
-					} else {
-			    		$("#treeNext").trigger("click");
-						oldFindTreeName = $("#findTreeName").val();
-					}
-				}
-				$('#findTreeName').focus();
+//				if(datas.eqPrcs != "") {
+//		    		$("#findTreeName").val(datas.eqPrcs);
+//		        	if (oldFindTreeName != $("#findTreeName").val()) {
+//			    		nodeList = null ;
+//			    		$("#treeNext").trigger("click");
+//						oldFindTreeName = $("#findTreeName").val();
+//					} else {
+//			    		$("#treeNext").trigger("click");
+//						oldFindTreeName = $("#findTreeName").val();
+//					}
+//				}
+//				$('#findTreeName').focus();
 			break;
 	    default :
 	        break;
@@ -270,7 +278,7 @@ function f_TreeRender(oldNode){
 	$eqNoTree = $.fn.zTree.init($eqNoTree, setting, zNodes);
 
 	var treeObj = $.fn.zTree.getZTreeObj(treeName);
-	var rootNode = treeObj.getNodeByParam("level", 4, null);
+	var rootNode = treeObj.getNodeByParam("level", 1, null);
 	treeObj.expandNode(rootNode, true, false, true);
 
 	if(selectNode != null){
@@ -342,7 +350,7 @@ function findTreeNode(params) {
 
 //Find Next Node
 function findTreeNodeNext(treeName, nodeList, indx) {
-	
+
 	if(typeof(nodeList) == "undefined") {
 		gf_ToastMsg('설비를 찾으신후 작업 하십시요.', 'danger', 'N') ;
 		return ;

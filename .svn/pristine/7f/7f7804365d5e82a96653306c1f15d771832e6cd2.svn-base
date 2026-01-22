@@ -1,0 +1,241 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--************************************************************************************
+* Program Name : Code
+* Description : 0301업코드
+* Author :
+* Created Date :
+* SQL 목록
+***************************************************************************************
+* SQLID                 설명
+***************************************************************************************
+* retrievePT0901List : 0301업코드목록 조회
+* insertPT0901 : 0301업코드목록 추가
+* updatePT0901 : 0301업코드목록 수정
+* deletePT0901 : 0301업코드목록 삭제
+*************************************************************************************-->
+<mapper namespace="pt2201">
+    <select id="retrievePT2201List" parameterType="map" resultType="map" >
+       <![CDATA[ /* pt2201.retrievePT2201List */ ]]>
+       SELECT
+              A.PLANT_CODE
+            , A.FACTORY_CODE
+            , A.LINE_NO
+            , (SELECT LINECODE FROM EQ0201L WHERE A.FACTORY_CODE = FACTORYCODE AND LINEID = A.LINE_NO) LINE_CODE
+            , (SELECT LINENAME FROM EQ0201L WHERE A.FACTORY_CODE = FACTORYCODE AND LINEID = A.LINE_NO) LINE_NM
+            , A.PART_CD
+            , dbo.FN_PARTSETNAME(A.PART_CD, 'P' ) PART_NM
+            , A.SERIAL_NO
+            , (SELECT SERIAL_NM
+                 FROM PT0102S S
+                INNER JOIN EQ0101M M ON S.FACTORY_CODE = M.FACTORY_CODE AND S.PLANT_CODE = M.PLANT_CODE AND S.PART_CD = M.PART_CD
+                WHERE S.PLANT_CODE = A.PLANT_CODE AND S.FACTORY_CODE = A.FACTORY_CODE AND M.EQ_NO = A.PART_CD AND S.SERIAL_NO = A.SERIAL_NO
+               ) SERIAL_NM
+            , A.STOCK_QTY
+			, S.SERIAL_STS
+			, DBO.FN_NAME(S.SERIAL_STS, 'SERIAL_STS') AS SERIAL_STS_NM
+         FROM JF0101L A
+		INNER JOIN EQ0101M M ON A.PLANT_CODE = M.PLANT_CODE AND A.FACTORY_CODE = M.FACTORY_CODE AND A.PART_CD = M.EQ_NO
+		INNER JOIN PT0102S S ON A.PLANT_CODE = S.PLANT_CODE AND A.FACTORY_CODE = S.FACTORY_CODE AND M.PART_CD = S.PART_CD AND A.SERIAL_NO = S.SERIAL_NO
+        WHERE 1=1
+          AND EXISTS (
+                SELECT C.PART_CD, C.SERIAL_NO
+                  FROM PT1801M B
+                 INNER JOIN PT1801D C ON C.RETURN_CD = B.RETURN_CD
+                 WHERE B.PART_INPUT_DIV    = 'JI'
+                   AND B.RETURN_STS = '30'
+                   AND C.PART_CD = A.PART_CD
+                   AND C.SERIAL_NO = A.SERIAL_NO
+                 <if test="fReturnDate != null &amp;&amp; fReturnDate != '' &amp;&amp; tReturnDate != null &amp;&amp; tReturnDate != ''">
+                   AND CONVERT(VARCHAR, C.RETURN_DATE,23)   BETWEEN   #{fReturnDate} AND  #{tReturnDate}
+                 </if>
+          		   AND B.PLANT_CODE = #{plantCodeS}
+        		 <if test="factoryCodeS != null &amp;&amp; factoryCodeS != ''">
+          		   AND B.FACTORY_CODE IN (${factoryCodeS})
+        		 </if>
+              )
+        <if test="removeTp == 'REMOVE_YES'">
+          AND A.STOCK_QTY > 0
+        </if>
+        <if test="removeTp == 'REMOVE_NO'">
+          AND A.STOCK_QTY = 0
+        </if>
+          AND A.PLANT_CODE = #{plantCodeS}
+        <if test="factoryCodeS != null &amp;&amp; factoryCodeS != ''">
+          AND A.FACTORY_CODE IN (${factoryCodeS})
+        </if>
+        <if test="lineNoS != null &amp;&amp; lineNoS != ''">
+          AND A.LINE_NO IN (${lineNoS})
+        </if>
+        <if test="serialStsS != null &amp;&amp; serialStsS != ''">
+          AND S.SERIAL_STS IN (${serialStsS})
+        </if>
+        ORDER BY A.LINE_NO, A.PART_CD, S.SERIAL_STS
+    </select>
+
+    <insert id="insertPT1201M" parameterType="map" >
+    <![CDATA[ /* pt2201.insertPT1201M */ ]]>
+    BEGIN TRY
+          INSERT INTO PT1201M (
+                 REPAIR_CD
+               , REPAIR_NM
+               , PLANT_CODE
+               , FACTORY_CODE
+               , REPAIR_REQ_USER_ID
+               , OUT_YMD
+               , IN_OUT_DIV
+               , REPAIR_COMPANY_CD
+               , IN_OUT_STS
+               , PART_INPUT_DIV
+               , REMARK
+               , FST_REG_USER_ID
+               , FST_REG_DT
+               , FNL_EDIT_USER_ID
+               , FNL_EDIT_DT
+          )
+          VALUES (
+                 #{repairCd}
+               , ''
+               , #{plantCode}
+               , #{factoryCode}
+               , #{fstRegUserId}
+               , ''
+               , ''
+               , ''
+               , ''
+               , 'JI'
+               , ''
+               , #{fstRegUserId}
+               , GETDATE()
+               , #{fstRegUserId}
+               , GETDATE()
+          )
+    END TRY
+    BEGIN CATCH
+          IF @@TRANCOUNT > 0 ROLLBACK
+    END CATCH
+    </insert>
+
+    <insert id="insertPT1201D" parameterType="map" >
+    <![CDATA[ /* pt2201.insertPT1201D */ ]]>
+    BEGIN TRY
+          INSERT INTO PT1201D (
+                 REPAIR_CD
+               , PLANT_CODE
+               , FACTORY_CODE
+               , PART_CD
+               , SERIAL_NO
+               , REPAIR_REQ_QTY
+               , REPAIR_QTY
+               , DISPOSAL_QTY
+               , REPAIR_YMD
+               , IN_YMD
+               , REPAIR_STS
+               , SERIAL_DESC
+               , REMARK
+               , FST_REG_USER_ID
+               , FST_REG_DT
+               , FNL_EDIT_USER_ID
+               , FNL_EDIT_DT
+               , WO_NO
+          )
+          VALUES (
+                 #{repairCd}
+               , #{plantCode}
+               , #{factoryCode}
+               , #{partCd}
+               , ISNULL(#{serialNo},'')
+               , CASE WHEN #{serialNo} IS NULL THEN 0 ELSE 1 END
+               , CASE WHEN #{serialNo} IS NULL THEN 0 ELSE 1 END
+               , 0
+               , ''
+               , ''
+               , ''
+               , ''
+               , ''
+               , #{fnlEditUserId}
+               , GETDATE()
+               , #{fstRegUserId}
+               , GETDATE()
+               , ''
+          )
+    END TRY
+    BEGIN CATCH
+          IF @@TRANCOUNT > 0 ROLLBACK
+    END CATCH
+    </insert>
+
+    <insert id="insertPT1401M" parameterType="map" >
+    <![CDATA[ /* pt2201.insertPT1401M */ ]]>
+    BEGIN TRY
+          INSERT INTO PT1401M (
+                 PLANT_CODE
+               , FACTORY_CODE
+               , DISPOSAL_CD
+               , DISPOSAL_NM
+               , DISPOSAL_REQ_USER_ID
+               , DISPOSAL_YMD
+               , PART_INPUT_DIV
+               , REMARK
+               , FST_REG_USER_ID
+               , FST_REG_DT
+               , FNL_EDIT_USER_ID
+               , FNL_EDIT_DT
+          )
+          VALUES (
+                 #{plantCode}
+               , #{factoryCode}
+               , #{disposalCd}
+               , ''
+               , #{fstRegUserId}
+               , ''
+               , 'JI'
+               , ''
+               , #{fstRegUserId}
+               , GETDATE()
+               , #{fstRegUserId}
+               , GETDATE()
+          )
+    END TRY
+    BEGIN CATCH
+          IF @@TRANCOUNT > 0 ROLLBACK
+    END CATCH
+    </insert>
+
+    <insert id="insertPT1401D" parameterType="map" >
+    <![CDATA[ /* pt2201.insertPT1401D */ ]]>
+    BEGIN TRY
+          INSERT INTO PT1401D (
+                 DISPOSAL_CD
+               , PLANT_CODE
+               , FACTORY_CODE
+               , PART_CD
+               , SERIAL_NO
+               , DISPOSAL_QTY
+               , REMARK
+               , FST_REG_USER_ID
+               , FST_REG_DT
+               , FNL_EDIT_USER_ID
+               , FNL_EDIT_DT
+               , WO_NO
+          )
+          VALUES (
+                 #{disposalCd}
+               , #{plantCode}
+               , #{factoryCode}
+               , #{partCd}
+               , ISNULL(#{serialNo},'')
+               , CASE WHEN #{serialNo} IS NULL THEN 0 ELSE 1 END
+               , ''
+               , #{fnlEditUserId}
+               , GETDATE()
+               , #{fstRegUserId}
+               , GETDATE()
+               , ''
+          )
+    END TRY
+    BEGIN CATCH
+          IF @@TRANCOUNT > 0 ROLLBACK
+    END CATCH
+    </insert>
+</mapper>

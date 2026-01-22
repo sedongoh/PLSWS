@@ -61,6 +61,9 @@
         <security:intercept-url pattern="/login/loginRSAKey.xpl" access="permitAll"/>
         <security:intercept-url pattern="/login/proxyLoginCheck.xpl" access="permitAll"/>
         <security:intercept-url pattern="/login/proxyOn.xpl" access="permitAll"/>
+        <security:intercept-url pattern="/login/ssoRequestLogin.xpl" access="permitAll"/>
+        <security:intercept-url pattern="/login/ssoEmsLogin.xpl" access="permitAll"/>
+        <security:intercept-url pattern="/login/ssoTmsLogin.xpl" access="permitAll"/>
         <security:intercept-url pattern="/jsp/comm/login/proxyLoginXpl.jsp" access="permitAll"/>
         <security:intercept-url pattern="/sys/sysMgmt/notiForm/retrieveNotiFirst.xpl" access="permitAll"/>
 

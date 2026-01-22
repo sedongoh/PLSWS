@@ -1,9 +1,10 @@
 ﻿var ds_ST0501List = new DataSet([ "chartCd", "chartNm", "pub", "comp", "undecided", "canceled", "comrate" ]);
-var ds_ST0501SubList = new DataSet([ "woNo", "woNm", "woTp", "woSts", "reqOrgNm", "reqYmd", "planOrgNm","orgNm",
-	"reqUserNm","planUserNm","workUserNm", "eqNo", "eqNm", "reqStartYmd", "reqEndYmd", "planStartYmd", "planEndYmd",
+var ds_ST0501SubList = new DataSet(["companyCd", "woNo", "woNm", "woTp", "woSts", "reqOrgNm", "reqYmd", "planOrgNm","orgNm",
+	"reqUserNm","planUserNm","workUserNm", "eqNo", "eqNm", "planStartYmd", "planEndYmd",
 	"startYmd", "endYmd", "reqNo", "eqNo" ]);
 
 var ds_ST0501ListChart = new DataSet([ "chartNm", "comp", "undecided", "canceled" ]);
+var ds_LineCd = new DataSet(["code", "value"]);
 
 var whereCon;
 
@@ -85,8 +86,6 @@ function cf_SetComponents() {
                     {key : "workUserNm", label : "작업담당", width: 90, align : "center"},
                     {key : "eqNo", label : "설비번호", width: 90, align : "center"},
                     {key : "eqNm", label : "설비명", width: 100, align : "center"},
-                    {key : "reqStartYmd", label : "요청작업기간", width: 100, align : "center"},
-                    {key : "reqEndYmd", label : "요청작업기간", width: 100, align : "center"},
                     {key : "planStartYmd", label : "계획작업기간", width: 100, align : "center"},
                     {key : "planEndYmd", label : "계획작업기간", width: 100, align : "center"},
                     {key : "startYmd", label : "작업기간", width: 100, align : "center"},
@@ -111,6 +110,7 @@ function cf_SetBinding() {
 
 	ds_ST0501List.bind(st0501List);
 	ds_ST0501SubList.bind(st0501SubList);
+	ds_LineCd.bind($("select[name=flineCd]")[0], {val: "code", text: "value"});
 
 }
 
@@ -136,11 +136,11 @@ function cf_SetEventListener() {
 			onRowChanged : function(obj) {
 
 			},
-	    	onClick: function(obj){
+	    	onDblClick : function(obj){
                 colIndex = obj.colIndex ;
                 rowIndex = obj.dindex ;
              },
-             onDblClick : function(obj){
+             onClick: function(obj){
             	 if (obj.value !== 0) {
             		 var fstatus = "";
             		 if(obj.colIndex == 3) {
@@ -154,12 +154,7 @@ function cf_SetEventListener() {
             		 }
             		 var fStartDate = $("#fStartDate").val();
             		 var fEndDate = $("#fEndDate").val();
-//            		 if($("#fStartDate").val() != null && $("#fStartDate").val() != '') {
-//            			 fStartDate = fStartDate.replaceAll( '-', '' );
-//            		 }
-//            		 if($("#fStartDate").val() != null && $("#fStartDate").val() != '') {
-//            			 fEndDate = fEndDate.replaceAll( '-', '' );
-//            		 }
+
             		 var chartCd = obj.item.chartCd;
             		 if(obj.item.chartCd == "계") {
             			 chartCd = "";
@@ -167,6 +162,7 @@ function cf_SetEventListener() {
 
                      var params = {
         	                revNo : gv_revNo,
+        	                companyCd : gv_companyCd,
                      	    fStartDate : fStartDate,
                      	    fEndDate   : fEndDate,
                      	    fstatus    : fstatus,
@@ -191,26 +187,6 @@ function cf_SetEventListener() {
 		cf_ChkCon();
 	});
 
-	$("#finputBtn").on("click",function(event){
-		if($("input:radio[name=fcon]:checked").val() == "C") {
-		   event.preventDefault();
-			var datas = {
-				eqNo : $("#finputNo").val()
-		   	  , revNo : gv_revNo
-			};
-			var newWin = gf_PostOpen("/pw/jsp/common/popup/equipNoPop.jsp", "equipNoPop", "toolbar=no,scrollbars=no,width=500,height=450", datas, false, true, function(data){
-				$("#finputNo").val(data["eqNo"]);
-				$("#finputDesc").val(data["eqNm"]);
-			});
-		}
-
-		$("#finputNo").on("keyup", function(){
-	        if ($("#finputNo").val() === "") {
-	            $("#finputDesc").val("");
-	        }
-		});
-	});
-
 
 	gf_ContextMenu(st0501List, "작업오더 진행현황");
 	gf_ContextMenu(st0501SubList, "작업오더 진행현황");
@@ -229,27 +205,42 @@ function cf_InitForm() {
 
 	$("#fStartDate").val(ax5.util.date(new Date(),{ add:{d:-30}, return:'yyyy-MM-dd'}));
 	$("#fEndDate").val(ax5.util.date(new Date(),{ return:'yyyy-MM-dd'}));
+
+	ajax(CONST.LINE, {}, function (_data) {
+        var _dataResult = _data["ds_LineCd"];
+        _dataResult.forEach(function (obj) {
+        	ds_LineCd.add(obj);
+        });
+		$("#flineCd").multipleSelect({width: 350});
+    });
+    $("#flineCd").val("");
+	$("#flineCd").multipleSelect({width: 350});
 }
 
 function cf_RetrieveST0501Chart() {
+	var flineCd = gf_MultiSelectParam($("#flineCd").val());
+
 	var params = {
         	revNo : gv_revNo,
+        	companyCd : gv_companyCd,
 			fStartDate : $("#fStartDate").val(),
 			fEndDate   : $("#fEndDate").val(),
 			fcon       : $("input:radio[name=fcon]:checked").val(),
-			finputNo   : $("#finputNo").val()
+			flineCd   : flineCd
 		};
 
 	gf_Transaction("RETRIEVE_ST0501_CHART_LIST", "/pw/st/retrieveST0501Chart.xpl", params, {}, "f_Callback", true);
 }
 
 function cf_retrieveST0501() {
+	var flineCd = gf_MultiSelectParam($("#flineCd").val());
 	var params = {
         	revNo : gv_revNo,
+        	companyCd : gv_companyCd,
 			fStartDate : $("#fStartDate").val(),
 			fEndDate   : $("#fEndDate").val(),
 			fcon       : $("input:radio[name=fcon]:checked").val(),
-			finputNo   : $("#finputNo").val()
+			flineCd   : flineCd
 		};
 
 	gf_Transaction("RETRIEVE_ST0501_LIST", "/pw/st/retrieveST0501List.xpl", params, {}, "f_Callback", true);
@@ -257,32 +248,14 @@ function cf_retrieveST0501() {
 
 function cf_ChkCon() {
 	if ($("input:radio[name=fcon]:checked").val() == "A") {
-		$("#finputNm").hide();
-		$("#finputNo").hide();
-		$("#finputBtn").hide()
-		$("#finputDesc").hide()
+		$("#lineDiv").hide();
 	} else if($("input:radio[name=fcon]:checked").val() == "B") {
-		$("#finputNm").hide();
-		$("#finputNo").hide();
-		$("#finputBtn").hide()
-		$("#finputDesc").hide()
+		$("#lineDiv").hide();
 	} else if($("input:radio[name=fcon]:checked").val() == "C") {
-		$("#finputNm").text("설비 번호");
-		$("#finputNm").show();
-		$("#finputNo").show();
-		$("#finputBtn").show();
-		$("#finputDesc").show();
-        $("#finputNo").val("");
-        $("#finputDesc").val("");
-	} else if($("input:radio[name=fcon]:checked").val() == "D") {
-		$("#finputNm").text("요청자");
-		$("#finputNm").show();
-		$("#finputNo").show();
-		$("#finputBtn").show();
-		$("#finputDesc").show();
-        $("#finputNo").val("");
-        $("#finputDesc").val("");
+		$("#lineDiv").show();
 	}
+	cf_RetrieveST0501Chart();
+	cf_retrieveST0501();
 }
 
 function cf_makeChartGrid(categoryList, seriesVal){
@@ -293,6 +266,7 @@ function cf_makeChartGrid(categoryList, seriesVal){
 			height : 300,
 			spacingBottom : 25
 		},
+		exporting: { enabled: false },
 		credits : {
 			enabled : false
 		},
@@ -391,7 +365,7 @@ function f_Callback(strSvcId, resultData) {
 			   canceled.push(parseInt(obj.canceled));
 	       });
 		} else {
-		   gf_ToastMsg('선택된 데이터가 없습니다', 'danger', 'N') ;
+		   gf_ToastMsg('bqs.err.noSelectedData', 'danger', 'N') ;
 		}
 
 		seriesVal.push({ name:'완료', data:comp });

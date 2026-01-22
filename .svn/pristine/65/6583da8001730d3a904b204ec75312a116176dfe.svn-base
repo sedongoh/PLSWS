@@ -1,0 +1,826 @@
+﻿/**
+* @class Global variables can be used in the program as described below.
+* @author Jason
+* @since 2020-09-07
+* @version 1.0
+*/
+
+/*Organization Dataset */
+var ds_PT0301MList = new DataSet(["prNo", "prNm", "plantCode", "factoryCode", "prType", "progressSts", "progressStsNm", "autoOrderYn", "totalCost", "cmmnt", "fstRegDt", "fstRegUserId", "fstRegUserNm"]);
+
+var ds_PT0301PList = new DataSet(["partCd", "partNm", "supplier", "supplierNm", "reqQty", "unitCd", "reqUnitCost", "amount", "currencyCd"
+, "prReqYmd", "deliveryReqYmd", "cmmnt", "spec", "reqUserId", "reqUserNm", "reqOrgCd", "reqOrgNm", "reqSts", "reqStsNm", "approvalFlag", "approvalFlagNm", "approvalRequestDate"
+, "approvalDate", "materialTp", "materialTpNm", "moveTp", "moveTpNm", "costCenter", "costCenterNm", "budgetAccount", "budgetAccountNm", "prNo", "seq"
+, "prNoSap", "prPartNoSap", "mnfctrVndr", "contactPhone", "contactMail", "partTypeCd", "partTypeNm", "innerOrder"
+, "serveOnePartNo", "serveonePureqNo", "serveonePureqSeq", "prType", "serveonePurTp", "plantCode", "factoryCode"
+, "sapBudgetCheckDt", "sapBudgetChecktMessgae", "documentNo", "eqpReqType", "cancelDt", "cancelReason", "serveonePurTpNm", "sapUnitCost", "reqUnitCd"]);	//purchase Request Parts List DataSet
+
+/*Select List Dataset Declaration*/
+//var ds_UseYn = new DataSet(["code", "value"]);
+var ds_ProgressSts = new DataSet(["code", "value"]);
+var ds_fProgressSts = new DataSet(["code", "value"]);
+var ds_PrType = new DataSet(["code", "value"]);
+var ds_MonetaryUnit = new DataSet([ "code", "value" ]); // 통화 코드
+var ds_CurrencyCd = new DataSet([ "code", "value" ]); // 통화 코드
+var ds_ServeonePurTp = new DataSet([ "code", "value" ]); // 서브원구매유형
+
+var ds_ReqSts = new DataSet([ "code", "value" ]); // 요청상태
+var ds_ApprovalFlag = new DataSet([ "code", "value" ]); // 승인상태
+
+var v_GetPisition ;
+var CdRowNum = 0 ;
+var SubRowNum = 0 ;
+var v_prNo = "";
+
+var picker = new ax5.ui.picker();
+var v_key = "" ;		//저장 전 키 값
+var docKey = "";
+
+
+/**
+* @class After completion of the loading screen, perform the initial work required.
+*        1. Parameters Init
+*        2. Components Setting
+*        3. Event Listener Setting
+*        4. Program Inside Form Object Init
+*        5. MultiLanguage
+* @author Jason PARK
+* @since 2020-09-07
+* @version 1.0
+*/
+$(function() {
+	cf_InitParam();
+	cf_SetComponents();
+	cf_SetEventListener();
+	cf_SetBinding();
+	cf_InitForm();
+	fn_MlangSet();
+	gf_PostSetInit();
+});
+
+/**
+* @class Parameters Init
+* @author Jason PARK
+* @since 2020-09-07
+* @version 1.0
+*/
+function cf_InitParam()
+{
+
+}
+
+/**
+* @class When Form Onload - Component Setting
+* @author Jason PARK
+* @since 2020-09-07
+* @version 1.0
+*/
+function cf_SetComponents()
+{
+
+	//purchase Request List Grid
+	pt0301MList = new ax5.ui.grid({
+	      target: $('#pt0301MList'),
+	      columns: [{}]
+	});
+	pt0301MList = eval(gf_EnvGrid(pt0301MList)) ;
+
+	//purchase Request Parts List Grid
+	pt0301PList = new ax5.ui.grid({
+	      target: $('#pt0301PList'),
+	      columns: [{}]
+	});
+	pt0301PList = eval(gf_EnvGrid(pt0301PList)) ;
+
+	$("#tabs").tabs({
+	  active : 0
+	});
+
+	$("input[name=deliveryReqYmd]").ax5picker({direction: "bottom", content: {type: 'date'}});
+
+
+
+
+}
+
+/**
+* @class When Form Onload - DataSet Binding
+* @author Jason PARK
+* @since 2020-09-07
+* @version 1.0
+*/
+function cf_SetBinding()
+{
+	/*Grid Data Binding, editType Setting.*/
+	ds_PT0301MList.bind(pt0301MList);
+	ds_PT0301MList.bind(pt0301MForm);
+	ds_PT0301PList.bind(pt0301PList);
+
+	/* Condition Combo box binding*/
+	ds_fProgressSts.bind($("#fprogressSts")[0], {val: "code", text: "value"});
+	ds_ProgressSts.bind($("select[name=progressSts]")[0], {val: "code", text: "value"});
+	ds_PrType.bind($("select[name=prType]")[0], {val: "code", text: "value"});
+	parent.gds_PlantCode.bind($("#plantCodeS")[0], {val: "code", text: "value"});
+	parent.gds_FactoryCode.bind($("#factoryCodeS")[0], {val: "code", text: "value"});
+
+	picker.bind({target: $('[data-ax5picker="basic"]'), direction: "top", content: {type: 'date'}}); // Multi date
+}
+
+/**
+* @class When Form Onload - Element/Component Event Setting.
+* @author Jason PARK
+* @since 2020-09-07
+* @version 1.0
+*/
+function cf_SetEventListener()
+{
+	/* The text inside the search box form and pressed the Enter key to execute the search. */
+	$("#searchForm").on("submit",function(){
+	  return false;
+	}).delegate("input", "keypress", function(e){
+	      code = e.keyCode ? e.keyCode : e.which;
+	      if(code.toString() == 13)
+	      $("#formRetrieve").trigger("click");
+	});
+
+	/* Purchase Request List Retrieve */
+	$("#formRetrieve").click(function(){
+		cf_RetrievePT0301MList();
+	});
+
+	/* Purchase Request List Save */
+	$("#formSave").click(function(){
+		cf_SavePT0301();
+	});
+
+	/* Purchase Request List Add Row  */
+	$("#addRowSave").click(function(){
+		var row = gf_DataSetAddRow(ds_PT0301MList) ;
+
+		fv_PrNo = gf_GetScSeq("PT0301");
+		ds_PT0301MList.set(row, "prNo", fv_PrNo) ;
+		ds_PT0301MList.set(row, "prType", "N") ;
+		ds_PT0301MList.set(row, "progressSts", "N") ;
+		ds_PT0301MList.set(row, "plantCode", gv_plantCd) ;
+		ds_PT0301MList.set(row, "factoryCode", gv_factoryCd) ;
+		ds_PT0301MList.set(row, "fstRegDt", ax5.util.date((new Date()),{ return:'yyyy-MM-dd'})) ;
+	});
+
+	/* Purchase Request List Delete Row  */
+	$("#delRowSave").click(function(){
+		if( ds_PT0301MList.getSelectedRows().length === 0  ){
+    		gf_ToastMsg('bqs.err.noSelectedData', 'danger', 'N') ;
+			return;
+    	} else {
+    		for(var i = 0; i < ds_PT0301MList.getSelectedRows().length; i++) {
+    			var selectNum = ds_PT0301MList.getSelectedRows()[i];
+    			if(ds_PT0301MList.get(selectNum, "progressSts") == "S" || ds_PT0301MList.get(selectNum, "progressSts") == "Q") {
+    				var msg = "삭제 할 수 없는 구매요청입니다. \n작성중인 구매요청만 삭제 가능합니다.";
+    				gf_AlertMsg(msg);
+    				return ;
+				}
+    		}
+    		ds_PT0301MList.removeAtSelectedRows();
+    	}
+	});
+	/* Purchase Request List Undo Before Save */
+	$("#cancelBtnSave").click(function(){
+		gf_InitObj(pt0301MList) ;
+		gf_DataSetCancRow(ds_PT0301MList) ;
+	});
+
+	/* Purchase Request Part List Add Row  */
+	$("#partAddRowSave").click(function(){
+		if (ds_PT0301MList.size() === 0) {
+			gf_ToastMsg('bqs.err.noSelectedData', 'danger', 'N');
+			return false;
+		} else if(ds_PT0301MList.get(CdRowNum, "prNo") == "") {
+			gf_AlertMsg('bqs.warn.inputPrNo');
+			return false;
+		} else if(ds_PT0301MList.get(CdRowNum, "progressSts") != "N") {
+			gf_AlertMsg('자재를 추가할 수 없는 진행단계입니다.');
+			return false;
+		} else {
+			var row = gf_DataSetAddRow(ds_PT0301PList) ;
+
+			var date1 = new Date();
+			date1.setDate(date1.getDate() + 7);
+
+			ds_PT0301PList.set(row, "prNo", ds_PT0301MList.get(CdRowNum, "prNo"));
+			ds_PT0301PList.set(row, "prReqYmd", ax5.util.date((new Date()),{ return:'yyyy-MM-dd'})) ;
+			ds_PT0301PList.set(row, "deliveryReqYmd", ax5.util.date(date1,{ return:'yyyy-MM-dd'})) ;
+			ds_PT0301PList.set(row, "reqUserId", gv_userId) ;
+			ds_PT0301PList.set(row, "reqUserNm", gv_userNm) ;
+			ds_PT0301PList.set(row, "reqOrgCd", gv_orgCd) ;
+			ds_PT0301PList.set(row, "reqOrgNm", gv_orgNm) ;
+			ds_PT0301PList.set(row, "reqSts", 'N') ;
+			ds_PT0301PList.set(row, "reqStsNm", '입력') ;
+			ds_PT0301PList.set(row, "approvalFlag", '0') ;
+			ds_PT0301PList.set(row, "approvalFlagNm", '미승인') ;
+		}
+	});
+
+	/* Purchase Request Part List Delete Row  */
+	$("#partDelRowSave").click(function(){
+		ds_PT0301PList.removeAtSelectedRows();
+	});
+	/* Purchase Request Part List Undo Before Save */
+	$("#partCancelBtnSave").click(function(){
+		gf_InitObj(pt0301PList) ;
+		gf_DataSetCancRow(ds_PT0301PList) ;
+	});
+
+	/* Budget Check */
+	$("#budgetChkBtn").click(function(){
+	});
+
+	/* purchase Request buttom */
+	$("#prReqBtn").click(function(){
+		if(ds_PT0301MList.size() == 0){
+			gf_ToastMsg('bqs.err.noSelectedData', 'danger', 'N') ;
+			return;
+		}
+
+		if(ds_PT0301PList.size() == 0){
+			gf_ToastMsg('bqs.err.noEnterParts', 'danger', 'N') ;
+			return;
+		}
+		if(gf_ConfirmMsg("bqs.cfm.purchaseRequest", [gf_FindLang(ds_PT0301MList.get(CdRowNum, "prNo"))])) {
+		}
+	});
+
+	/* 구매요청취소 */
+//	$("#formCancel").click(function(){
+//		if(ds_PT0301MList._rows[CdRowNum]._rowStatus == "INSERT"){
+//			gf_AlertMsg("저장되지 않은 구매요청서입니다.");
+//			return false;
+//		} else {
+//			cf_PurchseCancel();
+//		}
+//
+//
+//	});
+
+	/* Approval Check */
+	$("#apprBtn").click(function(){
+		var selectRows = ds_PT0301MList.getPosition();
+		if( selectRows < 0  ){
+			gf_ToastMsg('bqs.err.noSelectedData', 'danger', 'N') ;
+			return false ;
+		} else {
+
+			var msg = "";
+			row = selectRows + 1 ;
+			if ( ds_PT0301MList.get(selectRows,"progressSts") != "A" ){
+				msg = msg + '[결재요청불가 - 예산체크완료단계가 아닙니다.] [' + ds_PT0301MList.get(selectRows,"progressStsNm") + '] [Row : ' + row + '] \n' ;
+			}
+			if (msg != "") {
+	    		gf_AlertMsg(msg);
+	    		return false ;
+	    	}
+
+	    	if(ds_PT0301MList.get(selectRows,"fstRegUserId") != gv_userId) {
+				gf_AlertMsg("구매요청서 생성자만 결재 할 수 있습니다.");
+				return false ;
+			} else {
+			}
+
+
+
+		}
+
+//		cf_ApprPT0301();
+
+	});
+
+	//Purchase Request List Grid Event
+	pt0301MList.setEvents({
+		body: {
+			onRowChanged: function(obj){
+				v_prNo = obj.item.prNo;
+				CdRowNum = obj.dindex ;
+
+				if (obj.dindex == -1) return ;
+				cf_RetrievePT0301PList(v_prNo);
+			}
+		}
+	});
+
+	//투자계획 그리드 이벤트
+	pt0301PList.setEvents({
+		body: {
+			onExtendClick : function(obj){
+				if(obj.key == "partCd") {	//설비 팝업
+					var orginData = [] ;
+					var cnt = ds_PT0301PList.size() ;
+
+					for( var i = 0; i < cnt - 1; i++ ) {
+					  orginData.push(ds_PT0301PList.getAllData()[i].partCd) ;
+					}
+
+					var datas = {
+					  orginData : orginData
+					};
+					var newWin = gf_PostOpen("/pw/jsp/common/popup/materialPop.jsp", "materialPop", "toolbar=no,scrollbars=no,width=1400,height=660", datas, false, true, function(data){
+						var sindex = obj.dindex ;
+						var rowLength = data.length ;
+
+						for( var i = 0 ; i < rowLength; i++ ) {
+							ds_PT0301PList.set(sindex, "partCd", data[i].partCd);
+							ds_PT0301PList.set(sindex, "partNm", data[i].partNm);
+							ds_PT0301PList.set(sindex, "unitCd", data[i].unitCd);
+							ds_PT0301PList.set(sindex, "reqUnitCd", data[i].unitCd);
+//							ds_PT0301PList.set(sindex, "currencyCd", data[i].currencyCd == "" ? "KRW" : data[i].currencyCd);
+//							ds_PT0301PList.set(sindex, "reqUnitCost", data[i].unitCost);
+							ds_PT0301PList.set(sindex, "spec", data[i].spec);
+							ds_PT0301PList.set(sindex, "partTypeCd", data[i].partTypeCd);
+							ds_PT0301PList.set(sindex, "partTypeNm", data[i].partTypeNm);
+							ds_PT0301PList.set(sindex, "materialTp", data[i].materialTp);
+							ds_PT0301PList.set(sindex, "materialTpNm", data[i].materialTpNm);
+							ds_PT0301PList.set(sindex, "plantCode", data[i].plantCode);
+							ds_PT0301PList.set(sindex, "factoryCode", data[i].factoryCode);
+							ds_PT0301PList.set(sindex, "serveOnePartNo", data[i].serveOneCd);
+
+							if(i < rowLength - 1) {
+								var row = gf_DataSetAddRow(ds_PT0301PList) ;
+								ds_PT0301PList.set(row, "prNo", ds_PT0301MList.get(CdRowNum, "prNo"));
+								ds_PT0301PList.set(row, "useQty", 1);
+								sindex = sindex + 1 ;
+							}
+						}
+					});
+				}
+				if(obj.key == "supplier") {	//공급업체
+					if(obj.item.partCd == "") {
+						gf_AlertMsg("자재를 먼저 선택해주세요");
+						return false;
+					} else {
+						var datas = {
+							partCdS : obj.item.partCd
+							,menuCd : "PT0301"
+						};
+						var newWin = gf_PostOpen("/pw/jsp/common/popup/vendorPop.jsp", "tradePop", "toolbar=no,scrollbars=no,width=1000,height=660", datas, false, true, function(data){
+							ds_PT0301PList.set(obj.dindex, "supplier", data.tradeCd);
+							ds_PT0301PList.set(obj.dindex, "supplierNm", data.tradeNm);
+							ds_PT0301PList.set(obj.dindex, "reqUnitCost", data.unitCost);
+							ds_PT0301PList.set(obj.dindex, "sapUnitCost", data.unitCost);
+							ds_PT0301PList.set(obj.dindex, "currencyCd", data.currencyCd);
+
+//							cf_retrieveUnitCost(obj.dindex);
+						});
+					}
+				}
+				if(obj.key == "budgetAccount") {	//예산계정
+					var datas = {
+						  materialTp : ds_PT0301PList.get(obj.dindex, "materialTp")
+						, materialTpNm : ds_PT0301PList.get(obj.dindex, "materialTpNm")
+					};
+					var newWin = gf_PostOpen("/pw/jsp/common/popup/budgetAccountPop.jsp", "tradePop", "toolbar=no,scrollbars=no,width=1000,height=660", datas, false, true, function(data){
+						ds_PT0301PList.set(obj.dindex, "moveTp", data.moveTp);
+						ds_PT0301PList.set(obj.dindex, "moveTpNm", data.moveTpNm);
+						ds_PT0301PList.set(obj.dindex, "budgetAccount", data.glAccountNo);
+						ds_PT0301PList.set(obj.dindex, "budgetAccountNm", data.glAccountNm);
+					});
+				}
+
+				if(obj.key == "costCenter") {	//코스트센터
+					var datas = {
+						  userId : gv_userId
+						  ,orgCd : gv_orgCd
+					};
+					var newWin = gf_PostOpen("/pw/jsp/common/popup/costCenterPop.jsp", "tradePop", "toolbar=no,scrollbars=no,width=1000,height=660", datas, false, true, function(data){
+						ds_PT0301PList.set(obj.dindex, "costCenter", data.KOSTL);
+						ds_PT0301PList.set(obj.dindex, "costCenterNm", data.KTEXT);
+						pt0301PList.repaint() ;
+
+					});
+				}
+
+				if(obj.key == "innerOrder") {	//내부오더
+					var datas = {
+						  plantCd : gv_plantCd
+					};
+					var newWin = gf_PostOpen("/pw/jsp/common/popup/innerOrderPop.jsp", "tradePop", "toolbar=no,scrollbars=no,width=1000,height=660", datas, false, true, function(data){
+						ds_PT0301PList.set(obj.dindex, "innerOrder", data.AUFNR);
+					});
+				}
+
+            },
+			//Row 변경시 이벤트
+			onRowChanged: function(obj){
+				SubRowNum = obj.dindex ;
+				pt0301PList.repaint();
+			}
+		}
+	});
+
+	$("#plantCodeS").on("change", function() {
+		parent.gds_FactoryCode.filter("") ;
+		parent.gds_FactoryCode.filter("refCd1 == '" + $("#plantCodeS").val() + "'") ;
+		$("#factoryCodeS").multipleSelect({width: 350});
+	});
+
+}
+
+/**
+* @class When Form Onload - Form Init
+* @author Jason PARK
+* @since 2013-12-11
+* @version 1.0
+*/
+function cf_InitForm() {
+	gf_InitObj(pt0301MList) ;
+
+	$('a[href="#tabs-1"]').tab('show');
+	$('#tabs-2').attr('class','tab-pane');
+
+	gf_GetCommCds("PROGRESS_STS",  ds_fProgressSts);
+	gf_GetCommCds("PROGRESS_STS",  ds_ProgressSts, function(){
+		ds_ProgressSts.insert(0, {
+			code: "",
+			value : ""
+		});
+	});
+
+	gf_GetCommCds("APPROVAL_FLAG",  ds_ApprovalFlag);
+	gf_GetCommCds("REQ_STS",  ds_ReqSts);
+
+	gf_GetCommCds("PR_TYPE",  ds_PrType);
+
+	gf_GetCommCds("MONETARY_UNIT",  ds_MonetaryUnit);
+	gf_GetCommCds("CURRENCY_CD",  ds_CurrencyCd);
+	gf_GetCommCds("SERVEONE_PUR_TP",  ds_ServeonePurTp);
+
+	$("#factoryCodeS").multipleSelect({width: 200});
+	var findRow = parent.gds_FactoryCode.get(parent.gds_FactoryCode.find("refCd2", "Y"));		//주사업장 찾야서 체크해줌
+	$("#factoryCodeS").val(findRow.code);
+
+	$("#factoryCodeS").multipleSelect({width: 200});
+	$("#fprogressSts").multipleSelect({width: 200});
+
+	$("#prNo").css("background-color", "#f3f3f3");
+
+	$("#fStartYmd").val(ax5.util.date((new Date()),{ return:'yyyy-MM-dd'}));
+	$("#fEndYmd").val(ax5.util.date((new Date()),{ return:'yyyy-MM-dd'}));
+
+	cf_RetrievePT0301MList();
+
+
+
+}
+
+/**
+* @class Organization Retrieve(List).
+* @author Jason PARK
+* @since 2020-09-07
+* @version 1.0
+*/
+function cf_RetrievePT0301MList(){
+
+	var fprogressSts = gf_MultiSelectParam($("#fprogressSts").val());
+	var factoryCodeS = gf_MultiSelectParam($("#factoryCodeS").val());
+
+	var params = {
+	      fprNo : $("#fReqNo").val()
+	    , plantCodeS : $("#plantCodeS").val()
+	    , factoryCodeS : factoryCodeS
+	    , fprogressSts : fprogressSts
+	    , fpartCd : $("#fpartCd").val()
+	    , fserveonPartCd : $("#fserveonPartCd").val()
+	    , fserveonePureqNo : $("#fserveonePureqNo").val()
+	    , fStartYmd : $("#fStartYmd").val()
+	    , fEndYmd : $("#fEndYmd").val()
+	};
+
+	var dataSets ={
+	};
+
+  gf_Transaction("RETRIEVE_PT0301M_LIST", "/pw/pt/retrievePT0301MList.xpl", params, dataSets, "f_Callback", true);
+}
+
+function cf_RetrievePT0301PList(prNo){
+
+	var params = {
+	      prNo : prNo
+	};
+	var dataSets ={
+	};
+
+	gf_Transaction("RETRIEVE_PT0301P_LIST", "/pw/pt/retrievePT0301PList.xpl", params, dataSets, "f_Callback", true);
+}
+
+/**
+* @class Organization Retrieve(Save).
+* @author Jason PARK
+* @since 2020-09-07
+* @version 1.0
+*/
+function cf_SavePT0301(){
+	if(!ds_PT0301MList.isUpdate() && !ds_PT0301PList.isUpdate()){
+		gf_AlertMsg("bqs.err.noSaveData");			//There is no data to be saved.
+		return;
+	}
+
+	if (!gf_ValChk('pt0301MList, pt0301PList')) {
+		return false ;
+	}
+
+//	var totalCost = ds_PT0301MList.get(CdRowNum,"totalCost");
+//	if(checkSpecial(totalCost)) {	//특수문자가 들어간 경우
+//		totalCost = totalCost.replaceAll(",", "");
+//		ds_PT0301MList.set(CdRowNum, "totalCost", totalCost);
+//	}
+
+	var params = {
+	};
+	var dataSets = {
+	       ds_PT0301MList : ds_PT0301MList.getAllData("U")
+	     , ds_PT0301PList : ds_PT0301PList.getAllData("U")
+	};
+
+	v_key = ds_PT0301MList.get(CdRowNum, "prNo") ;
+
+	v_GetPisition = ds_PT0301MList.getPosition() ;
+	gf_Transaction("SAVE_PT0301", "/pw/pt/savePT0301M.xpl", params, dataSets, "f_Callback", true);
+}
+
+/**
+* @class Transaction Callback Function
+* @author Jason PARK
+* @since 2020-09-07
+* @version 1.0
+*/
+function f_Callback(strSvcId, resultData){
+
+  // Transaction Result Value
+    if (!gf_ChkTransaction(strSvcId, resultData, true )) {
+      return;
+    }
+
+    switch(strSvcId) {
+		case "RETRIEVE_PT0301M_LIST" :
+			ds_PT0301MList.clear() ;
+			ds_PT0301MList.setAllData(resultData.ds_PT0301MList);
+			ds_PT0301PList.clear();
+			if(ds_PT0301MList.size() > 0 ) {
+				var findRow = ds_PT0301MList.find("prNo", v_key);
+
+				if (findRow == -1) {
+					ds_PT0301MList.setPosition(0);
+				} else {
+					ds_PT0301MList.setPosition(findRow);
+				}
+
+			}
+		break;
+		case "RETRIEVE_PT0301P_LIST" :
+			ds_PT0301PList.setAllData(resultData.ds_PT0301PList);
+			if(ds_PT0301PList.size() > 0 ) {
+				ds_PT0301PList.setPosition(0);
+			}
+		break;
+		case "SAVE_PT0301" :
+			ds_PT0301MList.apply();
+			gf_ToastMsg('bqs_suc_save', 'primary', 'N') ;
+			cf_RetrievePT0301MList();
+		break;
+		case "PR_REQ_ERP" :
+			if(resultData.prSendResult[0].cnt == 0) {
+				gf_ToastMsg('bqs.err.failWork', 'danger', 'N', [gf_FindLang('구매요청')]) ;
+				return;
+			} else {
+				gf_ToastMsg("bqs.suc.successWork", 'primary', 'N', [gf_FindLang('구매요청')]) ;
+				cf_RetrievePT0301MList();
+			}
+		break;
+		case "BUDGETCHK_PT0301" :
+			gf_ToastMsg('bqs_suc_save', 'primary', 'N') ;
+			cf_RetrievePT0301MList();
+		break;
+		case "PURCHASE_CANCEL" :
+			gf_ToastMsg('bqs.suc.work', 'primary', 'N', [gf_FindLang('구매요청취소가')]) ;
+			cf_RetrievePT0301PList(v_prNo);
+		break;
+		case "RETRIEVE_UNIT_COST" :
+			var ds_UnitCost = new DataSet(["unitCost", "currencyCd"]);
+			ds_UnitCost.setAllData(resultData.ds_UnitCost);
+			if(ds_UnitCost.size() == 1 ) {
+				ds_UnitCost.setAllData(resultData.ds_UnitCost);
+				ds_PT0301PList.set(SubRowNum, "reqUnitCost", ds_UnitCost.get(0, "unitCost"));
+				ds_PT0301PList.set(SubRowNum, "currencyCd", ds_UnitCost.get(0, "currencyCd"));
+			}
+
+		break;
+		default :
+		break;
+    }
+}
+
+//Grid환경설정후 Call Back
+function cf_GridReSet() {
+	location.reload();		// 적용후 프레임 새로고침
+}
+
+/**
+* @class Close Check
+* @author
+* @since 2020-09-07
+* @version 1.0
+*/
+function cf_IsClosed(){
+	if(ds_PT0301MList.isUpdate() && ds_PT0301PList.isUpdate()){
+		return gf_ConfirmMsg("bqs.cfm.tabClosed");
+	}
+}
+
+
+function f_apprCallBack() {
+	cf_RetrievePT0301MList();
+	gf_ToastMsg("결재요청이 완료되었습니다.", 'primary', 'N');
+}
+
+
+//function f_apprCallBack() {
+//	cf_RetrievePT0301MList();
+//	gf_ToastMsg("결재요청이 완료되었습니다.", 'primary', 'N') ;
+//}
+
+//결재
+function cf_ApprPT0301(){
+	//필수 항목 및 자릿수 체크 + cf_dataCheck() Validation을 Check함
+	if (!gf_ValChk('pt0301MList, pt0301PList')) {
+		return false ;
+	}
+
+	event.preventDefault();
+	var selectRows = ds_PT0301MList.getSelectedRows();
+	var ds_ReqList = new DataSet(["apprNo", "apprSts", "title", "appYmd", "appUser", "apprTp", "dutyNo", "cmmnt", "userId", "orgCd", "eqNo"]);
+	var validMsg ;
+	ds_ReqList.clearData() ;
+
+	if( selectRows.length === 0  ){
+		gf_ToastMsg('bqs.err.noSelectedData', 'danger', 'N') ;
+	} else {
+		var msg = "";
+		var row = 0 ;
+		for (var i = 0; i < selectRows.length; i++) {
+			row = i + 1 ;
+			if ( ds_PT0301MList.get(selectRows[i],"progressSts") != "A" ){
+				msg = msg + '[결재요청불가 - 예산체크완료단계가 아닙니다.] [' + ds_PT0301MList.get(selectRows[i],"progressStsNm") + '] [Row : ' + row + '] \n' ;
+			}
+		}
+		if (msg != "") {
+    		gf_AlertMsg(msg);
+    		return false ;
+    	}
+
+    	for (var k = 0; k < selectRows.length; k++) {
+			dutyNo = ds_PT0301MList.get(selectRows[k], "prNo") ;
+	    	apprTp = "PT0301" ;
+	    	title = ds_PT0301MList.get(selectRows[k], "prNm") ;
+	    	cmmnt = ds_PT0301MList.get(selectRows[k], "cmmnt") ;
+
+	    	var apprRow = gf_DataSetAddRow(ds_ReqList) ;
+
+			ds_ReqList.set(apprRow, "apprNo", "");			//결재번호
+			ds_ReqList.set(apprRow, "apprSts", "APP01");	//결재상태
+			ds_ReqList.set(apprRow, "title", title);		//제목
+			ds_ReqList.set(apprRow, "appYmd", ax5.util.date((new Date()),{ return:'yyyy-MM-dd'}));		//결재일자
+			ds_ReqList.set(apprRow, "appUser", gv_userNm);		//기안자
+			ds_ReqList.set(apprRow, "dutyNo", dutyNo);		//문서번호
+			ds_ReqList.set(apprRow, "apprTp", apprTp);
+			ds_ReqList.set(apprRow, "cmmnt", cmmnt);
+			ds_ReqList.set(apprRow, "userId", gv_userId);
+			ds_ReqList.set(apprRow, "orgCd", gv_orgCd);
+			ds_ReqList.set(apprRow, "cmmnt", cmmnt);
+    	}
+
+    	datas = ds_ReqList.getAllData() ;
+		var newWin = gf_PostOpen("/pw/jsp/common/popup/afReqPop.jsp", "afReqPop", "toolbar=no,scrollbars=no,width=900,height=940", datas, false     , true  , function(data){
+ 		      cf_RetrieveWO0301List();
+ 		      gf_ToastMsg("결재요청이 완료되었습니다.", 'primary', 'N') ;
+		});
+	}
+
+}
+
+// 구매요청취소
+function cf_PurchseCancel(){
+
+	event.preventDefault();
+	var selectRows = ds_PT0301PList.getSelectedRows();
+	var ds_PurchaseCancel = new DataSet(["prNo", "seq", "plantCode", "factoryCode", "prType", "partCd", "serveonePurTp", "serveOnePartNo"
+, "materialTp", "moveTp", "budgetAccount", "partNm", "spec", "prReqYmd", "reqQty", "reqUnitCd", "reqUnitCost", "currencyCd", "supplier"
+, "deliveryReqYmd", "costCenter", "prNoSap", "prPartNoSap", "delIndicator", "mnfctrVndr", "cmmnt", "serveonePureqNo", "serveonePureqSeq"
+, "reqUserId", "reqOrgCd", "eqpReqType", "cancelDt", "cancelReason", "contactPhone", "contactMail", "reqSts", "sapBudgetCheckDt"
+, "sapBudgetChecktMessgae", "documentNo", "approvalRequestDate", "approvalDate", "approvalFlag"]);
+	var validMsg ;
+	ds_PurchaseCancel.clearData() ;
+
+	if( selectRows.length === 0  ){
+		gf_ToastMsg('bqs.err.noSelectedData', 'danger', 'N') ;
+	} else {
+		var msg = "";
+		var row = 0 ;
+		for (var i = 0; i < selectRows.length; i++) {
+			row = i + 1 ;
+
+			if(ds_PT0301PList._rows[selectRows[i]]._rowStatus == "INSERT"){
+				msg = msg + '[저장되지 않은 구매요청 자재입니다.] [' + ds_PT0301PList.get(selectRows[i],"partCd") + '] [Row : ' + row + '] \n' ;
+			} else if(ds_PT0301PList.get(selectRows[i], "reqSts") == "Q" || ds_PT0301PList.get(selectRows[i], "reqSts") == "S"){
+				msg = msg + '[결재상신된 데이터는 취소 할 수 없습니다.] [' + ds_PT0301PList.get(selectRows[i],"partCd") + '] [Row : ' + row + '] \n' ;
+			} else if ( ds_PT0301PList.get(selectRows[i],"cancelReason") == "" ){
+				msg = msg + '[취소사유를 작성해주세요.] [' + ds_PT0301PList.get(selectRows[i],"partCd") + '] [Row : ' + row + '] \n' ;
+			} else if ( ds_PT0301PList.get(selectRows[i],"reqSts")== "C" ){
+				msg = msg + '[이미 취소된 데이터입니다.] [' + ds_PT0301PList.get(selectRows[i],"partCd") + '] [Row : ' + row + '] \n' ;
+			}
+
+		}
+		if (msg != "") {
+    		gf_AlertMsg(msg);
+    		return false ;
+    	}
+
+    	if(gf_ConfirmMsg("bqs.cfm.cancel")) {
+	    	for (var k = 0; k < selectRows.length; k++) {
+				var row = gf_DataSetAddRow(ds_PurchaseCancel) ;
+		    	ds_PurchaseCancel.set(row, "prNo", ds_PT0301PList.get(row, "prNo"));
+		    	ds_PurchaseCancel.set(row, "seq", ds_PT0301PList.get(row, "seq"));
+		    	ds_PurchaseCancel.set(row, "plantCode", ds_PT0301PList.get(row, "plantCode"));
+		    	ds_PurchaseCancel.set(row, "factoryCode", ds_PT0301PList.get(row, "factoryCode"));
+		    	ds_PurchaseCancel.set(row, "prType", ds_PT0301PList.get(row, "prType"));
+		    	ds_PurchaseCancel.set(row, "partCd", ds_PT0301PList.get(row, "partCd"));
+		    	ds_PurchaseCancel.set(row, "serveonePurTp", ds_PT0301PList.get(row, "serveonePurTp"));
+		    	ds_PurchaseCancel.set(row, "serveOnePartNo", ds_PT0301PList.get(row, "serveOnePartNo"));
+		    	ds_PurchaseCancel.set(row, "materialTp", ds_PT0301PList.get(row, "materialTp"));
+		    	ds_PurchaseCancel.set(row, "moveTp", ds_PT0301PList.get(row, "moveTp"));
+		    	ds_PurchaseCancel.set(row, "budgetAccount", ds_PT0301PList.get(row, "budgetAccount"));
+		    	ds_PurchaseCancel.set(row, "partNm", ds_PT0301PList.get(row, "partNm"));
+		    	ds_PurchaseCancel.set(row, "prReqYmd", ds_PT0301PList.get(row, "prReqYmd"));
+		    	ds_PurchaseCancel.set(row, "reqQty", ds_PT0301PList.get(row, "reqQty"));
+		    	ds_PurchaseCancel.set(row, "unitCd", ds_PT0301PList.get(row, "reqUnitCd"));
+		    	ds_PurchaseCancel.set(row, "reqUnitCost", ds_PT0301PList.get(row, "reqUnitCost"));
+		    	ds_PurchaseCancel.set(row, "currencyCd", ds_PT0301PList.get(row, "currencyCd"));
+		    	ds_PurchaseCancel.set(row, "supplier", ds_PT0301PList.get(row, "supplier"));
+		    	ds_PurchaseCancel.set(row, "deliveryReqYmd", ds_PT0301PList.get(row, "deliveryReqYmd"));
+		    	ds_PurchaseCancel.set(row, "costCenter", ds_PT0301PList.get(row, "costCenter"));
+		    	ds_PurchaseCancel.set(row, "prNoSap", ds_PT0301PList.get(row, "prNoSap"));
+		    	ds_PurchaseCancel.set(row, "prPartNoSap", ds_PT0301PList.get(row, "prPartNoSap"));
+		    	ds_PurchaseCancel.set(row, "delIndicator", "X");
+		    	ds_PurchaseCancel.set(row, "mnfctrVndr", ds_PT0301PList.get(row, "mnfctrVndr"));
+		    	ds_PurchaseCancel.set(row, "cmmnt", ds_PT0301PList.get(row, "cmmnt"));
+		    	ds_PurchaseCancel.set(row, "serveonePureqNo", ds_PT0301PList.get(row, "serveonePureqNo"));
+		    	ds_PurchaseCancel.set(row, "serveonePureqSeq", ds_PT0301PList.get(row, "serveonePureqSeq"));
+		    	ds_PurchaseCancel.set(row, "reqUserId", ds_PT0301PList.get(row, "reqUserId"));
+		    	ds_PurchaseCancel.set(row, "reqOrgCd", ds_PT0301PList.get(row, "reqOrgCd"));
+		    	ds_PurchaseCancel.set(row, "eqpReqType", ds_PT0301PList.get(row, "eqpReqType"));
+		    	//ds_PurchaseCancel.set(row, "cancelDt", ds_PT0301PList.get(row, "cancelDt"); //취소일은 GETDATE()
+		    	ds_PurchaseCancel.set(row, "cancelReason", ds_PT0301PList.get(row, "cancelReason"));
+		    	ds_PurchaseCancel.set(row, "contactPhone", ds_PT0301PList.get(row, "contactPhone"));
+		    	ds_PurchaseCancel.set(row, "contactMail", ds_PT0301PList.get(row, "contactMail"));
+		    	ds_PurchaseCancel.set(row, "reqSts", ds_PT0301PList.get(row, "reqSts"));
+		    	ds_PurchaseCancel.set(row, "sapBudgetCheckDt", ds_PT0301PList.get(row, "sapBudgetCheckDt"));
+		    	ds_PurchaseCancel.set(row, "sapBudgetChecktMessgae", ds_PT0301PList.get(row, "sapBudgetChecktMessgae"));
+		    	ds_PurchaseCancel.set(row, "documentNo", ds_PT0301PList.get(row, "documentNo"));
+		    	ds_PurchaseCancel.set(row, "approvalRequestDate", ds_PT0301PList.get(row, "approvalRequestDate"));
+		    	ds_PurchaseCancel.set(row, "approvalDate", ds_PT0301PList.get(row, "approvalDate"));
+
+		    	if(ds_PT0301PList.get(row, "approvalFlag") == "") {
+		    		ds_PT0301PList.set(row, "approvalFlag", "0");
+		    	}
+		    	ds_PurchaseCancel.set(row, "approvalFlag", ds_PT0301PList.get(row, "approvalFlag"));
+
+	    	}
+
+
+	    	var params = {
+		    };
+		    var dataSet = {
+		    	ds_PurchaseCancel : ds_PurchaseCancel.getAllData("U")
+		    }
+		    v_key = ds_PT0301MList.get(CdRowNum, "prNo") ;
+
+		    gf_Transaction("PURCHASE_CANCEL", "/pw/pt/purchaseCancel.xpl", params, dataSet, f_Callback, true);
+	    }
+	}
+
+}
+
+function cf_retrieveUnitCost(rows){
+
+	var params = {
+	    plantCode : ds_PT0301PList.get(rows, "plantCode"),
+		factoryCode : ds_PT0301PList.get(rows, "factoryCode"),
+		partCd  : ds_PT0301PList.get(rows, "partCd"),
+		supplier  : ds_PT0301PList.get(rows, "supplier")
+	};
+	var dataSets ={
+	};
+
+	gf_Transaction("RETRIEVE_UNIT_COST", "/pw/pt/retrieveUnitCost.xpl", params, dataSets, "f_Callback", true);
+}
+
+
+function numberWithCommas(x) {
+    return x.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+}

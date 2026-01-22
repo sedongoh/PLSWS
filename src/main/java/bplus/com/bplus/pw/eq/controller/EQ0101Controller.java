@@ -87,13 +87,28 @@ public class EQ0101Controller {
 
 	/**
 	 * <pre>
+	 *  설비트리에서 목록 조회
+	 * </pre>
+	 * @param request
+	 * @param response
+	 */
+	@RequestMapping("retrieveEQ0101ListToTree.*")
+	public void retrieveEQ0101ListToTree(BqsRequest request, BqsResponse response) {
+
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		List<Map<String, Object>> eq0101List = service.retrieveEQ0101ListToTree(map);
+		response.setList("ds_EQ0101List", eq0101List);
+	}
+
+	/**
+	 * <pre>
 	 *  스펙 목록 조회
 	 * </pre>
 	 * @param request
 	 * @param response
 	 */
-	@RequestMapping("retrieveSpecList.*")
-	public void retrieveSpecList(BqsRequest request, BqsResponse response) {
+	@RequestMapping("retrieveEQ0101SpecList.*")
+	public void retrieveEQ0101SpecList(BqsRequest request, BqsResponse response) {
 
 		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
 
@@ -109,8 +124,8 @@ public class EQ0101Controller {
 	 * @param request
 	 * @param response
 	 */
-	@RequestMapping("retrieveWoHist.*")
-	public void retrieveWoHist(BqsRequest request, BqsResponse response) {
+	@RequestMapping("retrieveEQ0101WoHist.*")
+	public void retrieveEQ0101WoHist(BqsRequest request, BqsResponse response) {
 
 		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
 
@@ -121,29 +136,13 @@ public class EQ0101Controller {
 
 	/**
 	 * <pre>
-	 *  위치이력 목록 조회
-	 * </pre>
-	 * @param request
-	 * @param response
-	 */
-	@RequestMapping("retrieveLoHist.*")
-	public void retrieveLoHist(BqsRequest request, BqsResponse response) {
-
-		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
-
-		List<Map<String, Object>> loHist = service.retrieveLoHist(map);
-		response.setList("ds_LoHist", loHist);
-
-	}
-	/**
-	 * <pre>
 	 *  설비히스토리 목록 조회
 	 * </pre>
 	 * @param request
 	 * @param response
 	 */
-	@RequestMapping("retrieveEqHist.*")
-	public void retrieveEqHist(BqsRequest request, BqsResponse response) {
+	@RequestMapping("retrieveEQ0101EqHist.*")
+	public void retrieveEQ0101EqHist(BqsRequest request, BqsResponse response) {
 
 		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
 
@@ -159,8 +158,8 @@ public class EQ0101Controller {
 	 * @param request
 	 * @param response
 	 */
-	@RequestMapping("retrieveEqStd.*")
-	public void retrieveEqStd(BqsRequest request, BqsResponse response) {
+	@RequestMapping("retrieveEQ0101EqStd.*")
+	public void retrieveEQ0101EqStd(BqsRequest request, BqsResponse response) {
 
 		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
 
@@ -181,10 +180,11 @@ public class EQ0101Controller {
 		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
 		GridData<HashMap> eq0101List= request.getGridData("ds_EQ0101List", HashMap.class); //설비 정보;
 		GridData<HashMap> specList= request.getGridData("ds_SpecList", HashMap.class); //스펙 정보;
-		GridData<HashMap> eqHist= request.getGridData("ds_EqHist", HashMap.class); //이력 정보;
 		GridData<HashMap> eqStd= request.getGridData("ds_EqStd", HashMap.class); //작업표준 정보;
+		GridData<HashMap> bomList= request.getGridData("ds_BomList", HashMap.class); //BOM 정보;
+		GridData<HashMap> eq0108MList= request.getGridData("ds_EQ0108MList", HashMap.class); //자산정보;
 
-		service.saveEqProcessAll(eq0101List,specList,eqHist,eqStd);
+		service.saveEqProcessAll(eq0101List,specList,eqStd, bomList, eq0108MList, map);
 		List<Map<String, Object>> rslEQ0101List = service.retrieveEQ0101Tree(map);
 		response.setList("ds_EQ0101Tree", rslEQ0101List);
 	}
@@ -196,8 +196,8 @@ public class EQ0101Controller {
 	 * @param request
 	 * @param response
 	 */
-	@RequestMapping("retrieveInspectionHistory.*")
-	public void retrieveInspectionHistory(BqsRequest request, BqsResponse response) {
+	@RequestMapping("retrieveEQ0101InspHist.*")
+	public void retrieveEQ0101InspHist(BqsRequest request, BqsResponse response) {
 
 		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
 
@@ -213,8 +213,8 @@ public class EQ0101Controller {
 	 * @param request
 	 * @param response
 	 */
-	@RequestMapping("retrieveInspection.*")
-	public void retrieveInspection(BqsRequest request, BqsResponse response) {
+	@RequestMapping("retrieveEQ0101Insp.*")
+	public void retrieveEQ0101Insp(BqsRequest request, BqsResponse response) {
 
 		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
 
@@ -225,19 +225,127 @@ public class EQ0101Controller {
 
 	/**
 	 * <pre>
-	 *  THING Tab 마스터 조회
+	 *  설비마스터 BOM 조회
 	 * </pre>
 	 * @param request
 	 * @param response
 	 */
-	@RequestMapping("retrieveThing.*")
-	public void retrieveThing(BqsRequest request, BqsResponse response) {
+	@RequestMapping("retrieveEQ0101BomList.*")
+	public void retrieveEQ0101BomList(BqsRequest request, BqsResponse response) {
 
 		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
 
-		List<Map<String, Object>> ds_ThingList = service.retrieveThing(map);
-		response.setList("ds_ThingList", ds_ThingList);
+		List<Map<String, Object>> bomList = service.retrieveBomList(map);
+		response.setList("ds_BomList", bomList);
 
 	}
-	
+
+	@RequestMapping("retrieveEQ0101BomListN.*")
+	public void retrieveEQ0101BomListN(BqsRequest request, BqsResponse response) {
+
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+
+		List<Map<String, Object>> bomList = service.retrieveBomListN(map);
+		response.setList("ds_BomList", bomList);
+
+	}
+
+	/**
+	 * <pre>
+	 *  Revision 목록 조회
+	 * </pre>
+	 * @param request
+	 * @param response
+	 */
+	@RequestMapping("retrieveEQ0101RList.*")
+	public void retrieveEQ0101RList(BqsRequest request, BqsResponse response) {
+
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		List<Map<String, Object>> eq0101RList = service.retrieveEQ0101RList(map);
+		response.setList("ds_EQ0101RList", eq0101RList);
+	}
+
+	/**
+	 * <pre>
+	 *  Revision 스펙 목록 조회
+	 * </pre>
+	 * @param request
+	 * @param response
+	 */
+	@RequestMapping("retrieveEQ0102RList.*")
+	public void retrieveEQ0102RList(BqsRequest request, BqsResponse response) {
+
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		List<Map<String, Object>> eq0102RList = service.retrieveEQ0102RList(map);
+		response.setList("ds_EQ0102RList", eq0102RList);
+	}
+
+	/**
+	 * <pre>
+	 *  설비 공통규격 목록 조회
+	 * </pre>
+	 * @param request
+	 * @param response
+	 */
+	@RequestMapping("retrieveEQ0108MList.*")
+	public void retrieveEQ0108MList(BqsRequest request, BqsResponse response) {
+
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		List<Map<String, Object>> eq0108MList = service.retrieveEQ0108MList(map);
+		response.setList("ds_EQ0108MList", eq0108MList);
+	}
+
+	/**
+	 * <pre>
+	 *  설비 공통규격 리비전 목록 조회
+	 * </pre>
+	 * @param request
+	 * @param response
+	 */
+	@RequestMapping("retrieveEQ0108RList.*")
+	public void retrieveEQ0108RList(BqsRequest request, BqsResponse response) {
+
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		List<Map<String, Object>> eq0108RList = service.retrieveEQ0108RList(map);
+		response.setList("ds_EQ0108RList", eq0108RList);
+	}
+
+
+	/**
+	 * <pre>
+	 *  표준규격 적용 시 규격항목 데이터 조회
+	 * </pre>
+	 * @param request
+	 * @param response
+	 */
+	@RequestMapping("retrieveEQ0101SpecItemList.*")
+	public void retrieveEQ0101SpecItemList(BqsRequest request, BqsResponse response) {
+
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		List<Map<String, Object>> specItemList = service.retrieveSpecItemList(map);
+		response.setList("ds_SpecItemList", specItemList);
+	}
+
+	@RequestMapping("retrieveEQ0101Detail.*")
+	public void retrieveEQ0101Detail(BqsRequest request, BqsResponse response) {
+
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		List<Map<String, Object>> eq0101RList = service.retrieveEQ0101Detail(map);
+		response.setList("ds_EQ0101Detail", eq0101RList);
+
+	}
+
+	/**
+	 * <pre>
+	 *  설비 리비전 삭제
+	 * </pre>
+	 * @param request
+	 * @param response
+	 */
+	@RequestMapping("deleteEq0101R.*")
+	public void deleteEq0101R(BqsRequest request, BqsResponse response) {
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		service.deleteEq0101R(map);
+	}
+
 }

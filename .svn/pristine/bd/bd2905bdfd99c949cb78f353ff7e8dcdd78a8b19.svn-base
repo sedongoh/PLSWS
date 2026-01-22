@@ -1,0 +1,241 @@
+<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
+<%@include file="/jsp/comm/include/baseSetting.jsp" %>
+<html>
+<head>
+	<meta charset="UTF-8">
+	<!--IE Compatibility modes-->
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <!--Mobile first-->
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!-- The above 3 meta tags *must* come first in the head; any other head content must come *after* these tags -->
+    <jsp:include page="/jsp/comm/include/clientLib.jsp">
+		<jsp:param value="Investment Planning Management" name="title"/>
+    </jsp:include>
+
+	<!-- Bootstrap -->
+    <ut:link href="${contextPath}/js/framework/bootstrap/public/assets/lib/bootstrap/css/bootstrap.css" rel="stylesheet"></ut:link>
+    <ut:link href="${contextPath}/js/framework/bootstrap/public/assets/lib/bootstrap/css/bootstrap-datetimepicker.css" rel="stylesheet"></ut:link>
+	<ut:script src="${contextPath}/js/framework/bootstrap/public/assets/lib/moment/moment.js"></ut:script>
+
+    <!-- Metis core stylesheet -->
+    <ut:link href="${contextPath}/js/framework/bootstrap/public/assets/css/main.css" rel="stylesheet"></ut:link>
+
+
+    <!-- Common : Session Info -->
+	<ut:script src="${contextPath}/pw/jsp/common/utils/common.js"/>
+	<ut:script src="${contextPath}/pw/jsp/common/tree/commonTree.js"/>
+	<%@include file="/jsp/comm/include/sessionInfo.jsp" %>
+
+	<!-- JavaScript Logic 처리 -->
+	<!-- <ut:script src="${contextPath}/pw/jsp/in/IN0201.js"></ut:script> -->
+	<ut:script src="${contextPath}/pw/jsp/im/IM0101.js"></ut:script>
+
+	<style>
+		.col-form-label { padding: 0px; }
+	</style>
+
+</head>
+<body class="  ">
+<!--
+	Class Name 	: eq0101.jsp
+	Description : Menu Management - Add / Delete / Cancel
+ -->
+	<div class="bg-dark dk" id="wrap">
+		<div id="contents">
+			<div class="inner bg-light lter">
+
+				<div class="row">
+					<div class="col-lg-12">
+						<div class="box">
+							<header>
+								<div class="icons" id="menuFavorites">
+									<img id=menuFavoritesImg src="${contextPath}/images/common/favorOff.png"">
+								</div>
+								<div class="icons" id="menuHelp">
+									<img id=menuHelpImg src="${contextPath}/images/common/help.png">
+								</div>
+								<h5 id="menuPath">equipInfoMng > invstPlan</h5>
+
+								<div class="toolbar">
+									<nav style="padding: 6px;">
+<!-- 										<button type="button" class="btn btn-primary" id="im0101InvstComp">invstComp</button>투자완료 -->
+										<button type="button" class="btn btn-primary" id="im0101Confirm">확정</button><!-- 투자확정 -->
+										<button type="button" class="btn btn-primary" id="im0101InvstCanc">확정취소</button><!-- 확정취소 -->
+										<button type="button" class="btn btn-primary" id="im0101Save">save</button><!-- 저장 -->
+										<button type="button" class="btn btn-primary" id="im0101Retrieve">retrieve</button><!-- 조회 -->
+									</nav>
+								</div>
+							</header>
+						</div>
+
+						<div class="box">
+							<div class="row">
+								<form id="searchForm" action="" >
+									<div class="col-lg-12">
+										<div class="col-lg-4">
+											<label class="col-lg-3 col-form-label" style="text-align:right;line-height: 250%;">invstTp</label><!-- 투자유형 -->
+											<div class="col-lg-9">
+												<select class="sel_st1" name="fInvstTp" id="fInvstTp" multiple="multiple"></select>
+											</div>
+										</div>
+										<div class="col-lg-4">
+											<label class="col-lg-3 col-form-label" style="text-align:right;line-height: 250%;">invstNm</label><!-- 투자(계획)명 -->
+											<div class="col-lg-9">
+												<input class="form-control form-control-sm" name="fInvstNm" id="fInvstNm" type="text"/>
+											</div>
+										</div>
+										<div class="col-lg-4">
+											<label class="col-lg-3 col-form-label" style="text-align:right;line-height: 250%;">prcsSts</label><!-- 진행상태 -->
+											<div class="col-lg-9">
+												<select class="sel_st1" name="fPrcsSts" id="fPrcsSts" multiple="multiple"></select>
+											</div>
+										</div>
+									</div>
+								</form>
+							</div>
+						</div>
+
+						<div class="row">
+							<div class="col-lg-12">
+								<div class="box ui-sortable-handle">
+									<header>
+										<div>
+											<h5>invstPlan</h5><!-- 투자계획 -->
+										</div>
+										<div class="" style="text-align:right;">
+											<button type="button" class="btn btn-light btn-sm" id="addRowSave">add</button>
+											<button type="button" class="btn btn-light btn-sm" id="deleteRowSave">delete</button>
+											<button type="button" class="btn btn-light btn-sm" id="cancelBtnSave">cancel</button>
+										</div>
+									</header>
+								</div>
+								<div style="position: grid;height:280px; margin-bottom:5px;">
+								    <div id="im0101MList" data-ax5grid="im0101MList" data-ax5grid-config="{ showLineNumber: true, showRowSelector: true, autowidth:true, sortable: false, header: {align:'center'}, dsNm:'ds_IM0101MList', grdNm:'투자계획리스트'}" style="height: 100%;"></div>
+								</div>
+								<ul class="nav nav-tabs" id="tabs">
+									<li class="nav-item">
+										<a class="nav-link active in" data-toggle="tab" href="#tabs-1">basicInfo</a><!-- 기본정보 -->
+									</li>
+									<li class="nav-item">
+										<a class="nav-link" data-toggle="tab" href="#tabs-2">details</a><!-- 상세내역 -->
+									</li>
+									<li class="nav-item">
+										<a class="nav-link" data-toggle="tab" href="#tabs-3">invstYm</a><!-- 투자일정 -->
+									</li>
+								</ul>
+
+								<div class="tab-content" style="height: 280px;">
+									<div class="tab-pane fade active" id="tabs-1">
+										<form id="im0101MForm" action="" >
+											<div class="col-lg-12" style="margin-top:10px;">
+												<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">invstNo</label><!-- 투자(계획)번호 -->
+												<div class="col-lg-3">
+													<input class="form-control form-control-sm" name="invstNo" id="invstNo" type="text" disabled="disabled" />
+												</div>
+												<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">invstNm</label><!-- 투자(계획)명 -->
+												<div class="col-lg-3">
+													<input class="form-control form-control-sm inputEdit" name="invstNm" id="invstNm" type="text" maxlength="150" />
+												</div>
+												<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">invstTp</label><!-- 투자유형 -->
+												<div class="col-lg-3">
+													<select class="form-control form-control-sm inputEdit" name="invstTp" id="invstTp"></select>
+												</div>
+											</div>
+
+
+											<div class="col-lg-12">
+												<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">invstYyyy</label><!-- 대상년도 -->
+												<div class="col-lg-3">
+													<input class="form-control form-control-sm inputEdit" name="invstYyyy" id="invstYyyy" type="text" onkeypress="return isNumberKey(event)" onkeyup="return delHangle(event)" maxlength="4" />
+												</div>
+												<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">budgetDiv</label><!-- 예산구분 -->
+												<div class="col-lg-3">
+													<select class="form-control form-control-sm inputEdit" name="budgetDiv" id="budgetDiv"></select>
+												</div>
+												<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">draftUserId</label><!-- 기안자 -->
+												<div class="col-lg-3">
+													<input class="form-control" name="draftUserId" id="draftUserId" type="text" style="display:inline-block; width:40%;" disabled="disabled" />
+													<input class="form-control" name="draftUserNm" id="draftUserNm" type="text" style="display:inline-block; width:55%;" disabled="disabled" />
+												</div>
+											</div>
+
+											<div class="col-lg-12">
+												<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">prcsSts</label><!-- 진행단계 -->
+												<div class="col-lg-3">
+													<select class="form-control form-control-sm" name="prcsSts" id="prcsSts" disabled="disabled"></select>
+												</div>
+												<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">reqBudget</label><!-- 소요예산 -->
+												<div class="col-lg-3">
+													<input class="form-control form-control-sm inputEdit" name="reqBudget" type="text" onkeyup="return numberWithCommas(event)" style="text-align: right;"/>
+												</div>
+												<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">fileAtchId</label><!-- 첨부파일 -->
+												<div class="col-lg-3">
+													<input class="form-control" name="fileAtchId" id="fileAtchId" type="hidden"/>
+													<a id="btnfileAtchPop" href="javascript:" style="cursor:pointer;"><i id="atchIcon" class="fab fa-sistrix" style="font-size:25px;"></i></a>
+												</div>
+											</div>
+
+											<div class="col-lg-12">
+												<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">invstYm</label><!-- 투자일정 -->
+												<div class="col-lg-3">
+											        <div class="input-group" data-ax5picker="basic">
+											            <input type="text" class="form-control inputEdit" id="invstStrYm" name="invstStrYm">
+											            <span class="input-group-addon">~</span>
+											            <input type="text" class="form-control inputEdit" id="invstEndYm" name="invstEndYm">
+											            <span class="input-group-addon"><i class="far fa-calendar-alt" style="font-size: 20px;"></i></span>
+											        </div>
+												</div>
+												<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">fstRegDt</label><!-- 작성일 -->
+												<div class="col-lg-3">
+													<input class="form-control form-control-sm" name="fstRegDt" id="fstRegDt" type="text" disabled="disabled" />
+												</div>
+												<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">confirmDt</label><!-- 확정일자 -->
+												<div class="col-lg-3">
+													<input class="form-control form-control-sm" name="confirmDt" id="confirmDt" type="text" disabled="disabled" />
+												</div>
+											</div>
+										</form>
+									</div>
+									<div class="tab-pane show" id="tabs-2">
+										<div class="box ui-sortable-handle">
+											<header>
+												<h5>details</h5><!-- 상세내역 -->
+												<div class="" style="text-align:right;">
+														<button type="button" class="btn btn-light btn-sm buttomEdit" id="im0101DAddRowSave">add</button>
+														<button type="button" class="btn btn-light btn-sm buttomEdit" id="im0101DDelRowSave">delete</button>
+														<button type="button" class="btn btn-light btn-sm buttomEdit" id="im0101DCancelBtnSave">cancel</button>
+												</div>
+											</header>
+										</div>
+										<div id="grid-parent1" style="position: grid;height:200px;">
+										    <div id="im0101DList" data-ax5grid="im0101DList" data-ax5grid-config="{ showLineNumber: true, showRowSelector: true, sortable: true, header: {align:'center'}, dsNm:'ds_IM0101DList', grdNm:'투자설비내역'}" style="height: 100%;"></div>
+										</div>
+									</div>
+									<div class="tab-pane show" id="tabs-3">
+										<div class="box ui-sortable-handle">
+											<header>
+												<h5>invstYmTitle</h5><!-- 투자일정 -->
+												<div class="" style="text-align:right;">
+														<button type="button" class="btn btn-light btn-sm buttomEdit" id="im0101SAddRowSave">add</button>
+														<button type="button" class="btn btn-light btn-sm buttomEdit" id="im0101SDelRowSave">delete</button>
+														<button type="button" class="btn btn-light btn-sm buttomEdit" id="im0101SCancelBtnSave">cancel</button>
+												</div>
+											</header>
+										</div>
+										<div id="grid-parent1" style="position: grid;height:200px;">
+										    <div id="im0101SList" data-ax5grid="im0101SList" data-ax5grid-config="{ showLineNumber: false, showRowSelector: true, sortable: false, header: {align:'center'}, dsNm:'ds_IM0101SList', grdNm:'투자일정'}" style="height: 100%;"></div>
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div><!-- // row -->
+				</div><!-- // row -->
+			</div><!-- // row -->
+		</div><!-- // contents -->
+	</div><!-- // body -->
+	<!--Bootstrap -->
+	<ut:script src="${contextPath}/js/framework/bootstrap/public/assets/lib/bootstrap/js/bootstrap.js"></ut:script>
+	<ut:script src="${contextPath}/js/framework/bootstrap/public/assets/lib/bootstrap/js/bootstrap-datetimepicker.min.js"></ut:script>
+</body>
+</html>

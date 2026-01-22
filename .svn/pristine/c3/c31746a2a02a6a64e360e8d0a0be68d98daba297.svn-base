@@ -1,0 +1,346 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--************************************************************************************
+* Program Name : PT0503
+* Description : 자재출고요청
+* Author :
+* Created Date :
+* SQL 목록
+***************************************************************************************
+* SQLID                 설명
+***************************************************************************************
+* retrievePT0503List : 자재출고요청 조회
+* insertPT0503 : 자재출고요청 추가
+* updatePT0503 : 자재출고요청 수정
+* deletePT0503 : 자재출고요청 삭제
+*************************************************************************************-->
+<mapper namespace="pt0503">
+    <select id="retrievePT0503MList" parameterType="map" resultType="map" >
+       <![CDATA[ /* pt0503.retrievePT0503MList */ ]]>
+       SELECT
+              X.OUT_NO
+            , X.OUT_NM
+            , X.OUT_STS
+            , dbo.FN_NAME(X.OUT_STS,'OUT_STS') AS OUT_STS_NM
+            , X.REQ_USER_ID
+            , dbo.FN_NAME(X.REQ_USER_ID,'USER') AS REQ_USER_NM
+            , X.REQ_ORG_CD
+            , dbo.FN_NAME(X.REQ_ORG_CD   ,'DEPT') AS REQ_ORG_NM
+            , X.REQ_OUT_YMD
+            , X.PART_OUT_TP
+            , X.LINE_NO
+            , (SELECT CLS_NM FROM EQ0201M WHERE PLANT_CODE = X.PLANT_CODE AND FACTORY_CODE = X.FACTORY_CODE AND CLS_CD = X.LINE_NO) AS LINE_NM
+            , X.CMMNT
+         FROM PT0502M X
+        WHERE 1=1
+          AND X.OUT_STS != '10'
+        <if test="foutNo != null &amp;&amp; foutNo != ''">
+          AND UPPER(OUT_NO) LIKE '%'  +  UPPER(#{foutNo}) + '%'
+        </if>
+        <if test="freqUserId != null &amp;&amp; freqUserId != ''">
+          AND (X.REQ_USER_ID LIKE '%'  +  #{freqUserId}  +  '%' OR dbo.FN_NAME(X.REQ_USER_ID, 'USER') LIKE '%'  +  #{freqUserId}  +  '%' )
+        </if>
+        <if test="partOutTp != null &amp;&amp; partOutTp != ''">
+          AND X.PART_OUT_TP = #{partOutTp}
+        </if>
+        ORDER BY X.OUT_NO DESC
+    </select>
+
+    <select id="retrievePT0503IList" parameterType="map" resultType="map" >
+       <![CDATA[ /* pt0503.retrievePT0503IList */ ]]>
+       SELECT
+              X.OUT_NO
+            , X.SEQ
+            , X.PART_CD
+            , M.EQ_NM PART_NM
+            , X.SET_CD
+            , dbo.FN_PARTSETNAME(X.SET_CD, 'S' ) SET_NM
+            , X.SERIAL_NO
+            , X.PLANT_CODE
+            , X.FACTORY_CODE
+            , X.REQ_OUT_QTY
+            , Y.PART_TYPE_CD
+            , dbo.FN_NAME(Y.PART_TYPE_CD, 'PART_TYPE') AS PART_TYPE_NM
+            , (SELECT SUM(STOCK_QTY) FROM PT0201I WHERE PART_CD = X.PART_CD ) STOCK_QTY
+            , (SELECT SUM(RESV_QTY) FROM PT0201M WHERE PART_CD = X.PART_CD ) RESV_QTY
+            , ((SELECT SUM(STOCK_QTY) FROM PT0201I WHERE PART_CD = X.PART_CD ) - (SELECT SUM(RESV_QTY) FROM PT0201M WHERE PART_CD = X.PART_CD )) CURRENT_QTY
+            , Z.OUT_STS
+            , CASE WHEN (SELECT COUNT(*) FROM PT0102S WHERE PART_CD = ( SELECT PART_CD FROM EQ0101M WHERE EQ_NO = X.PART_CD) ) <![CDATA[ > ]]>   0 THEN 'Y' ELSE 'N' END SERIAL_YN
+         FROM PT0503I X
+        INNER JOIN EQ0101M M ON (X.FACTORY_CODE = M.FACTORY_CODE AND X.PLANT_CODE = M.PLANT_CODE AND X.PART_CD = M.EQ_NO)
+        INNER JOIN PT0101M Y ON (Y.FACTORY_CODE = M.FACTORY_CODE AND Y.PLANT_CODE = M.PLANT_CODE AND Y.PART_CD = M.PART_CD)
+        INNER JOIN PT0502M Z ON (X.OUT_NO = Z.OUT_NO)
+        WHERE X.OUT_NO = #{outNo}
+        ORDER BY CAST(X.SEQ AS INT)
+    </select>
+
+    <insert id="insertPT0503M" parameterType="map" >
+        <![CDATA[ /* pt0503.insertPT0503M */ ]]>
+        BEGIN TRY
+        INSERT INTO PT0503M (
+               OUT_NO
+             , OUT_NM
+             , OUT_STS
+             , REQ_OUT_YMD
+             , REQ_USER_ID
+             , REQ_ORG_CD
+             , PART_OUT_TP
+             , LINE_NO
+             , CMMNT
+             , FST_REG_DT
+             , FST_REG_USER_ID
+             , FNL_EDIT_DT
+             , FNL_EDIT_USER_ID
+
+        )
+        VALUES (
+               #{outNo}
+             , #{outNm}
+             , #{outSts}
+             , #{reqOutYmd}
+             , #{reqUserId}
+             , #{reqOrgCd}
+             , #{partOutTp}
+             , #{lineNo}
+             , #{cmmnt}
+             , GETDATE()
+             , #{fstRegUserId}
+             , GETDATE()
+             , #{fnlEditUserId}
+        )
+        END TRY
+        BEGIN CATCH
+              IF @@TRANCOUNT > 0 ROLLBACK
+        END CATCH
+    </insert>
+
+    <update id="updatePT0503I" parameterType="map" >
+        <![CDATA[ /* pt0503.updatePT0503I */ ]]>
+        BEGIN TRY
+        UPDATE PT0503I
+           SET
+               SET_CD           = #{setCd}
+             , SERIAL_NO        = #{serialNo}
+             , FNL_EDIT_DT      = GETDATE()
+             , FNL_EDIT_USER_ID = #{fnlEditUserId}
+         WHERE OUT_NO           = #{outNo}
+           AND PART_CD          = #{partCd}
+           AND SEQ              = #{seq}
+        END TRY
+        BEGIN CATCH
+              IF @@TRANCOUNT > 0 ROLLBACK
+        END CATCH
+    </update>
+
+    <select id="retrieveSetListPopup" parameterType="map" resultType="map" >
+       <![CDATA[ /* pt0503.retrieveSetListPopup */ ]]>
+       SELECT
+              A.PLANT_CODE
+            , DBO.FN_NAME(A.PLANT_CODE, 'PLANT_CODE') AS PLANT_CODE_NM
+            , A.FACTORY_CODE
+            , DBO.FN_NAME(A.FACTORY_CODE, 'FACTORY_CODE') AS FACTORY_CODE_NM
+            , A.SET_CD
+            , A.SET_NM
+         FROM PT0101S A
+        WHERE 1= 1
+          AND A.USE_YN = 'Y'
+<!-- 		  AND EXISTS ( -->
+<!--                 SELECT B.SET_CD -->
+<!--                   FROM PT0101T B -->
+<!--                  INNER JOIN PT0101S C ON C.SET_CD = B.SET_CD -->
+<!--                  WHERE B.SET_CD  = A.SET_CD -->
+<!-- 				   AND B.PART_CD = #{partCd} -->
+<!--               ) -->
+       <if test="plantCodeS != null &amp;&amp; plantCodeS != ''">
+          AND A.PLANT_CODE IN (${plantCodeS})
+        </if>
+        <if test="factoryCodeS != null &amp;&amp; factoryCodeS != ''">
+          AND A.FACTORY_CODE IN (${factoryCodeS})
+        </if>
+        <if test="setCdS != null &amp;&amp; setCdS != ''">
+          AND UPPER(A.SET_CD) LIKE '%'  +  UPPER(#{setCdS}) + '%'
+        </if>
+        <if test="setNmS != null &amp;&amp; setNmS != ''">
+          AND UPPER(A.SET_NM) LIKE '%'  +  UPPER(#{setNmS})  +  '%'
+        </if>
+        ORDER BY A.SET_CD DESC
+    </select>
+
+    <select id="retrieveSetListPopup2" parameterType="map" resultType="map" >
+       <![CDATA[ /* pt0503.retrieveSetListPopup2 */ ]]>
+       SELECT
+              A.PLANT_CODE
+            , DBO.FN_NAME(A.PLANT_CODE, 'PLANT_CODE') AS PLANT_CODE_NM
+            , A.FACTORY_CODE
+            , DBO.FN_NAME(A.FACTORY_CODE, 'FACTORY_CODE') AS FACTORY_CODE_NM
+            , A.SET_CD
+            , A.SET_NM
+         FROM PT0101S A
+        WHERE A.USE_YN = 'Y'
+          AND A.SET_CD IN (SELECT SET_CD FROM PT0101T T WHERE EXISTS (SELECT 1
+                                                                        FROM PT0101R R
+                                                                       WHERE T.PART_CD = R.PART_CD
+                                                                         AND R.LINE_NO = #{lineNoS}
+                                                                     ))
+          AND A.SET_CD IN (SELECT SET_CD FROM PT0101T T WHERE EXISTS (SELECT 1
+                                                                        FROM PT0102S S
+                                                                       WHERE T.SERIAL_NO = S.SERIAL_NO
+                                                                         AND S.SERIAL_STS = '10'
+                                                                     ))
+       <if test="plantCodeS != null &amp;&amp; plantCodeS != ''">
+          AND A.PLANT_CODE IN (${plantCodeS})
+        </if>
+        <if test="factoryCodeS != null &amp;&amp; factoryCodeS != ''">
+          AND A.FACTORY_CODE IN (${factoryCodeS})
+        </if>
+        <if test="setCdS != null &amp;&amp; setCdS != ''">
+          AND UPPER(A.SET_CD) LIKE '%'  +  UPPER(#{setCdS}) + '%'
+        </if>
+        <if test="setNmS != null &amp;&amp; setNmS != ''">
+          AND UPPER(A.SET_NM) LIKE '%'  +  UPPER(#{setNmS})  +  '%'
+        </if>
+        ORDER BY A.SET_CD DESC
+    </select>
+
+    <select id="retrieveSetListSubPopup" parameterType="map" resultType="map" >
+       <![CDATA[ /* pt0503.retrieveSetListSubPopup */ ]]>
+       SELECT
+              A.PLANT_CODE
+            , DBO.FN_NAME(A.PLANT_CODE, 'PLANT_CODE') AS PLANT_CODE_NM
+            , A.FACTORY_CODE
+            , DBO.FN_NAME(A.FACTORY_CODE, 'FACTORY_CODE') AS FACTORY_CODE_NM
+            , A.SET_CD
+            , B.SET_NM
+            , A.PART_CD
+            , M.EQ_NM PART_NM
+            , A.SERIAL_NO
+            , (SELECT SERIAL_NM FROM PT0102S WHERE A.PLANT_CODE = PLANT_CODE AND A.FACTORY_CODE = FACTORY_CODE AND M.PART_CD = PART_CD AND A.SERIAL_NO = SERIAL_NO) SERIAL_NM
+            , A.USE_YN
+            , A.REMARK
+            , CONCAT(A.PART_CD, A.SERIAL_NO) INPUT_PART_SERIAL
+            , (SELECT DEFAULT_WRHS_LOC FROM PT0102S WHERE FACTORY_CODE = A.FACTORY_CODE AND PLANT_CODE = A.PLANT_CODE AND PART_CD = (SELECT PART_CD FROM EQ0101M WHERE EQ_NO = A.PART_CD) AND SERIAL_NO = ISNULL(A.SERIAL_NO,'')) WRHS_CD
+            , (SELECT WRHS_NM FROM PT0901M WHERE WRHS_CD = (SELECT DEFAULT_WRHS_LOC FROM PT0102S WHERE FACTORY_CODE = A.FACTORY_CODE AND PLANT_CODE = A.PLANT_CODE AND PART_CD = (SELECT PART_CD FROM EQ0101M WHERE EQ_NO = A.PART_CD) AND SERIAL_NO = ISNULL(A.SERIAL_NO,''))) AS WRHS_NM
+            , (SELECT DEFAULT_RACK_LOC FROM PT0102S WHERE FACTORY_CODE = A.FACTORY_CODE AND PLANT_CODE = A.PLANT_CODE AND PART_CD = (SELECT PART_CD FROM EQ0101M WHERE EQ_NO = A.PART_CD) AND SERIAL_NO = ISNULL(A.SERIAL_NO,'')) RACK_CD
+			, CASE WHEN ISNULL(A.SERIAL_NO, '') != '' THEN
+			           ISNULL((SELECT STOCK_QTY FROM PT0102S
+			                    WHERE PLANT_CODE = A.PLANT_CODE
+			                      AND FACTORY_CODE = A.FACTORY_CODE
+			                      AND PART_CD = ( SELECT PART_CD FROM EQ0101M WHERE EQ_NO = A.PART_CD)
+			                      AND SERIAL_NO = A.SERIAL_NO),0)
+			       ELSE
+			           ISNULL(( SELECT SUM(STOCK_QTY) FROM PT0201I
+			                     WHERE PLANT_CODE = A.PLANT_CODE
+			                       AND FACTORY_CODE = A.FACTORY_CODE
+			                       AND PART_CD = ( SELECT PART_CD FROM EQ0101M WHERE EQ_NO =  A.PART_CD ) ),0)
+			      END STOCK_QTY
+         FROM PT0101T A
+        INNER JOIN PT0101S B ON (A.FACTORY_CODE = B.FACTORY_CODE AND A.PLANT_CODE = B.PLANT_CODE AND A.SET_CD = B.SET_CD)
+        INNER JOIN EQ0101M M ON (A.FACTORY_CODE = M.FACTORY_CODE AND A.PLANT_CODE = M.PLANT_CODE AND A.PART_CD = M.EQ_NO)
+        INNER JOIN PT0101M C ON (C.FACTORY_CODE = M.FACTORY_CODE AND C.PLANT_CODE = M.PLANT_CODE AND C.PART_CD = M.PART_CD)
+        WHERE 1= 1
+          AND A.PLANT_CODE   = #{plantCode}
+          AND A.FACTORY_CODE = #{factoryCode}
+          AND A.SET_CD       = #{setCd}
+       ORDER BY A.SET_CD, A.SERIAL_NO
+    </select>
+
+    <insert id="insertPT0501M" parameterType="map" >
+        <![CDATA[ /* pt0503.insertPT0501M */ ]]>
+        BEGIN TRY
+        INSERT INTO PT0501M (
+               OUT_NO
+             , OUT_NM
+             , OUT_STS
+             , REQ_OUT_YMD
+             , REQ_USER_ID
+             , REQ_ORG_CD
+             , WO_NO
+             , LINE_NO
+             , PART_INPUT_DIV
+             , PART_OUT_TP
+             , CMMNT
+             , FST_REG_DT
+             , FST_REG_USER_ID
+             , FNL_EDIT_DT
+             , FNL_EDIT_USER_ID
+
+        )
+        VALUES (
+               #{outNo}
+             , '[공구수기출고요청]'
+             , '20'
+             , CONVERT(VARCHAR, GETDATE(), 23)
+             , #{reqUserId}
+             , #{reqOrgCd}
+             , ''
+             , #{lineNo}
+             , 'JI'
+             , '30'
+             , ''
+             , GETDATE()
+             , #{fstRegUserId}
+             , GETDATE()
+             , #{fnlEditUserId}
+        )
+        END TRY
+        BEGIN CATCH
+              IF @@TRANCOUNT > 0 ROLLBACK
+        END CATCH
+    </insert>
+
+    <insert id="insertPT0501I" parameterType="map" >
+        <![CDATA[ /* pt0503.insertPT0501I */ ]]>
+        BEGIN TRY
+        INSERT INTO PT0501I (
+               PLANT_CODE
+             , FACTORY_CODE
+             , OUT_NO
+             , SEQ
+             , PART_CD
+             , SET_CD
+             , SERIAL_NO
+             , WRHS_CD
+             , REQ_OUT_QTY
+             , FST_REG_DT
+             , FST_REG_USER_ID
+             , FNL_EDIT_DT
+             , FNL_EDIT_USER_ID
+
+        )
+        VALUES (
+               #{plantCode}
+             , #{factoryCode}
+             , #{outNo}
+             , #{seq}
+             , #{partCd}
+             , #{setCd}
+             , #{serialNo}
+             , ''
+             , #{reqOutQty}
+             , GETDATE()
+             , #{fstRegUserId}
+             , GETDATE()
+             , #{fnlEditUserId}
+        )
+        END TRY
+        BEGIN CATCH
+              IF @@TRANCOUNT > 0 ROLLBACK
+        END CATCH
+    </insert>
+
+    <update id="updatePT0502M" parameterType="map" >
+        <![CDATA[ /* pt0503.updatePT0502M */ ]]>
+        BEGIN TRY
+        UPDATE PT0502M
+           SET
+               OUT_STS          = '30'
+             , FNL_EDIT_DT      = GETDATE()
+             , FNL_EDIT_USER_ID = #{fnlEditUserId}
+         WHERE OUT_NO = #{outNo}
+        END TRY
+        BEGIN CATCH
+              IF @@TRANCOUNT > 0 ROLLBACK
+        END CATCH
+    </update>
+
+</mapper>

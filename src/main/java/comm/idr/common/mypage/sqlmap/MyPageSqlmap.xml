@@ -14,7 +14,7 @@
     <!-- 조건에 의한 조회 -->
     <select id="selectSyUser" parameterType="map" resultType="map">
         <![CDATA[ /* MyPage.selectSyUser */ ]]>
-        SELECT 
+        SELECT
                USER_ID
              , ORG_CD
              , USER_TP_CD
@@ -40,7 +40,7 @@
              , FST_REG_USER_ID
              , FNL_EDIT_DT
              , FNL_EDIT_USER_ID
-             , (SELECT FN_SY_GET_ORG_NM(ORG_CD) FROM DUAL) AS ORG_NM
+             , (SELECT FN_SY_GET_ORG_NM(ORG_CD)) AS ORG_NM
              , DATE_FORMAT
            FROM SY_USER
           WHERE USER_ID = #{userId}
@@ -51,7 +51,7 @@
     <update id="updateSyUser" parameterType="map">
         <![CDATA[ /* MyPage.updateSyUser */ ]]>
         UPDATE SY_USER
-           SET 
+           SET
                ORG_CD           = #{orgCd}
              , USER_TP_CD       = #{userTpCd}
              , USER_KNM         = #{userKnm}
@@ -136,7 +136,7 @@
     <update id="updateProxySign" parameterType="map" >
         <![CDATA[ /* MyPage.updateProxySign */ ]]>
         UPDATE SY_PROXY_SIGN
-           SET 
+           SET
                PROXY_SIGN_USER_ID = #{proxySignUserId}
              , ST_DT              = TO_DATE(#{stDt}, 'YYYYMMDD')
              , ED_DT              = TO_DATE(#{edDt}, 'YYYYMMDD')
@@ -175,7 +175,7 @@
     <update id="updateProxySignForSignEmail" parameterType="map" >
         <![CDATA[ /* MyPage.updateProxySignForSignEmail */ ]]>
         UPDATE SY_PROXY_SIGN
-           SET 
+           SET
                SIGN_EMAIL_SEND_YN = #{signEmailSendYn}
              , FNL_EDIT_USER_ID   = #{fnlEditUserId}
              , FNL_EDIT_DT        = TO_DATE(#{sysDt}, 'YYYYMMDDHH24MISS')

@@ -126,4 +126,68 @@ public class CO0301Controller {
 		GridData<HashMap> co0301PList= request.getGridData("ds_CO0301PList", HashMap.class); //양식 정보;
 		service.saveCO0301(co0301MList, co0301CList, co0301JList, co0301PList);
 	}
+	
+	/**
+	 * <pre>
+	 *  W/O에 저장된 작업표준-작업 리스트 조회
+	 * </pre>
+	 * @param request
+	 * @param response
+	 */
+	@RequestMapping("retrieveWoJobList.*")
+	public void retrieveWoJobList(BqsRequest request, BqsResponse response) {
+
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		List<Map<String, Object>> ds_JobList = service.retrieveWoJobList(map);
+		response.setList("ds_JobList", ds_JobList);
+
+	}
+	
+	/**
+	 * <pre>
+	 *  W/O에 저장된 작업표준-인건비 리스트 조회
+	 * </pre>
+	 * @param request
+	 * @param response
+	 */
+	@RequestMapping("retrieveWoCraftList.*")
+	public void retrieveWoCraftList(BqsRequest request, BqsResponse response) {
+
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		List<Map<String, Object>> ds_CraftList = service.retrieveWoCraftList(map);
+		response.setList("ds_CraftList", ds_CraftList);
+
+	}
+	
+	/**
+	 * <pre>
+	 *  W/O에 저장된 작업표준-자재비 리스트 조회
+	 * </pre>
+	 * @param request
+	 * @param response
+	 */
+	@RequestMapping("retrieveWoMaterialList.*")
+	public void retrieveWoMaterialList(BqsRequest request, BqsResponse response) {
+
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		List<Map<String, Object>> ds_MaterialList = service.retrieveWoMaterialList(map);
+		response.setList("ds_MaterialList", ds_MaterialList);
+
+	}
+	
+	/**
+	 * <pre>
+	 *  W/O에 저장된 작업표준
+	 * </pre>
+	 * @param request
+	 * @param response
+	 */
+	@RequestMapping("retrieveWoStdPopList.*")
+	public void retrieveWoStdPopList(BqsRequest request, BqsResponse response) {
+
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		List<Map<String, Object>> ds_WOStdPopList = service.retrieveWoStdPopList(map);
+		response.setList("ds_WOStdPopList", ds_WOStdPopList);
+
+	}
 }

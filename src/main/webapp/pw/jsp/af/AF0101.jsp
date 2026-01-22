@@ -63,7 +63,7 @@
 								<div class="toolbar">
 									<nav style="padding: 6px;">
 										<button type="button" class="btn btn-primary" id="af0101ApprCancel">결재 요청 취소</button>
-										<button type="button" class="btn btn-primary" id="af0101Retrieve">조회</button>
+										<button type="button" class="btn btn-primary" id="af0101Retrieve">retrieve</button>
 									</nav>
 								</div>
 							</header>
@@ -88,9 +88,9 @@
 										</div>
 
 										<div class="col-lg-4">
-											<label class="col-lg-3 col-form-label" style="text-align:right;line-height: 250%;">결재상태</label>
+											<label class="col-lg-3 col-form-label" style="text-align:right;line-height: 250%;">결재처리구분</label>
 											<div class="col-lg-9">
-												<select class="sel_st1" name="fApprSts" id="fApprSts" multiple="multiple"></select>
+												<select class="sel_st1" name="fFlowSts" id="fFlowSts" multiple="multiple"></select>
 											</div>
 										</div>
 
@@ -124,9 +124,9 @@
 									</div>
 									<div class="col-lg-12">
 										<div class="col-lg-4">
-											<label class="col-lg-3 col-form-label" style="text-align:right;line-height: 250%;">결재처리구분</label>
+											<label class="col-lg-3 col-form-label" style="text-align:right;line-height: 250%;">결재상태</label>
 											<div class="col-lg-9">
-												<select class="sel_st1" name="fFlowSts" id="fFlowSts" multiple="multiple"></select>
+												<select class="sel_st1" name="fApprSts" id="fApprSts" multiple="multiple"></select>
 											</div>
 										</div>
 									</div>

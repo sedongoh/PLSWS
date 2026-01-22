@@ -1,0 +1,260 @@
+package com.bplus.pw.eaicall;
+
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+import org.json.XML;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.miracom.oneoone.transceiverx.Message;
+import com.miracom.oneoone.transceiverx.Session;
+import com.miracom.oneoone.transceiverx.SessionEventListener;
+import com.miracom.oneoone.transceiverx.Transceiver;
+import com.miracom.oneoone.transceiverx.TrxException;
+import com.miracom.oneoone.transceiverx.parser.DeliveryType;
+
+public class EaiCall implements SessionEventListener {
+    private final static String URL = "10.10.90.201:10101";
+    private Session ioiSession = null;
+    private String sessionName = this.getClass().getName();
+    private int sessionMode = Session.SESSION_INNER_STATION_MODE | Session.SESSION_PULL_DELIVERY_MODE;
+
+    private short msgDeliveryType = DeliveryType.REQUEST;
+
+    private void connect() {
+        try {
+            ioiSession = Transceiver.createSession(sessionName, this.sessionMode);
+            ioiSession.addSessionEventListener(this);
+            ioiSession.setAutoRecovery(true);
+            ioiSession.setDefaultTTL(500);
+            ioiSession.connect(URL);
+
+
+//            ioiSession.tuneUnicast(this.tuneUnicastChannel);
+            System.out.println("[" + sessionName + "] Session tuneUnicast...");
+
+        } catch (TrxException e) {
+            e.printStackTrace();
+        }
+    }
+
+    private String tune() {
+        String contents = null;
+
+        try {
+            Message msg = ioiSession.getMessage(-1);
+            if (msg == null) return null;
+
+            short delivery_type = msg.getDeliveryMode();
+
+            if (DeliveryType.isUnicast(delivery_type)) {
+                onUnicast(ioiSession, msg);
+            } else if (DeliveryType.isMulticast(delivery_type)) {
+                onMulticast(ioiSession, msg);
+            } else if (DeliveryType.isGuaranteedUnicast(msg.getDeliveryMode())) {
+                ioiSession.sendConfirm(msg, true);
+                System.out.println("Send Confirm...");
+                onGUnicast(ioiSession, msg);
+            } else if (DeliveryType.isRequest(delivery_type)) {
+                onRequest(ioiSession, msg);
+            } else {
+                System.out.println("Incorrect Message Delivery Mode : "
+                        + msg.getDeliveryMode());
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        return contents;
+    }
+
+
+    public List<Map<String, Object>> sendMessage(String sessionName, String systemID, String interfaceID, String contents, long ttl) throws Exception
+    {
+        String strRep = null;
+        List<Map<String, Object>> dataList = new ArrayList<Map<String,Object>>();
+        try
+        {
+            connect();
+            Message msg = ioiSession.createMessage();
+
+            String msgChannel = "/" + systemID + "/" + interfaceID;
+            msg.setChannel(msgChannel);
+            msg.setDeliveryMode(this.msgDeliveryType);
+            msg.setTTL(ttl);
+
+
+            msg.setData(contents.getBytes("utf-8"));
+
+            Message reply = ioiSession.sendRequest(msg);
+            if (reply == null)
+                throw new Exception("No Reply");// TrxException(TrxException.INVALID_MESSAGE);
+
+            strRep = new String((byte[])reply.getData());
+            System.out.println("received message : " +  strRep);
+            String replyMsg = "";
+            String contentId = "";
+            String resultId = "";
+            // interface : 내부오더정보
+            if(interfaceID == "ZCO_IF_IO_INFO") {
+            	replyMsg = "Reply_ZCO_IF_IO_INFO";
+            	contentId = "T_TAB";
+            	resultId = "E_RESULT";
+            } else if(interfaceID == "SAP_FI_0001") { // 사원별 코스트센터 계정
+            	replyMsg = "USER_COSTCENTER_OUTPUT_M";
+            	contentId = "T_TAB";
+            	resultId = "RET_CODE";
+            } else if(interfaceID == "SAP_CM_COST_WBS_INFO") { //SAP코스트센터, WBS 정보
+            	replyMsg = "SAP_COST_WBS_REP";
+            	Map<String, Object> paramMap = null;
+            	String replaceContents = contents.replace("<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"no\"?>", "");
+            	replaceContents = replaceContents.substring(2);
+
+            	JSONObject paramJson = XML.toJSONObject(replaceContents);
+            	JSONObject request = paramJson.getJSONObject("EAI_REQUEST");
+
+    			paramMap = new ObjectMapper().readValue(request.toString(), Map.class);
+    			if("C".equals(paramMap.get("I_TYPE"))) {
+    				contentId = "ET_COSTCENTER";
+    			} else if("W".equals(paramMap.get("I_TYPE"))) {
+    				contentId = "ET_WBS";
+    			}
+    			resultId = "E_MTYPE";
+
+            } else if(interfaceID == "ZMM_NORMALMAT_PURREQ") { //예산할당체크
+            	replyMsg = "RESPONSE";
+            	contentId = "T_TAB";
+            	resultId = "RETCO";
+            }
+
+            JSONObject jo = XML.toJSONObject(strRep);
+            JSONObject replyInfo = jo.getJSONObject(replyMsg);
+            if(interfaceID == "ZMM_NORMALMAT_PURREQ") {
+            	Object contentJson = replyInfo;
+            	if(replyInfo.get(contentId) instanceof JSONObject) {
+            		contentJson = replyInfo.getJSONObject(contentId);
+
+            	} else if(replyInfo.get(contentId) instanceof JSONArray) {
+            		contentJson = replyInfo.getJSONArray(contentId);
+            	}
+
+            	Object json = contentJson;
+
+                if(json instanceof JSONObject) {
+                	JSONObject tTab = replyInfo.getJSONObject(contentId);
+                	Map<String, Object> data = (Map<String, Object>) tTab.toMap();
+                	dataList.add(data);
+                } else if(json instanceof JSONArray) {
+                	JSONArray tTabs = replyInfo.getJSONArray(contentId);
+
+                	List<Map<String, Object>> list = new ArrayList<Map<String,Object>>();
+                	for(Object jsonObject : tTabs) {
+                		Map<String, Object> map = null;
+
+                		map = new ObjectMapper().readValue(jsonObject.toString(), Map.class);
+                		dataList.add(map);
+                	}
+                }
+            } else {
+            	if("S".equals(replyInfo.get(resultId))) {
+                	Object json = replyInfo.get(contentId);
+
+                    if(json instanceof JSONObject) {
+                    	JSONObject tTab = replyInfo.getJSONObject(contentId);
+                    	Map<String, Object> data = (Map<String, Object>) tTab.toMap();
+                    	dataList.add(data);
+                    } else if(json instanceof JSONArray) {
+                    	JSONArray tTabs = replyInfo.getJSONArray(contentId);
+
+                    	List<Map<String, Object>> list = new ArrayList<Map<String,Object>>();
+                    	for(Object jsonObject : tTabs) {
+                    		Map<String, Object> map = null;
+
+                    		map = new ObjectMapper().readValue(jsonObject.toString(), Map.class);
+                    		dataList.add(map);
+                    	}
+                    }
+                }
+            }
+
+
+
+        }
+        catch (Exception ex)//(TrxException ex)
+        {
+            throw new Exception(ex.toString(), ex);// TrxException(ex.ToString(), ex);
+        }
+        finally
+        {
+            try
+            {
+                stop();
+            }
+            catch (Exception ex)
+            {
+                throw new Exception(ex.toString(), ex);// TrxException(ex.ToString(), ex);
+            }
+        }
+        return dataList;
+    }
+
+
+    public void start() {
+        while (true) {
+            tune();
+        }
+    }
+
+    private void stop() throws Exception
+    {
+        ioiSession.disconnect();
+        ioiSession.destroy();
+    }
+
+    @Override
+    public void onConnect(Session ss) {
+        System.out.println("[" + this.sessionName + "] " + "Session Connected...");
+    }
+
+    @Override
+    public void onDisconnect(Session ss) {
+        System.out.println("[" + this.sessionName + "] " + "Session Disconnected...");
+    }
+
+    public static void main(String[] args) {
+        EaiCall tuner = new EaiCall();
+        tuner.connect();
+        tuner.start();
+    }
+
+    public void onUnicast(Session session, Message message) throws TrxException {
+        String contents = new String((byte[]) message.getData());
+        System.out.println("received message : "+contents);
+    }
+
+    public void onMulticast(Session session, Message message) throws TrxException {
+        String contents = new String((byte[]) message.getData());
+        System.out.println("received message : "+contents);
+    }
+
+    public void onGUnicast(Session session, Message message) throws TrxException {
+        String contents = new String((byte[]) message.getData());
+        System.out.println("received message : "+contents);
+    }
+
+    public void onRequest(Session session, Message message) throws TrxException {
+        String contents = new String((byte[]) message.getData());
+        System.out.println("received message : "+contents);
+
+        // Send Reply Message
+        Message reply = message.createReply();
+        reply.setData("Reply Message Test!!!");
+        ioiSession.sendReply(message, reply);
+
+        System.out.println("Send Reply Message...");
+    }
+}

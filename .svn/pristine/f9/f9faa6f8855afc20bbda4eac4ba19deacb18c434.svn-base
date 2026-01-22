@@ -1,0 +1,234 @@
+package com.bplus.pw.im.controller;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.RequestMapping;
+
+import com.bplus.pw.im.service.IM0201Service;
+
+import idr.basis.data.GridData;
+import idr.common.utils.RequestUtil;
+import idr.extend.core.mvc.BqsRequest;
+import idr.extend.core.mvc.BqsResponse;
+import idr.extend.core.mvc.context.WebContext;
+
+/**2019-07-30
+ * <pre>
+ * ---------------------------------------------------------------
+ * System Class :
+ * Program Name : IM0201Controller
+ * Description : 투자계획 등록/수정/삭제를 위한 controller 클래스
+ * Author : Jun.
+ * Created Date : 2021-01-11
+ * History
+ * ---------------------------------------------------------------
+ * Updated Date          Name    Reason
+ * ---------------------------------------------------------------
+ *
+ * ---------------------------------------------------------------
+ * </pre>
+ * @author jun
+ * @version 1.0
+ */
+@Controller
+@RequestMapping("/pw/im/*")
+public class IM0201Controller {
+	/**
+	 * log 처리를 위한 변수 선언
+	 */
+	private static final Logger logger = LoggerFactory.getLogger(IM0201Controller.class);
+
+	@Autowired
+	private IM0201Service service;
+
+	/**
+	 * <pre>
+	 *  투자실행 목록 조회
+	 * </pre>
+	 * @param request
+	 * @param response
+	 */
+	@RequestMapping("retrieveIM0201MList.*")
+	public void retrieveIM0201MList(BqsRequest request, BqsResponse response) {
+
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		List<Map<String, Object>> im0201MList = service.retrieveIM0201MList(map);
+		response.setList("ds_IM0201MList", im0201MList);
+
+	}
+
+	/**
+	 * <pre>
+	 *  투자실행 목록 추가/수정/삭제
+	 * </pre>
+	 * @param request
+	 * @param response
+	 */
+	@RequestMapping("saveIM0201.*")
+	public void saveIM0201M(BqsRequest request, BqsResponse response) {
+		Map<String, Object> param = RequestUtil.getParam(request, WebContext.getRequest());
+		GridData<HashMap> im0201PList = request.getGridData("ds_IM0201PList", HashMap.class); //양식 정보;
+		GridData<HashMap> im0201FList = request.getGridData("ds_IM0201FList", HashMap.class); //양식 정보;
+		GridData<HashMap> im0201IList = request.getGridData("ds_IM0201IList", HashMap.class); //양식 정보;
+		GridData<HashMap> im0201DList = request.getGridData("ds_IM0201DList", HashMap.class); //양식 정보;
+		GridData<HashMap> im0201SList = request.getGridData("ds_IM0201SList", HashMap.class); //양식 정보;
+		GridData<HashMap> im0201RList = request.getGridData("ds_IM0201RList", HashMap.class); //양식 정보;
+		GridData<HashMap> im0201EList = request.getGridData("ds_IM0201EList", HashMap.class); //양식 정보;
+		GridData<HashMap> im0201CList = request.getGridData("ds_IM0201CList", HashMap.class); //양식 정보;
+		service.saveIM0201(im0201PList, im0201FList, im0201IList, im0201DList, im0201SList, im0201RList, im0201EList, im0201CList);
+	}
+
+	/**
+	 * <pre>
+	 *  투자설비내역 목록 조회
+	 * </pre>
+	 * @param request
+	 * @param response
+	 */
+	@RequestMapping("retrieveIM0201PList.*")
+	public void retrieveIM0201PList(BqsRequest request, BqsResponse response) {
+
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		List<Map<String, Object>> im0201PList = service.retrieveIM0201PList(map);
+		response.setList("ds_IM0201PList", im0201PList);
+
+	}
+
+	/**
+	 * <pre>
+	 *  승인도 목록 조회
+	 * </pre>
+	 * @param request
+	 * @param response
+	 */
+	@RequestMapping("retrieveIM0201FList.*")
+	public void retrieveIM0201FList(BqsRequest request, BqsResponse response) {
+
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		List<Map<String, Object>> im0201FList = service.retrieveIM0201FList(map);
+		response.setList("ds_IM0201FList", im0201FList);
+
+	}
+
+	/**
+	 * <pre>
+	 *  검수 목록 조회
+	 * </pre>
+	 * @param request
+	 * @param response
+	 */
+	@RequestMapping("retrieveIM0201IList.*")
+	public void retrieveIM0201IList(BqsRequest request, BqsResponse response) {
+
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		List<Map<String, Object>> im0201IList = service.retrieveIM0201IList(map);
+		response.setList("ds_IM0201IList", im0201IList);
+
+	}
+
+	/**
+	 * <pre>
+	 *  설비 목록 조회
+	 * </pre>
+	 * @param request
+	 * @param response
+	 */
+	@RequestMapping("retrieveIM0201DList.*")
+	public void retrieveIM0201DList(BqsRequest request, BqsResponse response) {
+
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		List<Map<String, Object>> im0201DList = service.retrieveIM0201DList(map);
+		response.setList("ds_IM0201DList", im0201DList);
+
+	}
+
+	/**
+	 * <pre>
+	 *  안전작업의뢰 목록 조회
+	 * </pre>
+	 * @param request
+	 * @param response
+	 */
+	@RequestMapping("retrieveIM0201SList.*")
+	public void retrieveIM0201SList(BqsRequest request, BqsResponse response) {
+
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		List<Map<String, Object>> im0201SList = service.retrieveIM0201SList(map);
+		response.setList("ds_IM0201SList", im0201SList);
+
+	}
+
+	/**
+	 * <pre>
+	 *  입고 목록 조회
+	 * </pre>
+	 * @param request
+	 * @param response
+	 */
+	@RequestMapping("retrieveIM0201RList.*")
+	public void retrieveIM0201RList(BqsRequest request, BqsResponse response) {
+
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		List<Map<String, Object>> im0201RList = service.retrieveIM0201RList(map);
+		response.setList("ds_IM0201RList", im0201RList);
+
+	}
+
+	/**
+	 * <pre>
+	 *  안전작업의뢰 삭제
+	 * </pre>
+	 * @param request
+	 * @param response
+	 */
+	@RequestMapping("deleteIM0201S.*")
+	public void deleteIM0201S(BqsRequest request, BqsResponse response) {
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		service.deleteIM0201S(map);
+	}
+
+	/**
+	 * <pre>
+	 *  교육 목록 조회
+	 * </pre>
+	 * @param request
+	 * @param response
+	 */
+	@RequestMapping("retrieveIM0201EList.*")
+	public void retrieveIM0201EList(BqsRequest request, BqsResponse response) {
+
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		List<Map<String, Object>> im0201EList = service.retrieveIM0201EList(map);
+		response.setList("ds_IM0201EList", im0201EList);
+
+	}
+
+	/**
+	 * <pre>
+	 *  완료 조회
+	 * </pre>
+	 * @param request
+	 * @param response
+	 */
+	@RequestMapping("retrieveIM0201CList.*")
+	public void retrieveIM0201CList(BqsRequest request, BqsResponse response) {
+
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		List<Map<String, Object>> im0201CList = service.retrieveIM0201CList(map);
+		response.setList("ds_IM0201CList", im0201CList);
+	}
+
+	@RequestMapping("confirmIM0201.*")
+	public void confirmIM0201(BqsRequest request, BqsResponse response) {
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		service.confirmIM0201(map);
+	}
+
+
+}

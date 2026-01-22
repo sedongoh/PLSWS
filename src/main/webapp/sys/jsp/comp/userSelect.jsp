@@ -153,7 +153,7 @@ $(document).ready(function() {
 			<div id="sorter"><!-- sorter -->
 				<!-- Button -->
 				<div class="buttons">
-					<button class="button-a s1" id="btnRetrieve">Retrieve</button>
+					<button class="button-a s1" id="btnRetrieve">retrieve</button>
 					<button class="button-a s1" id="btnConfirm">Confirm</button>
 				</div>
 

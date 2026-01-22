@@ -66,6 +66,21 @@ public class WO0101Controller {
 
 	/**
 	 * <pre>
+	 *  트리에서 작업요청 목록 조회
+	 * </pre>
+	 * @param request
+	 * @param response
+	 */
+	@RequestMapping("retrieveWO0101ListToTree.*")
+	public void retrieveWO0101ListToTree(BqsRequest request, BqsResponse response) {
+
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		List<Map<String, Object>> wo0101List = service.retrieveWO0101ListToTree(map);
+		response.setList("ds_WO0101List", wo0101List);
+	}
+
+	/**
+	 * <pre>
 	 *  현상 목록 조회
 	 * </pre>
 	 * @param request
@@ -103,6 +118,20 @@ public class WO0101Controller {
 		//response.setList("ds_WO0101Tree", rslWO0101List);
 	}
 
+
+	/**
+	 * W/O 수행생성(작업결과서 생성)
+	 * @param request
+	 * @param response
+	 */
+	@RequestMapping("createWorkOrder.*")
+	public void createWorkOrder(BqsRequest request, BqsResponse response) {
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		GridData<HashMap> wo0201List= request.getGridData("ds_WO0201List", HashMap.class); //작업요청 정보;
+
+		service.createWorkOrder(wo0201List, map);
+	}
+
 	/**
 	 * <pre>
 	 *  작업요청 상세 조회
@@ -128,8 +157,46 @@ public class WO0101Controller {
 	@RequestMapping("saveReqCancelWO0101.*")
 	public void savePlanCancelWO0201(BqsRequest request, BqsResponse response) {
 		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
-		GridData<HashMap> reqCancel= request.getGridData("ds_ReqCancel", HashMap.class); //설계상세 정보;
+		Map<String, Object> rstlMap = new HashMap<String, Object>();
+		int rstlCnt = 0;
+		rstlCnt = service.saveReqCancelWO0101(map);
+		rstlMap.put("rstlCnt", rstlCnt);
 
-		service.saveReqCancelWO0101(reqCancel);
+		response.setMap("rstlMap", rstlMap);
+	}
+
+
+	/**
+	 * 작업요청접수
+	 * @param request
+	 * @param response
+	 */
+	@RequestMapping("wo0101RequestAccep.*")
+	public void wo0101RequestAccep(BqsRequest request, BqsResponse response) throws Exception {
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		Map<String, Object> rstlMap = new HashMap<String, Object>();
+		int rstlCnt = 0;
+		rstlCnt = service.updateRequestAccep(map);
+		rstlMap.put("rstlCnt", rstlCnt);
+
+		response.setMap("rstlMap", rstlMap);
+
+	}
+
+	/**
+	 * 요청자확인
+	 * @param request
+	 * @param response
+	 */
+	@RequestMapping("reqUserConfirm.*")
+	public void reqUserConfirm(BqsRequest request, BqsResponse response) throws Exception {
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		Map<String, Object> rstlMap = new HashMap<String, Object>();
+		int rstlCnt = 0;
+		rstlCnt = service.reqUserConfirm(map);
+		rstlMap.put("rstlCnt", rstlCnt);
+
+		response.setMap("rstlMap", rstlMap);
+
 	}
 }

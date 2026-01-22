@@ -49,6 +49,12 @@ var CONST = {
 	},
 	APPRLIST:{
 		POPUP: "/pw/jsp/common/popup/afApprPop.jsp",
+	},
+	LINE:{
+        AJAX: "/pw/eq/retrieveLineCd.xpl",
+	},
+	CHK_ORG:{
+        AJAX: "/pw/in/retrieveChkOrgList.xpl",
 	}
 };
 
@@ -295,3 +301,170 @@ function onlyNum(val)
 }
 
 
+/**
+* 숫자만 입력 시 사용하는 함수
+* 설비마스터 - 규격탭 - 사용전압 항목에 적용
+*/
+function delHangle(event) { // 한글을 지우는 부분, keyup부분에 넣어준다
+	var objTarget = event.srcElement || event.target ;
+	var _value = event.srcElement.value ;
+	if( /[ㄱ-ㅎ|ㅏ-ㅣ|가-힣]/g.test(_value)) {
+		objTarget.value = null;
+	}
+}
+
+function isNumberKey(event) {	// 숫자를 제외한 값을 입력하지 못하게 한다
+	var charCode = (event.which) ? event.which : event.keyCode ;
+	var _value = event.srcElement.value ;
+
+	if(event.keyCode < 48 || event.keyCode > 57 ) {
+		if(event.keyCode != 46 ) { // 숫자와 . 만 입력 가능
+			return false ;
+		}
+	}
+
+	// 소수점(.)이 두번 이상 나오지 못하게
+	var _pattern0 = /^\d*[.]\d*$/ ; // 현재 value값에 소수점(.)이 있으면 . 입력 불가
+	if(_pattern0.test(_value)) {
+		if(charCode == 46) {
+			return false ;
+		}
+	}
+
+	return true ;
+
+}
+
+
+/**
+* 금액 입력 시 사용하는 함수 - 세자리마다 콤마(,)
+* 설비마스터 - 규격탭 - 제작금액 항목에 적용
+*/
+function numberWithCommas(event) {
+  x = event.srcElement.value.replace(/[^0-9]/g,'');   // 입력값이 숫자가 아니면 공백
+  x = x.replace(/,/g,'');          // ,값 공백처리
+  $("input[name=" + event.srcElement.name + "]").val(x.replace(/\B(?=(\d{3})+(?!\d))/g, ",")); // 정규식을 이용해서 3자리 마다 , 추가
+}
+
+/**
+* 날짜 입력 시 사용하는 함수 - 두자리마다 하이픈(-) 표시
+* 예방점검마스터 기준점검일에 사용
+*/
+function numberWithHyphen(event) {
+  x = event.srcElement.value.replace(/[^0-9]/g,'');   // 입력값이 숫자가 아니면 공백
+  x = x.replace(/,/g,'');          // ,값 공백처리
+  $("input[name=" + event.srcElement.name + "]").val(x.replace(/\B(?=(\d{2})+(?!\d))/g, "-")); // 정규식을 이용해서 3자리 마다 , 추가
+}
+
+function dateCheck(event) {
+	x = event.srcElement.value;
+
+	if(x.length > 0) {
+		var today = new Date();
+		var year = today.getFullYear();
+		var tmpDate = year+"-"+x;
+
+		var result = true;
+		try {
+		    var date = tmpDate.split("-");
+		    var y = parseInt(date[0], 10),
+		        m = parseInt(date[1], 10),
+		        d = parseInt(date[2], 10);
+
+		    var dateRegex = /^(?=\d)(?:(?:31(?!.(?:0?[2469]|11))|(?:30|29)(?!.0?2)|29(?=.0?2.(?:(?:(?:1[6-9]|[2-9]\d)?(?:0[48]|[2468][048]|[13579][26])|(?:(?:16|[2468][048]|[3579][26])00)))(?:\x20|$))|(?:2[0-8]|1\d|0?[1-9]))([-.\/])(?:1[012]|0?[1-9])\1(?:1[6-9]|[2-9]\d)?\d\d(?:(?=\x20\d)\x20|$))?(((0?[1-9]|1[012])(:[0-5]\d){0,2}(\x20[AP]M))|([01]\d|2[0-3])(:[0-5]\d){1,2})?$/;
+		    result = dateRegex.test(d+'-'+m+'-'+y);
+		} catch (err) {
+			result = false;
+		}
+
+	    if(!result) {
+	    	alert("날짜형식이 잘못되었습니다.");
+	    	$("#"+event.srcElement.id).val("");
+	    }
+
+	}
+}
+
+// hh:mm 인 경우 시작시간 종료시간 비교
+function timeValidate(sYmd,sTime,eYmd,eTime) {
+	var sTimeVal = $("#"+sTime).val().replaceAll(":","");
+	var eTimeVal = $("#"+eTime).val().replaceAll(":","");
+	var sYmdVal = $("#"+sYmd).val().replaceAll("-","");
+	var eYmdVal = $("#"+eYmd).val().replaceAll("-","");
+
+	if(sYmdVal.length == 8 && eYmdVal.length == 8) {
+		if(sTimeVal.length == 4 && eTimeVal.length == 4) {
+			if( eYmdVal >= sYmdVal) {
+				if( sTimeVal > eTimeVal) {
+					alert("시작시간이 종료시간보다 큽니다");
+					$("#"+eTime).val("");
+					return;
+				}
+			} else {
+				alert("시작일이 종료일보다 큽니다");
+				$("#"+eYmdVal).val("");
+				return;
+			}
+		}
+	} else if(sYmdVal.length != 8) {
+		$("#"+sTime).val("");
+	} else if(eYmdVal.length != 8) {
+		$("#"+eTime).val("");
+	}
+
+}
+
+/**
+* 시간 입력 시 자동으로 콜론(:) 붙여줌
+*/
+function timeColon(time) {
+	var replaceTime = time.value.replace(/\:/g, "");
+
+	if(replaceTime.length >= 4 && replaceTime.length < 5) {
+		// 시간을 추출
+        var hours = replaceTime.substring(0, 2);
+
+        // 분을 추출
+        var minute = replaceTime.substring(2, 4);
+
+        // 시간은 24:00를 넘길 수 없게 세팅
+        if(hours + minute > 2359) {
+            gf_ToastMsg("bqs.err.exceedHour", 'primary', 'N') ;
+            time.value = "23:59";
+            return false;
+        }
+
+        // 분은 60분을 넘길 수 없게 세팅
+        if(minute > 60) {
+            gf_ToastMsg("bqs.err.exceedMin", 'primary', 'N') ;
+            time.value = hours + ":00";
+            return false;
+        }
+
+        // 콜론을 넣어 시간을 완성하고 반환한다.
+        time.value = hours + ":" + minute;
+	}
+}
+
+
+// 공백이 있나 없나 체크
+function checkSpace(str) {
+	if(str.search(/\s/) != -1) {
+		return true;
+	} else {
+		return false;
+	}
+}
+// 특수 문자가 있나 없나 체크
+function checkSpecial(str) {
+	var special_pattern = /[,~!@#$%^&*|\\\'\";:\/?]/gi;
+	if(special_pattern.test(str) == true) {
+		return true;
+	} else {
+		return false;
+	}
+}
+
+function inputDbclick(elementParam) {
+	$("#" + elementParam).val('');
+}

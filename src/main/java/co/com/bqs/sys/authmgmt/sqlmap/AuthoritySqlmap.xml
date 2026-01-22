@@ -17,7 +17,7 @@
 <mapper namespace="authority">
     <select id="retrieveAuthorityList" parameterType="map" resultType="map" >
         <![CDATA[ /* authority.retrieveAuthorityList */ ]]>
-        SELECT 
+        SELECT
                SYS_CD
              , PRIV_CD
              , PRIV_NM
@@ -34,7 +34,7 @@
            AND DUTY_SYS_CD = #{dutySysCdS}
         </if>
         <if test="privNmS != null &amp;&amp; privNmS != ''">
-           AND UPPER(PRIV_NM) LIKE '%'||UPPER(#{privNmS})||'%'
+           AND UPPER(PRIV_NM) LIKE '%' + UPPER(#{privNmS}) + '%'
         </if>
          ORDER BY SYS_CD, DUTY_SYS_CD, PRIV_CD
     </select>
@@ -62,9 +62,9 @@
              , #{privTp}
              , #{privExpl}
              , #{useYn}
-             , SYSDATE
+             , GETDATE()
              , #{fstRegUserId}
-             , SYSDATE
+             , GETDATE()
              , #{fnlEditUserId}
          )
     </insert>
@@ -93,7 +93,7 @@
         VALUES (
                #{sysCd}
              , #{privCd}
-             , 1
+             , 0
              , 'Y'
              , 'Y'
              , 'Y'
@@ -104,9 +104,9 @@
              , 'Y'
              , 'Y'
              , 'Y'
-             , SYSDATE
+             , GETDATE()
              , #{fstRegUserId}
-             , SYSDATE
+             , GETDATE()
              , #{fnlEditUserId}
         )
     </insert>
@@ -114,13 +114,13 @@
     <update id="updateAuthority" parameterType="map" >
         <![CDATA[ /* authority.updateAuthority */ ]]>
         UPDATE SC_PRIV
-           SET 
+           SET
                PRIV_NM          = #{privNm}
              , DUTY_SYS_CD      = #{dutySysCd}
              , PRIV_TP          = #{privTp}
              , PRIV_EXPL        = #{privExpl}
              , USE_YN           = #{useYn}
-             , FNL_EDIT_DT      = SYSDATE
+             , FNL_EDIT_DT      = GETDATE()
              , FNL_EDIT_USER_ID = #{fnlEditUserId}
          WHERE SYS_CD = #{sysCd}
            AND PRIV_CD = #{privCd}
@@ -128,7 +128,7 @@
 
     <delete id="deleteAuthority" parameterType="map" >
         <![CDATA[ /* authority.deleteAuthority */ ]]>
-        DELETE 
+        DELETE
           FROM SC_PRIV
          WHERE SYS_CD = #{sysCd}
            AND PRIV_CD = #{privCd}

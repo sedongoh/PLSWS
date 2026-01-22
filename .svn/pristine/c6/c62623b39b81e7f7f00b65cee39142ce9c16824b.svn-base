@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--************************************************************************************
+* Program Name : AuthByUser
+* Description : Authorized By The User Management
+* Author : Jason PARK
+* Created Date : 2013.12.11
+* SQL 목록
+***************************************************************************************
+* SQLID                 Description
+***************************************************************************************
+* retrieveAuthByUserList : Authorized By The User Code List Retrieve
+* insertAuthByUser : Authorized By The User Code Insert
+* updateAuthByUser : Authorized By The User Code Update
+* deleteAuthByUser : Authorized By The User Code Delete
+*************************************************************************************-->
+<mapper namespace="userByBiz">
+    <select id="retrieveUserList" parameterType="map" resultType="map" >
+        <![CDATA[ /* userByBiz.retrieveUserList */ ]]>
+        SELECT
+               A.USER_ID
+             , A.USER_NM
+             , B.ORG_NM
+          FROM SC_USER A
+         INNER JOIN SC_ORG B ON (A.ORG_CD = B.ORG_CD)
+         WHERE ISNULL(A.USE_YN, 'N') = 'Y'
+        <if test="userIdS != null &amp;&amp; userIdS != ''">
+           AND (UPPER(USER_ID) LIKE '%' + UPPER(#{userIdS}) + '%' OR UPPER(USER_NM) LIKE '%' + UPPER(#{userIdS}) + '%')
+        </if>
+         ORDER BY A.ORG_CD, A.USER_ID
+    </select>
+
+    <select id="retrieveUserByBizList" parameterType="map" resultType="map" >
+        <![CDATA[ /* userByBiz.retrieveUserByBizList */ ]]>
+        SELECT  A.USER_ID
+              , A.PLANT_CODE
+              , DBO.FN_NAME(A.PLANT_CODE, 'PLANT_CODE') AS PLANT_NM
+              , A.FACTORY_CODE
+              , DBO.FN_NAME(A.FACTORY_CODE, 'FACTORY_CODE') AS FACTORY_NM
+              , A.USE_YN
+              , A.MAIN_YN
+              , A.REMARK
+              , CONCAT(A.PLANT_CODE,A.FACTORY_CODE) PLANT_FACTORY_CODE
+          FROM SC_USER_BIZ A
+         INNER JOIN SC_USER B ON B.USER_ID = A.USER_ID
+         WHERE A.USER_ID = #{userId}
+         ORDER BY A.PLANT_CODE, A.FACTORY_CODE
+    </select>
+
+    <select id="retrievePlantList" parameterType="map" resultType="map" >
+        <![CDATA[ /* userByBiz.retrievePlantList */ ]]>
+        SELECT  A.COMM_CD PLANT_CODE
+              , A.COMM_CD_NM  PLANT_NM
+          FROM SC_COMM_CD A
+         WHERE A.COMM_GRP_CD = 'PLANT_CODE'
+           AND A.USE_YN = 'Y'
+         ORDER BY A.ARRAY_ORD, A.COMM_CD
+    </select>
+
+    <select id="retrieveFactoryList" parameterType="map" resultType="map" >
+        <![CDATA[ /* userByBiz.retrieveFactoryList */ ]]>
+        SELECT  A.REF_CD_1 PLANT_CODE
+              , DBO.FN_NAME(A.REF_CD_1, 'PLANT_CODE') AS PLANT_NM
+              , A.COMM_CD FACTORY_CODE
+              , A.COMM_CD_NM FACTORY_NM
+              , CONCAT(A.REF_CD_1,A.COMM_CD) PLANT_FACTORY_CODE
+          FROM SC_COMM_CD A
+         WHERE A.COMM_GRP_CD = 'FACTORY_CODE'
+        <if test="plantCode != null &amp;&amp; plantCode != ''">
+           AND A.REF_CD_1 = #{plantCode}
+        </if>
+           AND A.USE_YN = 'Y'
+         ORDER BY A.ARRAY_ORD, A.COMM_CD
+    </select>
+
+    <insert id="insertUserByBiz" parameterType="map" >
+        <![CDATA[ /* userByBiz.insertUserByBiz */ ]]>
+        MERGE INTO SC_USER_BIZ A
+           USING( SELECT #{userId} USER_ID, #{plantCode} PLANT_CODE, #{factoryCode} FACTORY_CODE ) B
+                  ON (B.USER_ID = A.USER_ID AND B.PLANT_CODE = A.PLANT_CODE AND B.FACTORY_CODE = A.FACTORY_CODE )
+              WHEN MATCHED THEN
+                  UPDATE
+                     SET
+                          USE_YN            = #{useYn}
+                        , MAIN_YN           = #{mainYn}
+                        , REMARK            = #{remark}
+                        , FNL_EDIT_DT       = GETDATE()
+                        , FNL_EDIT_USER_ID  = #{fnlEditUserId}
+              WHEN NOT MATCHED THEN
+	              INSERT (
+                         USER_ID
+                       , PLANT_CODE
+                       , FACTORY_CODE
+                       , USE_YN
+                       , MAIN_YN
+                       , REMARK
+                       , FST_REG_DT
+                       , FST_REG_USER_ID
+                       , FNL_EDIT_DT
+                       , FNL_EDIT_USER_ID
+	              )
+	              VALUES (
+                         #{userId}
+                       , #{plantCode}
+                       , #{factoryCode}
+                       , #{useYn}
+                       , #{mainYn}
+                       , #{remark}
+	                   , GETDATE()
+	                   , #{fstRegUserId}
+	                   , GETDATE()
+	                   , #{fnlEditUserId}
+	              );
+    </insert>
+
+</mapper>

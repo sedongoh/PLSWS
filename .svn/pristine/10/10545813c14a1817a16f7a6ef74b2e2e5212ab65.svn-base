@@ -1,0 +1,130 @@
+<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
+<%@include file="/jsp/comm/include/baseSetting.jsp" %>
+<html>
+<head>
+	<meta charset="UTF-8">
+	<!--IE Compatibility modes-->
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <!--Mobile first-->
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!-- The above 3 meta tags *must* come first in the head; any other head content must come *after* these tags -->
+    <jsp:include page="/jsp/comm/include/clientLib.jsp">
+		<jsp:param value="공구(자재) va 제품 맵핑" name="title"/>
+    </jsp:include>
+
+	<!-- Bootstrap -->
+    <ut:link href="${contextPath}/js/framework/bootstrap/public/assets/lib/bootstrap/css/bootstrap.css" rel="stylesheet"></ut:link>
+
+	<!-- Font Awesome -->
+	<ut:link href="${contextPath}/js/framework/bootstrap/public/assets/lib/font-awesome/css/font-awesome.css" rel="stylesheet"></ut:link>
+
+    <!-- Metis core stylesheet -->
+    <ut:link href="${contextPath}/js/framework/bootstrap/public/assets/css/main.css" rel="stylesheet"></ut:link>
+
+    <!-- Common : Session Info -->
+	<ut:script src="${contextPath}/pw/jsp/common/utils/common.js"/>
+	<%@include file="/jsp/comm/include/sessionInfo.jsp" %>
+
+	<!-- JavaScript Logic 처리 -->
+	<ut:script src="${contextPath}/pw/jsp/pt/PT2001.js"></ut:script>
+
+
+	<style>
+		.col-form-label { padding: 0px; }
+	</style>
+
+</head>
+<body class="  ">
+
+	<div class="bg-dark dk" id="wrap">
+		<div id="contents">
+			<div class="inner bg-light lter">
+
+				<div class="row">
+					<div class="col-lg-12">
+						<div class="box">
+							<header>
+								<div class="icons" id="menuFavorites">
+									<img id=menuFavoritesImg src="${contextPath}/images/common/favorOff.png"">
+								</div>
+								<div class="icons" id="menuHelp">
+									<img id=menuHelpImg src="${contextPath}/images/common/help.png">
+								</div>
+								<h5 id="menuPath">공구 vs 제품 맵핑</h5>
+
+								<div class="toolbar">
+									<nav style="padding: 6px;">
+<!-- 										<button type="button" class="btn btn-primary btn-sm" id="formSave">save</button> -->
+										<button type="button" class="btn btn-primary btn-sm" id="formRetrieve">retrieve</button>
+									</nav>
+								</div>
+							</header>
+						</div>
+
+						<div class="box">
+							<div class="row">
+								<form id="searchForm" action="" >
+									<div class="col-lg-12">
+										<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">plantCode</label>
+									    <div class="col-lg-2">
+									      <select class="form-control" id="plantCodeS" name="plantCodeS"></select>
+									    </div>
+									    <label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">factoryCode</label>
+									    <div class="col-lg-2">
+									      <select class="sel_st1" name="factoryCodeS" id="factoryCodeS" multiple="multiple"></select>
+									    </div>
+										<div class="col-lg-3">
+											<label class="col-lg-3 col-form-label" style="text-align:right; line-height: 250%;">공구</label>
+											<div class="col-lg-9">
+												<input class="form-control" name="fpartNm" id="fpartNm" type="text" placeholder="codeOrName"/>
+											</div>
+										</div>
+										<div class="col-lg-3">
+											<label class="col-lg-3 col-form-label" style="text-align:right; line-height: 250%;">제품</label>
+											<div class="col-lg-9">
+												<input class="form-control" name="fitemNm" id="fitemNm" type="text" placeholder="codeOrName"/>
+											</div>
+										</div>
+									</div>
+								</form>
+							</div>
+						</div>
+
+						<div class="row">
+							<div class="col-lg-4">
+								<div class="box ui-sortable-handle">
+									<header>
+										<h5>공구리스트</h5>
+									</header>
+								</div>
+								<div style="position: grid;height:650px;">
+								    <div id="pt2001List" data-ax5grid="pt2001List" data-ax5grid-config="{ showLineNumber: true, lineNumberColumnWidth: 40, showRowSelector: false, autowidth:true, sortable: false, header: {align:'center'}, dsNm:'ds_PT2001List', grdNm:'공구리스트' }" style="height: 100%;"></div>
+								</div>
+							</div>
+							<div class="col-lg-8">
+								<div class="box ui-sortable-handle">
+									<header>
+										<h5>제품리스트</h5>
+										<div class="toolbar">
+<!-- 											<div class="" style="text-align:right;"> -->
+<!-- 												<button type="button" class="btn btn-light btn-sm" id="addRowSub01Save" >add</button> -->
+<!-- 												<button type="button" class="btn btn-light btn-sm" id="delRowSub01Save" >delete</button> -->
+<!-- 												<button type="button" class="btn btn-light btn-sm" id="cancelBtnSub01Save">cancel</button> -->
+<!-- 											</div> -->
+										</div>
+									</header>
+								</div>
+								<div style="position: grid;height:650px;">
+								    <div id="pt2001Sub01List" data-ax5grid="pt2001Sub01List" data-ax5grid-config="{ showLineNumber: true, lineNumberColumnWidth: 30, showRowSelector: true, autowidth:true, sortable: false, header: {align:'center'}, dsNm:'ds_PT2001Sub01List', grdNm:'제품 리스트'  }" style="height: 100%;"></div>
+								</div>
+							</div>
+						</div>
+					</div><!-- // row -->
+				</div><!-- // row -->
+			</div><!-- // row -->
+		</div><!-- // contents -->
+	</div><!-- // body -->
+	<!--Bootstrap -->
+	<ut:script src="${contextPath}/js/framework/bootstrap/public/assets/lib/bootstrap/js/bootstrap.js"></ut:script>
+</body>
+</html>

@@ -34,7 +34,11 @@
 
     <!-- Notice Target User Define Task Executor bean -->
     <bean id="noticeTargetTaskExecutor" class="org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor"/>
-
+<!--
+    <bean id="multipartResolver" class="org.springframework.web.multipart.commons.CommonsMultipartResolver">
+	    <property name="maxUploadSize" value="99999999999"/>
+	</bean>
+-->
     <!-- Task Scheduler -->
     <task:annotation-driven executor="taskExecutor" scheduler="taskScheduler" />
 	<task:executor id="taskExecutor" pool-size="40" />

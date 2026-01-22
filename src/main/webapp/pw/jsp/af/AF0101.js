@@ -6,8 +6,8 @@
 */
 
 /*Menu Dataset */
-var ds_AF0101List = new DataSet(["apprYmd", "apprNo","title", "apprSts","apprStsNm", "apprTp", "apprTpNm", "dutyNo", "apprFlowNo","cmmnt"]);
-var ds_AF0101SubList = new DataSet(["apprSeqNo", "flowSts", "apprYmd", "apprDiv", "flowUserInfo", "userId", "apprDesc", "apprFlowNo"]);
+var ds_AF0101List = new DataSet(["companyCd", "apprYmd", "apprNo","title", "apprSts","apprStsNm", "apprTp", "apprTpNm", "dutyNo", "apprFlowNo","cmmnt"]);
+var ds_AF0101SubList = new DataSet(["companyCd", "apprSeqNo", "flowSts", "apprYmd", "apprDiv", "flowUserInfo", "userId", "apprDesc", "apprFlowNo"]);
 
 /*System Dataset, Dataset Local */
 var ds_ApprStsCd = new DataSet(["code", "value"]);
@@ -127,7 +127,7 @@ function cf_SetBinding()
 	ds_ApprStsCd.bind($("#apprSts")[0], {val: "code", text: "value"});
 	ds_ApprTpCd.bind($("#apprTp")[0], {val: "code", text: "value"});
 	ds_fFlowSts.bind($("#fFlowSts")[0], {val: "code", text: "value"});
-	
+
 }
 
 /**
@@ -158,15 +158,15 @@ function cf_SetEventListener()
 
 	$("#af0101ApprCancel").click(function(){
     	if( ds_AF0101List.getSelectedRows().length === 0  ){
-    		gf_ToastMsg('선택된 데이터가 없습니다', 'danger', 'N') ;
+    		gf_ToastMsg('bqs.err.noSelectedData', 'danger', 'N') ;
 			return
     	}
-		
+
 		if(!gf_ConfirmMsg("결재요청을 취소 하시겠습니까 ?")){
 			return false;
 		}
     	var selectRows = ds_AF0101List.getSelectedRows();
-		
+
    		var msg = "";
 		var row = 0 ;
 		//validation 체크
@@ -189,7 +189,7 @@ function cf_SetEventListener()
 	              cf_AF0101ApprCancel(ds_AF0101List.get(selectRows[i],"apprNo"), ds_AF0101List.get(selectRows[i],"dutyNo"), ds_AF0101List.get(selectRows[i],"apprTp"));
 	    	}
 	    }
-		v_confirmFinish = "Y" ;    	
+		v_confirmFinish = "Y" ;
 
 	})
 
@@ -227,7 +227,7 @@ function cf_InitForm()
 	gf_GetCommCds("APPR_TP",  ds_ApprTpCd , function () {
 		ds_ApprTpCd.insert(0, CONST_FILTER_EMPTY);
     });
-    
+
     gf_GetCommCds("FLOW_STS",  ds_fFlowSts );
 
 	$('#fApprSts').multipleSelect({width: 200});
@@ -242,46 +242,46 @@ function cf_InitForm()
 
 	$("#apprStartYmd").datepicker("setDate", date1);
 	$("#apprEndYmd").datepicker("setDate",new Date());
-	
+
 	if(v_flowSts != '' && v_paramType != '') {
 		if(v_paramType == 'REQ') {
 			$('#fApprSts').val(['APP01','APP02']);
 			$('#fApprSts').multipleSelect({width: 200});
 			$('#apprStartYmd').val('');
 		}
-		
+
 		if(v_paramType == 'COMP') {
 			$('#fApprSts').val('APP03');
 			$('#fApprSts').multipleSelect({width: 200});
-			
-			var currentDay = new Date();  
+
+			var currentDay = new Date();
 			var theYear = currentDay.getFullYear();
 			var theMonth = currentDay.getMonth();
 			var theDate  = currentDay.getDate();
 			var theDayOfWeek = currentDay.getDay();
-			
+
 			var thisWeek = '';
-		 
+
 			var resultDay = new Date(theYear, theMonth, theDate + (0 - theDayOfWeek));
 			var yyyy = resultDay.getFullYear();
 			var mm = Number(resultDay.getMonth()) + 1;
 			var dd = resultDay.getDate();
-			
+
 			mm = String(mm).length === 1 ? '0' + mm : mm;
 			dd = String(dd).length === 1 ? '0' + dd : dd;
-			
+
 			startWeekDay = yyyy + '-' + mm + '-' + dd;
-			 
-			
-			
-			
+
+
+
+
 			$('#apprStartYmd').val(startWeekDay);
 		}
-		
+
 		$('#fFlowSts').val(v_flowSts);
 		$('#fFlowSts').multipleSelect({width: 200});
 		$('#apprEndYmd').val('');
-		
+
 		$("#af0101Retrieve").trigger("click");
 	}
 }
@@ -304,8 +304,9 @@ function cf_RetrieveAF0101List(){
 			{fApprSts  : fApprSts},
 			{fApprTp   : fApprTp},
 			{fFlowSts  : fFlowSts},
-			{fUserId   : gv_userId}
-			
+			{fUserId   : gv_userId},
+			{companyCd : gv_companyCd}
+
 	);
 
 	var dataSets ={
@@ -316,6 +317,7 @@ function cf_RetrieveAF0101List(){
 function cf_RetrieveAf0101SubList(apprNo){
 
 	var params = {
+			companyCd : gv_companyCd,
 			apprNo : apprNo
 	};
 
@@ -327,6 +329,7 @@ function cf_RetrieveAf0101SubList(apprNo){
 
 function cf_AF0101ApprCancel(apprNo, dutyNo, apprTp){
 	var params = {
+			companyCd : gv_companyCd,
 			apprNo : apprNo,
 			dutyNo : dutyNo,
 			apprTp : apprTp
@@ -408,10 +411,9 @@ function cf_dataCheck(){
 	return msg ;
 }
 //Grid환경설정후 Call Back
-function cf_GridReSet(obj) {
-	obj = eval(gf_EnvGrid(obj)) ;
+function cf_GridReSet() {
+	location.reload();		// 적용후 프레임 새로고침
 }
-
 /**
 * @class Close Check
 * @author sj.lee

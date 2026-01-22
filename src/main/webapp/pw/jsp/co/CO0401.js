@@ -8,7 +8,7 @@ var v_domain = "idr.com";
 var v_IsExsit = "N";
 
 /*Organization Dataset */
-var ds_TradeList = new DataSet(["tradeCd", "tradeNm", "tradeSnm", "tradeEnm", "tradeDiv", "presidentNm", "telNo", "email", "manageNm", "manageTelNo", "manageEmail", "businessNo", "tradeStartYmd", "faxNo", "postNo", "addr", "tradeUrl", "businessType", "businessCls", "corporateNo", "useYn"]);	//Trade List DataSet
+var ds_TradeList = new DataSet(["companyCd", "tradeCd", "tradeNm", "tradeSnm", "tradeEnm", "tradeDiv", "presidentNm", "telNo", "email", "manageNm", "manageTelNo", "manageEmail", "businessNo", "tradeStartYmd", "faxNo", "postNo", "addr", "tradeUrl", "businessType", "businessCls", "corporateNo", "useYn"]);	//Trade List DataSet
 
 /*Select List Dataset Declaration*/
 var ds_EmpPop = new DataSet();
@@ -35,6 +35,9 @@ $(function() {
 	cf_InitForm();
 	fn_MlangSet();
 	gf_PostSetInit();
+
+	$("#tradeDiv").attr("disabled",true);
+	//f_disalbed(true) ;
 });
 
 /**
@@ -82,6 +85,7 @@ function cf_SetBinding()
 
 	/* Condition Combo box binding*/
 	ds_tradeDiv.bind($("#tradeDiv")[0], {val: "code", text: "value"});
+	ds_tradeDiv.bind($("#tradeDivS")[0], {val: "code", text: "value"});
 	ds_UseYn.bind($("#useYn")[0], {val: "code", text: "value"});
 }
 
@@ -115,8 +119,9 @@ function cf_SetEventListener()
 	$("#addRowSave").click(function(){
 		var row = gf_DataSetAddRow(ds_TradeList, tradeList) ;
 		ds_TradeList.set(row, "tradeDiv", 'O');
+		ds_TradeList.set(row, "companyCd", gv_companyCd);
 		ds_TradeList.set(row, "useYn", "Y");
-
+		f_disalbed(false) ;
 	});
 	/* Trade Delete Row  */
 	$("#delRowSave").click(function(){
@@ -127,6 +132,21 @@ function cf_SetEventListener()
 		gf_InitObj(tradeList) ;
 		gf_DataSetCancRow(ds_TradeList) ;
 	});
+
+	tradeList.setEvents({
+		body: {
+			onRowChanged: function(obj){
+				CdRowNum = obj.dindex ;
+				var v_tradeDiv = obj.item.tradeDiv;
+				if(obj.item.tradeDiv == 'O') {			//제조사(수기입력자료임)
+					f_disalbed(false) ;
+				} else {								//구매처 (I/F 자료 이므로 수정할 수 없음)
+					f_disalbed(true) ;
+				}
+			}
+		}
+	});
+
 }
 
 /**
@@ -140,8 +160,12 @@ function cf_InitForm()
 	gf_InitObj(tradeList) ;
 
 	//Trade Type
-	gf_GetCommCds("TRADE_DIV",  ds_tradeDiv);
-
+	gf_GetCommCds("TRADE_DIV",  ds_tradeDiv , function () {
+		ds_tradeDiv.insert(0, {
+			code: "",
+			value : "전체"
+		});
+    });
 	//Use Y/N
 	gf_GetCommCds("SM009",  ds_UseYn);
 }
@@ -156,7 +180,9 @@ function cf_RetrieveTradeList(){
 
 	var params = {
 		revNo : gv_revNo,
-		tradeNmS : $("#tradeNmS").val()
+		companyCd : gv_companyCd,
+		tradeNmS : $("#tradeNmS").val(),
+		tradeDivS : $("#tradeDivS").val()
 	};
 	var dataSets ={
 	};
@@ -189,6 +215,8 @@ function cf_SaveTrade(){
 	gf_Transaction("SAVE_TRADE", "/pw/co/saveTrade.xpl", params, dataSets, "f_Callback", true);
 }
 
+
+
 /**
 * @class Transaction Callback Function
 * @author Jason PARK
@@ -207,13 +235,12 @@ function f_Callback(strSvcId, resultData){
 	  		ds_TradeList.setAllData(resultData.ds_TradeList);
 	  		if(ds_TradeList.size() > 0 ) {
 	  			ds_TradeList.setPosition(0);
-	  			$('#tradeForm :input').attr('disabled',false) ;
-	  		} else $('#tradeForm :input').attr('disabled',true) ;
+	  		}
 			break;
 	  	case "SAVE_TRADE" :
-	  		ds_OrgTree.setAllData(resultData.ds_OrgTree);
 	  		ds_TradeList.apply();
-			gf_ToastMsg('bqs_suc_save', 'primary', 'N') ;
+			gf_ToastMsg('같은 업체명을 제외 하고 저장이 완료되었습니다.', 'primary', 'N') ;
+			cf_RetrieveTradeList();
 	  		if(ds_TradeList.size()) ds_TradeList.setPosition(v_GetPisition);
 			break;
 	  	default :
@@ -228,6 +255,21 @@ function f_Callback(strSvcId, resultData){
 * @version 1.0
 */
 function f_dataCheck(){
+/*
+	var msg = [] ;
+	var k = 0 ;
+	var row = 0 ;
+	for(var i=0 ; i < ds_TradeList.size(); i++){
+		row = i + 1 ;
+		if(ds_TradeList.getStatus(i) == 'NORMAL'||ds_TradeList.getStatus(i) == 'DELETE') continue ;
+		if ( ds_TradeList.find(i, "tradeNm") == '20'){
+
+				msg[k] = '[' + ds_EQ0701List.get(i, "eqNm") + '] 재고관리품은 창고위치가 필수입니다. [Row : ' + row + ']';
+				k++ ;
+		}
+	}
+	return msg ;
+*/
 //	for(var i=0 ; i < ds_TradeList.size(); i++){
 //		if(ds_TradeList.getStatus(i) == 'NORMAL'||ds_TradeList.getStatus(i) == 'DELETE') continue ;
 //		if(!gf_Validate("required", ds_TradeList.get(i, "tradeId"), "")){
@@ -277,8 +319,8 @@ function f_dataCheck(){
 }
 
 //Grid환경설정후 Call Back
-function cf_GridReSet(obj) {
-	obj = eval(gf_EnvGrid(obj)) ;
+function cf_GridReSet() {
+	location.reload();		// 적용후 프레임 새로고침
 }
 
 /**
@@ -291,4 +333,59 @@ function cf_IsClosed(){
     if(ds_TradeList.isUpdate()){
     	return gf_ConfirmMsg("bqs.cfm.tabClosed");
     }
+}
+
+
+function f_disalbed(bln) {
+	if (bln == false) {
+		//$("#addRowSave").attr("disabled",false);
+		$("#delRowSave").attr("disabled",false);
+		$("#cancelBtnSave").attr("disabled",false);
+		$("#formSave").attr("disabled",false);
+		$("#tradeCd").attr("disabled",false);
+		$("#tradeNm").attr("disabled",false);
+		$("#tradeSnm").attr("disabled",false);
+		$("#tradeEnm").attr("disabled",false);
+		$("#presidentNm").attr("disabled",false);
+		$("#telNo").attr("disabled",false);
+		$("#email").attr("disabled",false);
+		$("#manageNm").attr("disabled",false);
+		$("#manageTelNo").attr("disabled",false);
+		$("#manageEmail").attr("disabled",false);
+		$("#businessNo").attr("disabled",false);
+		$("#tradeStartYmd").attr("disabled",false);
+		$("#faxNo").attr("disabled",false);
+		$("#postNo").attr("disabled",false);
+		$("#addr").attr("disabled",false);
+		$("#tradeUrl").attr("disabled",false);
+		$("#businessType").attr("disabled",false);
+		$("#businessCls").attr("disabled",false);
+		$("#corporateNo").attr("disabled",false);
+		$("#useYn").attr("disabled",false);
+	} else {
+		//$("#addRowSave").attr("disabled",true);
+		$("#delRowSave").attr("disabled",true);
+		$("#cancelBtnSave").attr("disabled",true);
+		$("#formSave").attr("disabled",true);
+		$("#tradeCd").attr("disabled",true);
+		$("#tradeNm").attr("disabled",true);
+		$("#tradeSnm").attr("disabled",true);
+		$("#tradeEnm").attr("disabled",true);
+		$("#presidentNm").attr("disabled",true);
+		$("#telNo").attr("disabled",true);
+		$("#email").attr("disabled",true);
+		$("#manageNm").attr("disabled",true);
+		$("#manageTelNo").attr("disabled",true);
+		$("#manageEmail").attr("disabled",true);
+		$("#businessNo").attr("disabled",true);
+		$("#tradeStartYmd").attr("disabled",true);
+		$("#faxNo").attr("disabled",true);
+		$("#postNo").attr("disabled",true);
+		$("#addr").attr("disabled",true);
+		$("#tradeUrl").attr("disabled",true);
+		$("#businessType").attr("disabled",true);
+		$("#businessCls").attr("disabled",true);
+		$("#corporateNo").attr("disabled",true);
+		$("#useYn").attr("disabled",true);
+	}
 }

@@ -21,11 +21,11 @@ import idr.extend.core.mvc.context.WebContext;
 /**2019-07-30
  * <pre>
  * ---------------------------------------------------------------
- * System Class :
+ * System Class : PT0101Controller.java
  * Program Name : PT0101Controller
- * Description : 스펙코드 등록/수정/삭제를 위한 controller 클래스
- * Author : Jun.
- * Created Date : 2019-07-30
+ * Description : 자재마스터 등록/수정/삭제를 위한 controller 클래스
+ * Author : sds
+ * Created Date : 2022-12-06
  * History
  * ---------------------------------------------------------------
  * Updated Date          Name    Reason
@@ -49,7 +49,7 @@ public class PT0101Controller {
 
 	/**
 	 * <pre>
-	 *  공통코드 그룹 목록 조회
+	 *  자재마스터 목록 조회
 	 * </pre>
 	 * @param request
 	 * @param response
@@ -65,7 +65,7 @@ public class PT0101Controller {
 
 	/**
 	 * <pre>
-	 *  공통코드 그룹/Code 목록 추가/수정/삭제
+	 *  자재마스터 목록 추가/수정/삭제
 	 * </pre>
 	 * @param request
 	 * @param response
@@ -75,7 +75,7 @@ public class PT0101Controller {
 		GridData<HashMap> pt0101MList= request.getGridData("ds_PT0101MList", HashMap.class); //양식 정보;
 		service.savePT0101M(pt0101MList);
 	}
-	
+
 	/**
 	 * <pre>
 	 *  자재팝업 : 목록 조회
@@ -91,4 +91,5 @@ public class PT0101Controller {
 		response.setList("ds_MaterialPoupList", pt0101MList);
 
 	}
+
 }

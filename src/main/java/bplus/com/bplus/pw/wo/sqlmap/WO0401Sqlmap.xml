@@ -15,44 +15,6 @@
 * deleteWO0401 : 기술문서 목록 삭제
 *************************************************************************************-->
 <mapper namespace="wo0401">
-    <select id="retrieveWO0401Tree" parameterType="map" resultType="map" >
-        <![CDATA[ /* wo0401.retrieveWO0401Tree */ ]]>
-        SELECT
-                REV_NO
-              , EQ_NO
-              , EQ_PRCS
-              , EQ_NM
-           FROM EQ0101M
-          WHERE REV_NO = #{revNo}
-          ORDER BY EQ_NO ASC
-    </select>
-
-    <select id="retrieveWO0401TreeTemp" parameterType="map" resultType="map" >
-        <![CDATA[ /* wo0401.retrieveWO0401TreeTemp */ ]]>
-        SELECT
-               EQ_NO
-             , EQ_PRCS
-             , EQ_NM
-             , REPLACE(SYS_CONNECT_BY_PATH(TREE_PATH, '／'), '／／' ,'／') TREE_PATH
-          FROM (
-                SELECT
-                        0 EQ_NO
-                     ,  999999 EQ_PRCS
-                     , '위치' EQ_NM
-                     ,  '' TREE_PATH
-                  FROM DUAL
-                 UNION ALL
-                SELECT
-                       EQ_NO
-                     , EQ_PRCS
-                     , EQ_NM
-                     , EQ_NM TREE_PATH
-                  FROM WO0201M
-               )
-         START WITH EQ_PRCS = 999999
-       CONNECT BY PRIOR EQ_NO = EQ_PRCS
-         ORDER SIBLINGS BY EQ_PRCS, EQ_NO
-    </select>
 
     <select id="retrieveWO0401List" parameterType="map" resultType="map" >
         <![CDATA[ /* wo0401.retrieveWO0401List */ ]]>
@@ -62,68 +24,26 @@
              , X.EQ_NO
              , Y.EQ_NM
              , X.ORG_CD
-             , FN_NAME(X.ORG_CD, 'DEPT') ORG_DESC
+             , dbo.FN_NAME(X.ORG_CD, 'DEPT') ORG_DESC
              , X.WORK_USER_ID
-             , FN_NAME(X.WORK_USER_ID, 'USER')WORK_USER_NM
+             , dbo.FN_NAME(X.WORK_USER_ID, 'USER')WORK_USER_NM
              , X.START_YMD
              , X.END_YMD
              , X.START_TIME
              , X.END_TIME
              , X.WORK_DESC
-          FROM WO0401M X, EQ0101M Y
-         WHERE X.EQ_NO  = Y.EQ_NO
-           AND Y.REV_NO = #{revNo}
-        <if test="eqNo != null &amp;&amp; eqNo != ''">
-          <if test="eqClsDiv == 'EQ_TP'">
-           AND EQ_TP IN (
-              SELECT CLS_CD
-                FROM EQ0201M
-               WHERE EQ_CLS = 'EQ_TP'
-               START WITH CLS_CD IN (${eqNo})
-             CONNECT BY PRIOR CLS_CD = PRNT_CLS_CD
-                    AND PRIOR REV_NO = #{revNo}
-               )
-          </if>
-          <if test="eqClsDiv == 'EQ_LOC'">
-           AND EQ_LOC IN (
-               SELECT CLS_CD
-                 FROM EQ0201M
-                WHERE EQ_CLS = 'EQ_LOC'
-                START WITH CLS_CD IN (${eqNo})
-                CONNECT BY PRIOR CLS_CD = PRNT_CLS_CD
-                    AND PRIOR REV_NO = #{revNo}
-               )
-          </if>
-          <if test="eqClsDiv == 'EQ_PRCS'">
-           AND EQ_PRCS IN (
-                SELECT CLS_CD
-                  FROM EQ0201M
-                 WHERE EQ_CLS = 'EQ_PRCS'
-                 START WITH CLS_CD IN (${eqNo})
-               CONNECT BY PRIOR CLS_CD = PRNT_CLS_CD
-                      AND PRIOR REV_NO = #{revNo}
-               )
-          </if>
-          <if test="eqClsDiv == 'EQ_MY'">
-           AND EQ_PRCS IN (
-                SELECT CLS_CD
-                  FROM EQ0201M
-                 WHERE EQ_CLS = 'EQ_PRCS'
-                 START WITH CLS_CD IN (${eqNo})
-               CONNECT BY PRIOR CLS_CD = PRNT_CLS_CD
-                     AND PRIOR REV_NO = #{revNo}
-               )
-           AND Y.EQ_NO IN (SELECT EQ_NO FROM EQ0101P WHERE USE_YN = 'Y' AND USER_ID = #{userId})
-          </if>
-        </if>
+             , X.FILE_ATCH_ID
+             , (SELECT COUNT(*) FROM SC_FILE WHERE FILE_ATCH_ID = X.FILE_ATCH_ID) AS FILE_CNT
+             , X.COMPANY_CD
+          FROM WO0401M X
+         INNER JOIN EQ0101M Y ON (X.EQ_NO  = Y.EQ_NO AND X.COMPANY_CD = Y.COMPANY_CD)
+         WHERE Y.REV_NO = #{revNo}
+           AND X.COMPANY_CD = #{companyCd}
         <if test="fInputNo != null &amp;&amp; fInputNo != ''">
-           AND X.INPUT_NO LIKE #{fInputNo}||'%'
+           AND X.INPUT_NO LIKE '%' + #{fInputNo} + '%'
         </if>
         <if test="fInputNm != null &amp;&amp; fInputNm != ''">
-           AND UPPER(X.INPUT_NM) LIKE '%'||UPPER(#{fInputNm})||'%'
-        </if>
-        <if test="feqNo != null &amp;&amp; feqNo != ''">
-           AND X.EQ_NO = #{feqNo}
+           AND UPPER(X.INPUT_NM) LIKE '%' + UPPER(#{fInputNm}) + '%'
         </if>
         <if test="fOrgCd != null &amp;&amp; fOrgCd != ''">
            AND X.ORG_CD = #{fOrgCd}
@@ -133,48 +53,72 @@
            AND X.START_YMD BETWEEN #{fStartYmd} AND #{fEndYmd}
           </if>
         </if>
-        <if test="clsCdOne != null &amp;&amp; clsCdOne != ''">
-          <if test="eqClsDiv == 'EQ_TP'">
-           AND Y.EQ_TP IN (
-                SELECT CLS_CD
-                  FROM EQ0201M
-                 WHERE EQ_CLS = 'EQ_TP'
-                 START WITH PRNT_CLS_CD = #{clsCdOne}
-               CONNECT BY PRIOR CLS_CD = PRNT_CLS_CD
-                      AND PRIOR REV_NO = #{revNo}
-               )
-          </if>
-          <if test="eqClsDiv == 'EQ_LOC'">
-           AND Y.EQ_LOC IN (
-                 SELECT CLS_CD
-                   FROM EQ0201M
-                  WHERE EQ_CLS = 'EQ_LOC'
-                  START WITH CLS_CD = #{clsCdOne}
-                CONNECT BY PRIOR CLS_CD = PRNT_CLS_CD
-                    AND PRIOR REV_NO = #{revNo}
-               )
-          </if>
-          <if test="eqClsDiv == 'EQ_PRCS'">
-           AND Y.EQ_PRCS IN (
-                  SELECT CLS_CD
-                    FROM EQ0201M
-                   WHERE EQ_CLS = 'EQ_PRCS'
-                   START WITH CLS_CD = #{clsCdOne}
-                 CONNECT BY PRIOR CLS_CD = PRNT_CLS_CD
-                        AND PRIOR REV_NO = #{revNo}
-               )
-          </if>
-          <if test="eqClsDiv == 'EQ_MY'">
-           AND Y.EQ_PRCS IN (
-                  SELECT CLS_CD
-                    FROM EQ0201M
-                   WHERE EQ_CLS = 'EQ_PRCS'
-                   START WITH CLS_CD = #{clsCdOne}
-                 CONNECT BY PRIOR CLS_CD = PRNT_CLS_CD
-                        AND PRIOR REV_NO = #{revNo}
-               )
-           AND Y.EQ_NO IN (SELECT EQ_NO FROM EQ0101P WHERE USE_YN = 'Y' AND USER_ID = #{userId})
-          </if>
+         ORDER BY INPUT_NO DESC
+    </select>
+
+    <select id="retrieveWO0401ListToTree" parameterType="map" resultType="map" >
+        <![CDATA[ /* wo0401.retrieveWO0401ListToTree */ ]]>
+        WITH EQ_SUB
+          AS (SELECT CLS_CD,
+                     PRNT_CLS_CD,
+                     CLS_LVL,
+                     COMPANY_CD
+              FROM   EQ0201M
+              WHERE  EQ_CLS = #{eqClsDiv}
+                     AND CLS_CD IN (${eqNo})
+                     AND COMPANY_CD = #{companyCd}
+              UNION ALL
+              SELECT M.CLS_CD,
+                     M.PRNT_CLS_CD,
+                     M.CLS_LVL,
+                     M.COMPANY_CD
+              FROM   EQ0201M M
+                     JOIN EQ_SUB N
+                       ON N.CLS_CD = M.PRNT_CLS_CD AND N.COMPANY_CD = M.COMPANY_CD
+              WHERE  1 = 1)
+        SELECT
+               X.INPUT_NO
+             , X.INPUT_NM
+             , X.EQ_NO
+             , Y.EQ_NM
+             , X.ORG_CD
+             , dbo.FN_NAME(X.ORG_CD, 'DEPT') ORG_DESC
+             , X.WORK_USER_ID
+             , dbo.FN_NAME(X.WORK_USER_ID, 'USER')WORK_USER_NM
+             , X.START_YMD
+             , X.END_YMD
+             , X.START_TIME
+             , X.END_TIME
+             , X.WORK_DESC
+             , X.COMPANY_CD
+          FROM WO0401M X
+         INNER JOIN EQ0101M Y ON (X.EQ_NO  = Y.EQ_NO AND X.COMPANY_CD = Y.COMPANY_CD)
+         WHERE Y.REV_NO = #{revNo}
+           AND X.COMPANY_CD = #{companyCd}
+         <if test="eqClsDiv == 'EQ_TP'">
+          AND Y.EQ_TP IN (
+              SELECT CLS_CD FROM EQ_SUB
+              )
+         </if>
+         <if test="eqClsDiv == 'EQ_LOC'">
+          AND Y.EQ_LOC IN (
+                SELECT CLS_CD FROM EQ_SUB
+              )
+         </if>
+         <if test="eqClsDiv == 'EQ_PRCS'">
+          AND Y.EQ_PRCS IN (
+                SELECT CLS_CD FROM EQ_SUB
+              )
+         </if>
+         <if test="eqClsDiv == 'EQ_MY'">
+          AND Y.EQ_PRCS IN (
+                 SELECT EQ_PRCS
+                  FROM EQ0101M
+                 WHERE 1=1
+                   AND EQ_NO IN (${eqNo})
+                   AND COMPANY_CD = #{companyCd}
+              )
+          AND Y.EQ_NO IN (SELECT EQ_NO FROM EQ0101P WHERE USE_YN = 'Y' AND USER_ID = #{userId} AND COMPANY_CD = #{companyCd})
          </if>
          ORDER BY INPUT_NO DESC
     </select>
@@ -182,7 +126,7 @@
     <!-- 설비 정보 저장  -->
     <insert id="insertWO0401" parameterType="map" >
         <![CDATA[ /* wo0401.insertWO0401 */ ]]>
-        INSERT INTO WO0401MA (
+        INSERT INTO WO0401M (
                INPUT_NO
              , INPUT_NM
              , EQ_NO
@@ -194,6 +138,7 @@
              , END_YMD
              , END_TIME
              , FILE_ATCH_ID
+             , COMPANY_CD
              , FST_REG_USER_ID
              , FST_REG_DT
              , FNL_EDIT_USER_ID
@@ -210,11 +155,17 @@
               , #{startTime}
               , #{endYmd}
               , #{endTime}
+              <if test="fileAtchId == ''">
+              , null
+              </if>
+              <if test="fileAtchId != ''">
               , #{fileAtchId}
+              </if>
+              , #{companyCd}
               , #{fstRegUserId}
-              , SYSDATE
+              , GETDATE()
               , #{fnlEditUserId}
-              , SYSDATE
+              , GETDATE()
         )
     </insert>
 
@@ -222,7 +173,7 @@
     <update id="updateWO0401" parameterType="map" >
         <![CDATA[ /* wo0401.updateWO0401 */ ]]>
         UPDATE WO0401M
-           SET 
+           SET
                INPUT_NM               = #{inputNm}
              , EQ_NO                  = #{eqNo}
              , ORG_CD                 = #{orgCd}
@@ -232,10 +183,16 @@
              , START_TIME             = #{startTime}
              , END_YMD                = #{endYmd}
              , END_TIME               = #{endTime}
-             , FILE_ATCH_ID           = #{fileAtchId}
-             , FNL_EDIT_DT            = SYSDATE
+             <if test="fileAtchId == ''">
+             , FILE_ATCH_ID     = null
+             </if>
+             <if test="fileAtchId != ''">
+             , FILE_ATCH_ID     = #{fileAtchId}
+             </if>
+             , FNL_EDIT_DT            = GETDATE()
              , FNL_EDIT_USER_ID       = #{fnlEditUserId}
          WHERE INPUT_NO = #{inputNo}
+           AND COMPANY_CD = #{companyCd}
     </update>
 
     <!-- 해당 설비ID 삭제 -->
@@ -244,5 +201,6 @@
         DELETE
           FROM WO0401M
          WHERE INPUT_NO = #{inputNo}
+           AND COMPANY_CD = #{companyCd}
     </delete>
 </mapper>

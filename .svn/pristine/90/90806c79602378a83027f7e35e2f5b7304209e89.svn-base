@@ -1,0 +1,140 @@
+<%@ page language="java" contentType="text/html; charset=UTF-8"
+         pageEncoding="UTF-8" %>
+<%@include file="/jsp/comm/include/baseSetting.jsp" %>
+
+<html>
+	<head>
+	    <jsp:include page="/jsp/comm/include/clientLib.jsp">
+	        <jsp:param value="공구수명정보관리(품목기준) 복사" name="title"/>
+	        <jsp:param value="popup" name="type"/>
+	    </jsp:include>
+
+	    <!-- Bootstrap -->
+	    <ut:link href="${contextPath}/js/framework/bootstrap/public/assets/lib/bootstrap/css/bootstrap.css" rel="stylesheet"></ut:link>
+
+		<!-- Font Awesome -->
+		<ut:link href="${contextPath}/js/framework/bootstrap/public/assets/lib/font-awesome/css/font-awesome.css" rel="stylesheet"></ut:link>
+
+	    <!-- Metis core stylesheet -->
+	    <ut:link href="${contextPath}/js/framework/bootstrap/public/assets/css/main.css" rel="stylesheet"></ut:link>
+
+	    <ut:script src="${contextPath}/pw/jsp/common/popup/pt2002SaveCopyPop.js"/>
+
+		<script type="text/javascript">
+	       var gContextPath = "${contextPath}";
+	       var datas = ${param.datas};
+	    </script>
+
+	</head>
+
+	<body>
+		<div class="row">
+			<div class="col-md-12">
+				<div class="box">
+					<header>
+						<div class="icons">
+							<i class="fa fa-th-large"></i>
+						</div>
+						<h5>공구수명정보관리(품목기준)-복사</h5>
+
+						<div class="toolbar">
+							<nav style="padding: 6px;">
+								<a href="#" onclick="return false;" class="close" id="btnClose" >
+									<i class="fa fa-window-close" style="font-size:25px;"></i>
+								</a>
+							</nav>
+						</div>
+					</header>
+				</div>
+			</div>
+		</div>
+
+		<div id="content">
+			<div class="row">
+					<div class="box">
+					<form id="searchForm" action="" >
+
+						<div class="col-lg-12">
+							<div class="col-lg-3">
+							    <label class="col-lg-3 col-form-label" style="text-align:right;line-height: 250%;">작업반</label>
+								<div class="col-lg-9">
+							    	<select class="form-control" name="workTeamS" id="workTeamS"></select>
+								</div>
+							</div>
+							<div class="col-lg-3">
+							    <label class="col-lg-3 col-form-label" style="text-align:right;line-height: 250%;">라인정보</label>
+							    <div class="col-lg-9">
+							 		<select class="sel_st1" name="lineNoS" id="lineNoS" multiple="multiple"></select>
+							    </div>
+							</div>
+							<div class="col-lg-3">
+								<label class="col-lg-3 col-form-label" style="text-align:right; line-height: 250%;">공구</label>
+								<div class="col-lg-9">
+									<input class="form-control" name="fpartNm" id="fpartNm" type="text" placeholder="codeOrName"/>
+								</div>
+							</div>
+							<div class="col-lg-3">
+								<label class="col-lg-3 col-form-label" style="text-align:right; line-height: 250%;">제품</label>
+								<div class="col-lg-9">
+									<input class="form-control" name="fitemNm" id="fitemNm" type="text" placeholder="codeOrName"/>
+								</div>
+							</div>
+					</form>
+				</div>
+			</div>
+
+			<div class="row">
+				<div class="col-lg-4">
+					<div class="box ui-sortable-handle">
+					<header>
+						<h5>제품리스트</h5>
+					</header>
+					</div>
+					<div style="position: grid;height:250px;">
+						<div id="pt2002PopList" data-ax5grid="pt2002PopList" data-ax5grid-config="{ showLineNumber: true, showRowSelector: false, autowidth:true, sortable: false, header: {align:'center'} }" style="height: 100%;"></div>
+					</div>
+				</div>
+				<div class="col-lg-8">
+					<div class="box ui-sortable-handle">
+					<header>
+						<h5>공구 맵핑 리스트</h5>
+						<div class="toolbar">
+							<div class="btn-group">
+								<button type="button" class="btn btn-primary" id="formSaveCopy" style="margin-right: 5px;">대상▶복사</button>
+								<button type="button" class="btn btn-primary" id="formConfirm" style="margin-right: 5px;">적용</button>
+								<button type="button" class="btn btn-primary" id="formRetrieve" style="margin-right: 5px;">retrieve</button>
+							</div>
+						</div>
+					</header>
+					</div>
+					<div style="position: grid;height:250px;">
+					    <div id="pt2002Sub01PopList" data-ax5grid="pt2002Sub01PopList" data-ax5grid-config="{ showLineNumber: true, showRowSelector: true, autowidth:true, sortable: false, header: {align:'center'} }" style="height: 100%;"></div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="row">
+				<div class="col-lg-4">
+					<div class="box ui-sortable-handle">
+					<header>
+						<h5>[복사대상]제품리스트</h5>
+					</header>
+					</div>
+					<div style="position: grid;height:250px;">
+						<div id="pt2002PopList2" data-ax5grid="pt2002PopList2" data-ax5grid-config="{ showLineNumber: true, showRowSelector: false, autowidth:true, sortable: false, header: {align:'center'} }" style="height: 100%;"></div>
+					</div>
+				</div>
+				<div class="col-lg-8">
+					<div class="box ui-sortable-handle">
+					<header>
+						<h5>[복사대상]공구 맵핑 리스트</h5>
+					</header>
+					</div>
+					<div style="position: grid;height:250px;">
+					    <div id="pt2002Sub01PopList2" data-ax5grid="pt2002Sub01PopList2" data-ax5grid-config="{ showLineNumber: true, showRowSelector: false, autowidth:true, sortable: false, header: {align:'center'} }" style="height: 100%;"></div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</body>
+</html>

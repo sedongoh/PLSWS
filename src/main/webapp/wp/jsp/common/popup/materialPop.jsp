@@ -26,7 +26,7 @@
         <div id="sorter"><!-- sorter -->
             <!-- Button -->
             <div class="buttons">
-                <button class="button-a s1" id="btnRetrieve">Retrieve</button>
+                <button class="button-a s1" id="btnRetrieve">retrieve</button>
                 <button class="button-a s1" id="btnConfirm">Confirm</button>
             </div>
 
@@ -34,8 +34,8 @@
             <div class="table-wrapper"><!-- table-wrapper -->
                 <table class="table-sort" cellspacing="0">
                     <tr>
-                        <td><span class="subject">자재번호</span><input type="text" name="materialCd" id="materialCd" value=""
-                                                                    style="width:150px" class="text" title="자재번호"/></td>
+                        <td><span class="subject">자재코드</span><input type="text" name="materialCd" id="materialCd" value=""
+                                                                    style="width:150px" class="text" title="자재코드"/></td>
                         <td><span class="subject">자재명</span><input type="text" name="materialName" id="materialName" value=""
                                                                    style="width:150px" class="text" title="자재명"/></td>
                     </tr>

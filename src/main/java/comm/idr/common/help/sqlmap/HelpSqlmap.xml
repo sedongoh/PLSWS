@@ -16,10 +16,10 @@
     <insert id="cudMenuHelp" parameterType="map">
         <![CDATA[ /* Help.cudMenuHelp */ ]]>
         MERGE INTO SY_MENU_HELP A
-             USING (SELECT #{sysCd} SYS_CD, #{loclCd} LOCL_CD, #{menuId} MENU_ID FROM DUAL) B
+             USING (SELECT #{sysCd} SYS_CD, #{loclCd} LOCL_CD, #{menuId} MENU_ID) B
                 ON (A.SYS_CD = B.SYS_CD AND A.LOCL_CD = B.LOCL_CD AND A.MENU_ID = B.MENU_ID)
         WHEN MATCHED THEN
-            UPDATE 
+            UPDATE
                SET
                    MENU_HPWRD_FILE_NM = #{menuHpwrdFileNm}
                  , FST_REG_DT = TO_DATE(#{sysDt}, 'YYYYMMDDHH24MISS')
@@ -27,7 +27,7 @@
                  , FNL_EDIT_DT = TO_DATE(#{sysDt}, 'YYYYMMDDHH24MISS')
                  , FNL_EDIT_USER_ID = #{fnlEditUserId}
         WHEN NOT MATCHED THEN
-            INSERT ( 
+            INSERT (
                    SYS_CD
                  , MENU_ID
                  , LOCL_CD
@@ -35,7 +35,7 @@
                  , FST_REG_DT
                  , FST_REG_USER_ID
                  , FNL_EDIT_DT,
-                 , FNL_EDIT_USER_ID 
+                 , FNL_EDIT_USER_ID
             )
             VALUES (
                  , #{sysCd}
@@ -51,7 +51,7 @@
 
     <insert id="insertMenuHelp" parameterType="map">
         <![CDATA[ /* Help.insertMenuHelp */ ]]>
-        INSERT INTO SY_MENU_HELP ( 
+        INSERT INTO SY_MENU_HELP (
                SYS_CD
              , MENU_ID
              , LOCL_CD
@@ -59,7 +59,7 @@
              , FST_REG_DT
              , FST_REG_USER_ID
              , FNL_EDIT_DT
-             , FNL_EDIT_USER_ID 
+             , FNL_EDIT_USER_ID
         )
         VALUES (
                #{sysCd}
@@ -72,11 +72,11 @@
              , TO_DATE(#{sysDt}, 'YYYYMMDDHH24MISS')
         )
     </insert>
-  
+
      <update id="updateMenuHelp" parameterType="map">
          <![CDATA[ /* Help.updateMenuHelp */ ]]>
          UPDATE SY_MENU_HELP
-            SET 
+            SET
                 MENU_HPWRD_FILE_NM = #{menuHpwrdFileNm}
               , FST_REG_DT         = #{fstRegDt}
               , FST_REG_USER_ID    = #{fstRegUserId}

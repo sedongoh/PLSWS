@@ -17,7 +17,8 @@
     <select id="retrieveIN0801" parameterType="map" resultType="map" >
         <![CDATA[ /* in0801.retrieveIN0801 */ ]]>
         SELECT A.EQ_NO
-             , FN_NAME(A.EQ_NO, 'EQUIP') AS EQ_NM
+             , A.COMPANY_CD
+             , dbo.FN_NAME(A.EQ_NO, 'EQUIP') AS EQ_NM
              , A.CHK_NM
              , A.ACTL_YMD
              , A.CHK_NO
@@ -34,30 +35,39 @@
              , A.INPUT_AVAILABLE
              , A.INPUT_AVAILABLE_DATE
              , A.INPUT_TP
-             , A.CHK_STD_VAL
-             , A.CHK_MIN_VAL
-             , A.CHK_MAX_VAL
-             , A.WARN_MIN_VAL
-             , A.WARN_MAX_VAL
-             , R.CHK_VAL
+             , CASE WHEN INPUT_TP = 'STS' THEN ''
+               ELSE CONVERT(VARCHAR, A.CHK_STD_VAL) END CHK_STD_VAL
+             , CASE WHEN INPUT_TP = 'STS' THEN ''
+               ELSE CONVERT(VARCHAR, A.CHK_MIN_VAL) END CHK_MIN_VAL
+             , CASE WHEN INPUT_TP = 'STS' THEN ''
+               ELSE CONVERT(VARCHAR, A.CHK_MAX_VAL) END CHK_MAX_VAL
+             , CASE WHEN INPUT_TP = 'STS' THEN ''
+               ELSE CONVERT(VARCHAR, A.WARN_MIN_VAL) END WARN_MIN_VAL
+             , CASE WHEN INPUT_TP = 'STS' THEN ''
+               ELSE CONVERT(VARCHAR, A.WARN_MAX_VAL) END WARN_MAX_VAL
+             , CASE WHEN INPUT_TP = 'STS' THEN ''
+               ELSE CONVERT(VARCHAR, R.CHK_VAL) END CHK_VAL
              , A.UNIT_CD
-             , (SELECT UNIT_NM FROM CO0401M WHERE UNIT_CD = A.UNIT_CD) UNIT_NM
+             , (SELECT UNIT_NM FROM CO0401M WHERE UNIT_CD = A.UNIT_CD AND COMPANY_CD = #{companyCd}) UNIT_NM
              , R.CHK_STS
              , R.FILE_ATCH_ID
+             , (SELECT COUNT(*) FROM SC_FILE WHERE FILE_ATCH_ID = R.FILE_ATCH_ID) AS FILE_CNT
              , R.CMMNT RESULT_CMMNT
              , R.CHK_YMD
              , R.CHK_TIME
              , R.CHK_USER_ID
-             , (SELECT USER_NM FROM SC_USER WHERE USER_ID = R.CHK_USER_ID) CHK_USER_DESC
+             , (SELECT USER_NM FROM SC_USER WHERE USER_ID = R.CHK_USER_ID AND COMPANY_CD = #{companyCd}) CHK_USER_DESC
              , R.CHK_RSLT_NO
+             , A.UNCHK_CMMNT
           FROM (
                 SELECT CH.EQ_NO
+                     , CH.COMPANY_CD
                      , CH.CHK_NM
                      , RH.ACTL_YMD
                      , CH.CHK_NO
                      , CH.CYCLE_CD
                      , CH.CYCLE_TP
-                     , (CH.CYCLE_CD||' '||FN_NAME(CH.CYCLE_TP, 'PERIOD_TYPE')) CYCLE_DESC
+                     , (CH.CYCLE_CD + ' ' + dbo.FN_NAME(CH.CYCLE_TP, 'PERIOD_TYPE')) CYCLE_DESC
                      , RH.CHK_SCHD_NO
                      , RH.CMPLT_YN
                      , C1.CHK_DTL_NO
@@ -74,11 +84,13 @@
                      , C1.CHK_MAX_VAL
                      , C1.WARN_MIN_VAL
                      , C1.WARN_MAX_VAL
-                  FROM IN0201M CH, IN0201D C1, IN0401M RH
-                     , (SELECT TO_CHAR(SYSDATE + 7 - TO_NUMBER(TO_CHAR(SYSDATE, 'D')), 'YYYY-MM-DD') LAST_AVAILABLE_DATE FROM DUAL) LIMIT_DATE
-                 WHERE CH.CHK_NO = RH.CHK_NO
-                   AND CH.CHK_NO = C1.CHK_NO(+)
-                   AND CH.DAY_YN = 'N'
+                     , RH.CMMNT AS UNCHK_CMMNT
+                  FROM IN0201M CH
+                 INNER JOIN IN0401M RH ON (RH.CHK_NO = CH.CHK_NO AND CH.COMPANY_CD = #{companyCd})
+                  LEFT OUTER JOIN IN0201D_R C1 ON (C1.CHK_NO = CH.CHK_NO AND C1.CHK_REV_SEQ = RH.CHK_REV_SEQ AND C1.COMPANY_CD = CH.COMPANY_CD)
+                     , (SELECT CONVERT(VARCHAR,GETDATE() + 7 - DATEPART(WEEKDAY,GETDATE()),23) LAST_AVAILABLE_DATE ) LIMIT_DATE
+                 WHERE 1=1
+                   AND CH.COMPANY_CD = #{companyCd}
                 <if test="feqNo != null &amp;&amp; feqNo != ''">
                    AND CH.EQ_NO = #{feqNo}
                 </if>
@@ -88,9 +100,9 @@
                 <if test="fStartActlDate != null &amp;&amp; fStartActlDate != '' &amp;&amp; fEndActlDate != null &amp;&amp; fEndActlDate != ''">
                    AND RH.ACTL_YMD   BETWEEN   #{fStartActlDate} AND  #{fEndActlDate}
                 </if>
-                   ) A, IN0401D R
-         WHERE A.CHK_SCHD_NO = R.CHK_SCHD_NO(+)
-           AND A.CHK_DTL_NO = R.CHK_DTL_NO(+)
+                   ) A
+                 LEFT OUTER JOIN IN0401D R ON (R.CHK_SCHD_NO = A.CHK_SCHD_NO AND R.CHK_DTL_NO = A.CHK_DTL_NO AND R.COMPANY_CD = A.COMPANY_CD)
+         WHERE 1=1
         <if test='fcmpltYn != null &amp;&amp; !fcmpltYn.equals("A")'>
           <if test='fcmpltYn.equals("Y")'>
            AND A.CMPLT_YN = 'Y'
@@ -100,16 +112,20 @@
           </if>
         </if>
         <if test="fchkUserId != null &amp;&amp; fchkUserId != ''">
-           AND UPPER(R.CHK_USER_ID) LIKE '%'||UPPER(#{fchkUserId})||'%'
+           AND UPPER(R.CHK_USER_ID) LIKE '%' + UPPER(#{fchkUserId}) + '%'
         </if>
-         ORDER BY A.ACTL_YMD, A.CHK_NO, A.SEQ_NO
+        <if test="fchkNm != null &amp;&amp; fchkNm != ''">
+           AND UPPER(A.CHK_NM) LIKE '%' + UPPER(#{fchkNm}) + '%'
+        </if>
+         ORDER BY A.ACTL_YMD, A.CHK_NO, CAST(A.SEQ_NO AS INT) ASC
     </select>
 
     <!-- 점검결과 저장  -->
     <insert id="saveIN0801List" parameterType="map" >
         <![CDATA[ /* in0801.saveIN0801List */ ]]>
-        INSERT INTO IN0401D ( 
+        INSERT INTO IN0401D (
                CHK_VAL
+             , COMPANY_CD
              , CHK_STS
              , CHK_YMD
              , CHK_TIME
@@ -127,23 +143,34 @@
              , FNL_EDIT_DT
              , FNL_EDIT_USER_ID
         )
-        VALUES (  
+        VALUES (
                #{chkVal}
+             , #{companyCd}
              , #{chkSts}
-             , NVL(#{chkYmd},TO_CHAR(SYSDATE,'YYYY-MM-DD'))
-             , TO_CHAR(SYSDATE,'HH24MI')
+             <if test="chkYmd == ''">
+             , CONVERT(VARCHAR,GETDATE(), 23)
+             </if>
+             <if test="chkYmd != ''">
+             , #{chkYmd}
+             </if>
+             , REPLACE(CONVERT(VARCHAR(5),GETDATE(),24),':','')
              , #{actlYmd}
              , 'Y'
              , #{eqNo}
              , #{chkDtlNo}
              , #{resultCmmnt}
              , #{chkUserId}
-             , SQIN_CHECK_RESULT_01.NEXTVAL
+             , NEXT VALUE FOR DBO.SQIN_CHECK_RESULT_01
              , #{chkSchdNo}
+             <if test="fileAtchId == ''">
+             , null
+             </if>
+             <if test="fileAtchId != ''">
              , #{fileAtchId}
-             , SYSDATE
+             </if>
+             , GETDATE()
              , #{fstRegUserId}
-             , SYSDATE
+             , GETDATE()
              , #{fnlEditUserId}
         )
     </insert>
@@ -152,52 +179,72 @@
     <update id="updateIN0801List" parameterType="map" >
         <![CDATA[ /* in0801.updateIN0801List */ ]]>
         UPDATE IN0401D
-          SET
-              CHK_VAL          = #{chkVal}
-            , CHK_STS          = #{chkSts}
-            , CMMNT            = #{resultCmmnt}
-            , HAND_YN          = 'Y'
-            , CHK_USER_ID      = NVL(#{chkUserId},#{fnlEditUserId})
-            , CHK_YMD          = NVL(#{chkYmd},TO_CHAR(SYSDATE, 'YYYY-MM-DD'))
-            , CHK_TIME         = TO_CHAR(SYSDATE,'HH24MI')
-            , FILE_ATCH_ID     = #{fileAtchId}
-            , FNL_EDIT_DT    = SYSDATE
-            , FNL_EDIT_USER_ID = #{fnlEditUserId}
-        WHERE CHK_RSLT_NO = #{chkRsltNo}
+           SET
+               CHK_VAL          = #{chkVal}
+             , CHK_STS          = #{chkSts}
+             , CMMNT            = #{resultCmmnt}
+             , HAND_YN          = 'Y'
+             , CHK_USER_ID      = ISNULL(#{chkUserId},#{fnlEditUserId})
+             <if test="chkYmd == ''">
+             , CHK_YMD          = CONVERT(VARCHAR,GETDATE(), 23)
+             </if>
+             <if test="chkYmd != ''">
+             , CHK_YMD          = #{chkYmd}
+             </if>
+             , CHK_TIME         = REPLACE(CONVERT(VARCHAR(5),GETDATE(),24),':','')
+             <if test="fileAtchId == ''">
+             , FILE_ATCH_ID     = null
+             </if>
+             <if test="fileAtchId != ''">
+             , FILE_ATCH_ID     = #{fileAtchId}
+             </if>
+             , FNL_EDIT_DT    = GETDATE()
+             , FNL_EDIT_USER_ID = #{fnlEditUserId}
+         WHERE CHK_RSLT_NO = #{chkRsltNo}
+           AND COMPANY_CD = #{companyCd}
     </update>
 
     <!-- 스케쥴내의 모든 점검항목에 대한 결과가 입력되었을 경우에만 완료처리-->
     <!-- 완료일자는 점검결과의 점검일자중 최대값을 가져온다 -->
     <update id="updateIN0801CompleteCheck" parameterType="map" >
         <![CDATA[ /* in0801.updateIN0801CompleteCheck */ ]]>
-        UPDATE IN0401M A
-                SET
-                    A.CMPL_YMD = NVL((SELECT MAX(CHK_YMD) FROM IN0401D WHERE CHK_SCHD_NO = A.CHK_SCHD_NO) ,TO_CHAR(SYSDATE, 'YYYY-MM-DD'))
-                  , A.CMPLT_YN      = 'Y'
-              WHERE CHK_SCHD_NO = #{chkSchdNo}
-                AND NOT EXISTS
-                   (SELECT L.CHK_DTL_NO
-                      FROM IN0201D L
-                     WHERE L.CHK_NO = A.CHK_NO
-                       AND NOT EXISTS
-                           (SELECT *
-                              FROM IN0401D
-                             WHERE CHK_SCHD_NO = A.CHK_SCHD_NO
-                               AND CHK_DTL_NO = L.CHK_DTL_NO)
-                    )
+        UPDATE IN0401M SET CMPLT_YN = 'Y', CMPL_YMD = CONVERT(VARCHAR, GETDATE(),23)
+         WHERE CHK_NO = #{chkNo}
+          AND COMPANY_CD = #{companyCd}
+          AND ACTL_YMD = #{actlYmd}
+          AND (SELECT COUNT(*) CNT
+                 FROM IN0401M X
+                 LEFT OUTER JOIN IN0201D Y ON (X.CHK_NO = Y.CHK_NO AND X.COMPANY_CD = Y.COMPANY_CD)
+                INNER JOIN IN0201M Z ON (X.CHK_NO = Z.CHK_NO AND X.COMPANY_CD = Z.COMPANY_CD)
+                WHERE X.CHK_NO = #{chkNo}
+                  AND X.COMPANY_CD = #{companyCd}
+                  AND Z.DAY_YN = 'N'
+                  AND X.ACTL_YMD = #{actlYmd}) =
+              (SELECT COUNT(*) CNT
+                 FROM IN0401D A
+                INNER JOIN IN0401M B ON (A.CHK_SCHD_NO = B.CHK_SCHD_NO AND A.COMPANY_CD = B.COMPANY_CD)
+                INNER JOIN IN0201M C ON (B.CHK_NO = C.CHK_NO AND B.COMPANY_CD = C.COMPANY_CD)
+                WHERE B.CHK_NO = #{chkNo}
+                  AND A.COMPANY_CD = #{companyCd}
+                  AND C.DAY_YN = 'N'
+                  AND B.ACTL_YMD = #{actlYmd}
+                  AND A.CHK_STS IS NOT NULL
+                  AND A.CHK_STS != ''
+              )
     </update>
 
     <update id="updateIN0801LastCheckYmd" parameterType="map">
         <![CDATA[ /* in0801.updateIN0801LastCheckYmd */ ]]>
-        UPDATE IN0201M M
-           SET M.LAST_CHK_YMD = (SELECT MAX(CMPL_YMD)
-                                   FROM IN0401M
-                                  WHERE CHK_NO = M.CHK_NO
-                                    AND CMPLT_YN = 'Y')
-         WHERE M.CHK_NO   = #{chkNo}
-           AND NVL(M.LAST_CHK_YMD,'00000000') <![CDATA[ < ]]> (SELECT MAX(CMPL_YMD)
-                                                                 FROM IN0401M
-                                                                WHERE CHK_NO = M.CHK_NO
+        UPDATE IN0201M
+           SET LAST_CHK_YMD = (SELECT MAX(CMPL_YMD)
+                                   FROM IN0401M M
+                                  WHERE M.CHK_NO = CHK_NO
+                                    AND CMPLT_YN = 'Y' AND M.COMPANY_CD = #{companyCd})
+         WHERE CHK_NO   = #{chkNo}
+           AND COMPANY_CD = #{companyCd}
+           AND ISNULL(LAST_CHK_YMD,'0000-00-00') <![CDATA[ < ]]> (SELECT MAX(CMPL_YMD)
+                                                                 FROM IN0401M M
+                                                                WHERE M.CHK_NO = CHK_NO AND M.COMPANY_CD = #{companyCd}
                                                                   AND CMPLT_YN = 'Y')
     </update>
 </mapper>

@@ -17,9 +17,10 @@
 <mapper namespace="co0401">
     <select id="retrieveTradeList" parameterType="map" resultType="map" >
         <![CDATA[ /* co0401.retrieveTradeList */ ]]>
-        SELECT 
-               TRADE_CD         
+        SELECT
+               TRADE_CD
              , TRADE_NM
+             , COMPANY_CD
              , TRADE_SNM
              , TRADE_ENM
              , TRADE_DIV
@@ -39,19 +40,34 @@
              , BUSINESS_CLS
              , CORPORATE_NO
              , USE_YN
-          FROM SC_TRADE
+          FROM CO0601M
          WHERE 1= 1
+           AND COMPANY_CD = #{companyCd}
         <if test="tradeNmS != null &amp;&amp; tradeNmS != ''">
-          AND (UPPER(TRADE_CD) LIKE '%' || UPPER(#{tradeNmS}) || '%' OR UPPER(TRADE_NM) LIKE '%' || UPPER(#{tradeNmS}) || '%' )
+          AND (UPPER(TRADE_CD) LIKE '%'  +  UPPER(#{tradeNmS})  +  '%' OR UPPER(TRADE_NM) LIKE '%'  +  UPPER(#{tradeNmS})  +  '%' )
         </if>
-         ORDER BY TRADE_CD
+        <if test="tradeDivS != null &amp;&amp; tradeDivS != ''">
+          AND TRADE_DIV = #{tradeDivS}
+        </if>
+         ORDER BY TRADE_DIV DESC, TRADE_CD
+    </select>
+
+    <select id="checkTradeNm" parameterType="map" resultType="map" >
+        <![CDATA[ /* co0401.checkTradeNm */ ]]>
+        SELECT
+               COUNT(TRADE_NM)
+          FROM CO0601M
+         WHERE 1= 1
+           AND COMPANY_CD = #{companyCd}
+           AND TRADE_NM = #{tradeNm}
     </select>
 
     <insert id="insertCO0401" parameterType="map" >
         <![CDATA[ /* co0401.insertCO0401 */ ]]>
-        INSERT INTO SC_TRADE (
-               TRADE_CD         
+        INSERT INTO CO0601M (
+               TRADE_CD
              , TRADE_NM
+             , COMPANY_CD
              , TRADE_SNM
              , TRADE_ENM
              , TRADE_DIV
@@ -77,43 +93,44 @@
              , FNL_EDIT_USER_ID
         )
         VALUES (
-               SC_TRADE_SQ_01.NEXTVAL
-             , #{tradeNm}     
-             , #{tradeSnm}    
-             , #{tradeEnm}    
-             , #{tradeDiv}    
-             , #{presidentNm} 
-             , #{telNo}       
-             , #{email}       
-             , #{manageNm}    
-             , #{manageTelNo} 
-             , #{manageEmail} 
-             , #{businessNo}  
+               NEXT VALUE FOR CO0601M_SQ_01
+             , #{tradeNm}
+             , #{companyCd}
+             , #{tradeSnm}
+             , #{tradeEnm}
+             , #{tradeDiv}
+             , #{presidentNm}
+             , #{telNo}
+             , #{email}
+             , #{manageNm}
+             , #{manageTelNo}
+             , #{manageEmail}
+             , #{businessNo}
              , #{tradeStartYmd}
-             , #{faxNo}       
-             , #{postNo}      
-             , #{addr}        
-             , #{tradeUrl}    
+             , #{faxNo}
+             , #{postNo}
+             , #{addr}
+             , #{tradeUrl}
              , #{businessType}
              , #{businessCls}
              , #{corporateNo}
              , #{useYn}
-             , SYSDATE
+             , GETDATE()
              , #{fstRegUserId}
-             , SYSDATE
+             , GETDATE()
              , #{fnlEditUserId}
         )
     </insert>
 
     <update id="updateCO0401" parameterType="map" >
         <![CDATA[ /* co0401.updateCO0401 */ ]]>
-        UPDATE SC_TRADE
-           SET 
-               TRADE_NM         = #{tradeNm}     
-             , TRADE_SNM        = #{tradeSnm}     
-             , TRADE_ENM        = #{tradeEnm}     
-             , TRADE_DIV        = #{tradeDiv}     
-             , PRESIDENT_NM     = #{presidentNm}  
+        UPDATE CO0601M
+           SET
+               TRADE_NM         = #{tradeNm}
+             , TRADE_SNM        = #{tradeSnm}
+             , TRADE_ENM        = #{tradeEnm}
+             , TRADE_DIV        = #{tradeDiv}
+             , PRESIDENT_NM     = #{presidentNm}
              , TEL_NO           = #{telNo}
              , EMAIL            = #{email}
              , MANAGE_NM        = #{manageNm}
@@ -124,31 +141,35 @@
              , FAX_NO           = #{faxNo}
              , POST_NO          = #{postNo}
              , ADDR             = #{addr}
-             , TRADE_URL        = #{tradeUrl}     
-             , BUSINESS_TYPE    = #{businessType} 
+             , TRADE_URL        = #{tradeUrl}
+             , BUSINESS_TYPE    = #{businessType}
              , BUSINESS_CLS     = #{businessCls}
              , CORPORATE_NO     = #{corporateNo}
              , USE_YN           = #{useYn}
-             , FNL_EDIT_DT      = SYSDATE
+             , FNL_EDIT_DT      = GETDATE()
              , FNL_EDIT_USER_ID = #{fnlEditUserId}
          WHERE TRADE_CD = #{tradeCd}
+           AND COMPANY_CD = #{companyCd}
     </update>
 
     <delete id="deleteCO0401" parameterType="map" >
         <![CDATA[ /* co0401.deleteCO0401 */ ]]>
         DELETE
-          FROM SC_TRADE
+          FROM CO0601M
          WHERE TRADE_CD    = #{tradeCd}
+           AND COMPANY_CD = #{companyCd}
     </delete>
-    
+
     <select id="retrieveTradeListPopup" parameterType="map" resultType="map" >
         <![CDATA[ /* co0401.retrieveTradeListPopup */ ]]>
-        SELECT 
-               TRADE_CD         
+        SELECT
+               TRADE_CD
              , TRADE_NM
+             , COMPANY_CD
              , TRADE_SNM
              , TRADE_ENM
              , TRADE_DIV
+             , dbo.FN_NAME(TRADE_DIV,'TRADE_DIV') TRADE_DIV_NM
              , PRESIDENT_NM
              , TEL_NO
              , EMAIL
@@ -165,11 +186,15 @@
              , BUSINESS_CLS
              , CORPORATE_NO
              , USE_YN
-          FROM SC_TRADE
+          FROM CO0601M
          WHERE 1= 1
+           AND COMPANY_CD = #{companyCd}
         <if test="tradeNmS != null &amp;&amp; tradeNmS != ''">
-           AND (UPPER(TRADE_CD) LIKE '%' || UPPER(#{tradeNmS}) || '%' OR UPPER(TRADE_NM) LIKE '%' || UPPER(#{tradeNmS}) || '%' )
+           AND (UPPER(TRADE_CD) LIKE '%'  +  UPPER(#{tradeNmS})  +  '%' OR UPPER(TRADE_NM) LIKE '%'  +  UPPER(#{tradeNmS})  +  '%' )
         </if>
-         ORDER BY TRADE_CD
+        <if test="tradeDivS != null &amp;&amp; tradeDivS != ''">
+          AND TRADE_DIV = #{tradeDivS}
+        </if>
+         ORDER BY TRADE_DIV DESC, TRADE_CD
     </select>
 </mapper>

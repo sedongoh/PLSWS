@@ -111,8 +111,6 @@ function cf_InitForm() {
 
 		tmpStartYmd = $("#startYmd").val();
 
-		console.log(ds_RevisionCd.getAllData());
-
 	});
 }
 

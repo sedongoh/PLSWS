@@ -71,7 +71,7 @@ function cf_SetComponents()
         ]
 	});
 	co0503List = eval(gf_EnvGrid(co0503List)) ;
-	
+
 	$("#treeTabs").tabs({
 		active : 0
 	});
@@ -104,7 +104,7 @@ function cf_SetEventListener()
 {
 	// ContextMenu 생성 및 엑셀 제목
 	gf_ContextMenu(co0503List, "현상코드목록") ;
-	
+
 	/* The text inside the search box form and pressed the Enter key to execute the search. */
 	$("#searchForm").on("submit",function(){
 		return false;
@@ -128,34 +128,28 @@ function cf_SetEventListener()
 	$("#addRowSave").click(function(){
 		var row = gf_DataSetAddRow(ds_CO0503List, co0503List) ;
 		ds_CO0503List.set(row, "useYn", "Y");
-		$("#allYn").attr("checked", false);
-		if(clsCdOne != "") {
-			ds_CO0503List.set(CdRowNumR, "prntActCd", clsCdOne);
-			if(clsCdOne == "S") {
-				ds_CO0503List.set(CdRowNumR, "prntActNm", "ALL");
-			} else {
-				
-				ds_CO0503List.set(CdRowNumR, "prntActNm", clsNmOne);
-			}
-			  
-		}
-		
+		ds_CO0503List.set(row, "actCls", "R");
+		ds_CO0503List.set(row, "arrayOrd", row+1);
+		ds_CO0503List.set(row, "prntActCd", "F");
+		ds_CO0503List.set(row, "prntActNm", "ALL");
+		$("#allYn").attr("checked", true);
+
 	});
 	/* Delete Row  */
 	$("#delRowSave").click(function(){
 		ds_CO0503List.removeAtSelectedRows();
 	});
-	
+
 	/* Undo Before Save */
 	$("#cancelBtnSave").click(function(){
 		gf_InitObj(co0503List) ;
 		gf_DataSetCancRow(ds_CO0503List) ;
 	});
-	
+
 	// 설비종류 버튼 이벤트
 	$("#prntActFBtn").on("click",function(event){
 		if (ds_CO0503List.size() === 0) {
-			gf_ToastMsg('선택된 데이터가 없습니다', 'danger', 'N');
+			gf_ToastMsg('bqs.err.noSelectedData', 'danger', 'N');
 			return false;
 		}
 
@@ -165,35 +159,35 @@ function cf_SetEventListener()
 			var position = ds_CO0503List.getPosition();
 			var datas = {
 			};
-			
+
 			var newWin = gf_PostOpen("/pw/jsp/common/popup/prntActFPop.jsp", "prntActFPop", "toolbar=no,scrollbars=no,width=500,height=550", datas, false, true, function(data){
 				ds_CO0503List.set(position, "prntActCd", data["code"]);
 	        	ds_CO0503List.set(position, "prntActNm", data["refCd1"]);
 	        	$("#allYn").attr("checked", false);
 			});
-		} 
+		}
 	});
-	
+
 	/*  Tree Expand */
 	$("#treeExpand").click(function(){
 		cf_treeExpand(treeName) ;
 	});
-	
+
 	//트리리스트 collapse
 	$('#treeListId').on('show.bs.collapse', function () {
 		$('#toggleBtn').removeClass("fa fa-angle-right").addClass("fa fa-angle-left");
 		$('#toggleId').attr("class", "col-lg-9");
-		
+
 		co0503List.repaint();
 	});
-	
+
 	$('#treeListId').on('hidden.bs.collapse', function () {
 		$('#toggleBtn').removeClass("fa fa-angle-left").addClass("fa fa-angle-right");
 		$('#toggleId').attr("class", "col-lg-12");
-		
+
 		co0503List.repaint();
 	});
-	
+
 	//=================== Tree 찾기 기능 시작==============================//
 	// 관련변수선언 : var findTreeIndx = 0;
 	var findTreeIndx = 0;
@@ -229,7 +223,7 @@ function cf_SetEventListener()
 			$('#findTreeName').focus();
 		}
 	});
-	
+
 	/*  Tree 초기화 */
 	$("#treeInit").click(function(){
 		$.fn.zTree.getZTreeObj(treeName).refresh();
@@ -243,7 +237,7 @@ function cf_SetEventListener()
 					  treeName : treeName
 	                , findTreeName: findTreeName
 			}
-	
+
 			nodeList = findTreeNode(params) ;
 		} else {
 			if (findTreeIndx >= nodeList.length -1)  {
@@ -263,7 +257,7 @@ function cf_SetEventListener()
 					  treeName : treeName
 	                , findTreeName: findTreeName
 			}
-	
+
 			nodeList = findTreeNode(params) ;
 		} else {
 			if (findTreeIndx == 0)  {
@@ -275,26 +269,27 @@ function cf_SetEventListener()
 		}
 	});
 	//=================== Tree 찾기 기능 끝==============================//
-	
+
 	//현상코드 그리드 이벤트
 	co0503List.setEvents({
 		body: {
 			onRowChanged: function(obj){
 				CdRowNumR = obj.dindex ;
-				if(obj.item.actCls != '') {
-					$("#prntActFBtn").hide();
-					$("#allYn").hide();
-					$("#allTxt").hide();
-					$("#allYn").attr("checked", false);
-				} else {
-					$("#prntActFBtn").show();
-					$("#allYn").show();
-					$("#allTxt").show(); 
-				}
+				if (obj.dindex == -1) return ;
+//				if(obj.item.actCls != '') {
+//					$("#prntActFBtn").hide();
+//					$("#allYn").hide();
+//					$("#allTxt").hide();
+//					$("#allYn").attr("checked", false);
+//				} else {
+//					$("#prntActFBtn").show();
+//					$("#allYn").show();
+//					$("#allTxt").show();
+//				}
 	    	}
 		}
 	});
-	
+
 	// 현상코드 전체 선택 여부
 	$("#allYn").click(function() {
 		if($("#allYn").prop("checked")) {
@@ -325,9 +320,9 @@ function cf_InitForm()
 			value : "전체"
 		});
 	});
-	
-	
-	
+
+
+
 	if(v_prntActCd != "") {
 		cf_RetrieveCO0503Tree();
 		clsCdOne = v_prntActCd ;
@@ -335,7 +330,7 @@ function cf_InitForm()
 	} else {
 		cf_RetrieveCO0503Tree();
 	}
-	
+
 	$('a[href="#treeTabs-CO0503"]').tab('show');
 }
 
@@ -359,11 +354,11 @@ function cf_RetrieveCO0503List(){
 	var params = {
 			 revNo : gv_revNo
 			,fPrntActCd : clsCd
-			,fActCd : clsCdOne 
+			,fActCd : clsCdOne
 			,fActNm : $("#fActNm").val()
 			,fUseYn : $("#fUseYn").val()
 			,fActCls : "R"
-			
+
 	};
 	var dataSets ={
 	};
@@ -386,16 +381,19 @@ function cf_SaveCO0503(){
 	if (!gf_ValChk('co0503List')) {
 		return false ;
 	}
-	
+
 	v_GetPisition = ds_CO0503List.getPosition() ;
-	ds_CO0503List.set(v_GetPisition, "actCls", "R");
+	if(v_GetPisition < 0) {
+		v_GetPisition = 0;
+	}
+
 
 	var params = {
 	};
 	var dataSets = {
 			ds_CO0503List : ds_CO0503List.getAllData("U")
 	};
-	
+
 	gf_Transaction("SAVE_CO0503", "/pw/co/saveCO0503.xpl", params, dataSets, "f_Callback", true);
 }
 
@@ -429,10 +427,10 @@ function f_Callback(strSvcId, resultData){
 		case "RETRIEVE_CO0503_TREE" :
 	  		ds_CO0503Tree.setAllData(resultData.ds_CO0503Tree);
 	  		ds_CO0503List.clearData();
-	  		
+
 	  		f_RetrieveTree() ;
 			break;
-			
+
 	  	default :
 	  		break;
 	  }
@@ -443,7 +441,7 @@ function f_RetrieveTree() {
 	var treeDataset = [ds_CO0503Tree];
 
 	var treeParams = {treeIdArr : treeId
-	                , dataSetArr: treeDataset 
+	                , dataSetArr: treeDataset
 	                , oldNode : null
 	                , listDataSet : ds_CO0503List
 	                , funcName : cf_RetrieveCO0503List
@@ -465,8 +463,8 @@ function f_dataCheck(){
 }
 
 //Grid환경설정후 Call Back
-function cf_GridReSet(obj) {
-	obj = eval(gf_EnvGrid(obj)) ;
+function cf_GridReSet() {
+	location.reload();		// 적용후 프레임 새로고침
 }
 
 /**

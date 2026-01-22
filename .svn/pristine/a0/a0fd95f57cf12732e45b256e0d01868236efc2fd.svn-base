@@ -1,0 +1,130 @@
+var v_CallbackName; 	//callback Function
+var v_FstLvlPop = true; //Popup Level
+var v_IsModal = false; 	//Modal Popup
+var v_Name;
+
+
+var ds_PT1401Detail = new DataSet(["disposalCd", "disposalNm", "disposalYmd", "disposalReqUserId", "disposalReqUserNm", "disposalSts", "remark", "fileAtchId"]);
+var ds_MaterialList = new DataSet([]);
+
+/*var ds_repairTp  = new DataSet(["code", "value"]);
+var ds_reqTp     = new DataSet(["code", "value"]);
+var ds_WoDiv     = new DataSet(["code", "value"]);
+var ds_ChkRsltCd = new DataSet(["code", "value"]);
+var ds_woSts     = new DataSet(["code", "value"]);
+var ds_WoTp      = new DataSet(["code", "value"]);
+var ds_occptCdDs = new DataSet(["code", "value"]);*/
+
+var v_SelectedEqTp;
+var v_SelectedLeaf;
+var v_CallbackFunc;
+
+
+$(function () {
+    cf_InitParam();
+    cf_SetComponents();
+    cf_SetEventListener();
+    cf_SetBinding();
+    cf_InitForm();
+    //fn_MlangSet();
+});
+
+function cf_InitParam() {
+    v_CallbackFunc = gf_IsNull(datas.callbackFunc) ? "" : datas.callbackFunc;
+    v_FstLvlPop = gf_IsNull(datas.fstLvlPop) ? v_FstLvlPop : eval(datas.fstLvlPop);
+    v_IsModal = gf_IsNull(datas.isModal) ? v_IsModal : eval(datas.isModal);
+}
+
+function cf_SetComponents() {
+	apprMaterialList = new ax5.ui.grid({
+		target : $('#apprMaterialList'),
+		columns : [ {key : "partCd", label : "자재코드",width: 100, align: "center", sortable:true},
+			        {key : "partNm", label : "자재명",width: 250, align: "center", sortable:true},
+			        {key : "dsrptQty", label : "현재탈착수량",width: 80, align: "right", formatter: "money", sortable:true},
+			        {key : "disposalQty", label : "폐기수량",width: 80, align: "right",  formatter: "money", sortable:true}
+		          ]});
+
+
+	gf_InitFileUploadComponent();
+
+
+}
+
+function cf_SetBinding() {
+	ds_PT1401Detail.bind(pt1401Form);
+	ds_MaterialList.bind(apprMaterialList);
+	ds_PT1401Detail.bind($("#atchForm")[0]);
+
+	/*ds_repairTp.bind($("#repairTp")[0], {val: "code", text: "value"});
+	ds_reqTp.bind($("#reqTp")[0], {val: "code", text: "value"});
+	ds_WoDiv.bind($("#woDiv")[0], {val: "code", text: "value"});
+	ds_ChkRsltCd.bind($("#fstPprodChk")[0], {val: "code", text: "value"});
+	ds_woSts.bind($("#woSts")[0], {val: "code", text: "value"});
+	ds_WoTp.bind($("#woTp")[0], {val: "code", text: "value"});*/
+}
+
+function cf_SetEventListener() {
+    $("#btnClose").on("click", function () {
+        self.close();
+    });
+}
+
+function cf_InitForm() {
+	/*gf_GetCommCds("REPAIR_TP",  ds_repairTp);
+	gf_GetCommCds("REQ_TP",  ds_reqTp);
+	gf_GetCommCds("WO_DIV",  ds_WoDiv);
+	gf_GetCommCds("CHK_RSLT",  ds_ChkRsltCd);
+	gf_GetCommCds("WO_STS",  ds_woSts);
+	gf_GetCommCds("WO_TP",  ds_WoTp);
+	gf_GetCommCds("OCCPT_CD",  ds_occptCdDs);*/
+
+	cf_RetrievePT1401Detail();
+	cf_RetrieveMaterialList();
+
+}
+
+function f_Callback(strSvcId, resultData) {
+
+    if (!gf_ChkTransaction(strSvcId, resultData, true)) {
+        return;
+    }
+
+    switch (strSvcId) {
+    	case "RETRIEVE_PT1401DETAIL_LAST":
+    		ds_PT1401Detail.setAllData(resultData.ds_PT1401List);
+    		var fileAtchId = ds_PT1401Detail.get(0,"fileAtchId");
+
+    		if(fileAtchId != "") {
+    			gv_Mode = "download";
+    			gf_retrieveFileList(fileAtchId);
+    		}
+    		break;
+	  	case "RETRIEVE_PT1401MATERIAL_LAST" :
+	  		ds_MaterialList.setAllData(resultData.ds_PT1401Sub01List);
+			break;
+        default :
+            break;
+    }
+}
+
+function cf_RetrievePT1401Detail(){
+	var params = {
+			disposalNm : datas.dutyNo,
+
+	};
+	var dataSets ={
+	};
+
+	gf_Transaction("RETRIEVE_PT1401DETAIL_LAST", "/pw/pt/retrievePT1401List.xpl", params, dataSets, "f_Callback", true);
+}
+
+
+function cf_RetrieveMaterialList(){
+	var params = {
+			disposalCd : datas.dutyNo
+	};
+	var dataSets ={
+	};
+
+	gf_Transaction("RETRIEVE_PT1401MATERIAL_LAST", "/pw/pt/retrievePT1401Sub01List.xpl", params, dataSets, "f_Callback", true);
+}

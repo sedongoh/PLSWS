@@ -1,4 +1,4 @@
-﻿var ds_NotiFormList = new DataSet([ "notiNo", "notiNm", "useYn", "userId", "userNm", "startYmd", "endYmd", "cmmnt", "importYn", "fileAtchId", "orgCd", "fileCnt", "notiDiv"]);
+﻿var ds_NotiFormList = new DataSet(["companyCd", "notiNo", "notiNm", "useYn", "userId", "userNm", "startYmd", "endYmd", "cmmnt", "importYn", "fileAtchId", "orgCd", "fileCnt"]);
 
 var ds_InputTp = new DataSet(["code", "value"]);   //입력형태
 
@@ -7,7 +7,6 @@ var ds_chkYn = new DataSet(["code", "value"]);   //YN 여부
 var gv_chkNo = "";
 var newDate = new Date();
 var picker = new ax5.ui.picker();
-var ws;
 /*** Web Socket **/
 var sendTitle = "";
 
@@ -27,6 +26,7 @@ $(function() {
 	cf_SetBinding();
 	cf_InitForm();
 	fn_MlangSet();
+	gf_PostSetInit();
 });
 
 /**
@@ -61,21 +61,12 @@ function cf_SetComponents() {
 		});
 
 	notiFormListGrid = eval(gf_EnvGrid(notiFormListGrid)) ;
-	/*
-	//Select Year
-    picker.bind({target: $('[data-picker-date="year"]'),content: {type: 'date',config: {mode: "year", selectMode: "year"},formatter: {pattern: 'date(year)'}}});
+
     // Select Month
     picker.bind({target: $('[data-picker-date="month"]'),content: {type: 'date',config: {mode: "year", selectMode: "month"},formatter: {pattern: 'date(month)'}}});
-    */
-    $('#fStartDate').ax5picker({direction: "top", content: {type: 'date'}});
-//	$("#startYmd").ax5picker({direction: "bottom", content: {type: 'date'}});
-//	$("#endYmd").ax5picker({direction: "bottom", content: {type: 'date'}});
-    picker.bind({target: $('[data-ax5picker="basic"]'), direction: "bottom", content: {type: 'date'}}); // Multi date
 
-//	$("#fStartDate").mask("9999-99-99").datepicker({dateFormat: "yy-mm-dd"});
-//	$("#fEndDate").mask("9999-99-99").datepicker({dateFormat: "yy-mm-dd"});
-//	$("#startYmd").mask("9999-99-99").datepicker({dateFormat: "yy-mm-dd"});
-//	$("#endYmd").mask("9999-99-99").datepicker({dateFormat: "yy-mm-dd"});
+    $('#fStartDate').ax5picker({direction: "top", content: {type: 'date'}});
+    picker.bind({target: $('[data-ax5picker="basic"]'), direction: "bottom", content: {type: 'date'}}); // Multi date
 
     gf_InitFileUploadComponent();
 }
@@ -114,15 +105,8 @@ function cf_SetEventListener() {
 
 	notiFormListGrid.setEvents({
 		body: {
-//			onExtendClick : function(obj){
-//				if(obj.key == "fileAtchId") {	//첨부파일
-//						var param = {
-//								fileAttach : obj.item.fileAtchId
-//								, saveYn : gf_IsPriv("SAVE") ? "Y" : "N"	//권한에 따라 저장과 다운로드를 못하도록 설정함
-//						};
-//					gf_OpenFileAttachPop(true, true, param, "f_gridFilePopCallback");
-//				}
-//			},
+			onExtendClick : function(obj){
+			},
 			//Row 변경시 이벤트
 			onRowChanged: function(obj){
 				if ( obj.dindex > -1) {
@@ -136,6 +120,7 @@ function cf_SetEventListener() {
 			 		gv_FileAtchId = "";
 			 		gf_onResetComponnent();
 			 	}else{
+			 		if (obj.dindex == -1) return ;
 			 		gf_retrieveFileList(fileAtchId);
 			 	}
 
@@ -152,9 +137,10 @@ function cf_SetEventListener() {
 
 	$("#fUserIdBtn").on("click",function(event){
 		var datas = {
+			companyCd : gv_companyCd,
 			userId : $("#fUserId").val()
 		};
-		var newWin = gf_PostOpen("/pw/jsp/common/popup/userPop.jsp", "userPop", "toolbar=no,scrollbars=no,width=500,height=540", datas, false, true, function(data){
+		var newWin = gf_PostOpen("/pw/jsp/common/popup/userPop.jsp", "userPop", "toolbar=no,scrollbars=no,width=500,height=700", datas, false, true, function(data){
 			$("#fUserId").val(data["userId"]);
 			$("#fUserNm").val(data["userNm"]);
 		});
@@ -177,7 +163,7 @@ function cf_SetEventListener() {
 		ds_NotiFormList.set(row, "useYn", "Y" );
 		ds_NotiFormList.set(row, "userId", gv_userId);
 		ds_NotiFormList.set(row, "userNm", gv_userNm);
-		ds_NotiFormList.set(row, "notiDiv", "notice");
+		ds_NotiFormList.set(row, "companyCd", gv_companyCd);
 		ds_NotiFormList.set(row, "startYmd", ax5.util.date((new Date()),{ return:'yyyy-MM-dd'}) );
 		ds_NotiFormList.set(row, "endYmd", ax5.util.date(new Date(),{ add:{d : +7}, return:'yyyy-MM-dd'}) );
 
@@ -199,40 +185,9 @@ function cf_SetEventListener() {
 		cf_Save();
 	});
 
-//	$("#formSend").click(function(){
-//		cf_SendMsg();
-//	})
-
 	//엑셀 다운로드
 	gf_ContextMenu(notiFormListGrid, "공지사항") ;
 
-	/* TTS(크롬) Row  */
-	$("#speechBtn").click(function() {
-		gf_Text2SpeachPopup($("#cmmnt").val()) ;
-//		speechSynthesis.speak(new SpeechSynthesisUtterance($("textarea[name=cmmnt]").val()));
-//		gf_Text2Speach("en-US", $("#cmmnt").val());
-//		gf_Text2Speach("ko-Kr", $("#cmmnt").val());
-	});
-
-
-	/* STT(Azure) Row  */
-	$("#speechAzureBtn").click(function() {
-		gf_Speach2TextPopup($("#cmmnt").val(), function(speachText) {
-			$("#cmmnt").val(speachText) ;
-		}) ;
-
-//		gf_Speach2Text("ko-KR", function(speachText) {
-//			$("#cmmnt").val(speachText) ;
-//		}) ;
-	});
-
-
-	/* complex  */
-	$("#complexBtn").click(function() {
-		gf_SpeachTranslationPopup($("#cmmnt").val(), function(speachText) {
-			$("#cmmnt").val(speachText) ;
-		}) ;
-	});
 }
 
 /**
@@ -256,24 +211,13 @@ function cf_InitForm() {
 
 	//	$("#fStartDate").datepicker("setDate", new Date());
 	$('#fStartDate').ax5picker("setValue", 0, newDate.format('YYYY-MM-DD'));
-	if(v_notiNo != "") {   
-		if (gf_IsPriv("SAVE")) {
-			$("#formSave").attr('disabled', false);
-			$("#addRowSave").attr('disabled', false);
-			$("#delRowSave").attr('disabled', false);
-		}else {
-			$("#formSave").attr('disabled', true);
-			$("#addRowSave").attr('disabled', true);
-			$("#delRowSave").attr('disabled', true);
-		}
-		cf_RetrieveNotiForm();
-	}
+	cf_RetrieveNotiForm();
 
-	cf_WebSocketConnInfo();
+//	cf_WebSocketConnInfo();
 }
 
 function cf_WebSocketConnInfo(){
-	var socket = new SockJS("http://211.32.143.121:8043/idrWebsocket");
+	var socket = new SockJS("http://idrenvision.iptime.org:8043/idrWebsocket");
 	  stompClient = Stomp.over(socket);
 	  // SockJS와 stomp client를 통해 연결을 시도.
 	  stompClient.connect({}, function (frame) {
@@ -282,7 +226,10 @@ function cf_WebSocketConnInfo(){
 }
 
 function cf_RetrieveNotiForm() {
-	var params = $("#searchForm").serializeObject();
+	var params =  $.extend(
+			$("#searchForm").serializeObject(),
+			{companyCd : gv_companyCd}
+	);
 
 	gf_Transaction("RETRIEVE_NOTIFORM", "/sys/sysMgmt/notiForm/retrieveNotiForm.xpl", params, {}, "f_Callback", true);
 }
@@ -304,7 +251,7 @@ function cf_Save() {
 	if(ds_NotiFormList.getPosition() != -1) {
 		ds_NotiFormList.set(ds_NotiFormList.getPosition(), "fileAtchId", $('#fileAtchId').val());
 	}
-	cf_dataWebSocketTitle() ;
+//	cf_dataWebSocketTitle() ;
     dataSets = {
     		ds_NotiFormList : ds_NotiFormList.getAllData("U")
     	};
@@ -341,20 +288,20 @@ function f_Callback(strSvcId,  resultData) {
 		ds_NotiFormList.setAllData(resultData.ds_NotiFormList);
 		//$("#notiFormCnt1").text("[" + ds_NotiFormList.size() + "]");
         if (ds_NotiFormList.size() > 0) {
-        	
+
         	if(v_notiNo != "") {
         		for(var i=0; i < ds_NotiFormList.size(); i++) {
         			if(ds_NotiFormList.get(i).notiNo + "" == v_notiNo) {
         				ds_NotiFormList.setPosition(i);
-        				break;		
+        				break;
         			}
-        		} 
+        		}
         	} else {
         		ds_NotiFormList.setPosition(0);
         	}
-        	
+
         	$("#notiInputForm :input").attr("disabled", false) ;
-        	
+
         } else $("#notiInputForm :input").attr("disabled", true) ;
 
 		break;
@@ -365,10 +312,12 @@ function f_Callback(strSvcId,  resultData) {
 	    gf_ToastMsg('bqs.suc.work', 'primary', 'N') ;
 		//Web Socket
 
-		stompClient.send("/app/notiPlusMsg", {}, sendTitle);
+//		stompClient.send("/app/notiPlusMsg", {}, sendTitle);
 
 		//idrWebSocket.send(sendTitle);
 		sendTitle = "" ;
+
+		cf_RetrieveNotiForm();
 
 		break;
 	default:

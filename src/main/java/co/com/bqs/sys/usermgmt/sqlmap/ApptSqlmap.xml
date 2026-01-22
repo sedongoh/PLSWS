@@ -24,14 +24,14 @@
          INNER JOIN SC_ORG B ON (A.ORG_CD = B.ORG_CD)
          WHERE 1=1
         <if test="userId != null &amp;&amp; userId != ''">
-           AND (UPPER(USER_ID) LIKE '%'||UPPER(#{userId})||'%' OR UPPER(USER_NM) LIKE '%'||UPPER(#{userId})||'%')
+           AND (UPPER(USER_ID) LIKE '%' + UPPER(#{userId}) + '%' OR UPPER(USER_NM) LIKE '%' + UPPER(#{userId}) + '%')
         </if>
          ORDER BY A.ORG_CD, A.USER_ID
     </select>
 
      <select id="retrieveApptList" parameterType="map" resultType="map" >
          <![CDATA[ /* appt.retrieveApptList */ ]]>
-         SELECT     
+         SELECT
                 A.USER_ID
               , A.APPT_SEQ
               , A.APPT_CLS
@@ -78,7 +78,7 @@
         )
         VALUES (
                #{userId}
-             , (SELECT NVL(MAX(APPT_SEQ)+ 1,1) FROM SC_APPT WHERE USER_ID = #{userId})
+             , (SELECT ISNULL(MAX(APPT_SEQ)+ 1,1) FROM SC_APPT WHERE USER_ID = #{userId})
              , #{apptCls}
              , #{inputCls}
              , #{orgCd}
@@ -88,9 +88,9 @@
              , #{userDutyCd}
              , FN_DATE_FORMAT(#{apptStYmd})
              , FN_DATE_FORMAT(#{apptEdYmd})
-             , SYSDATE
+             , GETDATE()
              , #{fstRegUserId}
-             , SYSDATE
+             , GETDATE()
              , #{fnlEditUserId}
         )
     </insert>
@@ -107,7 +107,7 @@
              , USER_DUTY_CD    = #{userDutyCd}
              , APPT_ST_YMD    = FN_DATE_FORMAT(#{apptStYmd})
              , APPT_ED_YMD    = FN_DATE_FORMAT(#{apptEdYmd})
-             , FNL_EDIT_DT    = SYSDATE
+             , FNL_EDIT_DT    = GETDATE()
              , FNL_EDIT_USER_ID  = #{fnlEditUserId}
          WHERE USER_ID  = #{userId}
            AND APPT_SEQ  = #{apptSeq}
@@ -115,7 +115,7 @@
 
     <delete id="deleteAppt" parameterType="map" >
         <![CDATA[ /* appt.deleteAppt */ ]]>
-        DELETE 
+        DELETE
           FROM SC_APPT
          WHERE USER_ID = #{userId}
            AND APPT_SEQ = #{apptSeq}

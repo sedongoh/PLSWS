@@ -1,0 +1,607 @@
+package com.bplus.pw.eq.service;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import idr.basis.data.GridData;
+import idr.extend.iam.UserInfo;
+import idr.extend.query.CommonDao;
+import idr.extend.query.callback.AbstractRowStatusCallback;
+
+/**
+ * <pre>
+ * ---------------------------------------------------------------
+ * System Class : 치공구관리
+ * Program Name : EQ0701Service
+ * Description : 치공구 등록/수정/삭제를 위한 @Service 클래스
+ * Author : Jun.
+ * Created Date : 2013-12-10
+ * History
+ * ---------------------------------------------------------------
+ * Updated Date          Name    Reason
+ * ---------------------------------------------------------------
+ *
+ * ---------------------------------------------------------------
+ * </pre>
+ *
+ * @version 1.0
+ */
+@Service
+public class EQ0701Service {
+	/**
+	 * log 처리를 위한 변수 선언
+	 */
+	private static final Logger logger = LoggerFactory.getLogger(EQ0701Service.class);
+
+	/**
+	 * DB처리를 위한 공통 dao
+	 */
+	@Autowired
+	@Qualifier("mainDB")
+	private CommonDao dao;
+
+	/**
+	 * 치공구종류 트리에서 조회된 리스트
+	 *
+	 * @return List<Map<String, Object>>
+	 */
+	public List<Map<String, Object>> retrieveEQ0701TpList(Map<String, Object> data) {
+		return dao.queryForMapList("eq0701.retrieveEQ0701TpList", data);
+	}
+
+	/**
+	 * 투입설비, My설비 트리에서 조회된 리스트
+	 *
+	 * @return List<Map<String, Object>>
+	 */
+	public List<Map<String, Object>> retrieveEQ0701EqList(Map<String, Object> data) {
+		return dao.queryForMapList("eq0701.retrieveEQ0701EqList", data);
+	}
+
+	/**
+	 * 스펙 목록 조회
+	 *
+	 * @return List<Map<String, Object>>
+	 */
+	public List<Map<String, Object>> retrieveEQ0701SpecList(Map<String, Object> data) {
+		return dao.queryForMapList("eq0701.retrieveEQ0701SpecList", data);
+	}
+
+	/**
+	 * 1. 상세정보 Save
+	 *
+	 * @return List<Map<String, Object>>
+	 */
+	public void saveEqProcessAll(
+			GridData<HashMap> eq0701List,
+			GridData<HashMap> specList,
+			GridData<HashMap> eq0708MList,
+			GridData<HashMap> eq0701SList,
+			GridData<HashMap> eq0701PList,
+			Map<String, Object> map) {
+
+		String tmpEqRevSeq = "";
+		Map<String, Object> eqRevNo = dao.queryForMap("eq0701.retrieveEqRevNoNextValue", null);
+		Map<String, Object> eqRevSeq = dao.queryForMap("eq0701.retrieveEqRevSeqNextValue", null);
+
+		//revStatus Y 리비전 신규생성
+		//U 리비전 수정
+		if( "NEW".equals(map.get("lockStatus")) ) {
+			saveEQ0101(eq0701List,eqRevSeq, eqRevNo); //설비save
+			//eq0701SSave(eq0701SList, eqRevSeq, eqRevNo);
+
+			if( "C".equals(map.get("saveDiv")) ) {
+				saveSpec(specList, eqRevSeq); //스펙Save
+				saveSerial(eq0701SList, eqRevSeq);
+				eq0708MSave(eq0708MList, eqRevSeq);
+			} else if( "U".equals(map.get("saveDiv")) ) {
+				specRevSave(specList, eqRevSeq); //스펙Save
+				serialRevSave(eq0701SList, eqRevSeq);
+				eq0708RSave(eq0708MList, eqRevSeq);
+			}
+
+			//eq0701SSave(eq0701SList);
+			//saveEq0701P(eq0701PList); // 생산적용품목 목록 추가/수정/삭제
+		} else if( "UPDATE".equals(map.get("lockStatus")) ) {
+			tmpEqRevSeq = dao.queryForObject("eq0701.retrieveEQ0101RSeqList", map, String.class);
+			HashMap eqRevSeqMap = new HashMap();
+			eqRevSeqMap.put("eqRevSeq", tmpEqRevSeq);
+
+			updateEQ0101(eq0701List, tmpEqRevSeq);
+
+			//updatePT0102(eq0701SList, tmpEqRevSeq);
+
+			if( "U".equals(map.get("saveDiv")) ) {
+				if ( specList.size() > 0 ) {
+					dao.update("eq0701.deleteEQ0102R", eqRevSeqMap);
+					// specList는 삭제 후 다시생성 기존에 생성된것이랑 수정된것의 스펙입력 내용자체가 달라질수도있기때문에
+					for(int i = 0; i < specList.size(); i++) {
+						Map<String, Object> eqSpecNo = dao.queryForMap("eq0701.retrieveEqSpecNoNextValue", null);
+
+						specList.get(i).put("fstRegUserId", UserInfo.getUserId());
+						specList.get(i).put("fnlEditUserId", UserInfo.getUserId());
+						specList.get(i).put("eqRevSeq", tmpEqRevSeq);
+						specList.get(i).put("eqSpecNo", eqSpecNo.get("eqSpecNo"));
+
+						dao.update("eq0701.insertEQ0102R", specList.get(i));
+					}
+				}
+
+				if ( eq0701SList.size() > 0 ) {
+					dao.update("eq0701.deletePT0102R", eqRevSeqMap);
+					// specList는 삭제 후 다시생성 기존에 생성된것이랑 수정된것의 스펙입력 내용자체가 달라질수도있기때문에
+					for(int k = 0; k < eq0701SList.size(); k++) {
+						eq0701SList.get(k).put("fstRegUserId", UserInfo.getUserId());
+						eq0701SList.get(k).put("fnlEditUserId", UserInfo.getUserId());
+						eq0701SList.get(k).put("eqRevSeq", tmpEqRevSeq);
+
+						if("".equals(eq0701SList.get(k).get("purchaseCost"))) {
+							eq0701SList.get(k).put("purchaseCost", 0);
+						}
+						if ("".equals(eq0701SList.get(k).get("serialSts"))) {
+							eq0701SList.get(k).put("serialSts", "10");
+						};
+						dao.update("eq0701.insertPT0102R", eq0701SList.get(k));
+
+					}
+				}
+
+				//eq01018R update
+				if ( eq0708MList.size() > 0 ) {
+					eq0708MList.get(0).put("fstRegUserId", UserInfo.getUserId());
+					eq0708MList.get(0).put("fnlEditUserId", UserInfo.getUserId());
+					eq0708MList.get(0).put("eqRevSeq", tmpEqRevSeq);
+
+					dao.update("eq0701.updateEQ0108R", eq0708MList.get(0));
+				}
+			}
+
+			//eq0701SSave(eq0701SList);
+			//saveEq0701P(eq0701PList); // 생산적용품목 목록 추가/수정/삭제
+
+		} else if( "NONE".equals(map.get("lockStatus")) ) {
+			//eq0701SSave(eq0701SList);
+			//saveEq0701P(eq0701PList); // 생산적용품목 목록 추가/수정/삭제
+		}
+
+
+
+	}
+	public void updateEQ0101(GridData<HashMap> gridData, String tmpEqRevSeq) {
+		gridData.forEachRow(new AbstractRowStatusCallback<HashMap>() {
+			public void update(HashMap newRecord, HashMap oldRecord, int arg2) {
+				newRecord.put("fstRegUserId", UserInfo.getUserId());
+				newRecord.put("fnlEditUserId", UserInfo.getUserId());
+//				newRecord.put("prevEqPrcs", oldRecord.get("eqPrcs"));
+				dao.update("eq0701.updateEQ0101", newRecord);
+
+				//dao.update("eq0701.updateLockEQ0101", newRecord);
+				newRecord.put("eqRevSts", "10");
+				newRecord.put("eqRevStartYmd", null);
+				newRecord.put("eqRevSeq", tmpEqRevSeq);
+				newRecord.put("eqRevNo", null);
+				newRecord.put("revCnfrmYn", "N");
+				dao.update("eq0701.updateEQ0101R", newRecord);
+
+			}
+		});
+
+	}
+
+	public void updatePT0102(GridData<HashMap> gridData, String tmpEqRevSeq) {
+		gridData.forEachRow(new AbstractRowStatusCallback<HashMap>() {
+			public void insert(HashMap record, int index) {
+				record.put("fstRegUserId", UserInfo.getUserId());
+				record.put("fnlEditUserId", UserInfo.getUserId());
+				record.put("eqRevSeq", tmpEqRevSeq);
+
+				if("".equals(record.get("purchaseCost"))) {
+					record.put("purchaseCost", 0);
+				}
+
+				if ("".equals(record.get("serialSts"))) {
+					record.put("serialSts", "10");
+				};
+				dao.update("eq0701.insertPT0102R", record);
+			}
+
+			public void update(HashMap newRecord, HashMap oldRecord, int arg2) {
+				newRecord.put("fstRegUserId", UserInfo.getUserId());
+				newRecord.put("fnlEditUserId", UserInfo.getUserId());
+				newRecord.put("eqRevSeq", tmpEqRevSeq);
+
+				dao.update("eq0701.updatePT0102R", newRecord);
+
+			}
+		});
+	}
+
+
+	/**
+	 * 설비 목록 추가/수정/삭제
+	 *
+	 * @return List<Map<String, Object>>
+	 */
+	public void saveEQ0101(GridData<HashMap> gridData, Map<String, Object> eqRevSeq, Map<String, Object> eqRevNo) {
+		gridData.forEachRow(new AbstractRowStatusCallback<HashMap>() {
+			public void insert(HashMap record, int index) {
+				record.put("fstRegUserId", UserInfo.getUserId());
+				record.put("fnlEditUserId", UserInfo.getUserId());
+				record.put("eqRevSeq", eqRevSeq.get("eqRevSeq"));
+				record.put("eqRevNo", eqRevNo.get("eqRevNo"));
+				if("10".equals(record.get("mngDiv"))) {
+					record.put("serialMngYn", "Y");
+				} else {
+					record.put("serialMngYn", "");
+				}
+				if("Y".equals(record.get("propertyToolYn"))) {
+					record.put("toolMaterialTp", "10");
+				} else {
+					record.put("toolMaterialTp", "20");
+				}
+
+				dao.update("eq0701.insertEQ0101", record);
+				dao.update("eq0701.insertEQ0101RNew", record);
+				dao.update("eq0701.insertIfEms007Bop", record);
+				dao.update("eq0701.insertPT0101M", record);
+				dao.update("eq0701.insertPT0101M", record);
+			}
+
+			public void update(HashMap newRecord, HashMap oldRecord, int arg2) {
+				newRecord.put("fstRegUserId", UserInfo.getUserId());
+				newRecord.put("fnlEditUserId", UserInfo.getUserId());
+//				newRecord.put("prevEqPrcs", oldRecord.get("eqPrcs"));
+//				dao.update("eq0701.updateEQ0101", newRecord);
+
+				//dao.update("eq0701.updateLockEQ0101", newRecord);
+				dao.update("eq0701.updateEQ0101", newRecord);
+				newRecord.put("eqRevSts", "10");
+				newRecord.put("eqRevStartYmd", null);
+				newRecord.put("eqRevSeq", eqRevSeq.get("eqRevSeq"));
+				newRecord.put("eqRevNo", null);
+				dao.update("eq0701.insertEQ0101R", newRecord);
+
+			}
+
+			public void delete(HashMap record, int index) {
+				dao.update("eq0701.deleteEQ0101", record);
+			}
+		});
+	}
+
+	/**
+	 * 개별관리품 목록 추가/수정/삭제
+	 * @param eqRevNo
+	 * @param eqRevSeq
+	 *
+	 * @return List<Map<String, Object>>
+	 */
+	public void eq0701SSave(GridData<HashMap> gridData, Map<String, Object> eqRevSeq, Map<String, Object> eqRevNo) {
+		gridData.forEachRow(new AbstractRowStatusCallback<HashMap>() {
+			public void insert(HashMap record, int index) {
+				record.put("fstRegUserId", UserInfo.getUserId());
+				record.put("fnlEditUserId", UserInfo.getUserId());
+				record.put("eqRevSeq", eqRevSeq.get("eqRevSeq"));
+				record.put("eqRevNo", eqRevNo.get("eqRevNo"));
+
+				if("".equals(record.get("purchaseCost"))) {
+					record.put("purchaseCost", 0);
+				}
+				dao.update("eq0701.insertEQ0102S", record);
+				//구매금액 입력시 자재마스터에 update 처리
+				dao.update("eq0701.updatePT0101M", record);
+
+				if ("".equals(record.get("serialSts"))) {
+					record.put("serialSts", "10");
+				};
+				dao.update("eq0701.insertPT0102R", record);
+			}
+
+			public void update(HashMap newRecord, HashMap oldRecord, int arg2) {
+				newRecord.put("fnlEditUserId", UserInfo.getUserId());
+				newRecord.put("eqRevSeq", eqRevSeq.get("eqRevSeq"));
+				if("".equals(newRecord.get("purchaseCost"))) {
+					newRecord.put("purchaseCost", 0);
+				}
+				dao.update("eq0701.updateEQ0101", newRecord);
+				if ("".equals(newRecord.get("serialSts"))) {
+					newRecord.put("serialSts", "10");
+				};
+				dao.update("eq0701.insertPT0102R", newRecord);
+			}
+
+			public void delete(HashMap record, int index) {
+				dao.update("eq0701.deleteEQ0102S", record);
+			}
+		});
+	}
+
+
+	/**
+	 * 스펙 목록 추가
+	 *
+	 * @return List<Map<String, Object>>
+	 */
+	public void saveSpec(GridData<HashMap> gridData, Map<String, Object> eqRevSeq) {
+		for(int i = 0; i < gridData.size(); i++) {
+			Map<String, Object> eqSpecNo = dao.queryForMap("eq0701.retrieveEqSpecNoNextValue", null);
+
+			gridData.get(i).put("fstRegUserId", UserInfo.getUserId());
+			gridData.get(i).put("fnlEditUserId", UserInfo.getUserId());
+			gridData.get(i).put("eqRevSeq", eqRevSeq.get("eqRevSeq"));
+			gridData.get(i).put("eqSpecNo", eqSpecNo.get("eqSpecNo"));
+
+			dao.update("eq0701.insertEQ0102R", gridData.get(i));
+			dao.update("eq0701.insertSpec", gridData.get(i));
+		}
+
+	}
+
+	/**
+	 * 개별관리품 목록 추가
+	 * @return List<Map<String, Object>>
+	 */
+	public void saveSerial (GridData<HashMap> gridData, Map<String, Object> eqRevSeq) {
+		for(int i = 0; i < gridData.size(); i++) {
+
+			gridData.get(i).put("fstRegUserId", UserInfo.getUserId());
+			gridData.get(i).put("fnlEditUserId", UserInfo.getUserId());
+			gridData.get(i).put("eqRevSeq", eqRevSeq.get("eqRevSeq"));
+
+			if("".equals(gridData.get(i).get("purchaseCost"))){
+				gridData.get(i).put("purchaseCost", 0);
+			};
+
+			dao.update("eq0701.insertEQ0102S", gridData.get(i));
+			//구매금액 입력시 자재마스터에 update 처리
+			dao.update("eq0701.updatePT0101M", gridData.get(i));
+
+			if ("".equals(gridData.get(i).get("serialSts"))) {
+				gridData.get(i).put("serialSts", "10");
+			};
+			dao.update("eq0701.insertPT0102R", gridData.get(i));
+			//dao.update("eq0701.insertPT0102M", gridData.get(i));
+		}
+
+	}
+
+
+	/**
+	 * 리비전 스펙 목록 추가/수정/삭제
+	 *
+	 * @return List<Map<String, Object>>
+	 */
+	public void specRevSave(GridData<HashMap> gridData, Map<String, Object> eqRevSeq) {
+		for(int i = 0; i < gridData.size(); i++) {
+			Map<String, Object> eqSpecNo = dao.queryForMap("eq0701.retrieveEqSpecNoNextValue", null);
+
+			gridData.get(i).put("fstRegUserId", UserInfo.getUserId());
+			gridData.get(i).put("fnlEditUserId", UserInfo.getUserId());
+			gridData.get(i).put("eqRevSeq", eqRevSeq.get("eqRevSeq"));
+			gridData.get(i).put("eqSpecNo", eqSpecNo.get("eqSpecNo"));
+			gridData.get(i).put("serialSts", "10");
+
+			dao.update("eq0701.insertEQ0102R", gridData.get(i));
+		}
+	}
+
+	/**
+	 * 리비전 개별관리품 목록 추가/수정/삭제
+	 *
+	 * @return List<Map<String, Object>>
+	 */
+	public void serialRevSave(GridData<HashMap> gridData, Map<String, Object> eqRevSeq) {
+		for(int i = 0; i < gridData.size(); i++) {
+
+			gridData.get(i).put("fstRegUserId", UserInfo.getUserId());
+			gridData.get(i).put("fnlEditUserId", UserInfo.getUserId());
+			gridData.get(i).put("eqRevSeq", eqRevSeq.get("eqRevSeq"));
+
+			if("".equals(gridData.get(i).get("purchaseCost"))){
+				gridData.get(i).put("purchaseCost", 0);
+			};
+
+			if ("".equals(gridData.get(i).get("serialSts"))) {
+				gridData.get(i).put("serialSts", "10");
+			};
+			dao.update("eq0701.insertPT0102R", gridData.get(i));
+		}
+	}
+
+	/**
+	 * 생산적용품목 목록 추가/수정/삭제
+	 *
+	 * @return List<Map<String, Object>>
+	 */
+	public void saveEq0701P(GridData<HashMap> gridData) {
+		gridData.forEachRow(new AbstractRowStatusCallback<HashMap>() {
+			public void insert(HashMap record, int index) {
+				record.put("fstRegUserId", UserInfo.getUserId());
+				record.put("fnlEditUserId", UserInfo.getUserId());
+				dao.update("eq0701.insertEQ0701P", record);
+			}
+
+			public void update(HashMap newRecord, HashMap oldRecord, int arg2) {
+				newRecord.put("fnlEditUserId", UserInfo.getUserId());
+
+				dao.update("eq0701.updateEQ0701P", newRecord);
+			}
+
+			public void delete(HashMap record, int index) {
+				dao.update("eq0701.deleteEQ0701P", record);
+			}
+		});
+	}
+
+	/**
+	 * 점검이력 Tab 조회
+	 *
+	 * @return List<Map<String, Object>>
+	 */
+	public List<Map<String, Object>> retrieveEQ0701InspHist(Map<String, Object> data) {
+		return dao.queryForMapList("eq0701.retrieveEQ0701InspHist", data);
+	}
+
+	/**
+	 * 점검이력 Tab 마스터조회
+	 *
+	 * @return List<Map<String, Object>>
+	 */
+	public List<Map<String, Object>> retrieveEQ0701Insp(Map<String, Object> data) {
+		return dao.queryForMapList("eq0701.retrieveEQ0701Insp", data);
+	}
+
+
+
+	/**
+	 * Revision 목록 조회
+	 *
+	 * @return List<Map<String, Object>>
+	 */
+	public List<Map<String, Object>> retrieveEQ0701RList(Map<String, Object> data) {
+		return dao.queryForMapList("eq0701.retrieveEQ0701RList", data);
+	}
+
+	public List<Map<String, Object>> retrieveEQ0701RListRevision(Map<String, Object> data) {
+		return dao.queryForMapList("eq0701.retrieveEQ0701RListRevision", data);
+	}
+
+
+	public List<Map<String, Object>> retrieveEQ0701RSList(Map<String, Object> data) {
+		return dao.queryForMapList("eq0701.retrieveEQ0701RSList", data);
+	}
+
+	/**
+	 * Revision 스펙 목록 조회
+	 *
+	 * @return List<Map<String, Object>>
+	 */
+	public List<Map<String, Object>> retrieveEQ0702RList(Map<String, Object> data) {
+		return dao.queryForMapList("eq0701.retrieveEQ0702RList", data);
+	}
+
+	/**
+	 * 설비 공통규격 목록 조회
+	 *
+	 * @return List<Map<String, Object>>
+	 */
+	public List<Map<String, Object>> retrieveEQ0708MList(Map<String, Object> data) {
+		return dao.queryForMapList("eq0701.retrieveEQ0708MList", data);
+	}
+
+	/**
+	 * 설비 공통규격 리비전 목록 조회
+	 *
+	 * @return List<Map<String, Object>>
+	 */
+	public List<Map<String, Object>> retrieveEQ0708RList(Map<String, Object> data) {
+		return dao.queryForMapList("eq0701.retrieveEQ0708RList", data);
+	}
+
+	/**
+	 * 설비 공통규격 추가
+	 *
+	 * @return List<Map<String, Object>>
+	 */
+	public void eq0708MSave(GridData<HashMap> gridData, Map<String, Object> eqRevSeq) {
+		for(int i = 0; i < gridData.size(); i++) {
+
+			gridData.get(i).put("fstRegUserId", UserInfo.getUserId());
+			gridData.get(i).put("fnlEditUserId", UserInfo.getUserId());
+			gridData.get(i).put("eqRevSeq", eqRevSeq.get("eqRevSeq"));
+
+			dao.update("eq0701.insertEQ0108R", gridData.get(i));
+			dao.update("eq0701.insertEQ0108M", gridData.get(i));
+		}
+
+	}
+
+	/**
+	 * 리비전 설비 공통규격 저장
+	 *
+	 * @return List<Map<String, Object>>
+	 */
+	public void eq0708RSave(GridData<HashMap> gridData, Map<String, Object> eqRevSeq) {
+		for(int i = 0; i < gridData.size(); i++) {
+
+			gridData.get(i).put("fstRegUserId", UserInfo.getUserId());
+			gridData.get(i).put("fnlEditUserId", UserInfo.getUserId());
+			gridData.get(i).put("eqRevSeq", eqRevSeq.get("eqRevSeq"));
+
+			dao.update("eq0701.insertEQ0108R", gridData.get(i));
+		}
+	}
+
+
+	/**
+	 * 표준규격 적용 시 규격항목 데이터 조회
+	 *
+	 * @return List<Map<String, Object>>
+	 */
+	public List<Map<String, Object>> retrieveEQ0701SpecItemList(Map<String, Object> data) {
+		return dao.queryForMapList("eq0701.retrieveEQ0701SpecItemList", data);
+	}
+
+	/**
+	 * 치공구 종류 선택시 해당하는 규격항목 데이터 조회
+	 *
+	 * @return List<Map<String, Object>>
+	 */
+	public List<Map<String, Object>> retrieveEQ0701SpecItemList2(Map<String, Object> data) {
+		return dao.queryForMapList("eq0701.retrieveEQ0701SpecItemList2", data);
+	}
+
+
+	/**
+	 * 치공구마스터 Serial 리스트 조회
+	 *
+	 * @return List<Map<String, Object>>
+	 */
+	public List<Map<String, Object>> retrieveEQ0701SerialList(Map<String, Object> data) {
+		return dao.queryForMapList("eq0701.retrieveEQ0701SerialList", data);
+	}
+
+	/**
+	 * 치공구마스터 생산적용품목 리스트 조회
+	 *
+	 * @return List<Map<String, Object>>
+	 */
+	public List<Map<String, Object>> retrieveEQ0701PList(Map<String, Object> data) {
+		return dao.queryForMapList("eq0701.retrieveEQ0701PList", data);
+	}
+
+	public List<Map<String, Object>> retrieveEQ0701IList(Map<String, Object> data) {
+		return dao.queryForMapList("eq0701.retrieveEQ0701IList", data);
+	}
+
+	/**
+	 * 공구리스트 팝업 조회
+	 *
+	 * @return List<Map<String, Object>>
+	 */
+	public List<Map<String, Object>> retrieveJtListPopup(Map<String, Object> data) {
+		return dao.queryForMapList("eq0701.retrieveJtListPopup", data);
+	}
+
+	public void updateConfirmRevisionEQ0701(Map<String, Object> map) {
+
+		map.put("fnlEditUserId", UserInfo.getUserId());
+
+		dao.update("eq0701.updateLockEQ0101", map);
+		dao.update("eq0701.updateConfirmRevisionEQ0701", map);
+
+	}
+
+	public List<Map<String, Object>> retrieveSeqSerialNo(Map<String, Object> data) {
+		return dao.queryForMapList("eq0701.retrieveSeqSerialNo", data);
+	}
+
+}

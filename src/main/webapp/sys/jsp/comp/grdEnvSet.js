@@ -14,6 +14,7 @@ var ds_Init =  new DataSet(["menuCd", "gridId", "userId"]);
 var ds_SubInit =  new DataSet(["menuCd", "userId"]);
 var ds_SortDiv = new DataSet(["code", "value"]);
 var ds_rptConditionTp = new DataSet(["code", "value"]);
+var v_ColMove = "N" ;
 
 $(function () {
     cf_InitParam();
@@ -119,11 +120,13 @@ function cf_SetEventListener() {
 
 	/* Add a row to the code as a group. */
 	$("#btnMoveUp").click(function(){
+		v_ColMove = "Y" ;
 		ds_EnvMngP.move(rowNum, rowNum-1);
 	});
 
 	/* Add a row to the code as a group. */
 	$("#btnMoveDown").click(function(){
+		v_ColMove = "Y" ;
 		ds_EnvMngP.move(rowNum, rowNum+1);
 	});
 
@@ -228,7 +231,9 @@ function cf_RetrieveReload(){
     var params = {
     		userId: $("#userId").val(),
     		menuCd: "",
-    		gridId: ""
+    		gridId: "",
+    		menuCdCol: $("#menuCd").val(),
+    		gridIdCol: $("#gridId").val()
         };
 	var dataSets ={};
 
@@ -238,7 +243,7 @@ function cf_RetrieveReload(){
 function cf_Sub_RetrieveReload(){
 	var params = {
 			userId: $("#userId").val(),
-			menuCd: "",
+			menuCd: $("#menuCd").val(),
 			dutyCd: ""
 	};
 	var dataSets ={};
@@ -271,7 +276,7 @@ function cf_Save(){
 		return false;
 	}
 
-	if(!gf_ConfirmMsg("적용  작업시 현재 작업중인 화면이 전체 닫힘니다. \n적용하시겠습니까 ?\n(적용 안하시려면 취소 버튼을누르십시요)")){
+	if(!gf_ConfirmMsg("적용  작업시 현재 작업중인 화면이 전체 닫힙니다. \n적용하시겠습니까 ?\n(변경사항은 재로그인 후 적용됩니다.)")){
 		return false;
 	}
 
@@ -342,10 +347,13 @@ function cf_SubInit(){
 }
 
 function f_SetSeq(){
-	for(var i=0 ; i < ds_EnvMngP.size(); i++){
-		row = i + 1 ;
-		ds_EnvMngP.set(i, "colSeq", row);
-		ds_EnvMngP.setStatus(i, "INSERT") ;
+	if(v_ColMove == "Y") {		//컬럼이동했을 경우만 순번 새로 부여하고 Insert Status로 만들어 줌 (속도 문제 해결위해 추가함)
+		for(var i=0 ; i < ds_EnvMngP.size(); i++){
+			row = i + 1 ;
+			ds_EnvMngP.set(i, "colSeq", row);
+			ds_EnvMngP.setStatus(i, "INSERT") ;
+		}
+		v_ColMove == "N" ;
 	}
 	return true;
 }
@@ -385,28 +393,28 @@ function f_Callback(strSvcId, resultData) {
 	    	cf_Retrieve();
 	    	cf_Sub_Retrieve();
 	        break;
-        case "SAVE_ENV_MNG":								//Grid 적용 
+        case "SAVE_ENV_MNG":								//Grid 적용
 	  		ds_EnvMngP.apply();
 	  		gf_ToastMsg('bqs_suc_save', 'primary', 'N') ;
 			cf_RetrieveReload() ;
 			break;
-        case "SAVE_ENV_MNG_SUB":							//입력조건 적용 
+        case "SAVE_ENV_MNG_SUB":							//입력조건 적용
         	ds_EnvMngS.apply();
 			cf_Sub_RetrieveReload();
         	break;
 
-        case "SAVE_ENV_INIT":								//Grid 초기화 
+        case "SAVE_ENV_INIT":								//Grid 초기화
 			gf_ToastMsg('bqs_suc_save', 'primary', 'N') ;
 			cf_RetrieveReload() ;
 			break;
-        case "SAVE_ENV_SUB_INIT":							//입력조건 초기화 
+        case "SAVE_ENV_SUB_INIT":							//입력조건 초기화
             gf_ToastMsg('bqs_suc_save', 'primary', 'N') ;
 			cf_Sub_RetrieveReload();
         	break;
 	    case "RETRIEVE_ENV_MNG_P_RELOAD":						//Grid 설정 자료 재조회후 Global gds_EnvGridInfo에 자료를 넣어준다
 //	    	gds_EnvGridInfo.setAllData(resultData.ds_EnvMngP);
 			var params = {gridId : $("#gridId").val()
-			                , gridData: resultData.ds_EnvMngP 
+			                , gridData: resultData.ds_EnvMngP
 			                , searchData : ""
 			              }
 	        if (!gf_IsNull(v_CallbackFunc)) {
@@ -415,7 +423,8 @@ function f_Callback(strSvcId, resultData) {
 	    	self.close();
 	        break;
 	    case "RETRIEVE_ENV_MNG_S_RELOAD":						//입력조건 설정 자료 조회
-			var params = {gridId : $("#gridId").val()
+//			var params = {gridId : $("#gridId").val()
+			var params = {gridId : ""
 			                , gridData: ""
 			                , searchData : resultData.ds_EnvMngS
 			              }

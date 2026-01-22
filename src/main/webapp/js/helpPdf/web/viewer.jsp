@@ -291,7 +291,7 @@
               <input type="password" id="password" class="toolbarField">
             </div>
             <div class="buttonRow">
-              <button id="passwordCancel" class="overlayButton"><span data-l10n-id="password_cancel">Cancel</span></button>
+              <button id="passwordCancel" class="overlayButton"><span data-l10n-id="password_cancel">cancel</span></button>
               <button id="passwordSubmit" class="overlayButton"><span data-l10n-id="password_ok">OK</span></button>
             </div>
           </div>
@@ -358,7 +358,7 @@
               <span data-l10n-id="print_progress_percent" data-l10n-args='{ "progress": 0 }' class="relative-progress">0%</span>
             </div>
             <div class="buttonRow">
-              <button id="printCancel" class="overlayButton"><span data-l10n-id="print_progress_close">Cancel</span></button>
+              <button id="printCancel" class="overlayButton"><span data-l10n-id="print_progress_close">cancel</span></button>
             </div>
           </div>
         </div>

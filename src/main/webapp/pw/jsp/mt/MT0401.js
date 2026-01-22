@@ -1,4 +1,4 @@
-﻿﻿var ds_MT0401List = new DataSet([ "pmNo", "pmNm", "eqNo", "eqNm", "useAmt", "unitCd", "unitNm", "unitCdDesc", "planOrgCd", "planOrgCdDesc", "pmHour", "prevPmYmd", "lastPmYmd", "cmmnt", "eqNo", "grpYn"]);
+﻿﻿var ds_MT0401List = new DataSet([ "pmNo", "pmNm", "eqNo", "eqNm", "useAmt", "unitCd", "unitNm", "unitCdDesc", "planOrgCd", "planOrgCdDesc", "pmHour", "prevPmYmd", "lastPmYmd", "cmmnt", "eqNo", "grpYn", "eqSts"]);
 ﻿
 var ds_MT0401PrcsList = new DataSet([ "pmNo", "pmNm", "eqNo", "eqNm", "useAmt", "unitCd", "unitNm", "unitCdDesc", "planOrgCd", "planOrgCdDesc", "pmHour", "prevPmYmd", "lastPmYmd", "cmmnt", "eqNo", "grpYn"]);
 ﻿var ds_MT0401TpList = new DataSet([ "pmNo", "pmNm", "eqNo", "eqNm", "useAmt", "unitCd", "unitNm", "unitCdDesc", "planOrgCd", "planOrgCdDesc", "pmHour", "prevPmYmd", "lastPmYmd", "cmmnt", "eqNo", "grpYn"]);
@@ -148,26 +148,26 @@ function cf_SetEventListener() {
 		if (code.toString() == 13)
 			$("#formRetrieve").trigger("click");
 	});
-	
+
 	//트리리스트 collapse
 	$('#treeListId').on('show.bs.collapse', function () {
 		$('#toggleBtn').removeClass("fa fa-angle-right").addClass("fa fa-angle-left");
 		$('#toggleId').attr("class", "col-lg-9");
-		
+
 		mt0401List.repaint();
 		mt0401Sub01List.repaint();
 		mt0401Sub02List.repaint();
 	});
-	
-	
-	$('#treeListId').on('hidden.bs.collapse', function () {		
+
+
+	$('#treeListId').on('hidden.bs.collapse', function () {
 		$('#toggleBtn').removeClass("fa fa-angle-left").addClass("fa fa-angle-right");
 		$('#toggleId').attr("class", "col-lg-12");
-		
+
 		mt0401List.repaint();
 		mt0401Sub01List.repaint();
-		mt0401Sub02List.repaint();		
-	});			
+		mt0401Sub02List.repaint();
+	});
 
 	//점검항목작성 그리드 이벤트
 	mt0401List.setEvents({
@@ -186,12 +186,12 @@ function cf_SetEventListener() {
 					} else if(eqClsDiv == "EQ_LOC") {
 						if(CdRowNumLoc > -1) {
 							obj.dindex = CdRowNumLoc ;
-						}						
+						}
 					} else if(eqClsDiv == "EQ_MY") {
 						if(CdRowNumMy > -1) {
 							obj.dindex = CdRowNumMy ;
 						}
-					}	
+					}
 				}
 				CdRowNum = obj.dindex ;
 				if(eqClsDiv == "EQ_PRCS") {
@@ -203,13 +203,14 @@ function cf_SetEventListener() {
 				} else if(eqClsDiv == "EQ_MY") {
 					CdRowNumMy = CdRowNum ;
 				}
-			
+
 			   if ( obj.dindex > -1) {
 				  parent.gv_eqNo = obj.list[obj.dindex].eqNo ;	//전역변수에 설비번호 넣기
 				  v_eqNo   = obj.list[obj.dindex].eqNo ;	//전역변수에 설비번호 넣기
 				  v_unitCd = obj.list[obj.dindex].unitCd;
 				  v_grpYn  = obj.list[obj.dindex].grpYn;
    			      v_pmNo   = obj.list[obj.dindex].pmNo;
+   			      v_eqSts   = obj.list[obj.dindex].eqSts;
 
 			      cf_RetrieveMT0401ListSub(v_eqNo, v_unitCd, v_grpYn, v_pmNo);
 			   }
@@ -221,24 +222,40 @@ function cf_SetEventListener() {
 		}
 	});
 
+	mt0401Sub01List.setEvents({
+		body: {
+			//Row 변경시 이벤트
+			onRowChanged: function(obj){
+				var sub01RowNum = obj.dindex ;
+
+			   if ( obj.dindex > -1) {
+				  parent.gv_eqNo = obj.list[obj.dindex].eqNo;	//전역변수에 설비번호 넣기
+				  v_pmNo = obj.list[obj.dindex].pmNo;
+
+			      cf_RetrieveMT0401ListSub2(v_pmNo, $("#fCheckStartDate").val(), $("#fCheckEndDate").val());
+			   }
+	    	}
+		}
+	});
+
 	//계획 부서 버튼이벤트
 	$("#forgCdBtn").on("click",function(event){
 		event.preventDefault();
 		var datas = {
 			orgCd : $("#forgCd").val(),
-			orgNm : $("#forgCdDesc").val()
+			orgNm : $("#forgNm").val()
 		};
-		
+
 		var newWin = gf_PostOpen("/sys/jsp/comp/orgPop.jsp", "orgPop", "toolbar=no,scrollbars=no,width=500,height=450", datas, false, true, function(data){
 			$("#forgCd").val(data["orgCd"]);
-        	$("#forgCdDesc").val(data["orgNm"]);
+        	$("#forgNm").val(data["orgNm"]);
 		});
 	});
 
 	//검색코드 keyup이벤트
 	$("#forgCd").on("keyup", function(){
         if ($("#forgCd").val() === "") {
-            $("#forgCdDesc").val("");
+            $("#forgNm").val("");
         }
 	});
 
@@ -247,16 +264,17 @@ function cf_SetEventListener() {
 		var datas = {
 			 eqNo : $("#feqNo").val()
 		   , revNo : gv_revNo
+		   , treeOrgCd : gv_treeOrgCd
 		};
 		var newWin = gf_PostOpen("/pw/jsp/common/popup/equipNoPop.jsp", "equipNoPop", "toolbar=no,scrollbars=no,width=500,height=450", datas, false, true, function(data){
 			$("#feqNo").val(data["eqNo"]);
-        	$("#feqNoDesc").val(data["eqNm"]);
+        	$("#feqNm").val(data["eqNm"]);
 		});
 	});
 
 	$("#feqNo").on("keyup", function(){
         if ($("#feqNo").val() === "") {
-            $("#feqNoDesc").val("");
+            $("#feqNm").val("");
         }
 	});
 
@@ -271,7 +289,7 @@ function cf_SetEventListener() {
 	/* 총 사용량 입력 버튼 - 팝업 창 실행*/
 	$("#inputUseData").click(function(){
 		if (ds_MT0401List.size() === 0) {
-			gf_ToastMsg('선택된 데이터가 없습니다', 'danger', 'N');
+			gf_ToastMsg('bqs.err.noSelectedData', 'danger', 'N');
 			return false;
 		}
 		event.preventDefault();
@@ -279,23 +297,24 @@ function cf_SetEventListener() {
 			eqNo : v_eqNo,
 			unitCd : v_unitCd,
 			grpYn : v_grpYn,
-			pmNo : v_pmNo
+			pmNo : v_pmNo,
+			eqSts : v_eqSts
 		};
 		var newWin = gf_PostOpen("/pw/jsp/common/popup/mt0401Pop.jsp", "mt0401Pop", "toolbar=no,scrollbars=no,width=700,height=300", datas, false, true, function(data){
 			var mt0401ListSubSize = ds_MT0401Sub01List.size();
    			if ( mt0401ListSubSize > 0){
    				ds_MT0401Sub01List.setPosition(0);
    				cf_RetrieveMT0401ListSub2(ds_MT0401Sub01List.get(0,"pmNo"), $("#fCheckStartDate").val(), $("#fCheckEndDate").val());
-   			} 
+   			}
 		});
 	});
 
     /* W/O 생성 버튼 */
     $("#createWo").click(function(){
 		if (ds_MT0401List.size() === 0) {
-			gf_ToastMsg('선택된 데이터가 없습니다', 'danger', 'N');
+			gf_ToastMsg('bqs.err.noSelectedData', 'danger', 'N');
 			return false;
-		}    	
+		}
     	cf_CreateWo();
     })
 
@@ -308,7 +327,7 @@ function cf_SetEventListener() {
 	$("#treeExpand").click(function(){
 		cf_treeExpand(treeName) ;
 	});
-	
+
 	//=================== Tree 찾기 기능 시작==============================//
 	// 관련변수선언 : var findTreeIndx = 0;
 	var findTreeIndx = 0;
@@ -344,7 +363,7 @@ function cf_SetEventListener() {
 			$('#findTreeName').focus();
 		}
 	});
-	
+
 	/*  Tree 초기화 */
 	$("#treeInit").click(function(){
 		$.fn.zTree.getZTreeObj(treeName).refresh();
@@ -358,7 +377,7 @@ function cf_SetEventListener() {
 					  treeName : treeName
 	                , findTreeName: findTreeName
 			}
-	
+
 			nodeList = findTreeNode(params) ;
 		} else {
 			if (findTreeIndx >= nodeList.length -1)  {
@@ -378,7 +397,7 @@ function cf_SetEventListener() {
 					  treeName : treeName
 	                , findTreeName: findTreeName
 			}
-	
+
 			nodeList = findTreeNode(params) ;
 		} else {
 			if (findTreeIndx == 0)  {
@@ -390,7 +409,7 @@ function cf_SetEventListener() {
 		}
 	});
 	//=================== Tree 찾기 기능 끝==============================//
-	
+
 	//Tab 이동시 클릭 이벤트
 	$(".nav-link").click(function(){
 		if($(this).attr("href") == "#treeTabs-Prcs") {		//공정 Tree
@@ -416,7 +435,7 @@ function cf_SetEventListener() {
 		}
 		oldFindTreeName = "" ;
 	    nodeList = null ;
-		
+
 	});
 
 }
@@ -434,13 +453,9 @@ function cf_InitForm() {
     var date1 = new Date();
 	date1.setDate(date1.getDate() - 30);
 
-	$("#fCheckStartDate").val(ax5.util.date(date1,{ return:'yyyy-MM-dd'}));
+	$("#fCheckStartDate").val(ax5.util.date(new Date(),{ return:'yyyy-MM-dd'}));
 	$("#fCheckEndDate").val(ax5.util.date(new Date(),{ return:'yyyy-MM-dd'}));
-	
-	if(v_pmNo != ''){				
-		cf_RetrieveMT0401();
-	}
-	
+
 	//설비공정 Tree값	gf_GetCommCds("EQ_PRCS",  ds_PrcsTree);
 	//설비종류 Tree값	gf_GetCommCds("EQ_TP",  ds_TpTree);
 	//설비위치 Tree값	gf_GetCommCds("EQ_LOC",  ds_LocTree);
@@ -449,13 +464,15 @@ function cf_InitForm() {
 	ds_LocTree = parent.gds_LocTree ;
 	//My설비 Tree값
 	ds_MyTree = parent.gds_MyPrcs // gf_GetCommCds("EQ_MY",  ds_MyTree);
-	
+
 	cf_RetrieveMT0401Tree();
-	
+
 	$('a[href="#treeTabs-Prcs"]').tab('show');
 	$('#treeTabs-Tp').attr('class','tab-pane');
 	$('#treeTabs-Loc').attr('class','tab-pane');
 	$('#treeTabs-My').attr('class','tab-pane');
+
+	cf_RetrieveMT0401();
 }
 
 function cf_RetrieveMT0401Tree(){
@@ -464,23 +481,23 @@ function cf_RetrieveMT0401Tree(){
 	var treeDataset = [ds_PrcsTree, ds_TpTree, ds_LocTree];
 
 	var treeParams = {treeIdArr : treeId
-	                , dataSetArr: treeDataset 
+	                , dataSetArr: treeDataset
 	                , oldNode : null
 	                , listDataSet : ds_MT0401List
-	                , funcName : cf_RetrieveMT0401
+	                , funcName : cf_RetrieveMT0401ToTree
 	                , root : ""
 	                  }
 	cf_treeRender(treeParams);
-	
-	
+
+
 	// My설비 트리 : 체크버튼 미사용, 우클릭 사용
 	treeId = ['myTree'];
 	treeDataset = [ds_MyTree];
 	treeParams = {treeIdArr : treeId
-	                , dataSetArr: treeDataset 
+	                , dataSetArr: treeDataset
 	                , oldNode : null
 	                , listDataSet : ds_MT0401List
-	                , funcName : cf_RetrieveMT0401
+	                , funcName : cf_RetrieveMT0401ToTree
 	                , root : ""
 	                , checkBtnBl : true
 	                , rClickYn : "Y"
@@ -490,24 +507,28 @@ function cf_RetrieveMT0401Tree(){
 
 function cf_RetrieveMT0401() {
 
-	if (clsCd == 'N') return ;
-
-//	if(clsCd == '' && clsCdOne == '' && v_pmNo == '') {
-//		ds_MT0401List.clearData();
-//		return false;
-//	}
-
 	var params =  $.extend(
 			$("#searchForm").serializeObject(),
-			{eqNo : clsCd},
-			{eqClsDiv : eqClsDiv},
-			{clsCdOne : clsCdOne},
-			{userId : gv_userId},
-			{ppmNo  : v_pmNo},
 			{revNo  : gv_revNo}
 	);
 
 	gf_Transaction("RETRIEVE_MT0401", "/pw/mt/retrieveMT0401.xpl", params, {}, "f_Callback", true);
+}
+
+function cf_RetrieveMT0401ToTree() {
+
+	if (clsCd == 'N') return ;
+
+
+	var params =  $.extend(
+			{eqNo : clsCd},
+			{eqClsDiv : eqClsDiv},
+			{clsCdOne : clsCdOne},
+			{userId : gv_userId},
+			{revNo  : gv_revNo}
+	);
+
+	gf_Transaction("RETRIEVE_MT0401", "/pw/mt/retrieveMT0401ToTree.xpl", params, {}, "f_Callback", true);
 }
 
 function cf_RetrieveMT0401ListSub(eqNo, unitCd, grpYn, pmNo) {
@@ -535,12 +556,13 @@ function cf_CreateWo(){
 	var selectRows = ds_MT0401Sub02List.getSelectedRows();
 
 	if( ds_MT0401Sub02List.getSelectedRows().length === 0  ){
-		gf_ToastMsg('선택된 데이터가 없습니다', 'danger', 'N') ;
+		gf_ToastMsg('bqs.err.noSelectedData', 'danger', 'N') ;
 	}else{
 		if ( ds_MT0401Sub02List.get(selectRows,"woNo") === "" ){
 		   var params = {
 				   pmNo : ds_MT0401Sub02List.get(selectRows,"pmNo"),
-				   ubmNo : ds_MT0401Sub02List.get(selectRows,"ubmNo")
+				   ubmNo : ds_MT0401Sub02List.get(selectRows,"ubmNo"),
+				   eqSts : v_eqSts
 		   };
 
 		   gf_Transaction("CREATE_MT0401_WO", "/pw/mt/createMT0401Wo.xpl", params, {}, "f_Callback", true);
@@ -570,19 +592,19 @@ function f_Callback(strSvcId,  resultData) {
 	  		} else if(eqClsDiv == "EQ_TP") {
 	  			ds_MT0401TpList.setAllData(resultData.ds_MT0401List);
 	  		} else if(eqClsDiv == "EQ_LOC") {
-	  			ds_MT0401LocList.setAllData(resultData.ds_MT0401List);  
+	  			ds_MT0401LocList.setAllData(resultData.ds_MT0401List);
 	  		} else if(eqClsDiv == "EQ_MY") {
 	  			ds_MT0401MyList.setAllData(resultData.ds_MT0401List);
-	  		}   
+	  		}
   		gf_SetSort(mt0401List) ;
         if (ds_MT0401List.size() > 0) {
-        	ds_MT0401List.setPosition(0);        	
+        	ds_MT0401List.setPosition(0);
         } else {
         	ds_MT0401Sub01List.clear();
         	ds_MT0401Sub02List.clear();
         }
-  		//넘겨온 param값 다시 초기화	  	
-        v_pmNo  = '';                
+  		//넘겨온 param값 다시 초기화
+        v_pmNo  = '';
 		break;
 	case "RETRIEVE_MT0401LISTSUB":
 		ds_MT0401Sub01List.setAllData(resultData.ds_MT0401Sub01List);
@@ -590,7 +612,6 @@ function f_Callback(strSvcId,  resultData) {
 		var mt0401ListSubSize = ds_MT0401Sub01List.size();
 		if ( mt0401ListSubSize > 0){
 			ds_MT0401Sub01List.setPosition(0);
-			cf_RetrieveMT0401ListSub2(ds_MT0401Sub01List.get(0,"pmNo"), $("#fCheckStartDate").val(), $("#fCheckEndDate").val());
 		}
 		break;
 	case "RETRIEVE_MT0401LISTSUB2":

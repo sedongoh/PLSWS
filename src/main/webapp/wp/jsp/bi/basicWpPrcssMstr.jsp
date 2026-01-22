@@ -34,8 +34,8 @@
 			<!--Search Cond-->
 			<div id="sorter"><!-- sorter -->
 				<div class="buttons">
-					<button class="button-a" id="formSave">Save</button>
-					<button class="button-a" id="formRetrieve">Retrieve</button>
+					<button class="button-a" id="formSave">save</button>
+					<button class="button-a" id="formRetrieve">retrieve</button>
 				</div>
 
 				<form id="searchForm" action="" >
@@ -69,9 +69,9 @@
 					<div class="table"><!-- table wrapper -->
 						<p class="title"><span>공정관리리스트</span> <strong id="listCnt2"></strong>
 							<span class="pull-right">
-								<a href="javascript:;" class="button-light" id="addRowSave">Add</a>
-								<a href="javascript:;" class="button-light" id="delRowSave">Delete</a>
-								<a href="javascript:;" class="button-light" id="cancelBtnSave">Cancel</a>
+								<a href="javascript:;" class="button-light" id="addRowSave">add</a>
+								<a href="javascript:;" class="button-light" id="delRowSave">delete</a>
+								<a href="javascript:;" class="button-light" id="cancelBtnSave">cancel</a>
 							</span>
 						</p>
 						<div style="position: grid;height:400px;">
@@ -85,8 +85,8 @@
  								<span class="subject">기존리비전선택</span>
 								<select name="revisionCdTemp" id="revisionCdTemp" style="width:300px" class="sel_st1"></select>
 								<a href="javascript:;" class="button-light" id="revisionAddRowCopy">Copy</a>
-								<a href="javascript:;" class="button-light" id="revisionAddRowSave">Add</a>
-								<a href="javascript:;" class="button-light" id="revisionCancelBtnSave">Cancel</a>
+								<a href="javascript:;" class="button-light" id="revisionAddRowSave">add</a>
+								<a href="javascript:;" class="button-light" id="revisionCancelBtnSave">cancel</a>
 							</span>
 						</p>
 						<div style="position: grid;height:200px;">

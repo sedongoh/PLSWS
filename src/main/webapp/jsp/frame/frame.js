@@ -30,6 +30,8 @@ var ds_ModalLoHist = new DataSet([]);
 // tab-4
 var ds_ModalInspHistList = new DataSet([]);
 
+var ds_ModalBomList = new DataSet([]);
+
 var ds_WoReqList = new DataSet([]) ;
 var ds_ModalSymList = new DataSet([]) ;
 
@@ -56,9 +58,9 @@ var ds_PrevChkList = new DataSet([]) ;
 var ds_PrevChkSubList = new DataSet([]) ;
 var ds_PrevChkScheduleList = new DataSet([]) ;
 
-var ds_ThingList = new DataSet([]) ;
-var ds_ThingSub01List = new DataSet([]) ;
-var ds_ThingSub02List = new DataSet([]) ;
+// var ds_ThingList = new DataSet([]) ;
+// var ds_ThingSub01List = new DataSet([]) ;
+// var ds_ThingSub02List = new DataSet([]) ;
 
 var v_ChkNo = "";
 
@@ -66,6 +68,9 @@ var ds_PrcsTree = new DataSet([]);
 var ds_TpTree = new DataSet([]);
 var ds_LocTree = new DataSet([]);
 var ds_MyTree = new DataSet([]);
+var ds_MdTpTree = new DataSet([]);
+var ds_JtTpTree = new DataSet([]);
+
 
 var CdRowNum = 0 ;
 var CdRowNumPrcs = -1 ;
@@ -94,6 +99,35 @@ var tabDiv ;
 */
 $(function() {
 
+//	if(gv_menuSysDiv == "TMS") {
+//		$('#frameLogo').attr("src", gv_ContextPath+"/images/login/frameLogoTms.jpg");
+//		$("#loginInfoTxt").css("color","red");
+//		if(gv_stageDiv == 'L') {
+//			document.title = "CTR-TMS(Local)" ;
+//		$("#loginInfoTxt").css("color","blue");
+//		} else if(gv_stageDiv == 'D') {
+//			document.title = "CTR-TMS(개발)" ;
+//		} else if(gv_stageDiv == 'Q') {
+//			document.title = "CTR-TMS(QA)" ;
+//		} else if(gv_stageDiv == 'P') {
+//			document.title = "CTR-TMS" ;
+//			$("#loginInfoTxt").css("color","white");
+//		}
+//	} else {
+//		$('#frameLogo').attr("src", gv_ContextPath+"/images/login/frameLogoEms.jpg");
+//		$("#loginInfoTxt").css("color","red");
+//		if(gv_stageDiv == 'L') {
+//			document.title = "CTR-EMS(Local)" ;
+//		$("#loginInfoTxt").css("color","blue");
+//		} else if(gv_stageDiv == 'D') {
+//			document.title = "CTR-EMS(개발)" ;
+//		} else if(gv_stageDiv == 'Q') {
+//			document.title = "CTR-EMS(QA)" ;
+//		} else if(gv_stageDiv == 'P') {
+//			document.title = "CTR-EMS" ;
+//			$("#loginInfoTxt").css("color","white");
+//		}
+//	}
 	cf_InitParam();
 	f_GetTreeData() ;
 	cf_SetComponents();
@@ -122,92 +156,103 @@ function cf_InitParam()
 */
 function cf_SetComponents()
 {
-	
-	modalSpecList = new ax5.ui.grid({
-		target : $('#modalSpecList'),
-		fixedWidth: false,
-		columns : [ {key : "seqNo", label : "순번", align : "center", width : 100},
-		            {key : "eqSpecNm",	label : "항목", align : "left", width : 300},
-		            {key : "eqSpecVal", label : "속성값", align : "center", width : 150},
-		            {key : "cmmnt", label : "비고", align : "left", width : 300},
-	                {key: "eqSpecNo", label: "스펙번호", hidden:true},
-	                {key: "eqNo", label: "설비번호", hidden:true}
-		          ]});
-		          
-		          
-	modalLoHist = new ax5.ui.grid({
-		target : $('#modalLoHist'),
-		fixedWidth: false,
-		columns : [ {key : "fstRegDt", label : "이동일자", align : "center", width : 100},
-					{key : "oldPrntClsCdNm",	label : "이전상위명", align : "left", width : 150},
-					{key : "prntClsCdNm",	label : "변경상위명", align : "left", width : 150},		
-		            {key : "oldPrntClsCd",	label : "이전상위코드", align : "left", width : 100},
-		            {key : "prntClsCd", label : "변경상위코드", align : "left", width : 100},
-		            {key : "eqCls", label : "설비분류", align : "left", width : 100},
-		            {key : "fstRegUserId", label : "변경자", align : "center", width : 100}
-        ]});
-		          
-	modalInspHistList = new ax5.ui.grid({
-		target : $('#modalInspHistList'),
-		fixedWidth: false,
-		columns : [ {key : "actlYmd", label : "점검계획일", align : "center", width : 150},
-					{key : "chkNo", label : "점검번호", align : "center", width : 100},
-					{key : "orgCd", label : "점검부서코드", hidden : true, width : 150},
-					{key : "orgCdDesc", label : "점검부서", align : "center", width : 100},
-					{key : "cycleDesc", label : "주기", align : "center", width : 100},
-					{key : "cmpltYn", label : "완료", align : "center", width : 100},
-					{key : "resultCount", label : "점검항목수", align : "right", width : 100}
-		          ]
-	});
-	
-	techDocList = new ax5.ui.grid({
-		target : $('#techDocList'),
-		fixedWidth: false,
-		columns : [ {key : "techNo", label : "기술문서번호", width: 80, align : "center"},
-		            {key : "techNm",	label : "기술문서명", width : 200, align : "left"},
-		            {key : "techTpNm", label : "자료종류", width : 80, align : "center"},
-		            {key : "eqNoS", label : "관련설비", width : 200, align : "left"},
-		            {key : "fileNm", label : "첨부파일", width : 150, align : "left"},
-		            {key : "fileAtchId", label : "File", width : 80, align: "center", formatter: "attchButton", sortable: false}
-		          ]
-    });
-    
-    woReqList = new ax5.ui.grid({
-		target : $('#woReqList'),
-		fixedWidth: false,
-		columns : [ {key : "reqNo", label : "요청번호", width: 80, align : "center"},
-		            {key : "reqNm", label : "요청명", width: 200, align : "left"},
-		            {key : "woReqStsNm", label : "요청상태", width: 100, align : "center"},
-		            {key : "eqNo", label : "설비번호", width: 100, align : "center"},
-		            {key : "eqNm", label : "설비명", width: 150, align : "left"},
-		            {key : "reqYmd", label : "요청일자", width: 100, align : "center"},
-		            {key : "reqUserNm", label : "요청자", width: 100, align : "center"},
-		          ]
-    });
-    
-    modalSymList = new ax5.ui.grid({
-		target : $('#modalSymList'),
-		fixedWidth: true,
-		columns : [ {key : "symptmDesc", label : "현상", width: 50, align : "center"},
-		            {key : "cmmnt",	label : "비고", width : 150, align : "left"}
-		            
-		          ]
-    });
-    
-    woPlanList = new ax5.ui.grid({
-		target : $('#woPlanList'),
-		fixedWidth: true,
-		columns : [ {key : "woNo", label : "W/O No", width: 80, align : "center"},
-					{key : "woNm", label : "작업명", width : 200, align : "left"},
-					{key : "eqNo", label : "설비번호", width : 150, align : "center"},
-		            {key : "eqNm", label : "설비명", width : 100, align : "left"},
-		            {key : "reqOrgCdDesc", label : "작업요청부서", width : 100, align : "left"},
-		            {key : "reqYmd", label : "작업요청일자", width : 100, align : "center"},
-		            {key : "planOrgCdDesc", label : "계획부서", width : 70, align : "left"},
-		            {key : "reqUserId", label : "요청자", width : 100, align : "left"},
+
+//	modalSpecList = new ax5.ui.grid({
+//		target : $('#modalSpecList'),
+//		fixedWidth: false,
+//		columns : [ {key : "seqNo", label : "순번", align : "center", width : 100},
+//		            {key : "eqSpecNm",	label : "항목", align : "left", width : 300},
+//		            {key : "eqSpecVal", label : "속성값", align : "center", width : 150},
+//		            {key : "cmmnt", label : "비고", align : "left", width : 300},
+//	                {key: "eqSpecNo", label: "스펙번호", hidden:true},
+//	                {key: "eqNo", label: "설비번호", hidden:true}
+//		          ]});
+//
+//
+//	modalLoHist = new ax5.ui.grid({
+//		target : $('#modalLoHist'),
+//		fixedWidth: false,
+//		columns : [ {key : "fstRegDt", label : "이동일자", align : "center", width : 100},
+//					{key : "oldPrntClsCdNm",	label : "이전상위명", align : "left", width : 150},
+//					{key : "prntClsCdNm",	label : "변경상위명", align : "left", width : 150},
+//		            {key : "oldPrntClsCd",	label : "이전상위코드", align : "left", width : 100},
+//		            {key : "prntClsCd", label : "변경상위코드", align : "left", width : 100},
+//		            {key : "eqCls", label : "설비분류", align : "left", width : 100},
+//		            {key : "fstRegUserId", label : "변경자", align : "center", width : 100}
+//        ]});
+//
+//	modalInspHistList = new ax5.ui.grid({
+//		target : $('#modalInspHistList'),
+//		fixedWidth: false,
+//		columns : [ {key : "actlYmd", label : "점검계획일", align : "center", width : 150},
+//					{key : "chkNo", label : "점검번호", align : "center", width : 100},
+//					{key : "orgCd", label : "점검부서코드", hidden : true, width : 150},
+//					{key : "orgCdDesc", label : "점검부서", align : "center", width : 100},
+//					{key : "cycleDesc", label : "주기", align : "center", width : 100},
+//					{key : "cmpltYn", label : "완료", align : "center", width : 100},
+//					{key : "resultCount", label : "점검항목수", align : "right", width : 100}
+//		          ]
+//	});
+//
+//	modalBomList = new ax5.ui.grid({
+//		target : $('#modalBomList'),
+//		fixedWidth: false,
+//		columns : [ {key : "bomNo", label : "BOM번호", hidden : true},
+//		            {key : "eqNo",	label : "설비번호", hidden : true},
+//		            {key : "partCd", label : "자재코드", width : 150, align : "center"},
+//		            {key : "partNm", label : "자재명", width : 250, align : "left"},
+//		            {key : "unitCost", label : "단가", width : 150, align : "right"},
+//		            {key : "unitCd", label : "단위", width : 150, align: "center"}
+//		          ]
+//    });
+//
+//
+//	techDocList = new ax5.ui.grid({
+//		target : $('#techDocList'),
+//		fixedWidth: false,
+//		columns : [ {key : "techNo", label : "기술문서번호", width: 80, align : "center"},
+//		            {key : "techNm",	label : "기술문서명", width : 200, align : "left"},
+//		            {key : "techTpNm", label : "자료종류", width : 80, align : "center"},
+//		            {key : "eqNoS", label : "관련설비", width : 200, align : "left"},
+//		            {key : "fileNm", label : "첨부파일", width : 150, align : "left"},
+//		            {key : "fileAtchId", label : "File", width : 80, align: "center", formatter: "attchButton", sortable: false}
+//		          ]
+//    });
+//
+//    woReqList = new ax5.ui.grid({
+//		target : $('#woReqList'),
+//		fixedWidth: false,
+//		columns : [ {key : "reqNo", label : "요청번호", width: 80, align : "center"},
+//		            {key : "reqNm", label : "요청명", width: 200, align : "left"},
+//		            {key : "woReqStsNm", label : "요청상태", width: 100, align : "center"},
+//		            {key : "eqNo", label : "설비번호", width: 100, align : "center"},
+//		            {key : "eqNm", label : "설비명", width: 150, align : "left"},
+//		            {key : "reqYmd", label : "요청일자", width: 100, align : "center"},
+//		            {key : "reqUserNm", label : "요청자", width: 100, align : "center"},
+//		          ]
+//    });
+//
+//    modalSymList = new ax5.ui.grid({
+//		target : $('#modalSymList'),
+//		fixedWidth: true,
+//		columns : [ {key : "symptmDesc", label : "현상", width: 50, align : "center"},
+//		            {key : "cmmnt",	label : "비고", width : 150, align : "left"}
+//
+//		          ]
+//    });
+//
+//    woPlanList = new ax5.ui.grid({
+//		target : $('#woPlanList'),
+//		fixedWidth: true,
+//		columns : [ {key : "woNo", label : "W/O No", width: 80, align : "center"},
+//					{key : "woNm", label : "작업명", width : 200, align : "left"},
+//					{key : "eqNo", label : "설비번호", width : 150, align : "center"},
+//		            {key : "eqNm", label : "설비명", width : 100, align : "left"},
+//		            {key : "reqOrgCdDesc", label : "작업요청부서", width : 100, align : "left"},
+//		            {key : "reqYmd", label : "작업요청일자", width : 100, align : "center"},
+//		            {key : "planOrgCdDesc", label : "계획부서", width : 70, align : "left"},
+//		            {key : "reqUserId", label : "요청자", width : 100, align : "left"},
 //		            {key : "planUserDesc", label : "계획자", width : 100, align : "left"},
-//		            {key : "reqStartYmd", label : "요청시작일자", width : 100, align : "center"},
-//		            {key : "reqEndYmd", label : "요청종료일자", width : 100, align : "center"},
 //		            {key : "planStartYmd", label : "계획시작일자", width : 100, align : "center"},
 //		            {key : "planEndYmd", label : "계획종료일자", width : 100, align : "center"},
 //		            {key : "planStartTime", label : "계획시작시간", width : 100, align : "center"},
@@ -216,56 +261,56 @@ function cf_SetComponents()
 //		            {key : "woStsNm", label : "작업상태", width : 100, align : "center"},
 //		            {key : "woDivNm", label : "W/O 생성구분", width : 100, align : "center"},
 //		            {key : "fileAtchId", label : "첨부파일", width : 80, align: "center", formatter: "attchButton", sortable: false},
-		          ]
-    });
-    
-    modalJobList = new ax5.ui.grid({
-		target : $('#modalJobList'),
-		fixedWidth: true,
-		columns : [ {key : "seqNo", label : "순번", width: 80, align : "center"},
-		            {key : "workDesc",	label : "작업", width : 200, align : "left"},
-		            {key : "cmmnt",	label : "비고", width : 200, align : "left"},
-		            {key : "woNo",	label : "W/O No", hidden : true},
-		            {key : "planJobNo",	label : "작업번호", hidden : true}
-		          ]
-    });
-    
-    modalCraftList = new ax5.ui.grid({
-		target : $('#modalCraftList'),
-		fixedWidth: true,
-		columns : [ {key : "seqNo", label : "순번", width: 80, align : "center"},
-		            {key : "workUserId",	label : "업체코드", width : 100, align : "left"},
-		            {key : "workUserNm",	label : "업체명", width : 100, align : "left"},
-		            {key : "workHour",	label : "작업시간", width : 100, align : "left"},
-		            {key : "userCost",	label : "금액", width : 100, align : "right"},
-		            {key : "woNo",	label : "W/O No", hidden : true}
-		          ]
-    });
-    
-    modalMaterialList = new ax5.ui.grid({
-		target : $('#modalMaterialList'),
-		fixedWidth: true,
-		columns : [ {key : "woNo", label : "순번", width: 80, align : "center"},
-		            {key : "partCd",	label : "자재번호", width : 150, align : "center"},
-		            {key : "partNm",	label : "자재명", width : 100, align : "left"},
-		            {key : "useQty",	label : "수량", width : 100, align : "right"},
-		            {key : "unitCd",	label : "단위", width : 100, align : "center"},
-		            {key : "unitCost",	label : "단가", width : 100, align : "right"},
-		            {key : "amount",	label : "금액", width : 100, align : "right"}
-		          ]
-    });
-    
-    
-    woResultList = new ax5.ui.grid({
-		target : $('#woResultList'),
-		fixedWidth: false,
-		columns : [ {key : "woNo", label : "W/O No", width: 80, align : "center"},
-					{key : "woNm", label : "작업명", width: 200, align : "left"},
-					{key : "woStsNm", label : "작업상태", width : 100, align : "center"},
-					{key : "eqNo", label : "설비번호", width : 100, align : "center"},
-		            {key : "eqNm", label : "설비명", width : 150, align : "left"},
-		            {key : "woTpNm", label : "작업구분", width : 100, align : "center"},
-		            {key : "woGrdNm", label : "작업등급", width : 100, align : "center"},
+//		          ]
+//    });
+//
+//    modalJobList = new ax5.ui.grid({
+//		target : $('#modalJobList'),
+//		fixedWidth: true,
+//		columns : [ {key : "seqNo", label : "순번", width: 80, align : "center"},
+//		            {key : "workDesc",	label : "작업", width : 200, align : "left"},
+//		            {key : "cmmnt",	label : "비고", width : 200, align : "left"},
+//		            {key : "woNo",	label : "W/O No", hidden : true},
+//		            {key : "planJobNo",	label : "작업번호", hidden : true}
+//		          ]
+//    });
+//
+//    modalCraftList = new ax5.ui.grid({
+//		target : $('#modalCraftList'),
+//		fixedWidth: true,
+//		columns : [ {key : "seqNo", label : "순번", width: 80, align : "center"},
+//		            {key : "workUserId",	label : "업체코드", width : 100, align : "left"},
+//		            {key : "workUserNm",	label : "업체명", width : 100, align : "left"},
+//		            {key : "workHour",	label : "작업시간", width : 100, align : "left"},
+//		            {key : "userCost",	label : "금액", width : 100, align : "right"},
+//		            {key : "woNo",	label : "W/O No", hidden : true}
+//		          ]
+//    });
+//
+//    modalMaterialList = new ax5.ui.grid({
+//		target : $('#modalMaterialList'),
+//		fixedWidth: true,
+//		columns : [ {key : "woNo", label : "순번", width: 80, align : "center"},
+//		            {key : "partCd",	label : "자재코드", width : 150, align : "center"},
+//		            {key : "partNm",	label : "자재명", width : 100, align : "left"},
+//		            {key : "useQty",	label : "수량", width : 100, align : "right"},
+//		            {key : "unitCd",	label : "단위", width : 100, align : "center"},
+//		            {key : "unitCost",	label : "단가", width : 100, align : "right"},
+//		            {key : "amount",	label : "금액", width : 100, align : "right"}
+//		          ]
+//    });
+//
+//
+//    woResultList = new ax5.ui.grid({
+//		target : $('#woResultList'),
+//		fixedWidth: false,
+//		columns : [ {key : "woNo", label : "W/O No", width: 80, align : "center"},
+//					{key : "woNm", label : "작업명", width: 200, align : "left"},
+//					{key : "woStsNm", label : "작업상태", width : 100, align : "center"},
+//					{key : "eqNo", label : "설비번호", width : 100, align : "center"},
+//		            {key : "eqNm", label : "설비명", width : 150, align : "left"},
+//		            {key : "woTpNm", label : "작업구분", width : 100, align : "center"},
+//		            {key : "woGrdNm", label : "작업등급", width : 100, align : "center"},
 //		            {key : "workCndtCd", label : "작업조건코드", width : 100, align : "center"},
 //		            {key : "workCndtHour", label : "작업조건시간", width : 100, align : "center"},
 //		            {key : "woKindNm", label : "작업종류", width : 100, align : "center"},
@@ -276,260 +321,258 @@ function cf_SetComponents()
 //		            {key : "fileAtchId", label : "첨부파일", width : 80, align: "center", formatter: "attchButton", sortable: false},
 //		            {key : "reqUserId", label : "요청자", width : 100, align : "left"},
 //		            {key : "planUserDesc", label : "계획자", width : 100, align : "left"},
-//		            {key : "reqStartYmd", label : "요청시작일자", width : 100, align : "center"},
-//		            {key : "reqEndYmd", label : "요청종료일자", width : 100, align : "center"},
 //		            {key : "planStartYmd", label : "계획시작일자", width : 100, align : "center"},
 //		            {key : "planEndYmd", label : "계획종료일자", width : 100, align : "center"},
 //		            {key : "woDivNm", label : "W/O 생성구분", width : 100, align : "center"}
-		            
-		          ]
-    });
-    
-    resultJobList = new ax5.ui.grid({
-		target : $('#resultJobList'),
-		fixedWidth: true,
-		columns : [ {key : "seqNo", label : "순번", width: 80, align : "center"},
-		            {key : "workDesc",	label : "작업", width : 200, align : "left"},
-		            {key : "cmmnt",	label : "비고", width : 200, align : "left"},
-		            {key : "woNo",	label : "W/O No", hidden : true},
-		            {key : "planJobNo",	label : "작업번호", hidden : true}
-		          ]
-    });
-    
-    resultCraftList = new ax5.ui.grid({
-		target : $('#resultCraftList'),
-		fixedWidth: true,
-		columns : [ {key : "seqNo", label : "순번", width: 80, align : "center"},
-		            {key : "workUserId",	label : "업체코드", width : 100, align : "left"},
-		            {key : "workUserNm",	label : "업체명", width : 100, align : "left"},
-		            {key : "workHour",	label : "작업시간", width : 100, align : "left"},
-		            {key : "userCost",	label : "금액", width : 100, align : "right"},
-		            {key : "woNo",	label : "W/O No", hidden : true}
-		          ]
-    });
-    
-    resultMaterialList = new ax5.ui.grid({
-		target : $('#resultMaterialList'),
-		fixedWidth: true,
-		columns : [ {key : "woNo", label : "순번", width: 80, align : "center"},
-		            {key : "partCd",	label : "자재번호", width : 150, align : "center"},
-		            {key : "partNm",	label : "자재명", width : 100, align : "left"},
-		            {key : "useQty",	label : "수량", width : 100, align : "right"},
-		            {key : "unitCd",	label : "단위", width : 100, align : "center"},
-		            {key : "unitCost",	label : "단가", width : 100, align : "right"},
-		            {key : "amount",	label : "금액", width : 100, align : "right"}
-		          ]
-    });
-    
-    resultSymList = new ax5.ui.grid({
-		target : $('#resultSymList'),
-		fixedWidth: true,
-		columns : [ {key : "symptmDesc", label : "현상", width: 50, align : "center"},
-		            {key : "cmmnt",	label : "비고", width : 150, align : "left"}
-		            
-		          ]
-    });
-    
-    resultList = new ax5.ui.grid({
-		target : $('#resultList'),
-		fixedWidth: true,
-		columns : [ {key : "workRegionCd", label : "작업부위", width: 100, align : "left"},
-		            {key : "failDesc",	label : "원인", width : 200, align : "left"},
-		            {key : "reprDesc",	label : "조치", width : 200, align : "left"},
-		            {key : "cmmnt",	label : "비고", width : 200, align : "left"},
-		            
-		          ]
-    });
-    
-    prevMaintList = new ax5.ui.grid({
-		target : $('#prevMaintList'),
-		fixedWidth: false,
-		columns : [ {key : "pmNo", label : "PM No", width: 80, align : "center"},
-		            {key : "pmNm",	label : "정비명", width : 200, align : "left"},
-		            {key : "eqNo",	label : "설비번호", width : 100, align : "center"},
-		            {key : "eqNm",	label : "설비명", width : 150, align : "left"},
-		            {key : "cycleDesc",	label : "주기", width : 100, align : "center"},
-		            {key : "planOrgCdDesc",	label : "계획부서", width : 100, align : "center"},
-		            {key : "prevPmYmd",	label : "PM예정일자", width : 100, align : "center"},
-		          ]
-    });
-    
-    prevMaintJobList = new ax5.ui.grid({
-		target : $('#prevMaintJobList'),
-		fixedWidth: true,
-		columns : [ {key : "seqNo", label : "순번", width: 80, align : "center"},
-		            {key : "workNm",	label : "작업", width : 200, align : "left"},
-		            {key : "cmmnt",	label : "비고", width : 200, align : "left"},
-		            {key : "pmJobNo",	label : "작업번호", hidden : true}
-		          ]
-    });
-    
-    prevMaintCraftList = new ax5.ui.grid({
-		target : $('#prevMaintCraftList'),
-		fixedWidth: true,
-		columns : [ {key : "seqNo", label : "순번", width: 80, align : "center"},
-		            {key : "workHour",	label : "작업시간", width : 100, align : "right"},
-		            {key : "workUserId",	label : "작업시업체코드간", width : 100, align : "center"},
-		            {key : "workUserNm",	label : "업체명", width : 100, align : "left"},
-		            {key : "userCost",	label : "금액", width : 100, align : "right"},
-		            
-		          ]
-    });
-    
-    prevMaintMaterialList = new ax5.ui.grid({
-		target : $('#prevMaintMaterialList'),
-		fixedWidth: true,
-		columns : [ 
-		            {key : "partCd",	label : "자재번호", width : 150, align : "center"},
-		            {key : "partNm",	label : "자재명", width : 100, align : "left"},
-		            {key : "useQty",	label : "수량", width : 100, align : "right"},
-		            {key : "unitCd",	label : "단위", width : 100, align : "center"},
-		            {key : "unitCost",	label : "단가", width : 100, align : "right"},
-		            {key : "amount",	label : "금액", width : 100, align : "right"},
-		          ]
-    });
-    
-    prevMaintSubList = new ax5.ui.grid({
-		target : $('#prevMaintSubList'),
-		fixedWidth: true,
-		columns : [ 
-		            {key : "planStartYmd",	label : "계획시작일자", width : 80, align : "center"},
-		            {key : "planEndYmd",	label : "계획종료일자", width : 80, align : "center"},
-		            {key : "woStsDesc",	label : "작업상태", width : 100, align : "center"},
-		            {key : "woNm",	label : "작업명", width : 150, align : "left"},
-		            {key : "woNo",	label : "W/O No", width : 80, align : "center"},
-		            {key : "startYmd",	label : "종료일자", width : 80, align : "center"},
-		            {key : "endYmd",	label : "시작일자", width : 80, align : "center"},
-		          ]
-    });
-    
-    prevChkList = new ax5.ui.grid({
-		target : $('#prevChkList'),
-		fixedWidth: true,
-		columns : [ 
-		            {key : "chkNo",	label : "점검번호", width : 80, align : "center"},
-		            {key : "chkNm",	label : "점검명", width : 100, align : "left"},
-		            {key : "eqNo",	label : "설비번호", width : 80, align : "center"},
-		            {key : "eqNm",	label : "설비명", width : 100, align : "left"},
-		            {key : "chkTpNm",	label : "점검구분", width : 80, align : "center"},
-		            {key : "cycleDesc",	label : "주기", width : 80, align : "center"},
-		            {key : "orgCdDesc",	label : "점검부서", width : 80, align : "center"},
-		          ]
-    });
-    
-    prevChkSubList = new ax5.ui.grid({
-		target : $('#prevChkSubList'),
-		fixedWidth: true,
-		columns : [ 
-		            {key : "chkNo",	label : "순번", width : 80, align : "center"},
-		            {key : "chkDtlNm",	label : "점검항목", width : 100, align : "left"},
-		            {key : "chkPartDesc",	label : "점검부위", width : 80, align : "center"},
-		            {key : "inputTp",	label : "입력형태", width : 100, align : "left"},
-		            {key : "chkStdVal",	label : "기준값", width : 80, align : "center"},
-		            {key : "chkMinVal",	label : "허용하한값", width : 80, align : "center"},
-		            {key : "chkMaxVal",	label : "허용상한값", width : 80, align : "center"},
-		            {key : "warnMinVal",	label : "경고하한값", width : 80, align : "center"},
-		            {key : "warnMaxVal",	label : "경고상한값", width : 80, align : "center"},
-		            {key : "unitNm",	label : "단위", width : 80, align : "center"},
-		          ]
-    });
-    
-    prevChkScheduleList = new ax5.ui.grid({
-		target : $('#prevChkScheduleList'),
-		fixedWidth: true,
-		columns : [ 
-		            {key : "actlYmd",	label : "계획일자", width : 80, align : "center"},
-		            {key : "chkYmd",	label : "점검일자", width : 100, align : "center"},
-		            {key : "chkUserNm",	label : "점검자", width : 80, align : "center"},
-		            {key : "chkStsDesc",	label : "이상여부", width : 100, align : "center"},
-		          ]
-    });
-    
-    thingList = new ax5.ui.grid({
-		target : $('#thingList'),
-		fixedWidth: true,
-		columns : [ 
-		            {key : "thingId",	label : "THING ID", width : 100, align : "center"},
-		            {key : "thingNm",	label : "THING 명칭", width : 120, align : "left"},
-		            {key : "thingUseDivNm",	label : "사용구분", width : 80, align : "center"},
-		            {key : "eqNo",	label : "설비번호", width : 100, align : "center"},
-		            {key : "eqNm",	label : "설비명", width : 100, align : "left"},
-		            {key : "thingStsNm",	label : "상태", width : 100, align : "center"},
-		            {key : "dataCycle",	label : "자료전송주기", width : 100, align : "center"}
-		            
-		          ]
-    });
-    
-    thingSub01List = new ax5.ui.grid({
-		target : $('#thingSub01List'),
-		fixedWidth: true,
-		columns : [ 
-		            {key : "eqNo",	label : "설비번호", width : 100, align : "center"},
-		            {key : "eqNm",	label : "설비명", width : 100, align : "left"},
-		            {key : "thingId",	label : "THING ID", width : 120, align : "center"},
-		            {key : "thingNm",	label : "THING 명칭", width : 100, align : "left"},
-		            {key : "thingUseDivNm",	label : "THING 구분", width : 80, align : "center"},
-		            {key : "thingStsNm",	label : "THING 상태", width : 80, align : "center"},
-		            {key : "thingValue",	label : "전송값", width : 80, align : "center"},
-		            {key : "dataCycle",	label : "전송주기", width : 80, align : "center"},
-		            {key : "eventTime",	label : "전송일시", width : 150, align : "center"}
-		            
-		          ]
-    });
-    
-    thingSub02List = new ax5.ui.grid({
-		target : $('#thingSub02List'),
-		fixedWidth: true,
-		columns : [
-		            {key : "eqNo",	label : "설비번호", width : 100, align : "center"},
-		            {key : "eqNm",	label : "설비명", width : 100, align : "left"},
-		            {key : "thingId",	label : "THING ID", width : 120, align : "center"},
-		            {key : "thingNm",	label : "THING 명칭", width :100, align : "left"},
-		            {key : "eventClsNm",	label : "전송분류", width : 80, align : "center"},
-		            {key : "eventDivNm",	label : "전송구분", width : 80, align : "center"},
-		            {key : "thingValue",	label : "전송값", width : 80, align : "center"},
-		            {key : "dataCycle",	label : "전송주기", width : 80, align : "center"},
-		            {key : "eventTime",	label : "전송일시", width : 150, align : "center"}
-		            
-		          ]
-    });
-    
+//
+//		          ]
+//   });
+//
+//   resultJobList = new ax5.ui.grid({
+//		target : $('#resultJobList'),
+//		fixedWidth: true,
+//		columns : [ {key : "seqNo", label : "순번", width: 80, align : "center"},
+//		            {key : "workDesc",	label : "작업", width : 200, align : "left"},
+//		            {key : "cmmnt",	label : "비고", width : 200, align : "left"},
+//		            {key : "woNo",	label : "W/O No", hidden : true},
+//		            {key : "planJobNo",	label : "작업번호", hidden : true}
+//		          ]
+//   });
+//
+//   resultCraftList = new ax5.ui.grid({
+//		target : $('#resultCraftList'),
+//		fixedWidth: true,
+//		columns : [ {key : "seqNo", label : "순번", width: 80, align : "center"},
+//		            {key : "workUserId",	label : "업체코드", width : 100, align : "left"},
+//		            {key : "workUserNm",	label : "업체명", width : 100, align : "left"},
+//		            {key : "workHour",	label : "작업시간", width : 100, align : "left"},
+//		            {key : "userCost",	label : "금액", width : 100, align : "right"},
+//		            {key : "woNo",	label : "W/O No", hidden : true}
+//		          ]
+//   });
+//
+//   resultMaterialList = new ax5.ui.grid({
+//		target : $('#resultMaterialList'),
+//		fixedWidth: true,
+//		columns : [ {key : "woNo", label : "순번", width: 80, align : "center"},
+//		            {key : "partCd",	label : "자재코드", width : 150, align : "center"},
+//		            {key : "partNm",	label : "자재명", width : 100, align : "left"},
+//		            {key : "useQty",	label : "수량", width : 100, align : "right"},
+//		            {key : "unitCd",	label : "단위", width : 100, align : "center"},
+//		            {key : "unitCost",	label : "단가", width : 100, align : "right"},
+//		            {key : "amount",	label : "금액", width : 100, align : "right"}
+//		          ]
+//   });
+//
+//   resultSymList = new ax5.ui.grid({
+//		target : $('#resultSymList'),
+//		fixedWidth: true,
+//		columns : [ {key : "symptmDesc", label : "현상", width: 50, align : "center"},
+//		            {key : "cmmnt",	label : "비고", width : 150, align : "left"}
+//
+//		          ]
+//   });
+//
+//   resultList = new ax5.ui.grid({
+//		target : $('#resultList'),
+//		fixedWidth: true,
+//		columns : [ {key : "workRegionCd", label : "작업부위", width: 100, align : "left"},
+//		            {key : "failDesc",	label : "원인", width : 200, align : "left"},
+//		            {key : "reprDesc",	label : "조치", width : 200, align : "left"},
+//		            {key : "cmmnt",	label : "비고", width : 200, align : "left"},
+//
+//		          ]
+//   });
+//
+//   prevMaintList = new ax5.ui.grid({
+//		target : $('#prevMaintList'),
+//		fixedWidth: false,
+//		columns : [ {key : "pmNo", label : "PM No", width: 80, align : "center"},
+//		            {key : "pmNm",	label : "정비명", width : 200, align : "left"},
+//		            {key : "eqNo",	label : "설비번호", width : 100, align : "center"},
+//		            {key : "eqNm",	label : "설비명", width : 150, align : "left"},
+//		            {key : "cycleDesc",	label : "주기", width : 100, align : "center"},
+//		            {key : "planOrgCdDesc",	label : "계획부서", width : 100, align : "center"},
+//		            {key : "prevPmYmd",	label : "PM예정일자", width : 100, align : "center"},
+//		          ]
+//   });
+//
+//   prevMaintJobList = new ax5.ui.grid({
+//		target : $('#prevMaintJobList'),
+//		fixedWidth: true,
+//		columns : [ {key : "seqNo", label : "순번", width: 80, align : "center"},
+//		            {key : "workNm",	label : "작업", width : 200, align : "left"},
+//		            {key : "cmmnt",	label : "비고", width : 200, align : "left"},
+//		            {key : "pmJobNo",	label : "작업번호", hidden : true}
+//		          ]
+//   });
+//
+//   prevMaintCraftList = new ax5.ui.grid({
+//		target : $('#prevMaintCraftList'),
+//		fixedWidth: true,
+//		columns : [ {key : "seqNo", label : "순번", width: 80, align : "center"},
+//		            {key : "workHour",	label : "작업시간", width : 100, align : "right"},
+//		            {key : "workUserId",	label : "작업시업체코드간", width : 100, align : "center"},
+//		            {key : "workUserNm",	label : "업체명", width : 100, align : "left"},
+//		            {key : "userCost",	label : "금액", width : 100, align : "right"},
+//
+//		          ]
+//   });
+//
+//   prevMaintMaterialList = new ax5.ui.grid({
+//		target : $('#prevMaintMaterialList'),
+//		fixedWidth: true,
+//		columns : [
+//		            {key : "partCd",	label : "자재코드", width : 150, align : "center"},
+//		            {key : "partNm",	label : "자재명", width : 100, align : "left"},
+//		            {key : "useQty",	label : "수량", width : 100, align : "right"},
+//		            {key : "unitCd",	label : "단위", width : 100, align : "center"},
+//		            {key : "unitCost",	label : "단가", width : 100, align : "right"},
+//		            {key : "amount",	label : "금액", width : 100, align : "right"},
+//		          ]
+//   });
+//
+//   prevMaintSubList = new ax5.ui.grid({
+//		target : $('#prevMaintSubList'),
+//		fixedWidth: true,
+//		columns : [
+//		            {key : "planStartYmd",	label : "계획시작일자", width : 80, align : "center"},
+//		            {key : "planEndYmd",	label : "계획종료일자", width : 80, align : "center"},
+//		            {key : "woStsDesc",	label : "작업상태", width : 100, align : "center"},
+//		            {key : "woNm",	label : "작업명", width : 150, align : "left"},
+//		            {key : "woNo",	label : "W/O No", width : 80, align : "center"},
+//		            {key : "startYmd",	label : "종료일자", width : 80, align : "center"},
+//		            {key : "endYmd",	label : "시작일자", width : 80, align : "center"},
+//		          ]
+//   });
+//
+//   prevChkList = new ax5.ui.grid({
+//		target : $('#prevChkList'),
+//		fixedWidth: true,
+//		columns : [
+//		            {key : "chkNo",	label : "점검번호", width : 80, align : "center"},
+//		            {key : "chkNm",	label : "점검명", width : 100, align : "left"},
+//		            {key : "eqNo",	label : "설비번호", width : 80, align : "center"},
+//		            {key : "eqNm",	label : "설비명", width : 100, align : "left"},
+//		            {key : "chkTpNm",	label : "점검구분", width : 80, align : "center"},
+//		            {key : "cycleDesc",	label : "주기", width : 80, align : "center"},
+//		            {key : "orgCdDesc",	label : "점검부서", width : 80, align : "center"},
+//		          ]
+//   });
+//
+//   prevChkSubList = new ax5.ui.grid({
+//		target : $('#prevChkSubList'),
+//		fixedWidth: true,
+//		columns : [
+//		            {key : "chkNo",	label : "순번", width : 80, align : "center"},
+//		            {key : "chkDtlNm",	label : "점검항목", width : 100, align : "left"},
+//		            {key : "chkPartDesc",	label : "점검부위", width : 80, align : "center"},
+//		            {key : "inputTp",	label : "입력형태", width : 100, align : "left"},
+//		            {key : "chkStdVal",	label : "기준값", width : 80, align : "center"},
+//		            {key : "chkMinVal",	label : "허용하한값", width : 80, align : "center"},
+//		            {key : "chkMaxVal",	label : "허용상한값", width : 80, align : "center"},
+//		            {key : "warnMinVal",	label : "경고하한값", width : 80, align : "center"},
+//		            {key : "warnMaxVal",	label : "경고상한값", width : 80, align : "center"},
+//		            {key : "unitNm",	label : "단위", width : 80, align : "center"},
+//		          ]
+//   });
+//
+//   prevChkScheduleList = new ax5.ui.grid({
+//		target : $('#prevChkScheduleList'),
+//		fixedWidth: true,
+//		columns : [
+//		            {key : "actlYmd",	label : "계획일자", width : 80, align : "center"},
+//		            {key : "chkYmd",	label : "점검일자", width : 100, align : "center"},
+//		            {key : "chkUserNm",	label : "점검자", width : 80, align : "center"},
+//		            {key : "chkStsDesc",	label : "이상여부", width : 100, align : "center"},
+//		          ]
+//   });
+//
+//    thingList = new ax5.ui.grid({
+//		target : $('#thingList'),
+//		fixedWidth: true,
+//		columns : [
+//		            {key : "thingId",	label : "THING ID", width : 100, align : "center"},
+//		            {key : "thingNm",	label : "THING 명칭", width : 120, align : "left"},
+//		            {key : "thingUseDivNm",	label : "사용구분", width : 80, align : "center"},
+//		            {key : "eqNo",	label : "설비번호", width : 100, align : "center"},
+//		            {key : "eqNm",	label : "설비명", width : 100, align : "left"},
+//		            {key : "thingStsNm",	label : "상태", width : 100, align : "center"},
+//		            {key : "dataCycle",	label : "자료전송주기", width : 100, align : "center"}
+//
+//		          ]
+//    });
+
+//    thingSub01List = new ax5.ui.grid({
+//		target : $('#thingSub01List'),
+//		fixedWidth: true,
+//		columns : [
+//		            {key : "eqNo",	label : "설비번호", width : 100, align : "center"},
+//		            {key : "eqNm",	label : "설비명", width : 100, align : "left"},
+//		            {key : "thingId",	label : "THING ID", width : 120, align : "center"},
+//		            {key : "thingNm",	label : "THING 명칭", width : 100, align : "left"},
+//		            {key : "thingUseDivNm",	label : "THING 구분", width : 80, align : "center"},
+//		            {key : "thingStsNm",	label : "THING 상태", width : 80, align : "center"},
+//		            {key : "thingValue",	label : "전송값", width : 80, align : "center"},
+//		            {key : "dataCycle",	label : "전송주기", width : 80, align : "center"},
+//		            {key : "eventTime",	label : "전송일시", width : 150, align : "center"}
+//
+//		          ]
+//    });
+
+//    thingSub02List = new ax5.ui.grid({
+//		target : $('#thingSub02List'),
+//		fixedWidth: true,
+//		columns : [
+//		            {key : "eqNo",	label : "설비번호", width : 100, align : "center"},
+//		            {key : "eqNm",	label : "설비명", width : 100, align : "left"},
+//		            {key : "thingId",	label : "THING ID", width : 120, align : "center"},
+//		            {key : "thingNm",	label : "THING 명칭", width :100, align : "left"},
+//		            {key : "eventClsNm",	label : "전송분류", width : 80, align : "center"},
+//		            {key : "eventDivNm",	label : "전송구분", width : 80, align : "center"},
+//		            {key : "thingValue",	label : "전송값", width : 80, align : "center"},
+//		            {key : "dataCycle",	label : "전송주기", width : 80, align : "center"},
+//		            {key : "eventTime",	label : "전송일시", width : 150, align : "center"}
+//
+//		          ]
+//    });
+
 	tabMain = $("#tabMain").tabs({
 		heightStyle: "fill"
 	});
 	tabMain.show();
-	
+
 	$("#menus").tabs({
 		active : 0
 	});
-	
-	$("#popTreeTabs").tabs({
-		active : 0
-	});
-	
-	$("#popTabs").tabs({
-		active : 0
-	});
-	
-	$("#woReqTabs").tabs({
-		active : 0
-	});
-	
-	$("#woPlanTabs").tabs({
-		active : 0
-	});
-	
-	$("#woResultTabs").tabs({
-		active : 0
-	});
-	
-	$("#prevMaintTabs").tabs({
-		active : 0
-	});
-	
-	picker.bind({target: $('[data-ax5picker="basic"]'), direction: "bottom", content: {type: 'date'}}); // Multi date
-	$(".ax5-ui-dialog").draggable();		//dialog 움직일수 있도록
-	
+
+//	$("#popTreeTabs").tabs({
+//		active : 0
+//	});
+//
+//	$("#popTabs").tabs({
+//		active : 0
+//	});
+//
+//	$("#woReqTabs").tabs({
+//		active : 0
+//	});
+//
+//	$("#woPlanTabs").tabs({
+//		active : 0
+//	});
+//
+//	$("#woResultTabs").tabs({
+//		active : 0
+//	});
+//
+//	$("#prevMaintTabs").tabs({
+//		active : 0
+//	});
+
+	//picker.bind({target: $('[data-ax5picker="basic"]'), direction: "bottom", content: {type: 'date'}}); // Multi date
+	//$(".ax5-ui-dialog").draggable();		//dialog 움직일수 있도록
+
 }
 
 /**
@@ -540,60 +583,62 @@ function cf_SetComponents()
 */
 function cf_SetBinding()
 {
-	ds_EQList.bind($("#eqForm")[0]);
-	ds_ModalSpecList.bind(modalSpecList);
-	
-	ds_ModalLoHist.bind(modalLoHist);
-	
-	ds_ModalInspHistList.bind(modalInspHistList);
-	
-	ds_EQTechDocList.bind(techDocList);
-	
-	ds_WoReqList.bind(woReqList) ;
-	ds_WoReqList.bind($("#woReqForm")[0]);
-	
-	ds_ModalSymList.bind(modalSymList) ;
-	
-	ds_WoPlanList.bind(woPlanList) ;
-	ds_WoPlanList.bind($("#woPlanForm")[0]);
-	
-	ds_ModalJobList.bind(modalJobList) ; 
-	ds_ModalCraftList.bind(modalCraftList) ; 
-	ds_ModalMaterialList.bind(modalMaterialList) ; 
-	
-	ds_WoResultList.bind(woResultList) ;
-	ds_WoResultList.bind($("#woResultForm")[0]);
-	
-	ds_ResultJobList.bind(resultJobList) ; 
-	ds_ResultCraftList.bind(resultCraftList) ; 
-	ds_ResultMaterialList.bind(resultMaterialList) ;
-	
-	ds_ResultSymList.bind(resultSymList) ;
-	ds_ResultList.bind(resultList) ;
-	
-	ds_PrevMaintList.bind(prevMaintList) ;
-	ds_PrevMaintList.bind($("#prevMaintForm")[0]);
-	
-	ds_PrevMaintJobList.bind(prevMaintJobList) ; 
-	ds_PrevMaintCraftList.bind(prevMaintCraftList) ; 
-	ds_PrevMaintMaterialList.bind(prevMaintMaterialList) ;
-	ds_PrevMaintSubList.bind(prevMaintSubList) ;
-	
-	ds_PrevChkList.bind(prevChkList) ;
-	ds_PrevChkList.bind($("#prevChkForm")[0]);
-	
-	ds_PrevChkSubList.bind(prevChkSubList) ;
-	ds_PrevChkScheduleList.bind(prevChkScheduleList) ;
-	
-	
-	ds_ThingList.bind(thingList) ;
-	ds_ThingList.bind($("#thingForm")[0]);
-	
-	ds_ThingSub01List.bind(thingSub01List) ;
-	ds_ThingSub02List.bind(thingSub02List) ;
-	
-	
-	
+//	ds_EQList.bind($("#eqForm")[0]);
+//	ds_ModalSpecList.bind(modalSpecList);
+//
+//	ds_ModalLoHist.bind(modalLoHist);
+//
+//	ds_ModalInspHistList.bind(modalInspHistList);
+//
+//	ds_ModalBomList.bind(modalBomList);
+//
+//	ds_EQTechDocList.bind(techDocList);
+//
+//	ds_WoReqList.bind(woReqList) ;
+//	ds_WoReqList.bind($("#woReqForm")[0]);
+//
+//	ds_ModalSymList.bind(modalSymList) ;
+//
+//	ds_WoPlanList.bind(woPlanList) ;
+//	ds_WoPlanList.bind($("#woPlanForm")[0]);
+//
+//	ds_ModalJobList.bind(modalJobList) ;
+//	ds_ModalCraftList.bind(modalCraftList) ;
+//	ds_ModalMaterialList.bind(modalMaterialList) ;
+//
+//	ds_WoResultList.bind(woResultList) ;
+//	ds_WoResultList.bind($("#woResultForm")[0]);
+//
+//	ds_ResultJobList.bind(resultJobList) ;
+//	ds_ResultCraftList.bind(resultCraftList) ;
+//	ds_ResultMaterialList.bind(resultMaterialList) ;
+//
+//	ds_ResultSymList.bind(resultSymList) ;
+//	ds_ResultList.bind(resultList) ;
+//
+//	ds_PrevMaintList.bind(prevMaintList) ;
+//	ds_PrevMaintList.bind($("#prevMaintForm")[0]);
+//
+//	ds_PrevMaintJobList.bind(prevMaintJobList) ;
+//	ds_PrevMaintCraftList.bind(prevMaintCraftList) ;
+//	ds_PrevMaintMaterialList.bind(prevMaintMaterialList) ;
+//	ds_PrevMaintSubList.bind(prevMaintSubList) ;
+//
+//	ds_PrevChkList.bind(prevChkList) ;
+//	ds_PrevChkList.bind($("#prevChkForm")[0]);
+//
+//	ds_PrevChkSubList.bind(prevChkSubList) ;
+//	ds_PrevChkScheduleList.bind(prevChkScheduleList) ;
+
+
+//	ds_ThingList.bind(thingList) ;
+//	ds_ThingList.bind($("#thingForm")[0]);
+
+//	ds_ThingSub01List.bind(thingSub01List) ;
+//	ds_ThingSub02List.bind(thingSub02List) ;
+
+
+
 }
 
 /**
@@ -604,22 +649,42 @@ function cf_SetBinding()
 */
 function cf_SetEventListener()
 {
+	$('#frameLogo').on("click",function(event){
+		if(gv_menuSysDiv == "EMS") {
+			retrieveWorkInfoCntList();
+			retrieveApprInfoCntList();
+			retrieveWeekInspectionChart();
+			retrieveNotiList();
+		}
+
+	});
 
 	$("#top").on("click", "header.navbar-header a", function(){
 		f_TopMenu("DB");
+		$('iframe').contents().find('#tempBtn1')[0].onclick();
+		$('iframe').contents().find('#tempBtn2')[0].onclick();
+		$('iframe').contents().find('#tempBtn3')[0].onclick();
+		$('iframe').contents().find('#tempBtn4')[0].onclick();
 		return false;
 	});
 
 	//Click the Logout button to logout
 	$("#top").on("click", "#logout", function(e){
 		e.preventDefault();
-		if(!gf_ConfirmMsg("Do you wish to logout ?")){
+		if(!gf_ConfirmMsg("bqs.info.logout")){
 			return;
 		}
 
 		$("#f").submit();
 	});
-	
+
+	$("#top").on("click", "#environment", function(e){
+		var datas = {
+			userId : gv_userId
+		};
+		gf_PostOpen("/sys/jsp/comp/initEnvSet.jsp", "initEnvSet", "toolbar=no,scrollbars=no,width=500,height=350", datas, true, true, "f_GridReSet");
+	});
+
 	$("#top").on("click", "#drillDown", function(e){
 		$("#findPopTreeName").val(parent.gv_eqNo) ;
 		$("#popTreeListId").show();
@@ -632,10 +697,10 @@ function cf_SetEventListener()
 			$('a[href="#popTreeTabs-Loc"]').trigger("click");
 		} else if(parent.gv_treeTabIndex == 3 ) {
 			$('a[href="#popTreeTabs-My"]').trigger("click");
-		} 
-		
+		}
+
 		$("#popTreeNext").trigger("click");
-		
+
 	});
 
 	//Click the Logout button to logout
@@ -686,7 +751,7 @@ function cf_SetEventListener()
 
 		return false;
 	});
-	
+
 	$("#left").on("click", "#myMenu a[id^='myMenu_']", function(e){
 		var $this = $(this);
 		var menuCd = $this.attr("id");
@@ -789,9 +854,9 @@ function cf_SetEventListener()
 			var $nav = $this.find(".ui-tabs-nav");
 			if($nav.find("#navtabUtil").size() > 0 )
 				return;
-			var navtabUtil = $("<div id='navtabUtil'>").css({width: "155px", height:"30px",
+			var navtabUtil = $("<div id='navtabUtil'>").css({width: "200px", height:"30px",
 								position:"absolute", top: 0, right: 0, "z-index" : 1000,
-								backgroundColor: "#FFF"
+								backgroundColor: "#FFF", "text-align": "right"
 							})
 							.append("<span class=\"wrap prev\"><a class=\"leftScroll\" href=\"#\"><span>&nbsp;</span></a>")
 							.append("<span class=\"wrap next\"><a class=\"rightScroll\" href=\"#\"><span>&nbsp;</span></a>")
@@ -880,7 +945,7 @@ function cf_SetEventListener()
 
 		}
 	});
-	
+
 	//=================== Tree 찾기 기능 시작==============================//
 	// 관련변수선언 : var findTreeIndx = 0;
 	var findTreeIndx = 0;
@@ -929,7 +994,7 @@ function cf_SetEventListener()
 	                , findTreeName: findTreeName
 	                , retrieveYn : "Y"
 			}
-	
+
 			nodeList = findTreeNode(params) ;
 		} else {
 			if (findTreeIndx >= nodeList.length -1)  {
@@ -950,7 +1015,7 @@ function cf_SetEventListener()
 	                , findTreeName: findTreeName
 	                , retrieveYn : "Y"
 			}
-	
+
 			nodeList = findTreeNode(params) ;
 		} else {
 			if (findTreeIndx == 0)  {
@@ -962,12 +1027,12 @@ function cf_SetEventListener()
 		}
 	});
 	//=================== Tree 찾기 기능 끝==============================//
-	
+
 	/*  Tree Expand */
 	$("#treeExpand").click(function(){
 		cf_treeExpand(treeName) ;
 	});
-	
+
 	//Tab 이동시 클릭 이벤트
 	$(".nav-link").click(function(){
 		if($(this).attr("href") == "#popTreeTabs-Prcs") {		//공정 Tree
@@ -981,7 +1046,7 @@ function cf_SetEventListener()
 			ds_EQList.setAllData(ds_EQTpList.getAllData());
 			ds_EQList.setPosition(CdRowNumTp);
 			treeName = 'tpPopTree' ;
-			
+
 		} else if($(this).attr("href") == "#popTreeTabs-Loc") {
 			eqClsDiv = "EQ_LOC";
 			ds_EQList.setAllData(ds_EQLocList.getAllData());
@@ -996,14 +1061,14 @@ function cf_SetEventListener()
 		oldFindTreeName = "" ;
 	    nodeList = null ;
 	});
-	
+
 	$("#modalClose").click(function(){
 		$("#popTreeListId").hide();
 	});
-	
+
 	$("#btnfileAtchPop").click(function(){
 		if (ds_EQList.size() === 0) {
-			gf_ToastMsg('선택된 데이터가 없습니다', 'danger', 'N');
+			gf_ToastMsg('bqs.err.noSelectedData', 'danger', 'N');
 			return false;
 		}
 		if(ds_EQList.getAllData().length != 0) {
@@ -1017,10 +1082,10 @@ function cf_SetEventListener()
 		}
 
 	});
-	
+
 	$("#btnWoReqfileAtchPop").click(function(){
 		if (ds_WoReqList.size() === 0) {
-			gf_ToastMsg('선택된 데이터가 없습니다', 'danger', 'N');
+			gf_ToastMsg('bqs.err.noSelectedData', 'danger', 'N');
 			return false;
 		}
 		if(ds_WoReqList.getAllData().length != 0) {
@@ -1034,10 +1099,10 @@ function cf_SetEventListener()
 		}
 
 	});
-	
+
 	$("#btnWoPlanfileAtchPop").click(function(){
 		if (ds_WoPlanList.size() === 0) {
-			gf_ToastMsg('선택된 데이터가 없습니다', 'danger', 'N');
+			gf_ToastMsg('bqs.err.noSelectedData', 'danger', 'N');
 			return false;
 		}
 		if(ds_WoPlanList.getAllData().length != 0) {
@@ -1051,10 +1116,10 @@ function cf_SetEventListener()
 		}
 
 	});
-	
+
 	$("#btnWoResultfileAtchPop").click(function(){
 		if (ds_WoResultList.size() === 0) {
-			gf_ToastMsg('선택된 데이터가 없습니다', 'danger', 'N');
+			gf_ToastMsg('bqs.err.noSelectedData', 'danger', 'N');
 			return false;
 		}
 		if(ds_WoResultList.getAllData().length != 0) {
@@ -1068,194 +1133,200 @@ function cf_SetEventListener()
 		}
 
 	});
-	
+
 	// 기술문서 리스트 이벤트
-    techDocList.setEvents({
-        body: {
-            onExtendClick : function(obj){
-                if(obj.key == "fileAtchId") {	//첨부파일
-                    var param = {
-                          fileAttach : obj.item.fileAtchId
-                        , saveYn : "N"	//권한에 따라 저장과 다운로드를 못하도록 설정함
-                    };
-                    gf_OpenFileAttachPop(true, true, param, "");
-                }
-            }
-        }
-    });
-    
-    // 점검이력조회 버튼 클릭
-    $("#retrievevModalInspBtn").on("click",function(event){
-    	if (ds_PrevChkList.size() === 0) {
-			gf_ToastMsg('선택된 데이터가 없습니다', 'danger', 'N');
-			return false;    	
-    	} else {
-    		cf_RetrieveInspectionHistoryList();
-    	}
+//    techDocList.setEvents({
+//        body: {
+//            onExtendClick : function(obj){
+//                if(obj.key == "fileAtchId") {	//첨부파일
+//                    var param = {
+//                          fileAttach : obj.item.fileAtchId
+//                        , saveYn : "N"	//권한에 따라 저장과 다운로드를 못하도록 설정함
+//                    };
+//                    gf_OpenFileAttachPop(true, true, param, "");
+//                }
+//            }
+//        }
+//    });
+//
+//    // 점검이력조회 버튼 클릭
+//    $("#retrievevModalInspBtn").on("click",function(event){
+//    	if (ds_PrevChkList.size() === 0) {
+//			gf_ToastMsg('bqs.err.noSelectedData', 'danger', 'N');
+//			return false;
+//    	} else {
+//    		cf_RetrieveInspectionHistoryList();
+//    	}
+//
+//	});
+//
+//	woReqList.setEvents({
+//		body: {
+//			onRowChanged: function(obj){
+//				if (obj.dindex == -1) return ;
+//				var reqNo = obj.item.reqNo;
+//				cf_RetrieveSymList(reqNo);
+//			}
+//		}
+//	});
+//
+//	// 작업계획서 리스트 이벤트
+//    woPlanList.setEvents({
+//        body: {
+//        	onRowChanged: function(obj){
+//				if (obj.dindex == -1) return ;
+//				var woNo = obj.item.woNo;
+//				cf_RetrieveModalJobList(woNo) ;
+//				cf_RetrieveModalCraftList(woNo) ;
+//				cf_RetrieveModalMaterialList(woNo) ;
+//			},
+//            onExtendClick : function(obj){
+//                if(obj.key == "fileAtchId") {	//첨부파일
+//                    var param = {
+//                          fileAttach : obj.item.fileAtchId
+//                        , saveYn : "N"	//권한에 따라 저장과 다운로드를 못하도록 설정함
+//                    };
+//                    gf_OpenFileAttachPop(true, true, param, "f_WoPlanFilePopCallback");
+//                }
+//            }
+//        }
+//    });
+//
+//    // 작업결과서 리스트 이벤트
+//    woResultList.setEvents({
+//        body: {
+//        	onRowChanged: function(obj){
+//				if (obj.dindex == -1) return ;
+//				var woNo = obj.item.woNo;
+//				cf_RetrieveResultJobList(woNo) ;
+//				cf_RetrieveResultCraftList(woNo) ;
+//				cf_RetrieveResultMaterialList(woNo) ;
+//				cf_RetrieveResultSymList(woNo) ;
+//				cf_RetrieveResultList(woNo) ;
+//			},
+//            onExtendClick : function(obj){
+//                if(obj.key == "fileAtchId") {	//첨부파일
+//                    var param = {
+//                          fileAttach : obj.item.fileAtchId
+//                        , saveYn : "N"	//권한에 따라 저장과 다운로드를 못하도록 설정함
+//                    };
+//                    gf_OpenFileAttachPop(true, true, param, "f_WoResultFilePopCallback");
+//                }
+//            }
+//        }
+//    });
 
-	});
-	
-	woReqList.setEvents({
-		body: {
-			onRowChanged: function(obj){
-				var reqNo = obj.item.reqNo;
-				cf_RetrieveSymList(reqNo);
-			}
-		}
-	});
-	
-	// 작업계획서 리스트 이벤트
-    woPlanList.setEvents({
-        body: {
-        	onRowChanged: function(obj){
-				var woNo = obj.item.woNo;
-				cf_RetrieveModalJobList(woNo) ;
-				cf_RetrieveModalCraftList(woNo) ;
-				cf_RetrieveModalMaterialList(woNo) ;
-			},
-            onExtendClick : function(obj){
-                if(obj.key == "fileAtchId") {	//첨부파일
-                    var param = {
-                          fileAttach : obj.item.fileAtchId
-                        , saveYn : "N"	//권한에 따라 저장과 다운로드를 못하도록 설정함
-                    };
-                    gf_OpenFileAttachPop(true, true, param, "f_WoPlanFilePopCallback");
-                }
-            }
-        }
-    });
-    
-    // 작업결과서 리스트 이벤트
-    woResultList.setEvents({
-        body: {
-        	onRowChanged: function(obj){
-				var woNo = obj.item.woNo;
-				cf_RetrieveResultJobList(woNo) ;
-				cf_RetrieveResultCraftList(woNo) ;
-				cf_RetrieveResultMaterialList(woNo) ;
-				cf_RetrieveResultSymList(woNo) ;
-				cf_RetrieveResultList(woNo) ;
-			},
-            onExtendClick : function(obj){
-                if(obj.key == "fileAtchId") {	//첨부파일
-                    var param = {
-                          fileAttach : obj.item.fileAtchId
-                        , saveYn : "N"	//권한에 따라 저장과 다운로드를 못하도록 설정함
-                    };
-                    gf_OpenFileAttachPop(true, true, param, "f_WoResultFilePopCallback");
-                }
-            }
-        }
-    });
-    
-    $(".nav-link").click(function(){
-		if($(this).attr("href") == "#popTabs-eq" || $(this).attr("href") == "#popTabs-spec") {
-			tabDiv = "EQ0101";
-			cf_RetrieveEQList() ;
-		} else if($(this).attr("href") == "#popTabs-doc") {
-			tabDiv = "EQ0301";
-			cf_RetrieveTechDocList() ;
-		} else if($(this).attr("href") == "#popTabs-woReq") {
-			tabDiv = "WO0101";
-			cf_RetrieveWOReqList() ;
-		} else if($(this).attr("href") == "#popTabs-woPlan") {
-			tabDiv = "WO0201";
-			cf_RetrieveWOPlanList() ;
-		} else if($(this).attr("href") == "#popTabs-woRes") {
-			tabDiv = "WO0301";
-			cf_RetrieveWOResultList() ;
-		} else if($(this).attr("href") == "#popTabs-maint") {
-			tabDiv = "MT0101";
-			cf_RetrievePrevMaintList() ;
-		} else if($(this).attr("href") == "#popTabs-chk") {
-			tabDiv = "IN0101";
-			cf_RetrievePrevChkList() ;
-		} else if($(this).attr("href") == "#popTabs-thing") {
-			tabDiv = "PM0101";
-			cf_RetrieveThingList() ;
-		}
-	});
-    
-    
-    $("#pageMove").click(function(){
-		
-		var child = $("#menu a[id^='leftMenu_" + tabDiv + "']").parents("li:first").find("ul") ;
+//    $(".nav-link").click(function(){
+//		if($(this).attr("href") == "#popTabs-eq" || $(this).attr("href") == "#popTabs-spec" || $(this).attr("href") == "#popTabs-bom") {
+//			tabDiv = "EQ0101";
+//			cf_RetrieveEQList() ;
+//		} else if($(this).attr("href") == "#popTabs-doc") {
+//			tabDiv = "EQ0301";
+//			cf_RetrieveTechDocList() ;
+//		} else if($(this).attr("href") == "#popTabs-woReq") {
+//			tabDiv = "WO0101";
+//			cf_RetrieveWOReqList() ;
+//		} else if($(this).attr("href") == "#popTabs-woPlan") {
+//			tabDiv = "WO0201";
+//			cf_RetrieveWOPlanList() ;
+//		} else if($(this).attr("href") == "#popTabs-woRes") {
+//			tabDiv = "WO0301";
+//			cf_RetrieveWOResultList() ;
+//		} else if($(this).attr("href") == "#popTabs-maint") {
+//			tabDiv = "MT0101";
+//			cf_RetrievePrevMaintList() ;
+//		} else if($(this).attr("href") == "#popTabs-chk") {
+//			tabDiv = "IN0101";
+//			cf_RetrievePrevChkList() ;
+//		}
+//		 else if($(this).attr("href") == "#popTabs-thing") {
+//			tabDiv = "PM0101";
+//			cf_RetrieveThingList() ;
+//		}
+//	});
 
-		if(child.size() > 0){
-			menu = f_getMenuObj(tabDiv);
-			if(menu.menuUrl != "")
-				var tab = f_AddTab(tabDiv);
-		}else{
-			var tab = f_AddTab(tabDiv);
-		}
 
-		if(tabMain.find(">div").size() > 0 ){
-			$("#main").hide(0, function(){
-				$("#tabMain").show(0, function(){
-				});
-			});
-		}
-		
-		// Left Menu 보여주기 START
-		f_TopMenu(tabDiv.substring(0,2));
-		$("#menu1").click();
-		
-		$("#popTreeListId").hide();
-		
-		return false;
-    });
-    
-    
+//    $("#pageMove").click(function(){
+//
+//		var child = $("#menu a[id^='leftMenu_" + tabDiv + "']").parents("li:first").find("ul") ;
+//
+//		if(child.size() > 0){
+//			menu = f_getMenuObj(tabDiv);
+//			if(menu.menuUrl != "")
+//				var tab = f_AddTab(tabDiv);
+//		}else{
+//			var tab = f_AddTab(tabDiv);
+//		}
+//
+//		if(tabMain.find(">div").size() > 0 ){
+//			$("#main").hide(0, function(){
+//				$("#tabMain").show(0, function(){
+//				});
+//			});
+//		}
+//
+//		// Left Menu 보여주기 START
+//		f_TopMenu(tabDiv.substring(0,2));
+//		$("#menu1").click();
+//
+//		$("#popTreeListId").hide();
+//
+//		return false;
+//    });
+
+
     // 예방정비 리스트 이벤트
-    prevMaintList.setEvents({
-        body: {
-        	onRowChanged: function(obj){
-				var pmNo = obj.item.pmNo;
-				cf_RetrievePrevMaintJobList(pmNo) ;
-				cf_RetrievePrevMaintCraftList(pmNo) ;
-				cf_RetrievePrevMaintMaterialList(pmNo) ;
-				cf_RetrievePrevMaintSubList(pmNo) ;
-			}
-        }
-    });
-	
-	// 예방점검 리스트 이벤트
-    prevChkList.setEvents({
-        body: {
-        	onRowChanged: function(obj){
-				var chkNo = obj.item.chkNo;
-				cf_RetrievePrevChkSubList(chkNo) ;
-				cf_RetrievePrevChkScheduleList(chkNo) ;
-			}
-        }
-    });
-    
-    
-    $("#retrievevSub1").click(function() {
-		if (ds_ThingList.size() == 0) {
-			gf_ToastMsg('선택된 데이터가 없습니다', 'danger', 'N');
-			return false;
-		}
-		cf_RetrieveThingListSub01List();
-	});
+//    prevMaintList.setEvents({
+//        body: {
+//        	onRowChanged: function(obj){
+//				if (obj.dindex == -1) return ;
+//				var pmNo = obj.item.pmNo;
+//				cf_RetrievePrevMaintJobList(pmNo) ;
+//				cf_RetrievePrevMaintCraftList(pmNo) ;
+//				cf_RetrievePrevMaintMaterialList(pmNo) ;
+//				cf_RetrievePrevMaintSubList(pmNo) ;
+//			}
+//        }
+//    });
+//
+//	// 예방점검 리스트 이벤트
+//    prevChkList.setEvents({
+//        body: {
+//        	onRowChanged: function(obj){
+//				if (obj.dindex == -1) return ;
+//				var chkNo = obj.item.chkNo;
+//				cf_RetrievePrevChkSubList(chkNo) ;
+//				cf_RetrievePrevChkScheduleList(chkNo) ;
+//			}
+//        }
+//    });
 
-	$("#retrievevSub2").click(function() {
-		if (ds_ThingList.size() == 0) {
-			gf_ToastMsg('선택된 데이터가 없습니다', 'danger', 'N');
-			return false;
-		}
-		cf_RetrieveThingListSub02List();
-	});
-	
-	thingList.setEvents({
-		body: {
-			onRowChanged: function(obj){
-				ds_ThingSub01List.clear() ;
-	  			ds_ThingSub02List.clear() ;
-			}
-		}
-	});
-	
+
+//    $("#retrievevSub1").click(function() {
+//		if (ds_ThingList.size() == 0) {
+//			gf_ToastMsg('bqs.err.noSelectedData', 'danger', 'N');
+//			return false;
+//		}
+//		cf_RetrieveThingListSub01List();
+//	});
+
+//	$("#retrievevSub2").click(function() {
+//		if (ds_ThingList.size() == 0) {
+//			gf_ToastMsg('bqs.err.noSelectedData', 'danger', 'N');
+//			return false;
+//		}
+//		cf_RetrieveThingListSub02List();
+//	});
+
+//	thingList.setEvents({
+//		body: {
+//			onRowChanged: function(obj){
+//				ds_ThingSub01List.clear() ;
+//	  			ds_ThingSub02List.clear() ;
+//			}
+//		}
+//	});
+
 }
 
 /**
@@ -1289,123 +1360,94 @@ function cf_InitForm()
 
 	f_TopMenu("DB");
 	f_DrowMyMenu() ;
-	
+
 	$('a[href="#menus-1"]').tab('show');
 	$('#menus-2').attr('class','tab-pane');
-	
-	ds_PrcsTree = parent.gds_PrcsTreeM 
-	ds_TpTree = parent.gds_TpTreeM 
-	ds_LocTree = parent.gds_LocTreeM 
-	ds_MyTree = parent.gds_MyPrcs 
-	
-	cf_RetrieveEQTree();
-	
-	$('a[href="#popTreeTabs-Prcs"]').tab('show');
-	$('#popTreeTabs-Tp').attr('class','tab-pane');
-	$('#popTreeTabs-Loc').attr('class','tab-pane');
-	$('#popTreeTabs-My').attr('class','tab-pane');
-	
-	$('a[href="#popTabs-eq"]').tab('show');
-	$('#popTabs-spec').attr('class','tab-pane');
-	$('#popTabs-doc').attr('class','tab-pane');
-	$('#popTabs-woReq').attr('class','tab-pane');
-	$('#popTabs-woPlan').attr('class','tab-pane');
-	$('#popTabs-woRes').attr('class','tab-pane');
-	$('#popTabs-maint').attr('class','tab-pane');
-	$('#popTabs-chk').attr('class','tab-pane');
-	$('#popTabs-thing').attr('class','tab-pane');
-	
-	$('a[href="#woReqTabs-1"]').tab('show');
-	$('#woReqTabs-2').attr('class','tab-pane');
-	
-	$('a[href="#woPlanTabs-1"]').tab('show');
-	$('#woPlanTabs-2').attr('class','tab-pane');
-	
-	$('a[href="#woResultTabs-1"]').tab('show');
-	$('#woResultTabs-2').attr('class','tab-pane');
-	$('#woResultTabs-3').attr('class','tab-pane');
-	
-	$('a[href="#prevMaintTabs-1"]').tab('show');
-	$('#prevMaintTabs-2').attr('class','tab-pane');
-	$('#prevMaintTabs-3').attr('class','tab-pane');
-	
-	$('a[href="#prevChkTabs-1"]').tab('show');
-	$('#prevChkTabs-2').attr('class','tab-pane');
-	$('#prevChkTabs-3').attr('class','tab-pane');
-	$('#prevChkTabs-4').attr('class','tab-pane');
-	
-	$('a[href="#thingTabs-1"]').tab('show');
-	$('#thingTabs-2').attr('class','tab-pane');
-	$('#thingTabs-3').attr('class','tab-pane');
-	
-	$("#popTreeListId").hide();
-	
+
+	ds_PrcsTree = parent.gds_PrcsTreeM
+	ds_TpTree = parent.gds_TpTreeM
+	ds_LocTree = parent.gds_LocTreeM
+	ds_MyTree = parent.gds_MyPrcs
+	ds_MdTpTree = parent.gds_MdTpTree
+	ds_JtTpTree = parent.gds_JtTpTree
+
+//	cf_RetrieveEQTree();
+
 	tabDiv = "EQ0101" ;
-	
-	
-	
+
 	var date1 = new Date();
 
-	$("#fStartDate1").val(ax5.util.date(date1,{ return:'yyyy-MM-dd'}));
-	$("#fEndDate1").val(ax5.util.date(date1,{ return:'yyyy-MM-dd'}));
+//	$("#fStartDate1").val(ax5.util.date(date1,{ return:'yyyy-MM-dd'}));
+//	$("#fEndDate1").val(ax5.util.date(date1,{ return:'yyyy-MM-dd'}));
 
-	$("#fStartDate2").val(ax5.util.date(date1,{ return:'yyyy-MM-dd'}));
-	$("#fEndDate2").val(ax5.util.date(date1,{ return:'yyyy-MM-dd'}));
+//	$("#fStartDate2").val(ax5.util.date(date1,{ return:'yyyy-MM-dd'}));
+//	$("#fEndDate2").val(ax5.util.date(date1,{ return:'yyyy-MM-dd'}));
 
-	$("#startTimeGrp1").datetimepicker({
-        format: 'HH:mm:ss'
-    });
-	$("#endTimeGrp1").datetimepicker({
-        format: 'HH:mm:ss'
-    });
+//	$("#startTimeGrp1").datetimepicker({
+//        format: 'HH:mm:ss'
+//    });
+//	$("#endTimeGrp1").datetimepicker({
+//        format: 'HH:mm:ss'
+//    });
 
-	$("#startTimeGrp2").datetimepicker({
-        format: 'HH:mm:ss'
-    });
-	$("#endTimeGrp2").datetimepicker({
-        format: 'HH:mm:ss'
-    });
-	
-	
-	cf_WebSocktConn();
-}
-
-function cf_RetrieveEQTree(){
-	ds_EQList.clear();
-
-	var treeId = ['prcsPopTree', 'tpPopTree', 'locPopTree', 'myTree'];
-	var treeDataset = [ds_PrcsTree, ds_TpTree, ds_LocTree, ds_MyTree];
-
-	var treeParams = {treeIdArr : treeId
-	                , dataSetArr: treeDataset
-	                , oldNode : null
-	                , listDataSet : ds_EQList
-	                , funcName : cf_RetrieveFunc
-	                , root : ""
-	                , checkBtnBl : false
-	                  }
-	cf_treeRender(treeParams);
-}
-
-function cf_RetrieveFunc() {
-	if(tabDiv == "EQ0101") {
-		cf_RetrieveEQList() ;
-	} else if(tabDiv == "EQ0301") {
-		cf_RetrieveTechDocList() ;
-	} else if(tabDiv == "WO0101") {
-		cf_RetrieveWOReqList() ;
-	} else if(tabDiv == "WO0201") {
-		cf_RetrieveWOPlanList() ;
-	} else if(tabDiv == "WO0301") {
-		cf_RetrieveWOResultList() ;
-	} else if(tabDiv == "MT0101") {
-		cf_RetrievePrevMaintList() ;
-	} else if(tabDiv == "IN0101") {
-		cf_RetrievePrevChkList() ;
-	} else if(tabDiv == "PM0101") {
-		cf_RetrieveThingList() ;
+//	$("#startTimeGrp2").datetimepicker({
+//        format: 'HH:mm:ss'
+//    });
+//	$("#endTimeGrp2").datetimepicker({
+//        format: 'HH:mm:ss'
+//    });
+	if(v_OpenMenuCds !="") {
+		$('body').addClass("sidebar-left-hidden");
+		$("#main").hide(0, function(){
+			$("#tabMain").show(0, function(){
+			});
+		});
+		var openMenuCds = v_OpenMenuCds.split(",");
+		for(var i = 0 ; i < openMenuCds.length ; i++){
+			f_AddTab(openMenuCds[i]);
+		}
 	}
+
+//	cf_WebSocktConn();
 }
+
+//function cf_RetrieveEQTree(){
+//	ds_EQList.clear();
+//
+//	var treeId = ['prcsPopTree', 'tpPopTree', 'locPopTree', 'myTree'];
+//	var treeDataset = [ds_PrcsTree, ds_TpTree, ds_LocTree, ds_MyTree];
+//
+//	var treeParams = {treeIdArr : treeId
+//	                , dataSetArr: treeDataset
+//	                , oldNode : null
+//	                , listDataSet : ds_EQList
+//	                , funcName : cf_RetrieveFunc
+//	                , root : ""
+//	                , checkBtnBl : false
+//	                  }
+//	cf_treeRender(treeParams);
+//}
+
+//function cf_RetrieveFunc() {
+//	if(tabDiv == "EQ0101") {
+//		cf_RetrieveEQList() ;
+//	} else if(tabDiv == "EQ0301") {
+//		cf_RetrieveTechDocList() ;
+//	} else if(tabDiv == "WO0101") {
+//		cf_RetrieveWOReqList() ;
+//	} else if(tabDiv == "WO0201") {
+//		cf_RetrieveWOPlanList() ;
+//	} else if(tabDiv == "WO0301") {
+//		cf_RetrieveWOResultList() ;
+//	} else if(tabDiv == "MT0101") {
+//		cf_RetrievePrevMaintList() ;
+//	} else if(tabDiv == "IN0101") {
+//		cf_RetrievePrevChkList() ;
+//	}
+//	else if(tabDiv == "PM0101") {
+//		cf_RetrieveThingList() ;
+//	}
+//}
 
 /**
 * @class Viewed as a Menu to meet the criteria.
@@ -1439,16 +1481,16 @@ function cf_RetrieveEqSpecList(){
 		{
 			eqNo=ds_EQList.get(CdRowNum, "eqNo");
 		}
-	
+
 		var params = {
 			eqNo : eqNo
 		};
 		var dataSets ={
 		};
-	
+
 		gf_Transaction("RETRIEVE_MODAL_SPEC", "/sys/sysMgmt/drillDown/retrieveSpecList.xpl", params, dataSets, "f_Callback", true);
 	}
-	
+
 }
 
 /**
@@ -1465,16 +1507,16 @@ function cf_RetrieveLoHist(){
 		{
 			eqNo=ds_EQList.get(CdRowNum, "eqNo");
 		}
-	
+
 		var params = {
 				eqNo : eqNo
 		};
 		var dataSets ={
 		};
-	
+
 		gf_Transaction("RETRIEVE_MODAL_LOHIST", "/sys/sysMgmt/drillDown/retrieveLoHist.xpl", params, dataSets, "f_Callback", true);
 	}
-	
+
 }
 
 function cf_RetrieveInspectionList(){
@@ -1485,15 +1527,15 @@ function cf_RetrieveInspectionList(){
 		{
 			eqNo=ds_EQList.get(CdRowNum, "eqNo");
 		}
-	
+
 		var params = {
 				revNo : gv_revNo,
 				eqNo : eqNo
 		};
-	
+
 		gf_Transaction("RETRIEVE_MODAL_INSP", "/sys/sysMgmt/drillDown/retrieveInspection.xpl", params, {}, "f_Callback", true);
 	}
-		
+
 }
 
 function cf_RetrieveInspectionHistoryList(){
@@ -1511,6 +1553,26 @@ function cf_RetrieveInspectionHistoryList(){
 	gf_Transaction("RETRIEVE_MODAL_INSPHIST", "/sys/sysMgmt/drillDown/retrieveInspectionHistory.xpl", params, dataSets, "f_Callback", true);
 }
 
+function cf_RetrieveModalBomList(){
+
+	if( ds_EQList.size() > 0 ) {
+		var eqNo="";
+		if(ds_EQList.get(CdRowNum, "eqNo")!=null)
+		{
+			eqNo=ds_EQList.get(CdRowNum, "eqNo");
+		}
+
+		var params = {
+			revNo : gv_revNo,
+			eqNo : eqNo
+		};
+		var dataSets ={
+		};
+
+		gf_Transaction("RETRIEVE_MODAL_BOMLIST", "/sys/sysMgmt/drillDown/retrieveModalBomList.xpl", params, dataSets, "f_Callback", true);
+	}
+}
+
 function cf_RetrieveTechDocList(){
 
 	if( ds_EQList.size() > 0 ) {
@@ -1519,20 +1581,20 @@ function cf_RetrieveTechDocList(){
 		{
 			eqNo=ds_EQList.get(CdRowNum, "eqNo");
 		}
-	
+
 		var params = {
 			revNo : gv_revNo,
 			eqNo : eqNo
 		};
 		var dataSets ={
 		};
-	
+
 		gf_Transaction("RETRIEVE_TECH_DOC_LIST", "/sys/sysMgmt/drillDown/retrieveEQTechDocList.xpl", params, dataSets, "f_Callback", true);
 	}
 }
 
 function cf_WebSocktConn(){
-	var socket = new SockJS("http://211.32.143.121:8043/idrWebsocket");
+	var socket = new SockJS("http://idrenvision.iptime.org:8043/idrWebsocket");
 	  stompClient = Stomp.over(socket);
 	  // SockJS와 stomp client를 통해 연결을 시도.
 	  stompClient.connect({}, function (frame) {
@@ -1546,7 +1608,7 @@ function cf_WebSocktConn(){
 	    stompClient.subscribe('/topic/notiSafeMsg', function (msg) {
 	     	gf_WebSocketPopup(msg.body, function() {
 	 		}) ;
-	    });	    
+	    });
 	  });
 }
 
@@ -1839,38 +1901,44 @@ function f_AddTab(menuCd, params){
 				var _subWindow = ( this.contentWindow || this.contentDocument );
 				var loadCnt = 0;
 				var loadFunc = function(){
+					try{
 					var curMenu = menu;
-					var curFrame = $(e.target);
-					if(typeof(_subWindow.$) == "undefined"){
-						if(loadCnt++ < 5) setTimeout(loadFunc, 100);
-						else curFrame.css("visibility", "");
-						return;
+						var curFrame = $(e.target);
+						if(typeof(_subWindow.$) == "undefined"){
+							if(loadCnt++ < 5) setTimeout(loadFunc, 100);
+							else curFrame.css("visibility", "");
+							return;
+						}
+
+						_subWindow.gv_MenuObj = curMenu;
+						var sub$ = _subWindow.$;
+						var ds_LabelDatas = new DataSet(["progId", "sysCd", "mlangId", "loclCd", "mlangNm", "mlangExpl", "useYn"]);
+						var sub$map_bar = sub$("#breadcrumb");
+
+						f_PrivBtn(sub$, curMenu);
+						sub$(_subWindow.document).keydown(function(e){
+							if(e.keyCode != 8)
+								return true;
+
+							var tagName = e.target.tagName.toUpperCase();
+							if(tagName == "INPUT" || tagName == "TEXTAREA")
+								return true;
+							return false;
+						});
+						sub$(_subWindow).resize(function(e){
+							var dom = _subWindow.document;
+							$this.parent().height(dom.body.offsetHeight > 0? dom.body.offsetHeight : dom.body.scrollHeight);	//_subWindow.$(dom.body).height());
+						}).trigger("resize");
+						curFrame.css("visibility", "");
+
+						//text finder button init
+						if(sub$map_bar.size() < 1)
+							return;
+					} catch(e) {
+						alert("서버와 연결이 끊겼습니다. 재 로긴후 작업하시기 바랍니다.") ;
+						location.reload();
+						return ;
 					}
-
-					_subWindow.gv_MenuObj = curMenu;
-					var sub$ = _subWindow.$;
-					var ds_LabelDatas = new DataSet(["progId", "sysCd", "mlangId", "loclCd", "mlangNm", "mlangExpl", "useYn"]);
-					var sub$map_bar = sub$("#breadcrumb");
-
-					f_PrivBtn(sub$, curMenu);
-					sub$(_subWindow.document).keydown(function(e){
-						if(e.keyCode != 8)
-							return true;
-
-						var tagName = e.target.tagName.toUpperCase();
-						if(tagName == "INPUT" || tagName == "TEXTAREA")
-							return true;
-						return false;
-					});
-					sub$(_subWindow).resize(function(e){
-						var dom = _subWindow.document;
-						$this.parent().height(dom.body.offsetHeight > 0? dom.body.offsetHeight : dom.body.scrollHeight);	//_subWindow.$(dom.body).height());
-					}).trigger("resize");
-					curFrame.css("visibility", "");
-
-					//text finder button init
-					if(sub$map_bar.size() < 1)
-						return;
 
 				};
 				setTimeout(loadFunc, 100);
@@ -1935,6 +2003,30 @@ function f_GridReSet(params) {
  */
 function f_PrivBtn($, menuObj){
 	var saveBtns = $("button[id$='Save'],a[id$='Save']");
+	var revisionBtns = $("button[id$='Revision'],a[id$='Revision']");
+	var bacodeBtns = $("button[id$='Bacode'],a[id$='Bacode']");
+	var copyBtns = $("button[id$='Copy'],a[id$='Copy']");
+	var apprBtns = $("button[id$='Appr'],a[id$='Appr']");
+	var revBtns = $("button[id$='Rev'],a[id$='Rev']");
+	var planBtns = $("button[id$='Plan'],a[id$='Plan']");
+	var reqBtns = $("button[id$='Req'],a[id$='Req']");
+	var pt0602Btns = $("button[id$='Pt0602'],a[id$='Pt0602']");
+	var returnBtns = $("button[id$='Return'],a[id$='Return']");
+	var completeBtns = $("button[id$='Complete'],a[id$='Complete']");
+	var cancelBtns = $("button[id$='Cancel'],a[id$='Cancel']");
+	var culBtns = $("button[id$='Cul'],a[id$='Cul']");
+	var plusBtns = $("button[id$='Plus'],a[id$='Plus']");
+	var minusBtns = $("button[id$='Minus'],a[id$='Minus']");
+	var repairBtns = $("button[id$='Repair'],a[id$='Repair']");
+	var dispBtns = $("button[id$='Disp'],a[id$='Disp']");
+	var exportBtns = $("button[id$='Export'],a[id$='Export']");
+	var importBtns = $("button[id$='Import'],a[id$='Import']");
+	var repairPartBtns = $("button[id$='RepairPart'],a[id$='RepairPart']");
+	var apprBtnBtns = $("button[id$='apprBtn'],a[id$='apprBtn']");
+	var budgetChkBtnBtns = $("button[id$='budgetChkBtn'],a[id$='budgetChkBtn']");
+
+
+
 	var createBtns = $("button[id$='Create'],a[id$='Create']");
 	var moveBtns = $("button[id$='Move'],a[id$='Move']");
 	var deleteBtns = $("button[id$='Delete'],a[id$='Delete']");
@@ -1965,8 +2057,51 @@ function f_PrivBtn($, menuObj){
 	// Update Button show/hide
 	if(userPriv.indexOf("U") > -1){
 		saveBtns.show();
+		revisionBtns.show();
+		bacodeBtns.show();
+		copyBtns.show();
+		apprBtns.show();
+		revBtns.show();
+		planBtns.show();
+		reqBtns.show();
+		pt0602Btns.show();
+		returnBtns.show();
+		completeBtns.show();
+		cancelBtns.show();
+		culBtns.show();
+		plusBtns.show();
+		minusBtns.show();
+		repairBtns.show();
+		dispBtns.show();
+		exportBtns.show();
+		importBtns.show();
+		repairPartBtns.show();
+		apprBtnBtns.show();
+		budgetChkBtnBtns.show();
+
 	}else{
 		saveBtns.hide();
+		revisionBtns.hide();
+		bacodeBtns.hide();
+		copyBtns.hide();
+		apprBtns.hide();
+		revBtns.hide();
+		planBtns.hide();
+		reqBtns.hide();
+		pt0602Btns.hide();
+		returnBtns.hide();
+		completeBtns.hide();
+		cancelBtns.hide();
+		culBtns.hide();
+		plusBtns.hide();
+		minusBtns.hide();
+		repairBtns.hide();
+		dispBtns.hide();
+		exportBtns.hide();
+		importBtns.hide();
+		repairPartBtns.hide();
+		apprBtnBtns.hide();
+		budgetChkBtnBtns.hide();
 	}
 
 	// Move Button show/hide
@@ -2015,13 +2150,13 @@ function f_DrowMyMenu(){
 
 	leftMenu = $("#myMyenu .nav-divider:first");
 	var oldLeftMenu = [];
-	
+
 	for(var i = 0 ; i < menuMyArr.length; i++){
 		curMenus.push(menuMyArr[i]);
 	}
-	
+
 	curMenus.sort(function(a, b){return a.menuSeq - b.menuSeq;});
-	
+
 	for(var i = 0 ; i < curMenus.length; i++){
 		var menuObj = curMenus[i];
 		var menuTp = menuObj.menuTp||"";
@@ -2055,7 +2190,7 @@ function f_DrowMyMenu(){
 		if($li.find("ol").size() > 0)
 			$a.addClass("de");
 	}
-	
+
 	$('#myMenu').metisMenu();
 
 }
@@ -2097,7 +2232,7 @@ function f_DrowMyMenu(menuCd, parentLeftMenu){
 		var menuTp = menuObj.menuTp||"";
 		var menuVar = menuObj.menuVar;
 
-		var $li =  $("<li style='position: relative; display: block;'>");  
+		var $li =  $("<li style='position: relative; display: block;'>");
 		var $a = $("<a style='position: relative; display: block; color: #f4f4f4; border-top: 1px solid rgba(0, 0, 0, 0.1); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);text-shadow: 0 1px 0 rgba(0, 0, 0, 0.5);padding: 10px 0 10px 15px;'>").attr({"id": "myMenu_" + menuObj.menuCd, "href" : "#!" + gv_ContextPath + menuObj.menuUrl});
 		var $span = $("<span>").text(menuObj.menuNm).append("<span class=\"menu-data-count\">");
 
@@ -2151,18 +2286,19 @@ function f_Callback(strSvcId, resultData){
 	  		} else if(eqClsDiv == "EQ_MY") {
 	  			ds_EQMyList.setAllData(resultData.ds_EQList);
 	  		}
-	  		
+
 	  		if (ds_EQList.size() > 0) {
 	  			ds_EQList.setPosition(0);
 	        }
-	        
+
 	        cf_RetrieveEqSpecList() ;
 	        cf_RetrieveLoHist() ;
 	        cf_RetrieveInspectionList() ;
-	        
+	        cf_RetrieveModalBomList() ;
+
 	        $("#mStartDate").val(ax5.util.date(new Date(),{ add:{y:-1}, return:'yyyy-MM-dd'}));
 	  		$("#mEndDate").val(ax5.util.date(new Date(),{ return:'yyyy-MM-dd'}));
-	        
+
 			break;
 		case "RETRIEVE_MODAL_SPEC" :
 	  		ds_ModalSpecList.setAllData(resultData.ds_SpecList);
@@ -2172,6 +2308,9 @@ function f_Callback(strSvcId, resultData){
 			break;
 		case "RETRIEVE_MODAL_INSPHIST" :
 	  		ds_ModalInspHistList.setAllData(resultData.ds_InspHistList);
+			break;
+		case "RETRIEVE_MODAL_BOMLIST" :
+	  		ds_ModalBomList.setAllData(resultData.ds_ModalBomList);
 			break;
 		case "RETRIEVE_TECH_DOC_LIST" :
 	  		ds_EQTechDocList.setAllData(resultData.ds_EQTechDocList);
@@ -2186,7 +2325,7 @@ function f_Callback(strSvcId, resultData){
 			break;
 		case "RETRIEVE_SYMPTM" :
 	  		ds_ModalSymList.setAllData(resultData.ds_ModalSymList);
-			break;	
+			break;
 		case "RETRIEVE_WO_PLAN_LIST" :
 	  		ds_WoPlanList.setAllData(resultData.ds_WoPlanList);
 	  		if (ds_WoPlanList.size() > 0){
@@ -2196,16 +2335,16 @@ function f_Callback(strSvcId, resultData){
 	  			ds_ModalCraftList.clear() ;
 	  			ds_ModalMaterialList.clear() ;
 	  		}
-			break;	
+			break;
 		case "RETRIEVE_WOJOB" :
 	  		ds_ModalJobList.setAllData(resultData.ds_ModalJobList);
-			break;	
+			break;
 		case "RETRIEVE_WOCRAFT" :
 	  		ds_ModalCraftList.setAllData(resultData.ds_ModalCraftList);
-			break;	
+			break;
 		case "RETRIEVE_WOMATERIAL" :
 	  		ds_ModalMaterialList.setAllData(resultData.ds_ModalMaterialList);
-			break;	
+			break;
 		case "RETRIEVE_WO_RESULT_LIST" :
 	  		ds_WoResultList.setAllData(resultData.ds_WoResultList);
 	  		if (ds_WoResultList.size() > 0){
@@ -2217,13 +2356,13 @@ function f_Callback(strSvcId, resultData){
 	  			ds_ResultSymList.clear() ;
 	  			ds_ResultList.clear() ;
 	  		}
-			break;	
+			break;
 		case "RETRIEVE_RESULT_JOB" :
 	  		ds_ResultJobList.setAllData(resultData.ds_ResultJobList);
-			break;	
+			break;
 		case "RETRIEVE_RESULT_CRAFT" :
 	  		ds_ResultCraftList.setAllData(resultData.ds_ResultCraftList);
-			break;	
+			break;
 		case "RETRIEVE_RESULT_MATERIAL" :
 	  		ds_ResultMaterialList.setAllData(resultData.ds_ResultMaterialList);
 			break;
@@ -2232,7 +2371,7 @@ function f_Callback(strSvcId, resultData){
 			break;
 		case "RETRIEVE_RESULT" :
 	  		ds_ResultList.setAllData(resultData.ds_ResultList);
-			break;	
+			break;
 		case "RETRIEVE_PREV_MAINT_LIST" :
 			ds_PrevMaintList.setAllData(resultData.ds_PrevMaintList);
 	  		if (ds_PrevMaintList.size() > 0){
@@ -2247,19 +2386,19 @@ function f_Callback(strSvcId, resultData){
 		case "RETRIEVE_PREVMAINT_JOB" :
 			ds_PrevMaintJobList.setAllData(resultData.ds_PrevMaintJobList);
 			break;
-				
+
 		case "RETRIEVE_PREVMAINT_CRAFT" :
 			ds_PrevMaintCraftList.setAllData(resultData.ds_PrevMaintCraftList);
 			break;
-			
+
 		case "RETRIEVE_PREVMAINT_MATERIAL" :
 			ds_PrevMaintMaterialList.setAllData(resultData.ds_PrevMaintMaterialList);
 			break;
-			
+
 		case "RETRIEVE_PREV_MAINT_SUB_LIST" :
 			ds_PrevMaintSubList.setAllData(resultData.ds_PrevMaintSubList);
 			break;
-		
+
 		case "RETRIEVE_PREV_CHK_LIST" :
 			ds_PrevChkList.setAllData(resultData.ds_PrevChkList);
 	  		if (ds_PrevChkList.size() > 0){
@@ -2268,35 +2407,35 @@ function f_Callback(strSvcId, resultData){
 	  			ds_PrevChkSubList.clear() ;
 	  			ds_PrevChkScheduleList.clear() ;
 	  		}
-			
-			break;		
-		
+
+			break;
+
 		case "RETRIEVE_PREVCHK_SUB" :
 			ds_PrevChkSubList.setAllData(resultData.ds_PrevChkSubList);
 			break;
-		
+
 		case "RETRIEVE_PREVCHK_SCHEDULE" :
 			ds_PrevChkScheduleList.setAllData(resultData.ds_PrevChkScheduleList);
 			break;
-	  	
-	  	case "RETRIEVE_THING_LIST" :
-			ds_ThingList.setAllData(resultData.ds_ThingList);
-			if (ds_ThingList.size() > 0){
-	  			ds_ThingList.setPosition(0);
-	  		} else {
-	  			ds_ThingSub01List.clear() ;
-	  			ds_ThingSub02List.clear() ;
-	  		}
-			break;
-			
-		case "RETRIEVE_THINGSUB01" :
-			ds_ThingSub01List.setAllData(resultData.ds_ThingSub01List);
-			break;
-		
-		case "RETRIEVE_THINGSUB02" :
-			ds_ThingSub02List.setAllData(resultData.ds_ThingSub02List);
-			break;
-			
+
+//	  	case "RETRIEVE_THING_LIST" :
+//			ds_ThingList.setAllData(resultData.ds_ThingList);
+//			if (ds_ThingList.size() > 0){
+//	  			ds_ThingList.setPosition(0);
+//	  		} else {
+//	  			ds_ThingSub01List.clear() ;
+//	  			ds_ThingSub02List.clear() ;
+//	  		}
+//			break;
+
+//		case "RETRIEVE_THINGSUB01" :
+//			ds_ThingSub01List.setAllData(resultData.ds_ThingSub01List);
+//			break;
+
+//		case "RETRIEVE_THINGSUB02" :
+//			ds_ThingSub02List.setAllData(resultData.ds_ThingSub02List);
+//			break;
+
 	  	default :
 	  }
 }
@@ -2304,8 +2443,9 @@ function f_Callback(strSvcId, resultData){
 function f_GetTreeData(eqCls) {
 	ds_EqClsTree = new DataSet(["commGrpCd", "code", "value", "hgrCommCd", "refCd1", "refCd2", "refCd3", "refCd4", "refCd5", "icon"]);
     var params = {
-    		userId: gv_userId, 
-    		treeOrgCd : gv_treeOrgCd
+    		userId: gv_userId,
+    		treeOrgCd : gv_treeOrgCd,
+    		companyCd : gv_companyCd
     };
 
     var dataSets = {};
@@ -2319,25 +2459,32 @@ function f_GetTreeData(eqCls) {
             case "RETRIEVE_TREE" :
 	            	ds_EqClsTree.setAllData(resultData.ds_EqClsTree);
 	            	ds_EqClsTree.filter("commGrpCd == 'EQ_PRCS_M'") ;				//설비포함 공정
-	            	parent.gds_PrcsTreeM.setAllData(ds_EqClsTree.getViewAll());	
-	
+	            	parent.gds_PrcsTreeM.setAllData(ds_EqClsTree.getViewAll());
+
 	            	ds_EqClsTree.filter("commGrpCd == 'EQ_TP_M'") ;					//설비포함 종류
 	            	parent.gds_TpTreeM.setAllData(ds_EqClsTree.getViewAll());
-	            		
+
 					ds_EqClsTree.filter("commGrpCd == 'EQ_LOC_M'") ;				//설비포함 위치
 	            	parent.gds_LocTreeM.setAllData(ds_EqClsTree.getViewAll());
 
 	            	ds_EqClsTree.filter("commGrpCd == 'EQ_PRCS_M' && refCd3 == 'EQ_PRCS'") ;	//설비 미포함 공정
-	            	parent.gds_PrcsTree.setAllData(ds_EqClsTree.getViewAll());	
-	
+	            	parent.gds_PrcsTree.setAllData(ds_EqClsTree.getViewAll());
+
 	            	ds_EqClsTree.filter("commGrpCd == 'EQ_TP_M' && refCd3 == 'EQ_TP'") ;		//설비 미포함 종류
 	            	parent.gds_TpTree.setAllData(ds_EqClsTree.getViewAll());
-	            		
+
 	            	ds_EqClsTree.filter("commGrpCd == 'EQ_LOC_M' && refCd3 == 'EQ_LOC'") ;		//설비 미포함 위치
 	            	parent.gds_LocTree.setAllData(ds_EqClsTree.getViewAll());
 
 					ds_EqClsTree.filter("commGrpCd == 'EQ_MY'") ;
 	            	parent.gds_MyPrcs.setAllData(ds_EqClsTree.getViewAll());
+
+	            	ds_EqClsTree.filter("commGrpCd == 'JT_TP_M'") ;					//치공구포함 종류
+	            	parent.gds_JtTpTree.setAllData(ds_EqClsTree.getViewAll());
+
+	            	//ds_EqClsTree.filter("commGrpCd == 'MD_TP_M'") ;					//금형포함 종류
+	            	//parent.gds_MdTpTree.setAllData(ds_EqClsTree.getViewAll());
+
                 break;
             default :
                 break;
@@ -2362,6 +2509,7 @@ function f_WoResultFilePopCallback(ds_FileAttach){
 	ds_WoResultList.set(ds_WoResultList.getPosition(), "fileAtchId", ds_FileAttach.get(0,"fileAtchId"));
 }
 
+/*
 function cf_RetrieveWOReqList() {
 	if(clsCd == '' && clsCdOne == '') {
 		ds_WoReqList.clearData();
@@ -2413,12 +2561,12 @@ function cf_RetrieveModalJobList(woNo){
 
 	var params = {
 			revNo : gv_revNo,
-			woNo : woNo			
+			woNo : woNo
 	};
-	
+
 	var dataSets ={
 	};
-	
+
 	//console.log(params)
 
 	gf_Transaction("RETRIEVE_WOJOB", "/sys/sysMgmt/drillDown/retrieveWoJobList.xpl", params, dataSets, "f_Callback", true);
@@ -2468,12 +2616,12 @@ function cf_RetrieveResultJobList(woNo){
 
 	var params = {
 			revNo : gv_revNo,
-			woNo : woNo			
+			woNo : woNo
 	};
-	
+
 	var dataSets ={
 	};
-	
+
 
 	gf_Transaction("RETRIEVE_RESULT_JOB", "/sys/sysMgmt/drillDown/retrieveResultJobList.xpl", params, dataSets, "f_Callback", true);
 }
@@ -2546,12 +2694,12 @@ function cf_RetrievePrevMaintJobList(pmNo){
 
 	var params = {
 			revNo : gv_revNo,
-			pmNo : pmNo			
+			pmNo : pmNo
 	};
-	
+
 	var dataSets ={
 	};
-	
+
 	gf_Transaction("RETRIEVE_PREVMAINT_JOB", "/sys/sysMgmt/drillDown/retrievePrevMaintSubJob.xpl", params, dataSets, "f_Callback", true);
 }
 
@@ -2611,12 +2759,12 @@ function cf_RetrievePrevChkSubList(chkNo){
 
 	var params = {
 			revNo : gv_revNo,
-			chkNo : chkNo			
+			chkNo : chkNo
 	};
-	
+
 	var dataSets ={
 	};
-	
+
 	gf_Transaction("RETRIEVE_PREVCHK_SUB", "/sys/sysMgmt/drillDown/retrievePrevChkSubList.xpl", params, dataSets, "f_Callback", true);
 }
 
@@ -2624,53 +2772,53 @@ function cf_RetrievePrevChkScheduleList(chkNo){
 
 	var params = {
 			revNo : gv_revNo,
-			chkNo : chkNo			
+			chkNo : chkNo
 	};
-	
+
 	var dataSets ={
 	};
-	
+
 	gf_Transaction("RETRIEVE_PREVCHK_SCHEDULE", "/sys/sysMgmt/drillDown/retrievePrevChkScheduleList.xpl", params, dataSets, "f_Callback", true);
 }
+*/
 
 
+//function cf_RetrieveThingList() {
+//
+//	var params = {
+//			userId : gv_userId,
+//			revNo : gv_revNo,
+//			eqNo : clsCd,
+//			eqClsDiv : eqClsDiv
+//	};
+//
+//	var dataSets ={
+//	};
+//
+//	gf_Transaction("RETRIEVE_THING_LIST", "/sys/sysMgmt/drillDown/retrieveThingList.xpl", params, dataSets, "f_Callback", true);
+//
+//}
 
-function cf_RetrieveThingList() {
-
-	var params = {
-			userId : gv_userId,
-			revNo : gv_revNo,
-			eqNo : clsCd,
-			eqCls : eqCls
-	};
-	
-	var dataSets ={
-	};
-	
-	gf_Transaction("RETRIEVE_THING_LIST", "/sys/sysMgmt/drillDown/retrieveThingList.xpl", params, dataSets, "f_Callback", true);
-
-}
-
-function cf_RetrieveThingListSub01List() {
-	var params = {
-			revNo : gv_revNo,
-			fStartDate1 : $("#fStartDate1").val() + ' ' + $("#fStartTime1").val(),
-			fEndDate1   : $("#fEndDate1").val() + ' ' + $("#fEndTime1").val(),
-			thingId     : ds_ThingList.getAllData()[ds_ThingList.getPosition()].thingId
-	}
-
-	gf_Transaction("RETRIEVE_THINGSUB01", "/sys/sysMgmt/drillDown/retrieveThingSub01List.xpl", params, {}, "f_Callback", true);
-
-}
-
-function cf_RetrieveThingListSub02List() {
-	var params = {
-			revNo : gv_revNo,
-			fStartDate2 : $("#fStartDate2").val() + ' ' + $("#fStartTime2").val(),
-			fEndDate2   : $("#fEndDate2").val() + ' ' + $("#fEndTime2").val(),
-			thingId     : ds_ThingList.getAllData()[ds_ThingList.getPosition()].thingId
-	}
-
-	gf_Transaction("RETRIEVE_THINGSUB02", "/sys/sysMgmt/drillDown/retrieveThingSub02List.xpl", params, {}, "f_Callback", true);
-
-}
+//function cf_RetrieveThingListSub01List() {
+//	var params = {
+//			revNo : gv_revNo,
+//			fStartDate1 : $("#fStartDate1").val() + ' ' + $("#fStartTime1").val(),
+//			fEndDate1   : $("#fEndDate1").val() + ' ' + $("#fEndTime1").val(),
+//			thingId     : ds_ThingList.getAllData()[ds_ThingList.getPosition()].thingId
+//	}
+//
+//	gf_Transaction("RETRIEVE_THINGSUB01", "/sys/sysMgmt/drillDown/retrieveThingSub01List.xpl", params, {}, "f_Callback", true);
+//
+//}
+//
+//function cf_RetrieveThingListSub02List() {
+//	var params = {
+//			revNo : gv_revNo,
+//			fStartDate2 : $("#fStartDate2").val() + ' ' + $("#fStartTime2").val(),
+//			fEndDate2   : $("#fEndDate2").val() + ' ' + $("#fEndTime2").val(),
+//			thingId     : ds_ThingList.getAllData()[ds_ThingList.getPosition()].thingId
+//	}
+//
+//	gf_Transaction("RETRIEVE_THINGSUB02", "/sys/sysMgmt/drillDown/retrieveThingSub02List.xpl", params, {}, "f_Callback", true);
+//
+//}

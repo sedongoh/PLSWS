@@ -1,0 +1,248 @@
+﻿/**
+* @class 화면에서 사용될 전역변수를 아래에 기술함.
+* @author pochul2423
+* @since 2019-07-18
+* @version 1.0
+*/
+/*Menu Dataset */
+var ds_EQ1101List = new DataSet([ "plantCode", "factoryCode", "evalYear", "eqNo", "eqNm", "mngRecNo", "workYmd", "lineNo", "lineNm", "failureCnt", "workHour",
+                                     "repairHour", "mttr", "mtbf", "totalScore", "eqGrd", "preEqGrd", "cmmnt", "workUserNm", "workYmd"]);
+
+var ds_EqGrd = new DataSet([ "code", "value" ]); // 평가등급
+var ds_Range = new DataSet([ "code", "value" ]); // 평가범위
+var ds_EqGrdInsCls = new DataSet([ "code", "value" ]); // 평가등급
+
+var ds_PlantCode = new DataSet([ "code", "value" ]); // 사업장코드
+var ds_FactoryCode  = new DataSet(["code", "value", "refCd1"]); // 사업부코드
+
+
+var newDate = new Date();
+/* Selector box to be used for grid system list, a list of Local */
+var v_SysSelect;
+var v_LoclSelect;
+
+var CdRowNum = 0 ;
+
+var v_GetPisition = 0; ;
+
+/**
+ * @class After completion of the loading screen, perform the initial work
+ *        required. 1. Parameter Init 2. Component Init 3. Event Listener Init
+ *        4. Program Inside Form Object Init 5. MultiLanguage
+ * @author jason Park
+ * @since 2017-02-27
+ * @version 1.0
+ */
+$(function() {
+
+	cf_InitParam();
+	cf_SetComponents();
+	cf_SetEventListener();
+	cf_SetBinding();
+	cf_InitForm();
+	fn_MlangSet();
+	gf_PostSetInit();
+});
+
+/**
+ * @class Parameter Init
+ * @author jason Park
+ * @since 2017-02-27
+ * @version 1.0
+ */
+function cf_InitParam() {
+
+}
+
+/**
+ * @class When Form Onload - Component Init
+ * @author jason Park
+ * @since 2017-02-27
+ * @version 1.0
+ */
+function cf_SetComponents() {
+
+	eq1101List = new ax5.ui.grid({
+		target : $('#eq1101List'),
+		fixedWidth : false,
+		columns : [{}]
+	});
+
+	eq1101List = eval(gf_EnvGrid(eq1101List));
+
+    $('#evalYearS').ax5picker({direction: "top", content: {type: 'date' , config: {
+                                                                mode: "year", selectMode: "year" }
+                                                            }
+    });
+}
+
+/**
+ * @class When Form Onload - DataSet Binding
+ * @author Jason
+ * @since 2017-03-15
+ * @version 1.0
+ */
+function cf_SetBinding() {
+
+	ds_EQ1101List.bind(eq1101List);
+
+	ds_PlantCode.bind($("select[name=plantCodeS]")[0], {val: "code", text: "value"});
+	ds_FactoryCode.bind($("select[name=factoryCodeS]")[0], {val: "code", text: "value"});
+	ds_EqGrd.bind($("#eqGrdS")[0], {val: "code", text: "value"});
+
+}
+
+/**
+ * @class When Form Onload - Element/Component Event Init.
+ * @author Jason
+ * @since 2017-03-15
+ * @version 1.0
+ */
+function cf_SetEventListener() {
+	$("#searchForm").on("submit", function() {
+		return false;
+	}).delegate("input", "keypress", function(e) {
+		code = e.keyCode ? e.keyCode : e.which;
+		if (code.toString() == 13)
+			$("#formRetrieve").trigger("click");
+	});
+
+	$("#formRetrieve").click(function() {
+		cf_RetrieveEQ1101List();
+	});
+
+	$("#eqNoBtnS").on("click",function(event){
+		event.preventDefault();
+		var datas = {
+			eqNo : $("#eqNoS").val()
+		  , revNo : gv_revNo
+		  , treeOrgCd : gv_treeOrgCd
+		};
+		var newWin = gf_PostOpen("/pw/jsp/common/popup/equipNoPop.jsp", "equipNoPop", "toolbar=no,scrollbars=no,width=500,height=450", datas, false, true, function(data){
+			$("#eqNoS").val(data["eqNo"]);
+        	$("#eqNmS").val(data["eqNm"]);
+		});
+	});
+
+	$("#eqNoS").on("keyup", function(){
+		if(event.keyCode === '13') {		//Key Enter값
+			$("#eqNoBtnS").trigger("click") ;
+		} else {
+	        if ($("#eqNoS").val() === "") {
+	            $("#eqNmS").val("");
+	        }
+		}
+	});
+	// 엑셀 다운로드
+	gf_ContextMenu(eq1101List, "평가이력리스트");
+
+}
+
+/**
+ * @class When Form Onload - Form Init
+ * @author jason Park
+ * @since 2017-02-27
+ * @version 1.0
+ */
+function cf_InitForm() {
+	var CONST_FILTER_FIRST_OPTION = {
+		code : "",
+		value : ""
+	};
+	var CONST_FILTER_EMPTY = {
+		code : "",
+		value : ""
+	};
+
+	gf_GetCommCds("PLANT_CODE",  ds_PlantCode);
+	gf_GetCommCds("FACTORY_CODE",  ds_FactoryCode);
+	gf_GetCommCds("EQ_GRD",  ds_EqGrd);
+
+	$("#plantCodeS").multipleSelect({width: 250});
+	$("#factoryCodeS").multipleSelect({width: 250});
+	$("#eqGrdS").multipleSelect({width: 250});
+
+/*
+	gf_GetCommCds("EQ_GRD",  ds_EqGrd, function(){
+		_EqGrd.insert(0, {
+			code: "",
+			value : ""
+		});
+	});
+	*/
+
+	gf_GetCommCds("EVAL_RANGE",  ds_Range, function(){
+		ds_Range.insert(0, {
+			code: "",
+			value : ""
+		});
+	});
+
+	gf_GetCommCds("EQ_GRD_INS_CLS",  ds_EqGrdInsCls, function(){
+		ds_EqGrdInsCls.insert(0, {
+			code: "",
+			value : ""
+		});
+	});
+
+	$("#evalYearS").val(ax5.util.date(new Date(),{ return:'yyyy'}));
+
+	cf_RetrieveEQ1101List();
+}
+
+
+function cf_RetrieveEQ1101List() {
+
+	var plantCodeS = gf_MultiSelectParam($("#plantCodeS").val());
+	var factoryCodeS = gf_MultiSelectParam($("#factoryCodeS").val());
+	var eqGrdS = gf_MultiSelectParam($("#eqGrdS").val());
+
+	var params = {
+			         plantCode   : plantCodeS
+				   , factoryCode : factoryCodeS
+				   , eqGrd : eqGrdS
+				   , evalYear : $("#evalYearS").val()
+			       , eqNo : $("#eqNoS").val()
+	};
+
+	gf_Transaction("RETRIEVE_EQ1101", "/pw/eq/retrieveEQ1101List.xpl", params, {}, "f_Callback", true);
+}
+
+/**
+ * @class Transaction Callback Function
+ * @author Jason
+ * @since 2017-03-15
+ * @version 1.0
+ */
+function f_Callback(strSvcId, resultData) {
+	if (!gf_ChkTransaction(strSvcId, resultData, true)) {
+		return;
+	}
+
+	switch (strSvcId) {
+		case "RETRIEVE_EQ1101":
+			ds_EQ1101List.setAllData(resultData.ds_EQ1101List);
+			if (ds_EQ1101List.size() > 0) {
+				ds_EQ1101List.setPosition(v_GetPisition);
+			}
+
+			break;
+	}
+}
+
+// Grid환경설정후 Call Back
+function cf_GridReSet() {
+	location.reload(); // 적용후 프레임 새로고침
+}
+
+/**
+ * @class Close Check
+ * @author sj.lee
+ * @since 2013-12-26
+ * @version 1.0
+ */
+function cf_IsClosed() {
+	if (ds_EQ1101List.isUpdate() ) {
+		return gf_ConfirmMsg("gw.cfm.tabClosed");
+	}
+}

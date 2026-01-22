@@ -264,4 +264,16 @@ public class UserInfo implements Serializable{
         return getUserInfo().getTitleInfo();
     }
 
+    /**
+     * <pre>
+     *  회사코드 조회
+     * </pre>
+     *
+     * @return 사용자 한글명
+     */
+    public static String getCompanyCd() {
+        UserDefinition user = UserInfoHolder.getUserInfo(UserDefinition.class);
+        return user.getCompanyCd();
+    }
+
 }

@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--************************************************************************************
+* Program Name : 출고현황
+* Description : 출고현황
+* Author :
+* Created Date :
+* SQL 목록
+***************************************************************************************
+* SQLID                 설명
+***************************************************************************************
+* retrievePT3001List : 출고현황조회
+*************************************************************************************-->
+<mapper namespace="pt3001">
+    <select id="retrievePT3001List" parameterType="map" resultType="map" >
+        <![CDATA[ /* pt3001.retrievePT3001List */ ]]>
+        SELECT
+               B.WO_TP
+             , ISNULL(dbo.FN_NAME(B.WO_TP, 'WO_TP'), '수기출고') WO_TP_NM
+             , Y.PART_CD
+             , A.PART_NM
+             , A.SPEC
+             , B.EQ_NO
+             , C.EQ_NM
+             , C.EQ_LINE
+             , (SELECT CLS_NM FROM EQ0201M WHERE PLANT_CODE = C.PLANT_CODE AND FACTORY_CODE = C.FACTORY_CODE AND CLS_CD = C.EQ_LINE) AS EQ_LINE_NM
+             , Y.OUT_YMD
+             , Y.OUT_QTY
+             , Y.UNIT_COST
+             , Y.OUT_QTY * Y.UNIT_COST OUT_AMT
+             , ISNULL(Y.BEFORE_OUT_QTY,0) - ISNULL(Y.OUT_QTY,0) AFTER_OUT_QTY
+             , ISNULL(Y.BEFORE_OUT_QTY,0) - ISNULL(Y.OUT_QTY,0) + ISNULL(E.RETURN_QTY,0) AS AFTER_RETURN_QTY
+             , A.MAX_STOCK_QTY
+             , A.MIN_STOCK_QTY
+             , Y.WRHS_CD
+             , (SELECT WRHS_NM FROM PT0901M WHERE WRHS_CD = Y.WRHS_CD) AS WRHS_NM
+             , Y.RACK_CD
+             , Y.OUT_PROCESS
+             , CASE Y.OUT_PROCESS  WHEN '30' THEN '완료' ELSE '미완료' END OUT_PROCESS_NM
+             , Y.OUT_USER_ID
+             , dbo.FN_NAME(Y.OUT_USER_ID, 'USER') OUT_USER_NM
+             , E.RETURN_DATE
+             , E.RETURN_QTY
+             , dbo.FN_NAME(A.PART_TYPE_CD, 'PART_TYPE') PART_TYPE_NM
+             , A.PART_STS
+			 , dbo.FN_NAME(A.PART_STS, 'PART_STS') PART_STS_NM
+          FROM PT0501M X
+        INNER JOIN PT0601I Y ON (X.OUT_NO = Y.OUT_NO)
+        INNER JOIN PT0101M A ON (Y.PLANT_CODE = A.PLANT_CODE AND Y.FACTORY_CODE = A.FACTORY_CODE AND Y.PART_CD = A.PART_CD)
+        LEFT OUTER JOIN WO0201M B ON (X.WO_NO = B.WO_NO)
+        LEFT OUTER JOIN EQ0101M C ON (B.EQ_NO = C.EQ_NO)
+        LEFT OUTER JOIN PT1801M D ON (D.OUT_NO = X.OUT_NO)
+        LEFT OUTER JOIN PT1801D E ON (E.RETURN_CD = D.RETURN_CD AND E.PART_CD = Y.PART_CD)
+         WHERE X.PART_INPUT_DIV = 'MA'
+         <if test="plantCodeS != null &amp;&amp; plantCodeS != ''">
+           AND X.PLANT_CODE = #{plantCodeS}
+         </if>
+         <if test="factoryCodeS != null &amp;&amp; factoryCodeS != ''">
+           AND X.FACTORY_CODE IN (${factoryCodeS})
+         </if>
+        <if test="fOutYmd != null &amp;&amp; fOutYmd != ''">
+           AND CONVERT(VARCHAR, Y.OUT_YMD,23) <![CDATA[ >= ]]> #{fOutYmd}
+        </if>
+        <if test="tOutYmd != null &amp;&amp; tOutYmd != ''">
+           AND CONVERT(VARCHAR, Y.OUT_YMD,23) <![CDATA[ <= ]]> #{tOutYmd}
+        </if>
+         <if test="partCdS != null &amp;&amp; partCdS != ''">
+           AND (UPPER(A.PART_CD) LIKE '%'  +  UPPER(#{partCdS})  +  '%' OR UPPER(A.PART_NM) LIKE '%'  +  UPPER(#{partCdS})  +  '%' )
+         </if>
+         <if test="wrhsCdS != null &amp;&amp; wrhsCdS != ''">
+           AND Y.WRHS_CD IN (${wrhsCdS})
+         </if>
+         <if test="largeTypeCdS != null &amp;&amp; largeTypeCdS != ''">
+           AND A.LARGE_TYPE_CD = #{largeTypeCdS}
+         </if>
+         <if test="middleTypeCdS != null &amp;&amp; middleTypeCdS != ''">
+           AND A.MIDDLE_TYPE_CD = #{middleTypeCdS}
+         </if>
+         <if test="smallTypeCdS != null &amp;&amp; smallTypeCdS != ''">
+           AND A.SMALL_TYPE_CD = #{smallTypeCdS}
+         </if>
+<!--          <if test='outProcessS == "Y"'> -->
+<!--            AND Y.OUT_PROCESS = CASE #{outProcessS} WHEN 'Y' THEN '30' ELSE '' END -->
+<!--          </if> -->
+         <if test="partTypeCdS != null &amp;&amp; partTypeCdS != ''">
+           AND A.PART_TYPE_CD IN (${partTypeCdS})
+         </if>
+         <if test="partSts != null &amp;&amp; partSts != ''">
+           AND A.PART_STS IN (${partSts})
+         </if>
+         ORDER BY Y.OUT_YMD, Y.PART_CD
+    </select>
+</mapper>

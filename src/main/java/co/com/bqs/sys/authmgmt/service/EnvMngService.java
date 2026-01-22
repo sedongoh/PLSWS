@@ -64,6 +64,15 @@ public class EnvMngService {
 	}
 
 	/**
+	 * 주사업장항목 목록 조회
+	 *
+	 * @return List<Map<String, Object>>
+	 */
+	public List<Map<String, Object>> retrieveMainFactory(Map<String, Object> data) {
+		return dao.queryForMapList("envMng.retrieveMainFactory", data);
+	}
+
+	/**
 	 * 레포트항목 목록 추가/수정
 	 *
 	 * @return void
@@ -90,6 +99,33 @@ public class EnvMngService {
 			public void delete(HashMap record, int index) {
 				dao.update("envMng.deleteEnvMngM", record);
 				dao.update("envMng.deleteEnvMngMByEnvMngD", record);
+			}
+		});
+	}
+
+	/**
+	 * 다국어 등록
+	 *
+	 * @return void
+	 */
+	public void saveEnvMlang(GridData<HashMap>  gridData) {
+		gridData.forEachRow(new AbstractRowStatusCallback<HashMap>() {
+
+
+			public void insert(HashMap record, int index) {
+				record.put("fstRegUserId", UserInfo.getUserId());
+				record.put("fnlEditUserId", UserInfo.getUserId());
+
+				dao.update("envMng.insertEnvKorMlang", record);
+				dao.update("envMng.insertEnvEngMlang", record);
+			}
+
+
+			public void update(HashMap newRecord, HashMap oldRecord, int arg2) {
+				newRecord.put("fnlEditUserId", UserInfo.getUserId());
+
+				dao.update("envMng.insertEnvKorMlang", newRecord);
+				dao.update("envMng.insertEnvEngMlang", newRecord);
 			}
 		});
 	}
@@ -138,6 +174,12 @@ public class EnvMngService {
 	 *
 	 * @return void
 	 */
+
+	public void saveInitEnvMngAll(GridData<HashMap>  gridData, GridData<HashMap>  gridData1) {
+		saveInitEnvMng(gridData) ;
+		saveMainFactory(gridData1) ;
+	}
+
 	public void saveInitEnvMng(GridData<HashMap>  gridData) {
 		gridData.forEachRow(new AbstractRowStatusCallback<HashMap>() {
 			public void update(HashMap newRecord, HashMap oldRecord, int arg2) {
@@ -149,6 +191,14 @@ public class EnvMngService {
 				newRecord.put("fnlEditUserId", UserInfo.getUserId());
 
 				dao.update("envMng.updateInitEnvMng", newRecord);
+			}
+		});
+	}
+
+	public void saveMainFactory(GridData<HashMap>  gridData) {
+		gridData.forEachRow(new AbstractRowStatusCallback<HashMap>() {
+			public void update(HashMap newRecord, HashMap oldRecord, int arg2) {
+				dao.update("envMng.updateMainFacotry", newRecord);
 			}
 		});
 	}
@@ -261,7 +311,7 @@ public class EnvMngService {
 		saveEnvMngPS(gridData) ;
 		loginService.retrieveEnvGridInfo(new HashMap<String, Object>(), userInfo);
 	}
-	
+
 	/**
 	 * 레포트세부항목 목록 추가/수정/삭제
 	 *
@@ -345,6 +395,7 @@ public class EnvMngService {
 		saveEnvMngR(EnvMngRList);
 		saveEnvMngI(EnvMngIList);
 	}
+
 	/**
 	 * 레포트항목 목록 조회
 	 *
@@ -394,13 +445,13 @@ public class EnvMngService {
 		List<Map<String, Object>> EnvMngS = dao.queryForMapList("envMng.retrieveEnvMngS", data);
 		return EnvMngS ;
 	}
-	
+
 	public void saveEnvMngS(GridData<HashMap>  gridData, UserDefinition userInfo) {
 		saveSubEnvMngS(gridData) ;
 		loginService.retrieveEnvSearchInfo(new HashMap<String, Object>(), userInfo);
 		loginService.retrieveEnvInputInfo(new HashMap<String, Object>(), userInfo);
 	}
-	
+
 	public void saveSubEnvMngS(GridData<HashMap>  gridData) {
 		gridData.forEachRow(new AbstractRowStatusCallback<HashMap>() {
 			public void insert(HashMap record, int index) {
@@ -411,13 +462,13 @@ public class EnvMngService {
 			}
 		});
 	}
-	
+
 
 	public void saveSubInit(GridData<HashMap>  gridData, UserDefinition userInfo) {
 		saveSubInitS(gridData) ;
 		loginService.retrieveEnvSearchInfo(new HashMap<String, Object>(), userInfo);
 	}
-	
+
 	public void saveSubInitS(GridData<HashMap>  gridData) {
 		gridData.forEachRow(new AbstractRowStatusCallback<HashMap>() {
 			public void insert(HashMap record, int index) {

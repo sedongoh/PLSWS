@@ -20,6 +20,7 @@
         SELECT
                A.STD_NO
              , A.STD_NM
+             , A.COMPANY_CD
              , A.EQ_TP
              , B.CLS_NM EQ_TP_NM
              , A.USE_YN
@@ -28,20 +29,21 @@
              , A.FST_REG_USER_ID
              , A.FNL_EDIT_DT
              , A.FNL_EDIT_USER_ID
-          FROM CO0501M A, EQ0201M B
-         WHERE A.EQ_TP = B.CLS_CD(+)
-           AND B.REV_NO = #{revNo}
+          FROM CO0501M A
+		  LEFT OUTER JOIN EQ0201M B ON (B.CLS_CD = A.EQ_TP AND B.COMPANY_CD = A.COMPANY_CD)
+         WHERE B.REV_NO = #{revNo}
+           AND A.COMPANY_CD = #{companyCd}
        <if test="stdNmS != null &amp;&amp; stdNmS != ''">
-           AND UPPER(A.STD_NM) LIKE '%' || UPPER(#{stdNmS}) || '%'
+           AND UPPER(A.STD_NM) LIKE '%'  +  UPPER(#{stdNmS})  +  '%'
        </if>
        <if test="stdNoS != null &amp;&amp; stdNoS != ''">
-           AND UPPER(A.STD_NO) LIKE '%' || UPPER(#{stdNoS}) || '%'
+           AND UPPER(A.STD_NO) LIKE '%'  +  UPPER(#{stdNoS})  +  '%'
        </if>
        <if test="useYnS != null &amp;&amp; useYnS != ''">
-           AND UPPER(A.USE_YN) LIKE '%' || UPPER(#{useYnS}) || '%'
+           AND UPPER(A.USE_YN) LIKE '%'  +  UPPER(#{useYnS})  +  '%'
        </if>
        <if test="eqTp != null &amp;&amp; eqTp != ''">
-           AND UPPER(A.EQ_TP) LIKE '%' || UPPER(#{eqTp}) || '%'
+           AND UPPER(A.EQ_TP) LIKE '%'  +  UPPER(#{eqTp})  +  '%'
        </if>
          ORDER BY A.STD_NO
     </select>
@@ -51,18 +53,22 @@
         SELECT
                A.STD_OCCPT_NO
              , A.STD_NO
+             , A.COMPANY_CD
              , A.WORK_USER_ID
-             , C.TRADE_NM AS WORK_USER_NM 
+             , ISNULL(Z.USER_NM, C.TRADE_NM)   WORK_USER_NM
              , A.USER_COST
              , A.WORK_HOUR
              , A.SEQ_NO
+             , A.IN_OUT_DIV
              , A.FST_REG_DT
              , A.FST_REG_USER_ID
              , A.FNL_EDIT_DT
              , A.FNL_EDIT_USER_ID
           FROM CO0501C A
-          LEFT OUTER JOIN SC_TRADE C ON (C.TRADE_CD = A.WORK_USER_ID)
+          LEFT OUTER JOIN CO0601M C ON (C.TRADE_CD = A.WORK_USER_ID AND C.COMPANY_CD = A.COMPANY_CD)
+          LEFT OUTER JOIN SC_USER Z ON (A.WORK_USER_ID = Z.USER_ID AND A.COMPANY_CD = Z.COMPANY_CD)
          WHERE A.STD_NO = #{stdNo}
+           AND A.COMPANY_CD = #{companyCd}
          ORDER BY A.STD_OCCPT_NO
     </select>
 
@@ -70,6 +76,7 @@
        <![CDATA[ /* co0301.retrieveCO0301JList */ ]]>
        SELECT
               A.STD_JOB_NO
+            , A.COMPANY_CD
             , A.WORK_NM
             , A.STD_NO
             , A.SEQ_NO
@@ -80,6 +87,7 @@
             , A.FNL_EDIT_USER_ID
          FROM CO0501J A
         WHERE A.STD_NO = #{stdNo}
+          AND A.COMPANY_CD = #{companyCd}
         ORDER BY A.STD_JOB_NO
     </select>
 
@@ -88,6 +96,7 @@
           SELECT
                  A.STD_PART_NO
                , A.STD_NO
+               , A.COMPANY_CD
                , A.PART_CD
                , A.SEQ_NO
                , A.USE_QTY
@@ -100,6 +109,7 @@
                , A.FNL_EDIT_USER_ID
             FROM CO0501P A
            WHERE A.STD_NO = #{stdNo}
+             AND A.COMPANY_CD = #{companyCd}
            ORDER BY A.STD_PART_NO
     </select>
 
@@ -108,6 +118,7 @@
         INSERT INTO CO0501M (
                STD_NO
              , STD_NM
+             , COMPANY_CD
              , EQ_TP
              , USE_YN
              , CMMNT
@@ -119,26 +130,29 @@
         VALUES (
                #{stdNo}
              , #{stdNm}
+             , #{companyCd}
              , #{eqTp}
              , #{useYn}
              , #{cmmnt}
-             , SYSDATE
+             , GETDATE()
              , #{fstRegUserId}
-             , SYSDATE
+             , GETDATE()
              , #{fnlEditUserId}
         )
     </insert>
 
-    <insert id="insertCO0301C" parameterType="map" >
-        <![CDATA[ /* co0301.insertCO0301C */ ]]>
+    <insert id="insertCO0501C" parameterType="map" >
+        <![CDATA[ /* co0301.insertCO0501C */ ]]>
         INSERT INTO CO0501C (
                STD_OCCPT_NO
              , STD_NO
+             , COMPANY_CD
              , OCCPT_CD
              , WORK_USER_ID
              , USER_COST
              , WORK_HOUR
              , SEQ_NO
+             , IN_OUT_DIV
              , FST_REG_DT
              , FST_REG_USER_ID
              , FNL_EDIT_DT
@@ -147,22 +161,25 @@
         VALUES (
                #{stdOccptNo}
              , #{stdNo}
+             , #{companyCd}
              , #{occptCd}
              , #{workUserId}
              , #{userCost}
              , #{workHour}
              , #{seqNo}
-             , SYSDATE
+             , #{inOutDiv}
+             , GETDATE()
              , #{fstRegUserId}
-             , SYSDATE
+             , GETDATE()
              , #{fnlEditUserId}
         )
     </insert>
 
-    <insert id="insertCO0301J" parameterType="map" >
-        <![CDATA[ /* co0301.insertCO0301J */ ]]>
+    <insert id="insertCO0501J" parameterType="map" >
+        <![CDATA[ /* co0301.insertCO0501J */ ]]>
         INSERT INTO CO0501J (
                STD_JOB_NO
+             , COMPANY_CD
              , WORK_NM
              , STD_NO
              , SEQ_NO
@@ -174,21 +191,23 @@
         )
         VALUES (
                #{stdJobNo}
+             , #{companyCd}
              , #{workNm}
              , #{stdNo}
              , #{seqNo}
              , #{cmmnt}
-             , SYSDATE
+             , GETDATE()
              , #{fstRegUserId}
-             , SYSDATE
+             , GETDATE()
              , #{fnlEditUserId}
         )
     </insert>
 
-    <insert id="insertCO0301P" parameterType="map" >
-        <![CDATA[ /* co0301.insertCO0301P */ ]]>
+    <insert id="insertCO0501P" parameterType="map" >
+        <![CDATA[ /* co0301.insertCO0501P */ ]]>
         INSERT INTO CO0501P (
                 STD_PART_NO
+              , COMPANY_CD
               , PART_CD
               , STD_NO
               , SEQ_NO
@@ -202,15 +221,16 @@
         )
         VALUES (
                 #{stdPartNo}
+              , #{companyCd}
               , #{partCd}
               , #{stdNo}
               , #{seqNo}
               , #{useQty}
               , #{unitCost}
               , #{cmmnt}
-              , SYSDATE
+              , GETDATE()
               , #{fstRegUserId}
-              , SYSDATE
+              , GETDATE()
               , #{fnlEditUserId}
         )
     </insert>
@@ -222,13 +242,14 @@
              , EQ_TP            = #{eqTp}
              , USE_YN           = #{useYn}
              , CMMNT            = #{cmmnt}
-             , FNL_EDIT_DT      = SYSDATE
+             , FNL_EDIT_DT      = GETDATE()
              , FNL_EDIT_USER_ID = #{fnlEditUserId}
          WHERE STD_NO = #{stdNo}
+           AND COMPANY_CD = #{companyCd}
     </update>
 
-    <update id="updateCO0301C" parameterType="map" >
-        <![CDATA[ /* co0301.updateCO0301C */ ]]>
+    <update id="updateCO0501C" parameterType="map" >
+        <![CDATA[ /* co0301.updateCO0501C */ ]]>
         UPDATE CO0501C
            SET STD_NO           = #{stdNo}
              , OCCPT_CD         = #{occptCd}
@@ -236,25 +257,28 @@
              , USER_COST        = #{userCost}
              , WORK_HOUR        = #{workHour}
              , SEQ_NO           = #{seqNo}
-             , FNL_EDIT_DT      = SYSDATE
+             , IN_OUT_DIV       = #{inOutDiv}
+             , FNL_EDIT_DT      = GETDATE()
              , FNL_EDIT_USER_ID = #{fnlEditUserId}
          WHERE STD_OCCPT_NO = #{stdOccptNo}
+           AND COMPANY_CD = #{companyCd}
     </update>
 
-    <update id="updateCO0301J" parameterType="map" >
-        <![CDATA[ /* co0301.updateCO0301J */ ]]>
+    <update id="updateCO0501J" parameterType="map" >
+        <![CDATA[ /* co0301.updateCO0501J */ ]]>
         UPDATE CO0501J
            SET WORK_NM          = #{workNm}
              , STD_NO           = #{stdNo}
              , SEQ_NO           = #{seqNo}
              , CMMNT            = #{cmmnt}
-             , FNL_EDIT_DT      = SYSDATE
+             , FNL_EDIT_DT      = GETDATE()
              , FNL_EDIT_USER_ID = #{fnlEditUserId}
          WHERE STD_JOB_NO = #{stdJobNo}
+           AND COMPANY_CD = #{companyCd}
     </update>
 
-    <update id="updateCO0301P" parameterType="map" >
-        <![CDATA[ /* co0301.updateCO0301P */ ]]>
+    <update id="updateCO0501P" parameterType="map" >
+        <![CDATA[ /* co0301.updateCO0501P */ ]]>
         UPDATE CO0501P
            SET STD_NO           = #{stdNo}
              , PART_CD          = #{partCd}
@@ -262,9 +286,10 @@
              , USE_QTY          = #{useQty}
              , UNIT_COST        = #{unitCost}
              , CMMNT            = #{cmmnt}
-             , FNL_EDIT_DT      = SYSDATE
+             , FNL_EDIT_DT      = GETDATE()
              , FNL_EDIT_USER_ID = #{fnlEditUserId}
          WHERE STD_PART_NO = #{stdPartNo}
+           AND COMPANY_CD = #{companyCd}
     </update>
 
     <delete id="deleteCO0301M" parameterType="map" >
@@ -272,27 +297,31 @@
         DELETE
           FROM CO0501M
          WHERE STD_NO = #{stdNo}
+           AND COMPANY_CD = #{companyCd}
     </delete>
 
-    <delete id="deleteCO0301C" parameterType="map" >
-        <![CDATA[ /* co0301.deleteCO0301C */ ]]>
+    <delete id="deleteCO0501C" parameterType="map" >
+        <![CDATA[ /* co0301.deleteCO0501C */ ]]>
         DELETE
           FROM CO0501C
          WHERE STD_OCCPT_NO = #{stdOccptNo}
+           AND COMPANY_CD = #{companyCd}
     </delete>
 
-    <delete id="deleteCO0301J" parameterType="map" >
-        <![CDATA[ /* co0301.deleteCO0301J */ ]]>
+    <delete id="deleteCO0501J" parameterType="map" >
+        <![CDATA[ /* co0301.deleteCO0501J */ ]]>
         DELETE
           FROM CO0501J
          WHERE STD_JOB_NO = #{stdJobNo}
+           AND COMPANY_CD = #{companyCd}
     </delete>
 
-    <delete id="deleteCO0301P" parameterType="map" >
-        <![CDATA[ /* co0301.deleteCO0301P */ ]]>
+    <delete id="deleteCO0501P" parameterType="map" >
+        <![CDATA[ /* co0301.deleteCO0501P */ ]]>
         DELETE
           FROM CO0501P
          WHERE STD_PART_NO = #{stdPartNo}
+           AND COMPANY_CD = #{companyCd}
     </delete>
 
     <delete id="deleteCO0301MByCO0301C" parameterType="map" >
@@ -300,6 +329,7 @@
         DELETE
           FROM CO0501C
          WHERE STD_NO = #{stdNo}
+           AND COMPANY_CD = #{companyCd}
     </delete>
 
     <delete id="deleteCO0301MByCO0301J" parameterType="map" >
@@ -307,6 +337,7 @@
         DELETE
           FROM CO0501J
          WHERE STD_NO = #{stdNo}
+           AND COMPANY_CD = #{companyCd}
     </delete>
 
     <delete id="deleteCO0301MByCO0301P" parameterType="map" >
@@ -314,5 +345,87 @@
         DELETE
           FROM CO0501P
          WHERE STD_NO = #{stdNo}
+           AND COMPANY_CD = #{companyCd}
     </delete>
+
+    <select id="retrieveWoJobList" parameterType="map" resultType="map" >
+        <![CDATA[ /* co0301.retrieveWoJobList */ ]]>
+        SELECT
+               X.SEQ_NO
+             , X.COMPANY_CD
+             , X.WORK_DESC AS WORK_NM
+             , X.CMMNT
+          FROM WO0302J X
+         WHERE X.WO_NO = #{woNo}
+           AND COMPANY_CD = #{companyCd}
+         ORDER BY X.SEQ_NO ASC
+    </select>
+
+    <select id="retrieveWoCraftList" parameterType="map" resultType="map" >
+        <![CDATA[ /* co0301.retrieveWoCraftList */ ]]>
+        SELECT
+               X.SEQ_NO
+             , X.COMPANY_CD
+             , X.OCCPT_CD
+             , X.WORK_USER_ID
+             , Y.TRADE_NM  WORK_USER_NM
+             , X.WORK_HOUR
+             , X.USER_COST
+          FROM WO0302C X
+         INNER JOIN CO0601M Y ON (Y.TRADE_CD = X.WORK_USER_ID AND Y.COMPANY_CD = X.COMPANY_CD)
+         WHERE X.WO_NO = #{woNo}
+           AND X.COMPANY_CD = #{companyCd}
+         ORDER BY X.SEQ_NO ASC
+    </select>
+
+    <select id="retrieveWoMaterialList" parameterType="map" resultType="map" >
+        <![CDATA[ /* co0301.retrieveWoMaterialList */ ]]>
+        SELECT
+               X.PART_CD
+             , X.COMPANY_CD
+             , Y.PART_NM
+             , X.USE_QTY
+             , Y.UNIT_CD
+             , Y.UNIT_COST
+             , (X.USE_QTY * Y.UNIT_COST) AS AMOUNT
+          FROM WO0301P X
+         INNER JOIN PT0101M Y ON (Y.PART_CD = X.PART_CD AND Y.COMPANY_CD = X.COMPANY_CD)
+         WHERE X.WO_NO = #{woNo}
+           AND X.COMPANY_CD = #{companyCd}
+         ORDER BY X.PART_CD ASC
+    </select>
+
+    <select id="retrieveWoStdPopList" parameterType="map" resultType="map" >
+         <![CDATA[ /* co0301.retrieveWoStdPopList */ ]]>
+         SELECT
+                X.WO_NO
+              , X.COMPANY_CD
+              , X.WO_NM
+              , dbo.FN_NAME(X.WO_STS, 'WO_STS') WO_STS_NM
+              , dbo.FN_NAME(Z.REQ_USER_ID, 'USER')    REQ_USER_ID
+              , dbo.FN_NAME(X.PLAN_USER_ID, 'USER')  PLAN_USER_DESC
+              , X.EQ_NO
+              , dbo.FN_NAME(X.WO_TP, 'WO_TP') WO_TP_NM
+              , dbo.FN_NAME(X.WO_GRD, 'WO_GRD') WO_GRD_NM
+              , dbo.FN_NAME(X.PRIOR_CD, 'PRIOR_CD') PRIOR_NM
+              , dbo.FN_NAME(X.WORK_CNDT_CD, 'WORK_CNDT_CD') WORK_CNDT_NM
+              , dbo.FN_NAME(X.WO_KIND, 'WO_KIND') WO_KIND_NM
+              , dbo.FN_NAME(X.WORK_USER_ID, 'USER') AS WORK_USER_NM
+              , dbo.FN_NAME(Y.EQ_TP, 'EQ_TP') EQ_TP_NM
+           FROM WO0201M X
+		  INNER JOIN EQ0101M Y ON (X.EQ_NO  = Y.EQ_NO AND X.COMPANY_CD = Y.COMPANY_CD)
+		   LEFT OUTER JOIN WO0101M Z ON (X.REQ_NO = Z.REQ_NO AND X.COMPANY_CD = Z.COMPANY_CD)
+          WHERE Y.REV_NO = #{revNo}
+            AND X.COMPANY_CD = #{companyCd}
+         <if test="fWoSts != null &amp;&amp; fWoSts != ''">
+         	AND X.WO_STS IN (${fWoSts})
+         </if>
+         <if test="fWoNo != null &amp;&amp; fWoNo != ''">
+            AND X.WO_NO LIKE #{fWoNo} + '%'
+         </if>
+         <if test="fWoNm != null &amp;&amp; fWoNm != ''">
+            AND UPPER(X.WO_NM) LIKE '%' + UPPER(#{fWoNm}) + '%'
+         </if>
+          ORDER BY WO_NO DESC
+    </select>
 </mapper>

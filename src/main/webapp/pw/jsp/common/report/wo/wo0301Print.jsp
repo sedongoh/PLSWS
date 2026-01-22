@@ -2,8 +2,6 @@
 작업계획 List Print
 ===========================================================================--%>
 <?xml version="1.0" encoding="UTF-8" ?>
-<%@page import="idr.extend.util.config.ConfigUtil"%>
-<%@page import="idr.extend.util.StringUtil"%>
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
 <%@page import="net.sf.jasperreports.view.JasperViewer"%>
 <%@page import="java.util.Map"%>
@@ -18,20 +16,38 @@
 
 <%@include file="/jsp/comm/include/baseSetting.jsp" %>
 <%
-   String reportPath     = Constants.docRoot + "/report/wo/wo0301MasterReport.jasper";
-   String subReportPath1 = Constants.docRoot + "/report/wo/wo0301MasterSubReport1.jasper";
-   String subReportPath2 = Constants.docRoot + "/report/wo/wo0301MasterSubReport2.jasper";
-   String subReportPath3 = Constants.docRoot + "/report/wo/wo0301MasterSubReport3.jasper";
-   String imagePath = Constants.docRoot;
+   String reportPath     = Constants.docRoot.replaceAll("%23", "#") + "/report/wo/wo0301MasterReport.jasper";
+   String subReportPath1 = Constants.docRoot.replaceAll("%23", "#") + "/report/wo/wo0301MasterSubReport1.jasper";
+   String subReportPath2 = Constants.docRoot.replaceAll("%23", "#") + "/report/wo/wo0301MasterSubReport2.jasper";
+   String subReportPath3 = Constants.docRoot.replaceAll("%23", "#") + "/report/wo/wo0301MasterSubReport3.jasper";
+   String imagePath = Constants.docRoot.replaceAll("%23", "#");
 
    String woNoArray = request.getParameter("woNo");
    String woNo = woNoArray.replaceAll("/", "','").substring(0,woNoArray.replaceAll("/", "','").length()-1);
    String revNo = request.getParameter("revNo");
 
-   String driverClass = StringUtil.getText(ConfigUtil.getProperties().get("com.bqs.sys.database.driverClass"));
-   String url = StringUtil.getText(ConfigUtil.getProperties().get("com.bqs.sys.database.url"));
-   String user = StringUtil.getText(ConfigUtil.getProperties().get("com.bqs.sys.database.user"));
-   String password = StringUtil.getText(ConfigUtil.getProperties().get("com.bqs.sys.database.password"));
+   String stageDiv = request.getParameter("stageDiv");
+
+   System.out.println("stageDiv : " + stageDiv);
+
+   String driverClass = "com.microsoft.sqlserver.jdbc.SQLServerDriver";
+   String url = "";
+   String user = "";
+   String password = "";
+
+   if ( stageDiv.equals("L") ){
+	   url = "jdbc:sqlserver://idrenvision.iptime.org:1433;DatabaseName=idrCloud";
+	   user = "sa";
+	   password = "idr!23";
+   } else if ( stageDiv.equals("Q") ){
+	   url = "jdbc:sqlserver://10.10.91.115:1433;DatabaseName=idrCloud";
+	   user = "EMS_USR";
+	   password = "ems2021!";
+   } else if ( stageDiv.equals("P") ){
+	   url = "jdbc:sqlserver://10.10.89.80:1433;DatabaseName=idrCloud";
+	   user = "EMS_USR";
+	   password = "ems2021!";
+   }
 
    File reportFile    = new File(reportPath);
 

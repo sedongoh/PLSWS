@@ -55,7 +55,7 @@
 		<div class="col-md-12">
 			<div class="box">
 				<div class="" style="text-align:right; ">
-					<button type="button" class="btn btn-primary btn-sm" id="btnRetrieve">Retrieve</button>
+					<button type="button" class="btn btn-primary btn-sm" id="btnRetrieve">retrieve</button>
 					<button type="button" class="btn btn-primary btn-sm" id="btnConfirm">Confirm</button>
 				</div>
 			</div>
@@ -98,10 +98,10 @@
 						</a>
 					</div>
 				</div>
-				
+
 				<ul class="nav nav-tabs" id="treeTabs">
 					<li class="nav-item">
-						<a class="nav-link active in" data-toggle="tab" href="#treeTabs-Prcs">공정</a>
+						<a class="nav-link active in" data-toggle="tab" href="#treeTabs-Prcs">기능</a>
 					</li>
 					<li class="nav-item">
 						<a class="nav-link" data-toggle="tab" href="#treeTabs-Tp">종류</a>
@@ -110,7 +110,7 @@
 						<a class="nav-link" data-toggle="tab" href="#treeTabs-Loc">위치</a>
 					</li>
 				</ul>
-				
+
 				<div class="tab-content">
 					<div class="tab-pane fade active" id="treeTabs-Prcs">
 						<div class="menu-tree-list"><!-- menu-tree-list -->

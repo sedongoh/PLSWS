@@ -6,13 +6,13 @@
 */
 
 /*Menu Dataset */
-var ds_ST0801List = new DataSet(["eqNo","eqNm","totalCnt","totalTime","totalAmt","bmCnt","bmTime","bmAmt","cmCnt","cmTime",
-	"cmAmt","pmCnt","pmTime","pmAmt","etcCnt","etcTime","etcAmt","eqNo"]);
+var ds_ST0801List = new DataSet(["eqNo","eqNm","totalCnt","totalTime","totalAmt","emCnt","emTime","emAmt","bmCnt","bmTime",
+	"bmAmt","pmCnt","pmTime","pmAmt","cmCnt","cmTime","cmAmt","gmCnt","gmTime","gmAmt","eqNo"]);
 
-var ds_ST0801SubList = new DataSet(["woNo", "woNm", "woTp", "orgNm", "startYmd","startTime","endYmd",
+var ds_ST0801SubList = new DataSet(["companyCd", "woNo", "woNm", "woTp", "orgNm", "startYmd","startTime","endYmd",
 	"endTime","laborCost","etcCost","ptCost","totalCost","totalTime"]);
 
-
+var ds_LineCd = new DataSet(["code", "value"]);
 /*Selector box   to be used for grid system list, a list of Local */
 var v_SysSelect;
 var v_LoclSelect;
@@ -68,29 +68,94 @@ function cf_SetComponents()
 	st0801List = new ax5.ui.grid({
         target: $('#st0801List'),
         columns : [
-    		  {key : "eqNo", label: "설비번호", width : 100, align : "center"}
-    		, {key : "eqNm", label: "설비명", width : 200, align : "center"}
-    		, {label: "Total", align : "center",
-					columns : [ { key : "totalCnt", label : "Count", width : 50, align : "center" },
-								{ key : "totalTime", label : "Time", width : 50, align : "center" },
-								{ key : "totalAmt", label : "Cost", width : 50, align : "center" }]
-    		}, {label: "BM", align : "center",
-					columns : [ { key : "bmCnt", label : "Count", width : 50, align : "center" },
-								{ key : "bmTime", label : "Time", width : 50, align : "center" },
-								{ key : "bmAmt", label : "Cost", width : 50, align : "center" }]
-			}, {label: "CM", align : "center",
-					columns : [ { key : "cmCnt", label : "Count", width : 50, align : "center" },
-								{ key : "cmTime", label : "Time", width : 50, align : "center" },
-								{ key : "cmAmt", label : "Cost", width : 50, align : "center" }]
+    		  {key : "eqNo", label: "라인코드", hidden : true}
+    		, {key : "eqNm", label: "라인명", width : 200, align : "center", styleClass: function () {
+						return (this.item.eqNm === "합계") ? "grid-cell-total" : "grid-cell-white";
+					}
+			}, {label: "Total", align : "center",
+					columns : [ { key : "totalCnt", label : "건수", width : 50, align : "center" , styleClass: function () {
+						return (this.item.eqNm === "합계") ? "grid-cell-total" : "grid-cell-white";
+					}},
+								{ key : "totalTime", label : "시간(분)", width : 80, align : "center" , styleClass: function () {
+						return (this.item.eqNm === "합계") ? "grid-cell-total" : "grid-cell-white";
+					}},
+								{ key : "totalAmt", label : "비용", width : 100, formatter: "money", align : "right" , styleClass: function () {
+						return (this.item.eqNm === "합계") ? "grid-cell-total" : "grid-cell-white";
+					}}]
+    		}, {label: "EM", align : "center",
+					columns : [ { key : "emCnt", label : "건수", width : 50, align : "center" , styleClass: function () {
+						return (this.item.eqNm === "합계") ? "grid-cell-total" : "grid-cell-white";
+					}},
+								{ key : "emTime", label : "시간(분)", width : 80, align : "center" , styleClass: function () {
+						return (this.item.eqNm === "합계") ? "grid-cell-total" : "grid-cell-white";
+					}},
+								{ key : "emAmt", label : "비용", width : 100, formatter: "money", align : "right" , styleClass: function () {
+						return (this.item.eqNm === "합계") ? "grid-cell-total" : "grid-cell-white";
+					}}]
+			}, {label: "BM", align : "center",
+					columns : [ { key : "bmCnt", label : "건수", width : 50, align : "center" , styleClass: function () {
+						return (this.item.eqNm === "합계") ? "grid-cell-total" : "grid-cell-white";
+					}},
+								{ key : "bmTime", label : "시간(분)", width : 80, align : "center" , styleClass: function () {
+						return (this.item.eqNm === "합계") ? "grid-cell-total" : "grid-cell-white";
+					}},
+								{ key : "bmAmt", label : "비용", width : 100, formatter: "money", align : "right" , styleClass: function () {
+						return (this.item.eqNm === "합계") ? "grid-cell-total" : "grid-cell-white";
+					}}]
 			}, {label: "PM", align : "center",
-					columns : [ { key : "pmCnt", label : "Count", width : 50, align : "center" },
-								{ key : "pmTime", label : "Time", width : 50, align : "center" },
-								{ key : "pmAmt", label : "Cost", width : 50, align : "center" }]
-			}, {label: "ETC", align : "center",
-					columns : [ { key : "etcCnt", label : "Count", width : 50, align : "center" },
-								{ key : "etcTime", label : "Time", width : 50, align : "center" },
-								{ key : "etcAmt", label : "Cost", width : 50, align : "center" }]
-			}]
+					columns : [ { key : "pmCnt", label : "건수", width : 50, align : "center" , styleClass: function () {
+						return (this.item.eqNm === "합계") ? "grid-cell-total" : "grid-cell-white";
+					}},
+								{ key : "pmTime", label : "시간(분)", width : 80, align : "center" , styleClass: function () {
+						return (this.item.eqNm === "합계") ? "grid-cell-total" : "grid-cell-white";
+					}},
+								{ key : "pmAmt", label : "비용", width : 100, formatter: "money", align : "right" , styleClass: function () {
+						return (this.item.eqNm === "합계") ? "grid-cell-total" : "grid-cell-white";
+					}}]
+			}, {label: "CM", align : "center",
+					columns : [ { key : "cmCnt", label : "건수", width : 50, align : "center" , styleClass: function () {
+						return (this.item.eqNm === "합계") ? "grid-cell-total" : "grid-cell-white";
+					}},
+								{ key : "cmTime", label : "시간(분)", width : 80, align : "center" , styleClass: function () {
+						return (this.item.eqNm === "합계") ? "grid-cell-total" : "grid-cell-white";
+					}},
+								{ key : "cmAmt", label : "비용", width : 100, formatter: "money", align : "right", styleClass: function () {
+						return (this.item.eqNm === "합계") ? "grid-cell-total" : "grid-cell-white";
+					} }]
+			}, {label: "GM", align : "center",
+					columns : [ { key : "gmCnt", label : "건수", width : 50, align : "center", styleClass: function () {
+						return (this.item.eqNm === "합계") ? "grid-cell-total" : "grid-cell-white";
+					} },
+								{ key : "gmTime", label : "시간(분)", width : 80, align : "center", styleClass: function () {
+						return (this.item.eqNm === "합계") ? "grid-cell-total" : "grid-cell-white";
+					} },
+								{ key : "gmAmt", label : "비용", width : 100, formatter: "money", align : "right", styleClass: function () {
+						return (this.item.eqNm === "합계") ? "grid-cell-total" : "grid-cell-white";
+					} }]
+			}],
+			footSum: [
+	            [
+	                {label: "합계", colspan: 1, align: "center"},
+	                {key: "totalCnt", collector: "sum", formatter: "money", align: "center"},
+	                {key: "totalTime", collector: "sum", formatter: "money", align: "center"},
+	                {key: "totalAmt", collector: "sum", formatter: "money", align: "center"},
+	               	{key: "emCnt", collector: "sum", formatter: "money", align: "center"},
+	                {key: "emTime", collector: "sum", formatter: "money", align: "center"},
+	                {key: "emAmt", collector: "sum", formatter: "money", align: "center"},
+	                {key: "bmCnt", collector: "sum", formatter: "money", align: "center"},
+	                {key: "bmTime", collector: "sum", formatter: "money", align: "center"},
+	                {key: "bmAmt", collector: "sum", formatter: "money", align: "center"},
+	                {key: "pmCnt", collector: "sum", formatter: "money", align: "center"},
+	                {key: "pmTime", collector: "sum", formatter: "money", align: "center"},
+	                {key: "pmAmt", collector: "sum", formatter: "money", align: "center"},
+	                {key: "cmCnt", collector: "sum", formatter: "money", align: "center"},
+	                {key: "cmTime", collector: "sum", formatter: "money", align: "center"},
+	                {key: "cmAmt", collector: "sum", formatter: "money", align: "center"},
+	                {key: "gmCnt", collector: "sum", formatter: "money", align: "center"},
+	                {key: "gmTime", collector: "sum", formatter: "money", align: "center"},
+	                {key: "gmAmt", collector: "sum", formatter: "money", align: "center"}
+	            ]
+	       	]
 	});
 
 	st0801SubList = new ax5.ui.grid({
@@ -136,6 +201,8 @@ function cf_SetBinding()
 	ds_ST0801List.bind(st0801List);
 	ds_ST0801SubList.bind(st0801SubList);
 
+	ds_LineCd.bind($("select[name=flineCd]")[0], {val: "code", text: "value"});
+
 }
 
 /**
@@ -156,64 +223,56 @@ function cf_SetEventListener()
 			onRowChanged : function(obj) {
 
 			},
-	    	onClick: function(obj){
+	    	onDblClick: function(obj){
                 colIndex = obj.colIndex ;
                 rowIndex = obj.dindex ;
              },
-             onDblClick : function(obj){
-            	 if (obj.value !== 0) {
+             onClick : function(obj){
 
-            		 var fEqNo = obj.item.eqNo;
-            		 var fWoTp = "";
-            		 if(obj.colIndex == 5 || obj.colIndex == 6 || obj.colIndex == 7) {	//BM인 경우
-            			 fWoTp = "WT01";
-            		 }
-            		 if(obj.colIndex == 8 || obj.colIndex == 9 || obj.colIndex == 10) {	//CM인 경우
-            			 fWoTp = "WT02";
-            		 }
-            		 if(obj.colIndex == 11 || obj.colIndex == 12 || obj.colIndex == 13) {	//PM인 경우
-            			 fWoTp = "WT03";
-            		 }
+        		 var fEqNo = obj.item.eqNo;
+        		 var fWoTp = "";
+        		 if(obj.column.key == "emCnt" || obj.column.key == "emTime" || obj.column.key == "emAmt") {	//EM인 경우
+        			 fWoTp = "WT01";
+        		 }
+        		 if(obj.column.key == "bmCnt" || obj.column.key == "bmTime" || obj.column.key == "bmAmt") {	//BM인 경우
+        			 fWoTp = "WT02";
+        		 }
+        		 if(obj.column.key == "pmCnt" || obj.column.key == "pmTime" || obj.column.key == "pmAmt") {	//PM인 경우
+        			 fWoTp = "WT03";
+        		 }
+        		 if(obj.column.key == "cmCnt" || obj.column.key == "cmTime" || obj.column.key == "cmAmt") {	//CM인 경우
+        			 fWoTp = "WT04";
+        		 }
+        		 if(obj.column.key == "gmCnt" || obj.column.key == "gmTime" || obj.column.key == "gmAmt") {	//GM인 경우
+        			 fWoTp = "WT05";
+        		 }
 
-            		 if(obj.item.eqNm == '') {
-            			 fEqNo = "";
-            		 }
+        		 if(obj.item.eqNm == '') {
+        			 fEqNo = "";
+        		 }
 
-                     var params = {
-                    		 revNo : gv_revNo,
-                    		 fEqNo : fEqNo,
-                    		 fWoTp : fWoTp,
-                 			 fStartDate : $('#fStartDate').val(),
-                			 fEndDate : $('#fEndDate').val(),
-                			 fOrgCd    : $('#fOrgCd').val()
-                         };
-                     gf_Transaction("RETRIEVE_ST0801_LIST_SUB", "/pw/st/retrieveST0801SubList.xpl", params, {}, "f_Callback", true);
-             	} else {
-             		ds_ST0801SubList.clear();
-             	}
+                 var params = {
+                		 revNo : gv_revNo,
+                		 companyCd : gv_companyCd,
+                		 fEqNo : fEqNo,
+                		 fWoTp : fWoTp,
+             			 fStartDate : $('#fStartDate').val(),
+            			 fEndDate : $('#fEndDate').val(),
+            			 fOrgCd    : $('#fOrgCd').val()
+                     };
+                 gf_Transaction("RETRIEVE_ST0801_LIST_SUB", "/pw/st/retrieveST0801SubList.xpl", params, {}, "f_Callback", true);
          	 }
  	   }
 	});
 
 	$("#fOrgCdBtn").click(function(){
 		var datas = {
+			companyCd : gv_companyCd
 		};
 
 		var newWin = gf_PostOpen("/sys/jsp/comp/orgPop.jsp", "orgPop", "toolbar=no,scrollbars=no,width=500,height=450", datas, false, true, function(data){
 			$('#fOrgCd').val(data["orgCd"]);
 			$('#fOrgNm').val(data["orgNm"]);
-		});
-	});
-
-   //상세정보 설비종류 버튼 이벤트
-	$("#fEqTpBtn").on("click",function(){
-		var datas = {
-				revNo    : gv_revNo
-		};
-
-		var newWin = gf_PostOpen("/pw/jsp/common/popup/equipTpPop.jsp", "equipTpPop", "toolbar=no,scrollbars=no,width=500,height=450", datas, false, true, function(data){
-			$('#fEqTp').val(data["clsCd"]);
-			$('#fEqTpNm').val(data["clsNm"]);
 		});
 	});
 
@@ -246,6 +305,16 @@ function cf_InitForm()
 
 	$("#fStartDate").val(ax5.util.date(new Date(),{ add:{d:-30}, return:'yyyy-MM-dd'}));
 	$("#fEndDate").val(ax5.util.date(new Date(),{ return:'yyyy-MM-dd'}));
+
+	ajax(CONST.LINE, {}, function (_data) {
+        var _dataResult = _data["ds_LineCd"];
+        _dataResult.forEach(function (obj) {
+        	ds_LineCd.add(obj);
+        });
+		$("#flineCd").multipleSelect({width: 350});
+    });
+    $("#flineCd").val("");
+	$("#flineCd").multipleSelect({width: 350});
 }
 
 
@@ -257,9 +326,11 @@ function cf_InitForm()
 * @version 1.0
 */
 function cf_RetrieveST0801List(){
+	var flineCd = gf_MultiSelectParam($("#flineCd").val());
 	var params = {
 			revNo : gv_revNo,
-			fEqTp : $('#fEqTp').val(),
+			companyCd : gv_companyCd,
+			flineCd : flineCd,
 			fStartDate : $('#fStartDate').val(),
 			fEndDate : $('#fEndDate').val(),
 			fOrgCd    : $('#fOrgCd').val()

@@ -104,7 +104,7 @@ SELECT  DISTINCT X.EQ_NO EQUIP_NO,
  FROM  IN0201M X, EQ0101M Y
 WHERE  X.EQ_NO = Y.EQ_NO
    AND Y.REV_NO =  $P{revNo} 
-    AND  X.EQ_NO IN  ($P!{eqNo})  
+    AND  X.EQ_NO IN  ( $P!{eqNo} )  
     AND  X.CHK_NO IN  ( $P!{chkNo} )
     ORDER BY X.ORG_CD, Y.ITEM_NO, X.CYCLE_TP , X.CYCLE_CD, X.CHK_NM ) A
 ORDER BY DEPT_NO, ITEM_NO, DESCRIPTION DESC]]>
@@ -126,7 +126,7 @@ ORDER BY DEPT_NO, ITEM_NO, DESCRIPTION DESC]]>
 	</field>
 	<field name="ITEM_PRT" class="java.lang.String"/>
 	<field name="DEPT_PRT" class="java.lang.String"/>
-	<field name="EQUIP_NO" class="java.math.BigDecimal"/>
+	<field name="EQUIP_NO" class="java.lang.String"/>
 	<group name="gpCycle"/>
 	<background>
 		<band splitType="Stretch"/>

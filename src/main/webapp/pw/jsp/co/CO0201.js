@@ -6,8 +6,8 @@
 */
 
 /*Code Group Dataset, Dataset common code */
-var ds_CO0201MList = new DataSet(["prntUnitCd", "unitCd", "unitNm", "cmmnt", "seqNo"]);
-var ds_CO0201DList = new DataSet(["prntUnitCd", "unitCd", "unitNm", "cmmnt", "seqNo"]);
+var ds_CO0201MList = new DataSet(["companyCd", "prntUnitCd", "unitCd", "unitNm", "cmmnt", "seqNo"]);
+var ds_CO0201DList = new DataSet(["companyCd", "prntUnitCd", "unitCd", "unitNm", "cmmnt", "seqNo"]);
 
 /*System Dataset, Dataset subsystem */
 //var ds_SubSysCdDs = new DataSet(["code", "value"]);
@@ -136,6 +136,7 @@ function cf_SetEventListener()
 		fv_GvSingleData = gf_GetDBSequence("SQUNIT_CD_01");
 		var row = gf_DataSetAddRow(ds_CO0201MList) ;
 		ds_CO0201MList.set(row, "prntUnitCd", "!");
+		ds_CO0201MList.set(row, "companyCd", gv_companyCd);
 		ds_CO0201MList.set(row, "unitCd", fv_GvSingleData);
 	});
 	/* Code group row has been deleted. */
@@ -154,11 +155,13 @@ function cf_SetEventListener()
 		fv_GvSingleData = gf_GetDBSequence("SQUNIT_CD_01");
 		var row = gf_DataSetAddRow(ds_CO0201DList) ;
 		var unitCd = ds_CO0201MList.get(co0201MRowNum, "unitCd") ;
+		var companyCd = ds_CO0201MList.get(co0201MRowNum, "companyCd") ;
 		if (unitCd == "") {
 			gf_AlertMsg("단위 리스트에 단위번호가 없습니다");
 			return ;
 		}
 		ds_CO0201DList.set(row, "prntUnitCd", unitCd);
+		ds_CO0201DList.set(row, "companyCd", companyCd);
 		ds_CO0201DList.set(row, "unitCd", fv_GvSingleData);
 	});
 
@@ -177,6 +180,7 @@ function cf_SetEventListener()
 		body: {
            onRowChanged: function(rowId, status, e){
 				co0201MRowNum = rowId.dindex ;
+				if (rowId.dindex == -1) return ;
 				cf_RetrieveCO0201DList();
 		    }
 		}
@@ -213,7 +217,8 @@ function cf_InitForm()
 function cf_RetrieveCO0201MList(){
 	var params =  $.extend(
 			$("#searchForm").serializeObject(),
-			{revNo : gv_revNo}
+			{revNo : gv_revNo},
+			{companyCd : gv_companyCd}
 	);
 	var dataSets ={
 	};
@@ -231,9 +236,10 @@ function cf_RetrieveCO0201DList(params){
 	var params =  $.extend(
 			$("#searchForm").serializeObject(),
 			{revNo : gv_revNo},
-			{unitCd : ds_CO0201MList.get(co0201MRowNum, "unitCd")}
+			{unitCd : ds_CO0201MList.get(co0201MRowNum, "unitCd")},
+			{companyCd : ds_CO0201MList.get(co0201MRowNum, "companyCd")}
 	);
-	
+
 	var dataSets ={
 	};
 	gf_Transaction("RETRIEVE_CO0201D_LIST", "/pw/co/retrieveCO0201DList.xpl", params, dataSets, "f_Callback", true);

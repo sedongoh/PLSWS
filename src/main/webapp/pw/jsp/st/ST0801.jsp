@@ -60,7 +60,7 @@
 
 								<div class="toolbar">
 									<nav style="padding: 6px;">
-										<button type="button" class="btn btn-primary" id="st0801Retrieve">조회</button>
+										<button type="button" class="btn btn-primary" id="st0801Retrieve">retrieve</button>
 									</nav>
 								</div>
 							</header>
@@ -71,16 +71,14 @@
 								<form id="searchForm" action="" >
 									<div class="col-lg-12">
 										<div class="col-lg-4">
-											<label class="col-lg-3 col-form-label" style="text-align:right;line-height: 250%;">설비종류</label>
+											<label class="col-lg-3 col-form-label" style="text-align:right;line-height: 250%;">라인</label>
 											<div class="col-lg-9">
-												<input class="form-control form-control-sm" name="fEqTp" id="fEqTp" type="text" style="display:inline-block;width:40%;"/>
-												<a id="fEqTpBtn" href="javascript:" style="cursor:pointer;"><i class="fab fa-sistrix"></i></a>
-												<input class="form-control form-control-sm" name="fEqTpNm" id="fEqTpNm" type="text" readonly="readonly" style="display:inline-block;width:52%;"/>
+												<select class="sel_st1" name="flineCd" id="flineCd" multiple="multiple"></select>
 											</div>
 										</div>
 
 										<div class="col-lg-4">
-											<label class="col-lg-3 col-form-label" style="text-align:right;line-height: 250%;">요청일자</label>
+											<label class="col-lg-3 col-form-label" style="text-align:right;line-height: 250%;">조회기간</label>
 											<div class="col-lg-9">
 												<div class="input-group" data-ax5picker="basic">
 										            <input type="text" class="form-control" placeholder="yyyy-mm-dd" id="fStartDate" name="fStartDate">
@@ -122,7 +120,7 @@
 										<h5>설비별 고장집계(상세)</h5>
 									</header>
 								</div>
-								<div class="panel-body" style="position:grid; height:200px; padding-top: 5px; padding-right: 0px; padding-left: 0px;">
+								<div class="panel-body" style="position:grid; height:300px; padding-top: 5px; padding-right: 0px; padding-left: 0px;">
 								    <div id="st0801SubList" data-ax5grid="st0801SubList" data-ax5grid-config="{ showLineNumber: true, showRowSelector: false, autowidth:true, sortable: false, header: {align:'center'}, dsNm:'ds_ST0801SubList', grdNm:'설비별 고장집계 상세'}" style="height: 100%;"></div>
 								</div>
 							</div>

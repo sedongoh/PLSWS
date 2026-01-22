@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--************************************************************************************
+* Program Name : Code
+* Description : 평가
+* Author :
+* Created Date :
+* SQL 목록
+***************************************************************************************
+* SQLID                 설명
+***************************************************************************************
+* retrieveEQ0901List : 평가 목록 조회
+* insertEQ0901 : 평가 목록 추가
+* updateEQ0901 : 평가 목록 수정
+* deleteEQ0901 : 평가 목록 삭제
+*************************************************************************************-->
+<mapper namespace="eq0901">
+    <select id="retrieveEQ0901List" parameterType="map" resultType="map" >
+       <![CDATA[ /* eq0901.retrieveEQ0901List */ ]]>
+       SELECT
+              X.PLANT_CODE
+            , X.FACTORY_CODE
+            , X.EVAL_ITEM
+            , X.EVAL_ITEM_SEQ
+            , X.EVAL_SCORE
+            , X.EVAL_STD
+            , X.EVAL_UNIT
+            , X.EVAL_RANGE
+            , X.CMMNT
+            , X.EM_YN
+            , X.BM_YN
+            , X.PM_YN
+            , X.CM_YN
+         FROM EQ0901M X
+        WHERE 1= 1
+        <if test="plantCode != null &amp;&amp; plantCode != ''">
+          AND X.PLANT_CODE = #{plantCode}
+        </if>
+        <if test="factoryCode != null &amp;&amp; factoryCode != ''">
+          AND X.FACTORY_CODE = #{factoryCode}
+        </if>
+        ORDER BY X.EVAL_ITEM, X.EVAL_ITEM_SEQ
+    </select>
+
+
+    <!-- 평가기준 저장  -->
+    <insert id="insertEQ0901" parameterType="map" >
+        <![CDATA[ /* eq0901.insertEQ0901 */ ]]>
+        INSERT INTO EQ0901M(
+              PLANT_CODE
+            , FACTORY_CODE
+            , EVAL_ITEM
+            , EVAL_ITEM_SEQ
+            , EVAL_SCORE
+            , EVAL_STD
+            , EVAL_UNIT
+            , EVAL_RANGE
+            , CMMNT
+            , EM_YN
+            , BM_YN
+            , PM_YN
+            , CM_YN
+            , FST_REG_USER_ID
+            , FST_REG_DT
+        )
+        VALUES (
+               #{plantCode}
+             , #{factoryCode}
+             , #{evalItem}
+             , (SELECT ISNULL(MAX(EVAL_ITEM_SEQ),0) + 1 FROM EQ0901M WHERE EVAL_ITEM = #{evalItem} AND PLANT_CODE = #{plantCode} AND FACTORY_CODE = #{factoryCode})
+             , #{evalScore}
+             , #{evalStd}
+             , #{evalUnit}
+             , #{evalRange}
+             , #{cmmnt}
+             , CASE WHEN #{emYn} = 'Y' THEN #{emYn} ELSE 'N' END
+             , CASE WHEN #{bmYn} = 'Y' THEN #{bmYn} ELSE 'N' END
+             , CASE WHEN #{pmYn} = 'Y' THEN #{pmYn} ELSE 'N' END
+             , CASE WHEN #{cmYn} = 'Y' THEN #{cmYn} ELSE 'N' END
+             , #{fstRegUserId}
+             , GETDATE()
+        )
+    </insert>
+
+
+    <!-- 해당 평가기준정보 수정 -->
+    <update id="updateEQ0901" parameterType="map" >
+        <![CDATA[ /* eq0901.updateEQ0901 */ ]]>
+        UPDATE EQ0901M
+           SET
+               EVAL_SCORE       = #{evalScore}
+             , EVAL_STD         = #{evalStd}
+             , EVAL_UNIT        = #{evalUnit}
+             , EVAL_RANGE       = #{evalRange}
+             , CMMNT            = #{cmmnt}
+             , EM_YN            = CASE WHEN #{emYn} = 'Y' THEN #{emYn} ELSE 'N' END
+             , BM_YN            = CASE WHEN #{bmYn} = 'Y' THEN #{bmYn} ELSE 'N' END
+             , PM_YN            = CASE WHEN #{pmYn} = 'Y' THEN #{pmYn} ELSE 'N' END
+             , CM_YN            = CASE WHEN #{cmYn} = 'Y' THEN #{cmYn} ELSE 'N' END
+             , FNL_EDIT_DT      = GETDATE()
+             , FNL_EDIT_USER_ID = #{fnlEditUserId}
+         WHERE PLANT_CODE = #{plantCode}
+           AND FACTORY_CODE = #{factoryCode}
+           AND EVAL_ITEM = #{evalItem}
+           AND EVAL_ITEM_SEQ = #{evalItemSeq}
+    </update>
+
+    <!-- 해당 평가기준 삭제 -->
+    <delete id="deleteEQ0901" parameterType="map" >
+        <![CDATA[ /* eq0901.deleteEQ0901 */ ]]>
+        DELETE
+          FROM EQ0901M
+         WHERE PLANT_CODE = #{plantCode}
+           AND FACTORY_CODE = #{factoryCode}
+           AND EVAL_ITEM = #{evalItem}
+           AND EVAL_ITEM_SEQ = #{evalItemSeq}
+    </delete>
+
+
+</mapper>

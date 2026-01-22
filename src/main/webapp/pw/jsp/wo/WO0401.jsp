@@ -37,7 +37,8 @@
 	</script>
 
 	<style>
-		.col-form-label { padding: 0px; }
+		.col-form-label { padding: 0px; font-size: 13px;}
+		.form-control { font-weight: bold; font-size: 12px;}
 	</style>
 
 </head>
@@ -64,8 +65,8 @@
 
 								<div class="toolbar">
 									<nav style="padding: 6px;">
-										<button type="button" class="btn btn-primary btn-sm" id="wo0401Save">저장</button>
-										<button type="button" class="btn btn-primary btn-sm" id="wo0401Retrieve">조회</button>
+										<button type="button" class="btn btn-primary btn-sm" id="wo0401Save">save</button>
+										<button type="button" class="btn btn-primary btn-sm" id="wo0401Retrieve">retrieve</button>
 									</nav>
 								</div>
 							</header>
@@ -76,13 +77,13 @@
 								<form id="searchForm" action="" >
 									<div class="col-lg-12">
 										<div class="col-lg-4">
-											<label class="col-lg-3 col-form-label" style="text-align:right;line-height: 250%;">수기입력 No</label>
+											<label class="col-lg-3 col-form-label" style="text-align:right;line-height: 250%;">inputNo</label>
 											<div class="col-lg-9">
 												<input class="form-control form-control-sm" name="fInputNo" id="fInputNo" type="text"/>
 											</div>
 										</div>
 										<div class="col-lg-4">
-											<label class="col-lg-3 col-form-label" style="text-align:right;line-height: 250%;">작업명</label>
+											<label class="col-lg-3 col-form-label" style="text-align:right;line-height: 250%;">woNm</label>
 											<div class="col-lg-9">
 												<input class="form-control form-control-sm" name="fInputNm" id="fInputNm" type="text"/>
 											</div>
@@ -91,15 +92,15 @@
 									</div>
 									<div class="col-lg-12">
 										<div class="col-lg-4">
-											<label class="col-lg-3 col-form-label" style="text-align:right;line-height: 250%;">작업부서</label>
+											<label class="col-lg-3 col-form-label" style="text-align:right;line-height: 250%;">workOrgCd</label>
 											<div class="col-lg-9">
-												<input class="form-control form-control-sm" name="fOrgCd" id="fOrgCd" type="text" style="display:inline-block;width:40%;"/>
+												<input class="form-control form-control-sm" name="fOrgCd" id="fOrgCd" type="text" style="display:inline-block;width:40%;" ondblclick="inputDbclick('fOrgNm');"/>
 												<a id="forgCdBtn" href="javascript:" style="cursor:pointer;"><i class="fab fa-sistrix"></i></a>
-												<input class="form-control form-control-sm" name="fOrgCdDesc" id="fOrgCdDesc" type="text" readonly="readonly" style="display:inline-block;width:52%;"/>
+												<input class="form-control form-control-sm" name="fOrgNm" id="fOrgNm" type="text" readonly="readonly" style="display:inline-block;width:52%;"/>
 											</div>
 										</div>
 										<div class="col-lg-4">
-											<label class="col-lg-3 col-form-label" style="text-align:right;line-height: 250%;">작업기간</label>
+											<label class="col-lg-3 col-form-label" style="text-align:right;line-height: 250%;">workDt</label>
 											<div class="col-lg-9">
 												<div class="input-group" data-ax5picker="basic">
 										            <input type="text" class="form-control" placeholder="yyyy-mm-dd" id="fStartYmd" name="fStartYmd">
@@ -135,22 +136,22 @@
 								</div>
 								<ul class="nav nav-tabs" id="treeTabs">
 									<li class="nav-item">
-										<a class="nav-link active in" data-toggle="tab" href="#treeTabs-Prcs">공정</a>
+										<a class="nav-link active in" data-toggle="tab" href="#treeTabs-Prcs">eqPrcs</a>
 									</li>
 									<li class="nav-item">
-										<a class="nav-link" data-toggle="tab" href="#treeTabs-Tp">종류</a>
+										<a class="nav-link" data-toggle="tab" href="#treeTabs-Tp">eqTp</a>
 									</li>
 									<li class="nav-item">
-										<a class="nav-link" data-toggle="tab" href="#treeTabs-Loc">위치</a>
+										<a class="nav-link" data-toggle="tab" href="#treeTabs-Loc">eqLoc</a>
 									</li>
 									<li class="nav-item">
-										<a class="nav-link" data-toggle="tab" href="#treeTabs-My">My설비</a>
+										<a class="nav-link" data-toggle="tab" href="#treeTabs-My">myEq</a>
 									</li>
 								</ul>
 
 								<div class="tab-content">
 									<div class="dropdown open" id="treeContextMenu" style="display: none;position: absolute">
-										<button type="button" class="btn btn-primary" id="myPrcsSave" onclick="myPrcsSave();">My설비</button>
+										<button type="button" class="btn btn-primary" id="myPrcsSave" onclick="myPrcsSave();">myEq</button>
 									</div>
 
 									<div class="tab-pane fade active" id="treeTabs-Prcs">
@@ -185,8 +186,9 @@
 											<h5>수기작업결과</h5>
 										</div>
 										<div class="" style="text-align:right;">
-											<button type="button" class="btn btn-light btn-sm" id="addRowSave">Add</button>
-											<button type="button" class="btn btn-light btn-sm" id="cancelBtnSave">Cancel</button>
+											<button type="button" class="btn btn-light btn-sm" id="excelUpload">excelUpload</button>
+											<button type="button" class="btn btn-light btn-sm" id="addRowSave">add</button>
+											<button type="button" class="btn btn-light btn-sm" id="cancelBtnSave">cancel</button>
 										</div>
 									</header>
 								</div>
@@ -195,44 +197,45 @@
 								</div>
 								<form id="wo0401Form" action="">
 								    <div class="col-lg-12" style="margin-top:10px;">
-									    <label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">수기입력 No</label>
+									    <label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">inputNo</label>
 										<div class="col-lg-3">
 										    <input class="form-control form-control-sm" name="inputNo" id="inputNo" type="text" readonly="readonly" disabled="disabled"/>
 										</div>
-										<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">작업명</label>
+										<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">woNm</label>
 										<div class="col-lg-3">
 										    <input class="form-control form-control-sm" name="inputNm" id="inputNm" type="text"/>
 										</div>
 									</div>
 
 									<div class="col-lg-12">
-									    <label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">설비번호</label>
+									    <label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">eqNo</label>
 										<div class="col-lg-3">
-										    <input class="form-control form-control-sm" name="eqNo" id="eqNo" type="text" readonly="readonly" style="display:inline-block;width:40%;"/>
+										    <input class="form-control form-control-sm" name="eqNo" id="eqNo" type="text" readonly="readonly" style="display:inline-block; width:40%;"/>
 											<a id="eqNoBtn" href="javascript:" style="cursor:pointer;"><i class="fab fa-sistrix"></i></a>
-											<input class="form-control form-control-sm" name="eqNm" id="eqNm" type="text" readonly="readonly" style="display:inline-block;width:45%;"/>
+											<input class="form-control form-control-sm" name="eqNm" id="eqNm" type="text" readonly="readonly" style="display:inline-block; width:49%; background-color: #fff;"/>
 										</div>
 
-										<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">작업자</label>
+										<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">workUserId</label>
 										<div class="col-lg-3">
-   										    <input class="form-control form-control-sm" name="workUserId" id="workUserId" type="text" style="display:inline-block;width:40%;"/>
+   										    <input class="form-control form-control-sm" name="workUserId" id="workUserId" type="text" readonly="readonly" style="display:inline-block;width:40%;"/>
 											<a id="workUserCdBtn" href="javascript:" style="cursor:pointer;"><i class="fab fa-sistrix"></i></a>
-											<input class="form-control form-control-sm" name="workUserNm" id="workUserNm" type="text" readonly="readonly" style="display:inline-block;width:45%;"/>
+											<input class="form-control form-control-sm" name="workUserNm" id="workUserNm" type="text" readonly="readonly" style="display:inline-block; width:49%; background-color: #fff;"/>
 										</div>
-										<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">작업부서</label>
+										<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">workOrgCd</label>
 										<div class="col-lg-3">
-										    <input class="form-control form-control-sm" name="orgCd" id="orgCd" type="text" style="display:inline-block;width:40%;"/>
+										    <input class="form-control form-control-sm" name="orgCd" id="orgCd" type="text" readonly="readonly" style="display:inline-block;width:40%;"/>
 											<a id="orgCdBtn" href="javascript:" style="cursor:pointer;"><i class="fab fa-sistrix"></i></a>
-											<input class="form-control form-control-sm" name="orgDesc" id="orgDesc" type="text" readonly="readonly" style="display:inline-block;width:45%;"/>
+											<input class="form-control form-control-sm" name="orgDesc" id="orgDesc" type="text" readonly="readonly" style="display:inline-block; width:49%; background-color: #fff;"/>
 										</div>
 									</div>
 
 									<div class="col-lg-12">
-									    <label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">작업기간</label>
+									    <label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">workDt</label>
 										<div class="col-lg-7" style="display: inline-flex;">
 										    <input type="text" class="form-control" name="startYmd" id="startYmd"  placeholder="yyyy-mm-dd" style="width:60%; display: inline-block;">
+										    <label for="startYmd" style="cursor:pointer; margin-left: 10px; margin-right:10px; align-self: center;"><i class="far fa-calendar-alt"></i></label>
 											<div class='input-group date' id='startTimeGrp1'>
-											    <input type='text' class="form-control" id="startTime" name="startTime" value="00:00" />
+											    <input type='text' class="form-control" id="startTime" name="startTime" value="00:00" maxlength="5" onkeyup="timeColon(this)"/>
 											    <span class="input-group-addon">
 												    <span class="glyphicon glyphicon-time"></span>
 												</span>
@@ -241,24 +244,25 @@
 											<i class="fas fa-ellipsis-h" style="margin-top: 10px;"></i>
 
 											<input type="text" class="form-control" name="endYmd" id="endYmd"  placeholder="yyyy-mm-dd" style="width:60%; display: inline-block;">
+											<label for="endYmd" style="cursor:pointer; margin-left: 10px; margin-right:10px; align-self: center;"><i class="far fa-calendar-alt"></i></label>
 											<div class='input-group date' id='endTimeGrp1'>
-											    <input type='text' class="form-control" id="endTime" name="endTime" value="00:00"/>
+											    <input type='text' class="form-control" id="endTime" name="endTime" value="00:00" maxlength="5" onkeyup="timeColon(this)"/>
 												<span class="input-group-addon">
 												    <span class="glyphicon glyphicon-time"></span>
 												</span>
 											</div>
 										</div>
+										<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">fileAtchId</label>
+										<div class="col-lg-3">
+										    <input class="form-control" name="fileAtchId" id="fileAtchId" type="hidden"/>
+											<a id="btnfileAtchPop" href="javascript:" style="cursor:pointer;"><i id="atchIcon" class="fab fa-sistrix" style="font-size:25px;"></i></a>
+										</div>
 									</div>
 
 									<div class="col-lg-12" style="margin-bottom:1%;">
 									    <label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%; font-size: 13px;">작업내용</label>
-										<div class="col-lg-7">
+										<div class="col-lg-11">
 										    <textarea class="form-control col-sm-5" rows="3" name="workDesc" id="workDesc" style="height:200px;"></textarea>
-										</div>
-										<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">첨부파일</label>
-										<div class="col-lg-3">
-										    <input class="form-control" name="fileAtchId" id="fileAtchId" type="hidden"/>
-											<a id="btnfileAtchPop" href="javascript:" style="cursor:pointer;"><i id="atchIcon" class="fab fa-sistrix" style="font-size:25px;"></i></a>
 										</div>
 									</div>
 								</form>

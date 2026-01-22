@@ -18,9 +18,9 @@ import idr.extend.query.callback.AbstractRowStatusCallback;
 /**
  * <pre>
  * ---------------------------------------------------------------
- * System Class : 기술문서관리
+ * System Class : 작업계획서관리
  * Program Name : WO0201Service
- * Description : 기술문서 등록/수정/삭제를 위한 @Service 클래스
+ * Description : 작업계획서 등록/수정/삭제를 위한 @Service 클래스
  * Author : Jun.
  * Created Date : 2013-12-10
  * History
@@ -48,7 +48,7 @@ public class WO0201Service {
 	private CommonDao dao;
 
 	/**
-	 * 기술문서 트리 목록 조회
+	 * 설비분류 트리 목록 조회
 	 *
 	 * @return List<Map<String, Object>>
 	 */
@@ -57,12 +57,21 @@ public class WO0201Service {
 	}
 
 	/**
-	 * 기술문서 목록 조회
+	 * 작업계획서 목록 조회
 	 *
 	 * @return List<Map<String, Object>>
 	 */
 	public List<Map<String, Object>> retrieveWO0201List(Map<String, Object> data) {
 		return dao.queryForMapList("wo0201.retrieveWO0201List", data);
+	}
+
+	/**
+	 * 트리에서 작업계획서 목록 조회
+	 *
+	 * @return List<Map<String, Object>>
+	 */
+	public List<Map<String, Object>> retrieveWO0201ListToTree(Map<String, Object> data) {
+		return dao.queryForMapList("wo0201.retrieveWO0201ListToTree", data);
 	}
 
 	/**
@@ -91,7 +100,7 @@ public class WO0201Service {
 	public List<Map<String, Object>> retrieveWO0201PList(Map<String, Object> data) {
 		return dao.queryForMapList("wo0201.retrieveWO0201PList", data);
 	}
-	
+
 	/**
 	 * W/O No별 자재 목록 조회
 	 *
@@ -118,7 +127,7 @@ public class WO0201Service {
 
 	}
 	/**
-	 * 기술문서 목록 추가/수정/삭제
+	 * 작업계획서  추가/수정/삭제
 	 *
 	 * @return List<Map<String, Object>>
 	 */
@@ -186,19 +195,19 @@ public class WO0201Service {
 				record.put("orgCd", UserInfo.getOrgCd());
 				dao.update("wo0201.insertCraft", record);
 
-				dao.update("wo0201.updateWO0201Craft", record);
+				dao.update("wo0201.updateTotalCraftCost", record);
 			}
 
 			public void update(HashMap newRecord, HashMap oldRecord, int arg2) {
 				newRecord.put("fnlEditUserId", UserInfo.getUserId());
 
 				dao.update("wo0201.updateCraft", newRecord);
-				dao.update("wo0201.updateWO0201Craft", newRecord);
+				dao.update("wo0201.updateTotalCraftCost", newRecord);
 			}
 
 			public void delete(HashMap record, int index) {
 				dao.update("wo0201.deleteCraft", record);
-				dao.update("wo0201.updateWO0201Craft", record);
+				dao.update("wo0201.updateTotalCraftCost", record);
 
 			}
 		});
@@ -240,16 +249,16 @@ public class WO0201Service {
 	 *
 	 * @return List<Map<String, Object>>
 	 */
-	public void savePlanCancelWO0201(GridData<HashMap> gridData) {
+	public void updatePlanConfirmWO0201(GridData<HashMap> gridData) {
 		gridData.forEachRow(new AbstractRowStatusCallback<HashMap>() {
 			public void insert(HashMap record, int index) {
 				record.put("fnlEditUserId", UserInfo.getUserId());
-				dao.update("wo0201.updatePlanCancelWO0201", record);
+				dao.update("wo0201.updatePlanConfirmWO0201", record);
 			}
 		});
 
 	}
-	
+
 	/**
 	 * 작업설계서 상세 조회
 	 *
@@ -257,5 +266,17 @@ public class WO0201Service {
 	 */
 	public List<Map<String, Object>> retrieveWO0201Detail(Map<String, Object> data) {
 		return dao.queryForMapList("wo0201.retrieveWO0201Detail", data);
+	}
+
+	public List<Map<String, Object>> retrieveStNo2(Map<String, Object> data) {
+		return dao.queryForMapList("wo0201.retrieveStNo2", data);
+	}
+
+	public List<Map<String, Object>> retrieveStNo3(Map<String, Object> data) {
+		return dao.queryForMapList("wo0201.retrieveStNo3", data);
+	}
+
+	public List<Map<String, Object>> retrieveStNo4(Map<String, Object> data) {
+		return dao.queryForMapList("wo0201.retrieveStNo4", data);
 	}
 }

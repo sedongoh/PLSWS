@@ -1,0 +1,27 @@
+kind: Ingress
+apiVersion: networking.k8s.io/v1beta1
+metadata:
+  # �α׷��� ��
+  name: ING-NAME
+  # ���ӽ����̽�
+  namespace: NAMESPACE
+  annotations:
+    kubernetes.io/ingress.class: nginx
+    nginx.ingress.kubernetes.io/use-regex: "true"
+    nginx.ingress.kubernetes.io/rewrite-target: /kr01/mom/ems$1$2
+    nginx.ingress.kubernetes.io/proxy-body-size: 1024m
+spec:
+# https tls ����� ���� secret ����
+# mom-pom-tls ������ secret ������ �Ǿ� �־�ߵ�
+#  tls:
+#  - secretName: mom-pom-tls
+  rules:
+  # ������
+  - host: ING-SVC-DOMAIN
+    http:
+      paths:
+      - backend:
+          serviceName: ING-SVC-NAME
+          servicePort: ING-SVC-PORT
+        path: ING-SVC-PATH(/|$)(.*)
+        pathType: ImplementationSpecific

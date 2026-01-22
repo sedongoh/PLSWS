@@ -56,8 +56,8 @@
 
 								<div class="toolbar">
 									<nav style="padding: 6px;">
-										<button type="button" class="btn btn-primary" id="co0502Save">저장</button>
-										<button type="button" class="btn btn-primary" id="co0502Retrieve">조회</button>
+										<button type="button" class="btn btn-primary" id="co0502Save">save</button>
+										<button type="button" class="btn btn-primary" id="co0502Retrieve">retrieve</button>
 									</nav>
 								</div>
 							</header>
@@ -129,9 +129,9 @@
 											<h5>원인코드목록</h5>
 										</div>
 										<div class="" style="text-align:right;">
-											<button type="button" class="btn btn-light btn-sm" id="addRowSave">Add</button>
-											<button type="button" class="btn btn-light btn-sm" id="delRowSave">Delete</button>
-											<button type="button" class="btn btn-light btn-sm" id="cancelBtnSave">Cancel</button>
+											<button type="button" class="btn btn-light btn-sm" id="addRowSave">add</button>
+											<button type="button" class="btn btn-light btn-sm" id="delRowSave">delete</button>
+											<button type="button" class="btn btn-light btn-sm" id="cancelBtnSave">cancel</button>
 										</div>
 									</header>
 								</div>

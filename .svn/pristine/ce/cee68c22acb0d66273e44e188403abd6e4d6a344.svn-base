@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans:beans xmlns="http://www.springframework.org/schema/security"
+             xmlns:beans="http://www.springframework.org/schema/beans"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             xmlns:security="http://www.springframework.org/schema/security"
+             xsi:schemaLocation="
+                http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd
+                http://www.springframework.org/schema/security http://www.springframework.org/schema/security/spring-security.xsd">
+
+	<!-- HTTP security configurations 인증/인가 관련 세팅 -->
+    <security:http>
+        <security:headers>
+        	<security:frame-options disabled="true"></security:frame-options>
+    	</security:headers>
+		<!-- 보안예외사항등록 시작 -->
+		<!-- 파비콘 : 보안확인없음 -->
+		<security:intercept-url pattern="/favicon.ico" access="permitAll"/>
+		<!-- 초기화면 html, htm : 보안확인없음 -->
+        <security:intercept-url pattern="/*.htm" access="permitAll"/>
+        <security:intercept-url pattern="/*.html" access="permitAll"/>
+        <!-- 초기화면 : Sso check 를 위한 jsp 보안 확인 없음  -->
+        <security:intercept-url pattern="/index.jsp" access="permitAll"/>
+
+        <!-- 설치 : Activex 설치 파일 -->
+        <security:intercept-url pattern="/common/install/**/*" access="permitAll"/>
+
+	    <!-- css 파일 보안 확인 없음  -->
+        <security:intercept-url pattern="/css/*" access="permitAll"/>
+        <security:intercept-url pattern="/css/framework/*" access="permitAll"/>
+
+	    <!-- 이미지  : 보안확인없음 -->
+        <security:intercept-url pattern="/images/*" access="permitAll"/>
+        <security:intercept-url pattern="/images/**/*" access="permitAll"/>
+
+		<!-- 자바스크립트 js 파일  : 보안확인없음 -->
+        <security:intercept-url pattern="/js/**/*" access="permitAll"/>
+        <security:intercept-url pattern="/js/**/**/*" access="permitAll"/>
+        <security:intercept-url pattern="/js/**/**/**/*" access="permitAll"/>
+
+		<!-- error페이지 : 보안확인없음 -->
+		<security:intercept-url pattern="/jsp/comm/error/*" access="permitAll"/>
+		<!-- jsp include : 보안확인 없음  -->
+        <security:intercept-url pattern="/jsp/comm/include/*" access="permitAll"/>
+        <!-- jsp Login : 보안확인 없음  -->
+        <security:intercept-url pattern="/jsp/comm/login/*" access="permitAll"/>
+        <!-- jsp Login : 보안확인 없음  -->
+        <security:intercept-url pattern="/jsp/comm/LoginXpl.jsp" access="permitAll"/>
+        <!-- 파일 download용 response view  : 보안확인 없음  -->
+        <security:intercept-url pattern="/jsp/comm/dummy2.jsp" access="permitAll"/>
+
+		<!-- password Init. -->
+		<security:intercept-url pattern="/login/pwdInitReq.xpl" access="permitAll"/>
+		<!-- password Change. -->
+		<security:intercept-url pattern="/login/pwdChange.xpl" access="permitAll"/>
+
+		<!-- 인증처리를 위한 servlet  : 보안확인 없음  -->
+        <security:intercept-url pattern="/login/checkPwd.xpl" access="permitAll"/>
+        <security:intercept-url pattern="/login/checkPriv.xpl" access="permitAll"/>
+        <security:intercept-url pattern="/login/existUserId.xpl" access="permitAll"/>
+        <security:intercept-url pattern="/login/loginPageSvc.xpl" access="permitAll"/>
+        <security:intercept-url pattern="/login/loginRSAKey.xpl" access="permitAll"/>
+        <security:intercept-url pattern="/login/proxyLoginCheck.xpl" access="permitAll"/>
+        <security:intercept-url pattern="/login/proxyOn.xpl" access="permitAll"/>
+        <security:intercept-url pattern="/login/ssoRequestLogin.xpl" access="permitAll"/>
+        <security:intercept-url pattern="/login/ssoEmsLogin.xpl" access="permitAll"/>
+        <security:intercept-url pattern="/login/ssoTmsLogin.xpl" access="permitAll"/>
+        <security:intercept-url pattern="/jsp/comm/login/proxyLoginXpl.jsp" access="permitAll"/>
+        <security:intercept-url pattern="/sys/sysMgmt/notiForm/retrieveNotiFirst.xpl" access="permitAll"/>
+
+		<!-- Login  화면  : 보안확인 없음   -->
+        <security:intercept-url pattern="/login/login*" access="permitAll"/>
+        <!-- 파일 다운로드  서비스   : 보안확인 없음   -->
+        <security:intercept-url pattern="/file/downloadUploadedFile.*" access="permitAll"/>
+        <security:intercept-url pattern="/file/downloadFileStream.*" access="permitAll"/>
+
+        <security:intercept-url pattern="/**" access="hasRole('ROLE_USER')" />
+
+        <!-- 보안예외사항등록 종료 -->
+		<!-- <custom-filter ref="autoLoginProcessingFilter" after="FIRST"/> -->
+       <!--  <custom-filter ref="externalAuthenticationProcessingFilter" position="FIRST"/>
+        <custom-filter ref="filterSecurityInterceptor" before="FILTER_SECURITY_INTERCEPTOR"/> -->
+
+        <!-- 인증 위한 login 처리 화면 설정 -->
+	    <security:intercept-url pattern="/**" access="hasRole('USER')" />
+        <form-login authentication-success-handler-ref="successHandler" authentication-failure-handler-ref="failureHandler"
+        			username-parameter="j_username" password-parameter="j_password"
+        			login-page="/index.html" login-processing-url="/j_spring_security_check"/>
+		<!-- <access-denied-handler ref="accessDeniedHandler"/> --><!-- 인가 거부시 처리설정 -->
+        <!-- logout url 설정 -->
+        <logout logout-url="/j_spring_security_checkout" invalidate-session="true" />
+        <security:csrf disabled="true"/>
+
+<!-- 	    <security:session-management invalid-session-url="/j_spring_security_checkout"> -->
+<!-- 	        <security:concurrency-control max-sessions="1" expired-url="/j_spring_security_checkout"/> -->
+<!-- 	    </security:session-management> -->
+    </security:http>
+
+   <!-- 로그아웃 이후 처리해야하는 작업들을 정의한다. -->
+	<beans:bean id="logoutSuccessHandler" class="org.springframework.security.web.authentication.logout.SimpleUrlLogoutSuccessHandler">
+	    <beans:property name="alwaysUseDefaultTargetUrl" value="true" />
+	</beans:bean>
+
+    <!-- 인증관리 빈정의 -->
+    <security:authentication-manager alias="authenticationManager">
+        <security:authentication-provider user-service-ref="authService">
+            <password-encoder ref="bqsPasswordEncoder"/><!-- 비밀번호 암호화 처리 빈 -->
+        </security:authentication-provider>
+    </security:authentication-manager>
+
+    <!-- 인증처리 빈 정의 -->
+    <beans:bean id="authService" class="idr.extend.iam.authentication.UserDefinedAuthentication"/>
+
+    <beans:bean id="authCrypt" class="idr.common.login.support.AuthCryptImpl"/>
+
+    <!-- 비밀번호 암호화 처리 빈 -->
+    <beans:bean id="bqsPasswordEncoder" class="idr.extend.security.BqsPasswordEncoder"/>
+
+	<!-- 인증성공시 처리해야 하는 작업들을 정의한다. -->
+	<beans:bean id="successHandler" class="idr.extend.iam.handler.AuthenSuccessHandler">
+		<beans:property name="defaultTargetUrl" value="/jsp/frame/frame.jsp" /><!-- 인증성공시 전환되는 페이지 정의 -->
+		<beans:property name="alwaysUseDefaultTargetUrl" value="true" /><!-- true : 무조건 defaultTargetUrl,false : 입력한 페이지 url -->
+	</beans:bean>
+
+	<!-- 로그인 사용자의 추가 정보 처리를 위한 빈 정의 -->
+	<beans:bean id="addUserService" class="idr.common.security.service.AddUserInfoServiceImpl" />
+
+	<!-- 인증실패시 처리해야 하는 작업들을 정의한다. -->
+	<beans:bean id="failureHandler" class="idr.extend.iam.handler.AuthenticationFailureHandler">
+		<beans:property name="defaultFailureUrl" value="/login/loginPageSvc.xpl?error=1" />
+	</beans:bean>
+
+	<!-- 자동로그인 설정 -->
+	<beans:bean id="autoLoginProcessingFilter" class="idr.extend.iam.filter.AutoLoginFilter" depends-on="constants">
+		<beans:property name="username" value="${bqs.tempUser.userId}" />
+		<beans:property name="password" value="${bqs.tempUser.password}" />
+	</beans:bean>
+
+</beans:beans>

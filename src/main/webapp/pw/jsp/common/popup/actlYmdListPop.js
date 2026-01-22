@@ -25,16 +25,11 @@ function cf_SetComponents() {
         target: $('#actlYmdListGrid'),
         fixedWidth: false,
         columns: [
-                  {key: "weekCnt", label: "주차", width: "10%", align: "center"},
-                  {key: "dayWeekDesc", label: "요일", width: "10%", align: "center"},
-		          {key : "actlYmd", label : "점검계획일자", width: "20%", align : "center", editor: { type: "date",
-			          config: {  parse: "yy-mm-dd",
-			                     format: "yy-mm-dd"
-			                  }
-					  }
-			      },
-                  {key: "cmplYmd", label: "점검완료일자", width: "20%", align: "center"},
-                  {key: "cmmnt", label: "비고", width: "40%", align: "left"}
+                  {key: "weekCnt", label: "주차", width: "10%", align: "center", sortable: true , sortSeq: "" },
+                  {key: "dayWeekDesc", label: "요일", width: "10%", align: "center", sortable: true , sortSeq: "" },
+		          {key : "actlYmd", label : "점검계획일자", width: "20%", align : "center", editor: { type: "date", config: {  parse: "yy-mm-dd", format: "yy-mm-dd"}, disabled: function (){ return this.item.cmplYmd != '';} } , sortable: true , sortSeq: "" },
+                  {key: "cmplYmd", label: "점검완료일자", width: "20%", align: "center", sortable: true , sortSeq: "" },
+                  {key: "cmmnt", label: "비고", width: "40%", align: "left", sortable: true , sortSeq: "" },
         ]
 	});
 
@@ -90,6 +85,7 @@ function cf_InitForm() {
 function cf_FindData(){
     var params = {
     		chkNo : datas.chkNo,
+    		companyCd : datas.companyCd,
     		actlYmdStart: datas.actlYmdStart,
     		actlYmdEnd: datas.actlYmdEnd
         };
@@ -121,9 +117,9 @@ function f_Callback(strSvcId, resultData) {
         	ds_actlYmdList.setAllData(resultData.ds_PopupResult);
             break;
         case "SAVE_IN0301ACTLYMD":
+    		gf_AlertMsg('bqs_suc_save') ;
         	ds_actlYmdList.apply();
         	cf_FindData();
-    		gf_ToastMsg('bqs_suc_save', 'primary', 'N') ;
 
         	break;
         default :

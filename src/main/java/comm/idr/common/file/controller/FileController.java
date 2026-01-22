@@ -11,6 +11,8 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.PrintWriter;
 import java.net.URLEncoder;
+import java.text.DecimalFormat;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -19,12 +21,19 @@ import java.util.Properties;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
+import org.apache.poi.openxml4j.opc.OPCPackage;
+import org.apache.poi.xssf.usermodel.XSSFCell;
+import org.apache.poi.xssf.usermodel.XSSFRow;
+import org.apache.poi.xssf.usermodel.XSSFSheet;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.multipart.MultipartFile;
 
 import idr.basis.core.mvc.file.BqsPersistenceManager;
 import idr.basis.upload.FileInfo;
@@ -43,6 +52,7 @@ import idr.extend.core.mvc.context.WebContext;
 import idr.extend.core.persistence.file.CommonPersistenceManager;
 import idr.extend.core.persistence.file.policy.FilePolicy;
 import idr.extend.core.persistence.file.policy.FilePolicyManager;
+import idr.extend.iam.UserInfo;
 import idr.extend.util.DateUtil;
 import idr.extend.util.ObjUtil;
 import idr.extend.util.StringUtil;
@@ -134,6 +144,110 @@ public class FileController {
 		response.setMap("fileAtchId", fileAtchId);
 	}
 
+	@RequestMapping("uploadWebFileExcel.*")
+	public void uploadWebFileExcel(final BqsRequest request, BqsResponse response
+			   //,@RequestParam(value = "uploadForm") MultipartFile uploadForm
+			   ) throws Exception {
+		try {
+			HttpServletRequest req = WebContext.getRequest();
+			HttpServletResponse res = WebContext.getResponse();
+			String contextPath = req.getContextPath();
+			String errMsg = null;
+
+			List<Map<String, Object>> list =  new ArrayList<Map<String, Object>>();
+
+			FileInfo excelFile = request.getAttachments().get(0);
+
+			File file = new File("C:\\TEMP\\upload\\"+excelFile.getFolder()+"\\"+excelFile.getCallName());
+
+			if(file != null || !file.exists()) {
+				FileInputStream input = null;
+
+				input = new FileInputStream(file);
+
+				OPCPackage opcPackage = OPCPackage.open(input);
+
+				@SuppressWarnings("resource")
+				XSSFWorkbook workbook = new XSSFWorkbook(opcPackage);
+
+				// 첫번째 시트
+				XSSFSheet sheet = workbook.getSheetAt(0);
+
+				int rowIndex = 0;
+
+				// 첫번째 행(0)은 컬럼 명이기 때문에 두번째 행(1) 부터 검색
+				// excel Row Check start
+				for (rowIndex = 1; rowIndex < sheet.getLastRowNum() + 1; rowIndex++) {
+					//multiInfo.getAttributes();
+					Map<String, Object> attr = request.getParam();
+					Map<String, Object> map = new HashMap<>();
+					map.put("companyCd", attr.get("companyCd"));
+					map.put("workUserId", attr.get("workUserId"));
+					map.put("workUserNm", attr.get("workUserNm"));
+					map.put("orgCd", attr.get("orgCd"));
+					map.put("fstRegUserId", UserInfo.getUserId());
+					map.put("fnlEditUserId", UserInfo.getUserId());
+					int columnIndex = 0;
+
+					XSSFRow row = sheet.getRow(rowIndex);
+					String value = "";
+					// excel Col Check start
+					for (columnIndex = 0; columnIndex < row.getLastCellNum(); columnIndex++) {
+						XSSFCell cell = row.getCell(columnIndex);
+
+						String key = sheet.getRow(0).getCell(columnIndex).toString();
+
+						if( cell != null ) {
+
+						    if(key.replaceAll(" ", "").equals("년월일")) {
+						    	value += cell.toString().replaceAll(". ", "-");
+						    	map.put("startYmd", value);
+						    	map.put("startTime", "00:00");
+						    	map.put("endYmd", value);
+						    	map.put("endTime", "23:59");
+						    	value = "";
+						    }else if(key.replaceAll(" ", "").equals("설비CODE")) {
+						    	value += cell.toString();
+						    	map.put("eqNo", value);
+						    	value = "";
+						    }else if(key.replaceAll(" ", "").equals("수리부명칭")) {
+						    	value += cell.toString();
+						    	map.put("inputNm", value);
+						    	value = "";
+						    }else if(key.replaceAll(" ", "").equals("수리내용")) {
+						    	//<BR>
+						    	value += key+" : "+cell.toString()+"\n";
+						    }else if(key.replaceAll(" ", "").equals("금액")) {
+						    	if(cell.toString().equals("무상") || cell.toString().equals("")) {
+						    		value += key+" : "+cell.toString()+"\n";
+						    	}else {
+						    		DecimalFormat decFormat = new DecimalFormat("###,###");
+						    		value += key+" : "+decFormat.format((int)cell.getNumericCellValue())+"원 \n";
+						    	}
+						    }else if(key.replaceAll(" ", "").equals("비고")) {
+						    	value += key+" : "+cell.toString();
+						    	map.put("workDesc", value);
+						    	value = "";
+						    }
+						}
+					}// excel Col Check end
+					list.add(map);
+				}// excel Row Check end
+			}
+
+			if(list.size() > 0) {
+				for (Map<String, Object> data : list) {
+					service.uploadCO0401M(data);
+					//ExcelUploadService.getInstance().uploadCO0401M(data);
+
+				}
+			}
+		}catch (Exception e) {
+			e.printStackTrace();
+		}
+
+	}
+
 	/**
 	  * <pre>
 	  * Attachment 업로드 및 파일 정보 저장
@@ -142,7 +256,8 @@ public class FileController {
 	  * @param response
 	  * */
    @RequestMapping("uploadWebFile.*")
-   public void uploadWebFile(final BqsRequest request, BqsResponse response) throws Exception {
+   public void uploadWebFile(final BqsRequest request, BqsResponse response
+		   ) throws Exception {
 
 	   try {
    		/*

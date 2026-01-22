@@ -66,7 +66,7 @@
 
 								<div class="toolbar">
 									<nav style="padding: 6px;">
-										<button type="button" class="btn btn-primary" id="formRetrieve">조회</button>
+										<button type="button" class="btn btn-primary" id="formRetrieve">retrieve</button>
 									</nav>
 								</div>
 							</header>
@@ -76,7 +76,7 @@
 								<form id="searchForm" action="" >
 									<div class="col-lg-12">
 										<div class="col-lg-5">
-											<label class="col-lg-2 col-form-label" style="text-align:right;line-height: 250%;">검색기간</label>
+											<label class="col-lg-2 col-form-label" style="text-align:right;line-height: 250%;">조회기간</label>
 											<div class="col-lg-9">
 												<div class="input-group" data-ax5picker="basic">
 										            <input type="text" class="form-control" placeholder="yyyy-mm-dd" id="fStartDate" name="fStartDate">
@@ -86,35 +86,34 @@
 										        </div>
 											</div>
 										</div>
-										<div class="col-lg-5">
-											<label class="col-lg-2 col-form-label" style="text-align:right;line-height: 250%;" id="finputNm">설비번호</label>
-											<div class="col-lg-9">
-												<input class="form-control form-control-sm" name="finputNo" id="finputNo" type="text" style="display:inline-block;width:40%;"/>
-												<a id="finputBtn" href="javascript:" style="cursor:pointer;"><i class="fab fa-sistrix"></i></a>
-												<input class="form-control form-control-sm" name="finputDesc" id="finputDesc" type="text" readonly="readonly" style="display:inline-block;width:52%;"/>
+										<div class="col-lg-5" id="lineDiv">
+											<label class="col-lg-2 col-form-label" style="text-align:right;line-height: 250%;" id="finputNm">라인</label>
+											<div class="col-lg-6">
+												<select class="sel_st1" name="flineCd" id="flineCd" multiple="multiple"></select>
 											</div>
 										</div>
 									</div>
 									<div class="col-lg-12">
 										<div class="col-lg-5">
-											<label class="col-lg-2 col-form-label" style="text-align:right;line-height: 250%;">검색조건</label>
+											<label class="col-lg-2 col-form-label" style="text-align:right;line-height: 250%;">집계조건</label>
 											<div class="col-lg-9" style="display: flex; line-height: 250%;">
+												<!-- Default inline 3-->
+												<div class="custom-control custom-checkbox custom-control-inline" style="width:20%;">
+												  <input type="radio" class="custom-control-input" name="fcon" id="fcon3" value="C" checked="checked">
+												  <label class="custom-control-label" for="fcon3">라인별</label>
+												</div>
+
 												<div class="custom-control custom-checkbox custom-control-inline" style="width:30%;">
-												  <input type="radio" class="custom-control-input" name="fcon" id="fcon1" value="A" checked="checked">
+												  <input type="radio" class="custom-control-input" name="fcon" id="fcon1" value="A">
 												  <label class="custom-control-label" for="fcon1">요청부서별</label>
 												</div>
 
 												<!-- Default inline 2-->
-												<div class="custom-control custom-checkbox custom-control-inline" style="width:30%;">
-												  <input type="radio" class="custom-control-input" name="fcon" id="fcon2" value="B">
-												  <label class="custom-control-label" for="fcon2">작업부서별</label>
-												</div>
+<!-- 												<div class="custom-control custom-checkbox custom-control-inline" style="width:30%;"> -->
+<!-- 												  <input type="radio" class="custom-control-input" name="fcon" id="fcon2" value="B"> -->
+<!-- 												  <label class="custom-control-label" for="fcon2">작업부서별</label> -->
+<!-- 												</div> -->
 
-												<!-- Default inline 3-->
-												<div class="custom-control custom-checkbox custom-control-inline" style="width:20%;">
-												  <input type="radio" class="custom-control-input" name="fcon" id="fcon3" value="C">
-												  <label class="custom-control-label" for="fcon3">설비별</label>
-												</div>
 											</div>
 										</div>
 									</div>

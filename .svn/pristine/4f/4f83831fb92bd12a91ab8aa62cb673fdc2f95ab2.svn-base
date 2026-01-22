@@ -1,0 +1,86 @@
+<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
+<%@include file="/jsp/comm/include/baseSetting.jsp" %>
+<html>
+<head>
+	<!-- Common Library  -->
+	<jsp:include page="/jsp/comm/include/clientLib.jsp">
+		<jsp:param value="공구수명관리기준" name="title"/>
+		<jsp:param value="popup" name="type"/>
+	</jsp:include>
+
+	<!-- Bootstrap -->
+    <ut:link href="${contextPath}/js/framework/bootstrap/public/assets/lib/bootstrap/css/bootstrap.css" rel="stylesheet"></ut:link>
+
+	<!-- Font Awesome -->
+	<ut:link href="${contextPath}/js/framework/bootstrap/public/assets/lib/font-awesome/css/font-awesome.css" rel="stylesheet"></ut:link>
+
+    <!-- Metis core stylesheet -->
+    <ut:link href="${contextPath}/js/framework/bootstrap/public/assets/css/main.css" rel="stylesheet"></ut:link>
+
+    <!-- Common : Session Info -->
+	<ut:script src="${contextPath}/pw/jsp/common/utils/common.js"/>
+	<%@include file="/jsp/comm/include/sessionInfo.jsp" %>
+	<!-- JavaScript Logic 처리 -->
+	<ut:script src="${contextPath}/pw/jsp/cy/CY0101.js"></ut:script>
+
+	<!-- HTTP Request Parameter  -->
+	<script type="text/javascript">
+	</script>
+
+	<style>
+		.col-form-label { padding: 0px; font-size: 13px;}
+		.padding-side-0 { padding-right: 0px; padding-left: 0px; margin-top: 5px; }
+		.form-control { font-weight: bold; font-size: 12px;}
+	</style>
+
+
+</head>
+<body class="  ">
+<!--
+	Class Name 	: CY0101.jsp
+	Description : Warehouse Management - Add / Delete / Cancel
+ -->
+	<div class="bg-dark dk" id="wrap">
+		<div id="contents">
+			<div class="inner bg-light lter">
+				<div class="row">
+					<div class="col-lg-12">
+						<div class="box">
+							<header>
+								<div class="icons" id="menuFavorites">
+									<img id=menuFavoritesImg src="${contextPath}/images/common/favorOff.png"">
+								</div>
+								<div class="icons" id="menuHelp">
+									<img id=menuHelpImg src="${contextPath}/images/common/help.png">
+								</div>
+								<h5 id="menuPath">수명관리 > 공구수명관리기준</h5>
+
+								<div class="toolbar">
+									<nav style="padding: 6px;">
+										<button type="button" class="btn btn-primary" id="formSave">save</button>
+										<button type="button" class="btn btn-primary" id="formRetrieve">retrieve</button>
+									</nav>
+								</div>
+							</header>
+						</div>
+
+						<div class="row">
+							<div class="col-lg-12">
+								<div class="box ui-sortable-handle">
+									<header>
+										<h5>관리기준 List</h5>
+									</header>
+								</div>
+								<div class="panel-body" style="position:grid; height:700px;   padding-top: 5px; padding-right: 0px; padding-left: 0px;">
+								    <div id="cy0101List" data-ax5grid="cy0101List" data-ax5grid-config="{ showLineNumber: true, showRowSelector: false, autowidth:true, sortable: false, header: {align:'center',columnHeight: 35}, body: {align:'center',columnHeight: 30}, dsNm:'ds_CY0101List', grdNm:'관리기준리스트'  }" style="height: 100%;"></div>
+								</div>
+							</div>
+						</div>
+					</div><!-- // contents -->
+				</div><!-- // contents -->
+			</div><!-- // contents -->
+		</div><!-- // contents -->
+	</div><!-- // body -->
+	<ut:script src="${contextPath}/js/framework/bootstrap/public/assets/lib/bootstrap/js/bootstrap.js"></ut:script>
+</body>
+</html>

@@ -649,7 +649,7 @@ function gf_getDate(strDate, diff) {
 function gf_valid2Date(strDate, endDate) {
     if(gf_IsNull(strDate)) strDate = "2999-12-31" ;
     if(gf_IsNull(endDate)) endDate = "0001-01-01" ;
-    
+
     if(strDate > endDate) {
     	return "시작일자가 종료일자보다 큽니다." ;
     }
@@ -662,7 +662,7 @@ function gf_valid2Date(strDate, endDate) {
 function gf_valid2Time(strTime, endTime) {
     if(gf_IsNull(strTime)) strTime = "23:59" ;
     if(gf_IsNull(endTime)) endTime = "00:01" ;
-    
+
     if(strTime > endTime) {
     	return "시작시간이 종료시간보다 큽니다." ;
     }
@@ -1193,6 +1193,7 @@ function gf_ToastMsg(msgId, theme, confirmYn, paramArray){
 	toast = new ax5.ui.toast({
 		containerPosition: "top-right",
 		icon: '<i class="fa fa-bell"></i>',
+		displayTime : "3000",  // 3초
 		onStateChanged: function(){}
 	});
 
@@ -1648,6 +1649,11 @@ function gf_OpenEmpCfrmPop(bFstLvlPop, bModal, params, callBackFunc) {
  */
 function gf_OpenFileAttachPop(bFstLvlPop, bModal, params, callBackFunc) {
     var newWin = gf_PostOpen("/sys/jsp/comp/fileAttach.jsp", null, "toolbar=no,scrollbars=no,width=600,height=400", params, bFstLvlPop, bModal, callBackFunc);
+
+}
+
+function gf_OpenFileSingleAttachPop(bFstLvlPop, bModal, params, callBackFunc) {
+    var newWin = gf_PostOpen("/sys/jsp/comp/fileSingleAttach.jsp", null, "toolbar=no,scrollbars=no,width=600,height=400", params, bFstLvlPop, bModal, callBackFunc);
 
 }
 

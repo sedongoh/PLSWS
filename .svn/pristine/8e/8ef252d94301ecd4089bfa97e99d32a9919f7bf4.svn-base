@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+	xmlns:aop="http://www.springframework.org/schema/aop" xmlns:context="http://www.springframework.org/schema/context"
+	xmlns:jee="http://www.springframework.org/schema/jee" xmlns:tx="http://www.springframework.org/schema/tx"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:p="http://www.springframework.org/schema/p"
+	xsi:schemaLocation="http://www.springframework.org/schema/jee http://www.springframework.org/schema/jee/spring-jee-4.2.xsd
+      http://www.springframework.org/schema/aop http://www.springframework.org/schema/aop/spring-aop-4.2.xsd
+      http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans-4.2.xsd
+      http://www.springframework.org/schema/tx http://www.springframework.org/schema/tx/spring-tx-4.2.xsd
+      http://www.springframework.org/schema/context http://www.springframework.org/schema/context/spring-context-4.2.xsd">
+
+	<!-- BLOB, CLOB 사용을 위한 설정 -->
+	<bean id="lobHandler" class="org.springframework.jdbc.support.lob.DefaultLobHandler"
+		lazy-init="true" />
+
+	<!-- ============================================================= -->
+	<!-- iBatis : SqlMap setup for iBATIS Database Layer -->
+	<!-- ============================================================= -->
+	<!-- <bean id="idrDao" class="docfbaro.query.CommonDaoImpl"> -->
+	<!-- iBatis for DB Connect start -->
+	<bean id="idrDao" class="idr.extend.query.CommonDaoImpl">
+		<property name="queryExecutor" ref="queryExecutor" />
+		<qualifier value="mainDB" /><!-- 별칭세팅 : 복수의 데이타 소스 지원을 위한 준비 -->
+	</bean>
+
+	<bean id="queryExecutor" class="idr.extend.query.support.mybatis.MyBatisQueryExecutor">
+		<property name="dataSource" ref="dataSource" />
+		<property name="sqlSession" ref="sqlSessionFactory" />
+	</bean>
+
+<!-- 	<bean id="sqlSessionFactory" class="org.mybatis.spring.SqlSessionFactoryBean"> -->
+	<bean id="sqlSessionFactory" class="com.idr.comm.RefreshableSqlSessionFactoryBean">
+		<property name="dataSource" ref="dataSource" />
+		<property name="mapperLocations">
+			<array>
+				<value>classpath*:com/bqs/**/sqlmap/*Sqlmap.xml</value>
+				<value>classpath*:idr/common/**/sqlmap/*Sqlmap.xml</value>
+				<value>classpath*:com/bplus/**/sqlmap/*Sqlmap.xml</value>
+			</array>
+		</property>
+	</bean>
+
+<!-- 	<bean id="idrDao2" class="idr.extend.query.CommonDaoImpl"> -->
+<!-- 		<property name="queryExecutor" ref="queryExecutor2" /> -->
+<!-- 		<qualifier value="2ndDB" /> -->
+<!-- 	</bean> -->
+
+<!-- 	<bean id="queryExecutor2" class="idr.extend.query.support.ibatis.IBatisQueryExecutor"> -->
+<!-- 		<property name="dataSource" ref="dataSource2" /> -->
+<!-- 		<property name="sqlMapClient" ref="sqlMapClient2" /> -->
+<!-- 	</bean> -->
+<!-- 	<bean id="sqlMapClient2" -->
+<!-- 		class="idr.extend.query.support.ibatis.loader.RefreshableSqlMapClientFactoryBean" -->
+<!-- 		p:dataSource-ref="dataSource2" p:configLocation="classpath:/ibatis/SqlmapConfig.xml" -->
+<!-- 		p:lobHandler-ref="lobHandler" lazy-init="true"> -->
+<!-- 		<property name="checkInterval" value="1000" /> -->
+<!-- 		<property name="mappingLocations"> -->
+<!-- 			<list> -->
+<!-- 			</list> -->
+<!-- 		</property> -->
+<!-- 	</bean> -->
+
+<!-- 	<bean id="applicationEventMulticaster" -->
+<!-- 		class="org.springframework.context.event.SimpleApplicationEventMulticaster"> -->
+<!-- 		<property name="taskExecutor" ref="executor" /> -->
+<!-- 	</bean> -->
+
+<!-- 	<bean id="executor" -->
+<!-- 		class="org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor" -->
+<!-- 		autowire-candidate="true"> -->
+<!-- 		<property name="corePoolSize" value="10" /> -->
+<!-- 		<property name="maxPoolSize" value="10" /> -->
+<!-- 		<property name="queueCapacity" value="100000" /> -->
+<!-- 	</bean> -->
+
+	<!-- default SqlMapClient begin -->
+<!-- 	<bean id="defaultSqlMapClientTemplate" class="org.springframework.orm.ibatis.SqlMapClientTemplate"> -->
+<!-- 		<property name="sqlMapClient" ref="defaultSqlMapClient" /> -->
+<!-- 	</bean> -->
+
+<!-- 	<bean id="defaultSqlMapClient" class="org.springframework.orm.ibatis.SqlMapClientFactoryBean" -->
+<!-- 		p:dataSource-ref="dataSource" p:configLocation="classpath:/ibatis/SqlmapConfig.xml" -->
+<!-- 		p:lobHandler-ref="lobHandler" lazy-init="true"> -->
+<!-- 		<property name="mappingLocations"> -->
+<!-- 			<list> -->
+<!-- 				<value>classpath*:com/bqs/**/sqlmap/*Sqlmap.xml</value> -->
+<!-- 				<value>classpath*:com/bplus/**/sqlmap/*Sqlmap.xml</value> -->
+<!-- 				<value>classpath*:idr/common/**/sqlmap/*Sqlmap.xml</value> -->
+<!-- 			</list> -->
+<!-- 		</property> -->
+<!-- 	</bean> -->
+	<!-- default SqlMapClient end -->
+</beans>

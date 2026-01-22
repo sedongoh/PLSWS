@@ -1,0 +1,256 @@
+package com.bplus.pw.pt.service;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.stereotype.Service;
+
+import idr.basis.data.GridData;
+import idr.common.code.CodeCache;
+import idr.extend.core.exception.BizException;
+import idr.extend.core.mvc.context.WebContext;
+import idr.extend.iam.UserInfo;
+import idr.extend.query.CommonDao;
+import idr.extend.query.callback.AbstractRowStatusCallback;
+import idr.extend.util.SpringUtil;
+
+/**
+ * <pre>
+ * ---------------------------------------------------------------
+ * System Class : 공통모듈
+ * Program Name : PT0102DService
+ * Description : 공통코드 등록/수정/삭제를 위한 @Service 클래스
+ * Author : Jun.
+ * Created Date : 2013-12-10
+ * History
+ * ---------------------------------------------------------------
+ * Updated Date          Name    Reason
+ * ---------------------------------------------------------------
+ *
+ * ---------------------------------------------------------------
+ * </pre>
+ *
+ * @version 1.0
+ */
+@Service
+public class PT0102Service {
+	/**
+	 * log 처리를 위한 변수 선언
+	 */
+	private static final Logger logger = LoggerFactory.getLogger(PT0102Service.class);
+
+	/**
+	 * DB처리를 위한 공통 dao
+	 */
+	@Autowired
+	@Qualifier("mainDB")
+	private CommonDao dao;
+
+	/**
+	 * 자재마스터 목록 조회
+	 *
+	 * @return List<Map<String, Object>>
+	 */
+	public List<Map<String, Object>> retrievePT0102MList(Map<String, Object> data) {
+
+//		if(!"".equals(data.get("partNmS"))) {
+//			String str = (String) data.get("partNmS");
+//			String[] partNmArr = str.split(",");
+//			String partNmS = "";
+//			for(int i = 0; i < partNmArr.length; i++ ) {
+//				partNmS = partNmS + ",'" + partNmArr[i] + "'";
+//			}
+//			partNmS = partNmS.substring(1);
+//			partNmS = "'"+partNmS+"'";
+//			System.err.println(partNmS);
+//
+//
+//		}
+
+		return dao.queryForMapList("pt0102.retrievePT0102MList", data);
+	}
+
+	/**
+	 * 자재마스터 목록 추가/수정
+	 *
+	 * @return void
+	 */
+	public void savePT0102M(GridData<HashMap>  gridData) {
+		gridData.forEachRow(new AbstractRowStatusCallback<HashMap>() {
+
+
+			public void insert(HashMap record, int index) {
+				record.put("fstRegUserId", UserInfo.getUserId());
+				record.put("fnlEditUserId", UserInfo.getUserId());
+
+				dao.update("pt0102.insertPT0102M", record);
+			}
+
+
+			public void update(HashMap newRecord, HashMap oldRecord, int arg2) {
+				newRecord.put("fnlEditUserId", UserInfo.getUserId());
+				int maxSerialNo = 0;
+
+				// 시리얼관리여부 변경 시(미관리 -> 관리)
+				if(!newRecord.get("serialMngYn").equals(oldRecord.get("serialMngYn"))) {
+					// 시리얼관리를 하는 경우
+					if("Y".equals(newRecord.get("serialMngYn"))) {
+						// 해당자재 시리얼숫자의 max값 조회
+						// 특정자재의 수량을 조회하기 위하여 창고와 Rack별로 재고수량 조회
+						List<Map<String, Object>> pt0101MList = dao.queryForMapList("pt0102.retrievePartStockQty0102", newRecord);
+						// 창고와 Rack별로 나눠진 재고를 순차적으로 반복문 실행
+						for(int i=0; i < pt0101MList.size(); i++) {
+							int stockQty = Integer.parseInt(pt0101MList.get(i).get("stockQty").toString());
+							// 재고의 수량만큼 시리얼 채번
+							for(int j=0; j < stockQty; j++) {
+								Map<String, Object> pt0102SMap = pt0101MList.get(i);
+								pt0102SMap.put("fstRegUserId", UserInfo.getUserId());
+								pt0102SMap.put("fnlEditUserId", UserInfo.getUserId());
+								dao.update("pt0102.insertPT0102S0102", pt0102SMap);
+							}
+						}
+					}
+				}
+				// 자동발주대상 여부 변경 시
+				if(!newRecord.get("autoPoTargetYn").equals(oldRecord.get("autoPoTargetYn"))) {
+					/*
+					 *  자동발주대상 변경 시 ERP에 자동발주 대상품목 정보 전송
+					 *  자동발주대상이 되면 IOIACTIONFLAG = "I", 미대상으로 변경 시 "D"로 전송
+					 */
+					// 자동발주 대상으로 변경
+					if("Y".equals(newRecord.get("autoPoTargetYn"))) {
+						newRecord.put("ioiactionflag", "I");
+					// 자동발주 미대상으로 변경
+					} else {
+						newRecord.put("ioiactionflag", "D");
+					}
+					// 공급업체는 서브원 고정
+					newRecord.put("vendorCd", "105211");
+					// EMS-ERP 자동발주품목 정보 인터페이스 테이블
+					dao.update("pt0102.insertIfEmsK0030102", newRecord);
+				}
+
+				// 자재마스터의 정보 수정
+				dao.update("pt0102.updatePT0102M", newRecord);
+			}
+
+			public void delete(HashMap record, int index) {
+				dao.update("pt0102.deletePT0102M", record);
+			}
+		});
+	}
+
+	/**
+	 * 자재팝업 : 목록 조회
+	 *
+	 * @return List<Map<String, Object>>
+	 */
+	public List<Map<String, Object>> retrieveMaterialListPopup(Map<String, Object> data) {
+		return dao.queryForMapList("pt0102.retrieveMaterialListPopup0102", data);
+	}
+
+	/**
+	 * 자재팝업 : 치공구자재팝업 조회(수기투입)
+	 *
+	 * @return List<Map<String, Object>>
+	 */
+	public List<Map<String, Object>> retrievePopupJtMaterialList(Map<String, Object> data) {
+		return dao.queryForMapList("pt0102.retrievePopupJtMaterialList0102", data);
+	}
+
+
+	/**
+	 * 자재팝업 : 치공구자재팝업조회
+	 *
+	 * @return List<Map<String, Object>>
+	 */
+	public List<Map<String, Object>> retrieveJtPartListPopup(Map<String, Object> data) {
+		return dao.queryForMapList("pt0102.retrieveJtPartListPopup0102", data);
+	}
+
+	/**
+	 * 자재팝업 : 치공구자재팝업조회(수량등 정보추가)
+	 *
+	 * @return List<Map<String, Object>>
+	 */
+	public List<Map<String, Object>> retrieveJtPartListPopup2(Map<String, Object> data) {
+		return dao.queryForMapList("pt0102.retrieveJtPartListPopup20102", data);
+	}
+
+	public List<Map<String, Object>> retrieveJtPartListPopup3(Map<String, Object> data) {
+		return dao.queryForMapList("pt0102.retrieveJtPartListPopup30102", data);
+	}
+
+	public List<Map<String, Object>> retrieveJtPartListPopup4(Map<String, Object> data) {
+		return dao.queryForMapList("pt0102.retrieveJtPartListPopup40102", data);
+	}
+
+	public List<Map<String, Object>> retrieveJtPartListPopup5(Map<String, Object> data) {
+		return dao.queryForMapList("pt0102.retrieveJtPartListPopup50102", data);
+	}
+
+	/**
+	 * 자재팝업 : 치공구마스터자재팝업조회(자재로 보이게 검색)
+	 *
+	 * @return List<Map<String, Object>>
+	 */
+	public List<Map<String, Object>> retrieveJtPartItemListPopup(Map<String, Object> data) {
+		return dao.queryForMapList("pt0102.retrieveJtPartItemListPopup0102", data);
+	}
+
+
+	public void insertPT0102S(GridData<HashMap> gridData) {
+		gridData.forEachRow(new AbstractRowStatusCallback<HashMap>() {
+			public void insert(HashMap record, int index) {
+				record.put("fstRegUserId", UserInfo.getUserId());
+				record.put("fnlEditUserId", UserInfo.getUserId());
+				dao.update("pt0102.insertPT0201M0102", record);
+				dao.update("pt0102.insertPT0201I0102", record);
+
+				int stockQty = Integer.parseInt(record.get("stockQty").toString());
+				System.out.println("stockQty");
+				for(int j=0; j < stockQty; j++) {
+					dao.update("pt0102.insertPT0102S0102", record);
+				}
+			}
+		});
+	}
+
+	public void createRepairPart(GridData<HashMap> gridData) {
+		gridData.forEachRow(new AbstractRowStatusCallback<HashMap>() {
+			public void insert(HashMap record, int index) {
+				record.put("fstRegUserId", UserInfo.getUserId());
+				record.put("fnlEditUserId", UserInfo.getUserId());
+				record.put("repairPartCd", record.get("partCd")+"R");
+
+				int repairCnt = dao.queryForInt("pt0102.retrieveRepairPartCnt0102", record);
+
+				if(repairCnt == 0) {
+					dao.update("pt0102.createRepairPart0102", record);
+				}
+			}
+		});
+	}
+
+	public void insertPT0201I(GridData<HashMap> gridData) {
+		gridData.forEachRow(new AbstractRowStatusCallback<HashMap>() {
+			public void insert(HashMap record, int index) {
+				record.put("fstRegUserId", UserInfo.getUserId());
+				record.put("fnlEditUserId", UserInfo.getUserId());
+				dao.update("pt0102.insertPT0201M0102", record);
+				dao.update("pt0102.insertPT0201I0102", record);
+
+			}
+			public void update(HashMap newRecord, HashMap oldRecord, int arg2) {
+				newRecord.put("fnlEditUserId", UserInfo.getUserId());
+				dao.update("pt0102.insertPT0201I0102", newRecord);
+			}
+		});
+	}
+}

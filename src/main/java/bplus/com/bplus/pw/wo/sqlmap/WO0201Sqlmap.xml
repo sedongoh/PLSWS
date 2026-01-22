@@ -23,28 +23,127 @@
               , EQ_NM
            FROM EQ0101M
           WHERE REV_NO = #{revNo}
+            AND COMPANY_CD = #{companyCd}
           ORDER BY EQ_NO ASC
     </select>
     <select id="retrieveWO0201List" parameterType="map" resultType="map" >
         <![CDATA[ /* wo0201.retrieveWO0201List */ ]]>
         SELECT
+
                X.WO_NO
+             , X.COMPANY_CD
              , X.WO_NM
              , X.WO_STS
              , X.WO_DIV
-             , FN_NAME(X.WO_DIV, 'WO_DIV') WO_DIV_NM
-             , FN_NAME(X.WO_STS, 'WO_STS') WO_STS_NM
-             , FN_NAME(Z.REQ_ORG_CD, 'DEPT') REQ_ORG_CD_DESC
-             , Z.REQ_YMD
-             , FN_NAME(X.PLAN_ORG_CD, 'DEPT') PLAN_ORG_CD_DESC
+             , (SELECT CLS_NM FROM EQ0201M WHERE CLS_CD = Y.EQ_LINE AND COMPANY_CD = #{companyCd}) AS EQ_LINE
+             , DBO.FN_NAME(X.WO_DIV, 'WO_DIV') WO_DIV_NM
+             , DBO.FN_NAME(X.WO_STS, 'WO_STS') WO_STS_NM
+             , DBO.FN_NAME(Z.REQ_ORG_CD, 'DEPT') REQ_ORG_CD_DESC
+             , Z.REQ_YMD + ' ' +  Z.REQ_TIME AS REQ_YMD
+             , DBO.FN_NAME(X.PLAN_ORG_CD, 'DEPT') PLAN_ORG_CD_DESC
              , X.PLAN_ORG_CD
-             , FN_NAME(Z.REQ_USER_ID, 'USER') REQ_USER_ID
-             , FN_NAME(X.PLAN_USER_ID, 'USER') PLAN_USER_DESC
+             , DBO.FN_NAME(Z.REQ_USER_ID, 'USER') REQ_USER_ID
+             , DBO.FN_NAME(X.PLAN_USER_ID, 'USER') PLAN_USER_DESC
              , X.PLAN_USER_ID
              , Y.ITEM_NO
              , Y.EQ_NM
-             , Z.REQ_START_YMD
-             , Z.REQ_END_YMD
+             , X.PLAN_START_YMD
+             , X.PLAN_END_YMD
+             , X.REQ_NO
+             , X.EQ_NO
+             , X.WO_TP
+             , X.WO_GRD
+             , X.PRIOR_CD
+             , X.WORK_CNDT_CD
+             , X.WORK_CNDT_HOUR
+             , X.WO_KIND
+             , X.PRNT_WO_NO
+             , X.ORG_CD
+             , X.PM_NO
+             , X.FILE_ATCH_ID
+             , (SELECT COUNT(*) FROM SC_FILE WHERE FILE_ATCH_ID = X.FILE_ATCH_ID) AS FILE_CNT
+             , X.PLAN_LABOR_COST
+             , X.PLAN_PT_COST
+             , DBO.FN_NAME(X.ORG_CD, 'DEPT') ORG_DESC
+             , X.WORK_USER_ID
+             , DBO.FN_NAME(X.WORK_USER_ID, 'USER')WORK_USER_NM
+             , X.PLAN_START_TIME
+             , X.PLAN_END_TIME
+             , X.BROKEN_START_YMD
+             , X.BROKEN_START_TIME
+             , X.BROKEN_END_YMD
+             , X.BROKEN_END_TIME
+             , X.CMMNT
+             , X.WORK_DESC
+             , (SELECT CLS_NM FROM EQ0201M WHERE COMPANY_CD = #{companyCd} AND PLANT_CODE = Y.PLANT_CODE AND FACTORY_CODE = Y.FACTORY_CODE AND CLS_CD = Y.EQ_LINE) AS EQ_LINE_NM
+             , X.REPAIR_TP
+          FROM WO0201M X
+		 INNER JOIN EQ0101M Y ON (Y.EQ_NO = X.EQ_NO AND Y.COMPANY_CD = X.COMPANY_CD)
+		  LEFT OUTER JOIN WO0101M Z ON (Z.REQ_NO = X.REQ_NO AND Z.COMPANY_CD = X.COMPANY_CD)
+		 WHERE Y.REV_NO = #{revNo}
+		   AND X.COMPANY_CD = #{companyCd}
+        <if test="fWoNo != null &amp;&amp; fWoNo != ''">
+           AND X.WO_NO LIKE '%' + #{fWoNo} + '%'
+        </if>
+        <if test="fWoNm != null &amp;&amp; fWoNm != ''">
+           AND UPPER(X.WO_NM) LIKE '%' + UPPER(#{fWoNm}) + '%'
+        </if>
+        <if test="feqNo != null &amp;&amp; feqNo != ''">
+           AND X.EQ_NO = #{feqNo}
+        </if>
+        <if test="fWoTp != null &amp;&amp; fWoTp != ''">
+           AND X.WO_TP IN (${fWoTp})
+        </if>
+        <if test="pwoNo != null &amp;&amp; pwoNo != ''">
+           AND X.WO_NO IN (${pwoNo})
+        </if>
+        <if test="fPlanOrgCd != null &amp;&amp; fPlanOrgCd != ''">
+           AND X.PLAN_ORG_CD = #{fPlanOrgCd}
+        </if>
+        <if test="fWoSts != null &amp;&amp; fWoSts != ''">
+           AND X.WO_STS IN (${fWoSts})
+        </if>
+         ORDER BY X.WO_NO DESC
+    </select>
+
+    <select id="retrieveWO0201ListToTree" parameterType="map" resultType="map" >
+        <![CDATA[ /* wo0201.retrieveWO0201ListToTree */ ]]>
+        WITH EQ_SUB
+          AS (SELECT CLS_CD,
+                     PRNT_CLS_CD,
+                     CLS_LVL,
+                     COMPANY_CD
+              FROM   EQ0201M
+              WHERE  EQ_CLS = #{eqClsDiv}
+                     AND CLS_CD IN (${eqNo})
+                     AND COMPANY_CD = #{companyCd}
+              UNION ALL
+              SELECT M.CLS_CD,
+                     M.PRNT_CLS_CD,
+                     M.CLS_LVL,
+                     M.COMPANY_CD
+              FROM   EQ0201M M
+                     JOIN EQ_SUB N
+                       ON N.CLS_CD = M.PRNT_CLS_CD AND N.COMPANY_CD = M.COMPANY_CD
+              WHERE  1 = 1)
+        SELECT
+
+               X.WO_NO
+             , X.COMPANY_CD
+             , X.WO_NM
+             , X.WO_STS
+             , X.WO_DIV
+             , DBO.FN_NAME(X.WO_DIV, 'WO_DIV') WO_DIV_NM
+             , DBO.FN_NAME(X.WO_STS, 'WO_STS') WO_STS_NM
+             , DBO.FN_NAME(Z.REQ_ORG_CD, 'DEPT') REQ_ORG_CD_DESC
+             , Z.REQ_YMD + ' ' +  Z.REQ_TIME AS REQ_YMD
+             , DBO.FN_NAME(X.PLAN_ORG_CD, 'DEPT') PLAN_ORG_CD_DESC
+             , X.PLAN_ORG_CD
+             , DBO.FN_NAME(Z.REQ_USER_ID, 'USER') REQ_USER_ID
+             , DBO.FN_NAME(X.PLAN_USER_ID, 'USER') PLAN_USER_DESC
+             , X.PLAN_USER_ID
+             , Y.ITEM_NO
+             , Y.EQ_NM
              , X.PLAN_START_YMD
              , X.PLAN_END_YMD
              , X.REQ_NO
@@ -61,162 +160,90 @@
              , X.FILE_ATCH_ID
              , X.PLAN_LABOR_COST
              , X.PLAN_PT_COST
-             , FN_NAME(X.ORG_CD, 'DEPT') ORG_DESC
+             , DBO.FN_NAME(X.ORG_CD, 'DEPT') ORG_DESC
              , X.WORK_USER_ID
-             , FN_NAME(X.WORK_USER_ID, 'USER')WORK_USER_NM
+             , DBO.FN_NAME(X.WORK_USER_ID, 'USER')WORK_USER_NM
              , X.PLAN_START_TIME
              , X.PLAN_END_TIME
+             , X.BROKEN_START_YMD
+             , X.BROKEN_START_TIME
+             , X.BROKEN_END_YMD
+             , X.BROKEN_END_TIME
              , X.CMMNT
              , X.WORK_DESC
-          FROM WO0201M X, EQ0101M Y, WO0101M Z
-         WHERE X.EQ_NO = Y.EQ_NO
-           AND X.REQ_NO = Z.REQ_NO(+)
-           AND Y.REV_NO = #{revNo}
-        <if test="eqNo != null &amp;&amp; eqNo != ''">
-          <if test="eqClsDiv == 'EQ_TP'">
-           AND EQ_TP IN (
-              SELECT CLS_CD
-                FROM EQ0201M
-               WHERE EQ_CLS = 'EQ_TP'
-                 AND REV_NO = #{revNo}
-               START WITH CLS_CD IN (${eqNo})
-             CONNECT BY PRIOR CLS_CD = PRNT_CLS_CD
-                 AND PRIOR REV_NO = #{revNo}
-               )
-          </if>
-          <if test="eqClsDiv == 'EQ_LOC'">
-           AND EQ_LOC IN (
-               SELECT CLS_CD
-                 FROM EQ0201M
-                WHERE EQ_CLS = 'EQ_LOC'
-                  AND REV_NO = #{revNo}
-                START WITH CLS_CD IN (${eqNo})
-              CONNECT BY PRIOR CLS_CD = PRNT_CLS_CD
-                     AND PRIOR REV_NO = #{revNo}
-               )
-          </if>
-          <if test="eqClsDiv == 'EQ_PRCS'">
-            AND EQ_PRCS IN (
-                 SELECT CLS_CD
-                   FROM EQ0201M
-                  WHERE EQ_CLS = 'EQ_PRCS'
-                    AND REV_NO = #{revNo}
-                  START WITH CLS_CD IN (${eqNo})
-                CONNECT BY PRIOR CLS_CD = PRNT_CLS_CD
-                    AND PRIOR REV_NO = #{revNo}
-                )
-          </if>
-          <if test="eqClsDiv == 'EQ_MY'">
-           AND EQ_PRCS IN (
-                SELECT CLS_CD
-                  FROM EQ0201M
-                 WHERE EQ_CLS = 'EQ_PRCS'
-                   AND REV_NO = #{revNo}
-                 START WITH CLS_CD IN (${eqNo})
-               CONNECT BY PRIOR CLS_CD = PRNT_CLS_CD
-                        AND PRIOR REV_NO = #{revNo}
-               )
-           AND Y.EQ_NO IN (SELECT EQ_NO FROM EQ0101P WHERE USE_YN = 'Y' AND USER_ID = #{userId})
-          </if>
-        </if>
-        <if test="fWoNo != null &amp;&amp; fWoNo != ''">
-           AND X.WO_NO LIKE #{fWoNo}||'%'
-        </if>
-        <if test="fWoNm != null &amp;&amp; fWoNm != ''">
-           AND UPPER(X.WO_NM) LIKE '%'||UPPER(#{fWoNm})||'%'
-        </if>
-        <if test="feqNo != null &amp;&amp; feqNo != ''">
-           AND X.EQ_NO = #{feqNo}
-        </if>
-        <if test="fWoTp != null &amp;&amp; fWoTp != ''">
-           AND X.WO_TP IN (${fWoTp})
-        </if>
-        <if test="fWoSts != null &amp;&amp; fWoSts != ''">
-           AND X.WO_STS IN (${fWoSts})
-        </if>
-        <if test="pwoNo != null &amp;&amp; pwoNo != ''">
-           AND X.WO_NO IN (${pwoNo})
-        </if>
-        <if test="fPlanOrgCd != null &amp;&amp; fPlanOrgCd != ''">
-           AND X.PLAN_ORG_CD = #{fPlanOrgCd}
-        </if>
-        <if test="clsCdOne != null &amp;&amp; clsCdOne != ''">
-          <if test="eqClsDiv == 'EQ_TP'">
-           AND Y.EQ_TP IN (
-                SELECT CLS_CD
-                  FROM EQ0201M
-                 WHERE EQ_CLS = 'EQ_TP'
-                   AND REV_NO = #{revNo}
-                 START WITH PRNT_CLS_CD = #{clsCdOne}
-               CONNECT BY PRIOR CLS_CD = PRNT_CLS_CD
-                      AND PRIOR REV_NO = #{revNo}
-               )
-          </if>
-          <if test="eqClsDiv == 'EQ_LOC'">
-            AND Y.EQ_LOC IN (
-                  SELECT CLS_CD
-                    FROM EQ0201M
-                   WHERE EQ_CLS = 'EQ_LOC'
-                     AND REV_NO = #{revNo}
-                   START WITH CLS_CD = #{clsCdOne}
-                 CONNECT BY PRIOR CLS_CD = PRNT_CLS_CD
-                        AND PRIOR REV_NO = #{revNo}
-                )
-          </if>
-          <if test="eqClsDiv == 'EQ_PRCS'">
-            AND Y.EQ_PRCS IN (
-                   SELECT CLS_CD
-                     FROM EQ0201M
-                    WHERE EQ_CLS = 'EQ_PRCS'
-                      AND REV_NO = #{revNo}
-                    START WITH CLS_CD = #{clsCdOne}
-                  CONNECT BY PRIOR CLS_CD = PRNT_CLS_CD
-                         AND PRIOR REV_NO = #{revNo}
-                )
-          </if>
-          <if test="eqClsDiv == 'EQ_MY'">
-            AND Y.EQ_PRCS IN (
-                   SELECT CLS_CD
-                     FROM EQ0201M
-                    WHERE EQ_CLS = 'EQ_PRCS'
-                      AND REV_NO = #{revNo}
-                    START WITH CLS_CD = #{clsCdOne}
-                  CONNECT BY PRIOR CLS_CD = PRNT_CLS_CD
-                         AND PRIOR REV_NO = #{revNo}
-                )
-            AND Y.EQ_NO IN (SELECT EQ_NO FROM EQ0101P WHERE USE_YN = 'Y' AND USER_ID = #{userId})
-          </if>
-        </if>
-         ORDER BY WO_NO DESC
+             , (SELECT CLS_NM FROM EQ0201M WHERE COMPANY_CD = #{companyCd} AND PLANT_CODE = Y.PLANT_CODE AND FACTORY_CODE = Y.FACTORY_CODE AND CLS_CD = Y.EQ_LINE) AS EQ_LINE_NM
+          FROM WO0201M X
+		 INNER JOIN EQ0101M Y ON (Y.EQ_NO = X.EQ_NO AND Y.COMPANY_CD = X.COMPANY_CD)
+		  LEFT OUTER JOIN WO0101M Z ON (Z.REQ_NO = X.REQ_NO AND Z.COMPANY_CD = X.COMPANY_CD)
+		 WHERE Y.REV_NO = #{revNo}
+		   AND X.COMPANY_CD = #{companyCd}
+		   AND X.WO_STS IN ('BA','BQ','BS','BX')
+        <if test="eqClsDiv == 'EQ_TP'">
+          AND Y.EQ_TP IN (
+              SELECT CLS_CD FROM EQ_SUB
+              )
+         </if>
+         <if test="eqClsDiv == 'EQ_LOC'">
+          AND Y.EQ_LOC IN (
+                SELECT CLS_CD FROM EQ_SUB
+              )
+         </if>
+         <if test="eqClsDiv == 'EQ_PRCS'">
+          AND Y.EQ_PRCS IN (
+                SELECT CLS_CD FROM EQ_SUB
+              )
+         </if>
+         <if test="eqClsDiv == 'EQ_MY'">
+          AND Y.EQ_PRCS IN (
+                 SELECT EQ_PRCS
+                  FROM EQ0101M
+                 WHERE 1=1
+                   AND EQ_NO IN (${eqNo})
+                   AND COMPANY_CD = #{companyCd}
+              )
+          AND Y.EQ_NO IN (SELECT EQ_NO FROM EQ0101P WHERE USE_YN = 'Y' AND USER_ID = #{userId} AND COMPANY_CD = #{companyCd})
+         </if>
+         ORDER BY X.WO_NO DESC
     </select>
 
     <select id="retrieveWoJobList" parameterType="map" resultType="map" >
         <![CDATA[ /* wo0201.retrieveWoJobList */ ]]>
-        SELECT 
+        SELECT
                X.PLAN_JOB_NO
+             , X.COMPANY_CD
              , X.SEQ_NO
              , X.WORK_DESC
              , X.WO_NO
              , X.CMMNT
+             , Y.WO_STS
           FROM WO0203J X
+         INNER JOIN WO0201M Y ON (X.WO_NO = Y.WO_NO AND X.COMPANY_CD = Y.COMPANY_CD)
          WHERE X.WO_NO = #{woNo}
+           AND X.COMPANY_CD = #{companyCd}
+
          ORDER BY X.SEQ_NO ASC
     </select>
 
     <select id="retrieveWoCraftList" parameterType="map" resultType="map" >
         <![CDATA[ /* wo0201.retrieveWoCraftList */ ]]>
-        SELECT 
+        SELECT
                X.PLAN_OCCPT_NO
+             , X.COMPANY_CD
              , X.SEQ_NO
              , X.OCCPT_CD
              , X.WORK_USER_ID
-             , Y.TRADE_NM WORK_USER_NM
+             , ISNULL(Z.USER_NM, Y.TRADE_NM)   WORK_USER_NM
              , X.WORK_HOUR
              , X.WO_NO
              , X.USER_COST
-          FROM WO0203C X, SC_TRADE Y
-         WHERE X.WORK_USER_ID = Y.TRADE_CD
-           AND X.WO_NO = #{woNo}
+             , X.IN_OUT_DIV
+             , A.WO_STS
+          FROM WO0203C X
+		  LEFT OUTER JOIN CO0601M Y ON (X.WORK_USER_ID = Y.TRADE_CD AND X.COMPANY_CD = Y.COMPANY_CD)
+		  LEFT OUTER JOIN SC_USER Z ON (X.WORK_USER_ID = Z.USER_ID AND X.COMPANY_CD = Z.COMPANY_CD)
+		 INNER JOIN WO0201M A ON (X.WO_NO = A.WO_NO AND X.COMPANY_CD = A.COMPANY_CD)
+         WHERE X.WO_NO = #{woNo}
+           AND X.COMPANY_CD = #{companyCd}
          ORDER BY X.SEQ_NO ASC
     </select>
 
@@ -224,27 +251,34 @@
         <![CDATA[ /* wo0201.retrieveWoMaterialList */ ]]>
         SELECT
                X.WO_NO
+             , X.COMPANY_CD
+             , X.PLANT_CODE
+             , X.FACTORY_CODE
              , X.PART_CD
              , Y.PART_NM
              , X.USE_QTY
              , Y.UNIT_CD
              , Y.UNIT_COST
              , (X.USE_QTY * Y.UNIT_COST) AS AMOUNT
-          FROM WO0201P X, PT0101M Y
-         WHERE X.PART_CD = Y.PART_CD
-           AND X.WO_NO = #{woNo}
+             , Z.WO_STS
+          FROM WO0201P X
+         INNER JOIN PT0101M Y ON (X.PART_CD = Y.PART_CD AND X.COMPANY_CD = Y.COMPANY_CD)
+         INNER JOIN WO0201M Z ON (X.WO_NO = Z.WO_NO AND X.COMPANY_CD = Z.COMPANY_CD)
+         WHERE X.WO_NO = #{woNo}
+           AND X.COMPANY_CD = #{companyCd}
          ORDER BY X.PART_CD ASC
     </select>
 
 
-    <!-- 설비 정보 저장  -->
     <insert id="insertWO0201" parameterType="map" >
         <![CDATA[ /* wo0201.insertWO0201 */ ]]>
         INSERT INTO WO0201M (
                WO_NO
              , WO_NM
+             , COMPANY_CD
              , WO_STS
              , EQ_NO
+             , EQ_GRD
              , WO_TP
              , WO_GRD
              , WO_DIV
@@ -263,17 +297,26 @@
              , PLAN_YMD
              , CMMNT
              , WORK_DESC
+             , BROKEN_START_YMD
+             , BROKEN_START_TIME
+             , BROKEN_END_YMD
+             , BROKEN_END_TIME
+             , DEVICE_TP
              , FST_REG_USER_ID
              , FST_REG_DT
              , FNL_EDIT_USER_ID
              , FNL_EDIT_DT
              , FILE_ATCH_ID
+             , WORK_HOUR
+             , REPAIR_TP
         )
         VALUES (
                #{woNo}
              , #{woNm}
+             , #{companyCd}
              , 'BA'
              , #{eqNo}
+             , (SELECT EQ_GRD FROM EQ0101M WHERE EQ_NO = #{eqNo} AND COMPANY_CD = #{companyCd})
              , #{woTp}
              , #{woGrd}
              , 'WO0201'
@@ -289,14 +332,26 @@
              , #{planStartTime}
              , #{planEndYmd}
              , #{planEndTime}
-             , TO_CHAR(SYSDATE,'YYYY-MM-DD')
+             , CONVERT(VARCHAR, GETDATE(), 23)
              , #{cmmnt}
              , #{workDesc}
+             , #{brokenStartYmd}
+             , #{brokenStartTime}
+             , #{brokenEndYmd}
+             , #{brokenEndTime}
+             , 'PC'
              , #{fstRegUserId}
-             , SYSDATE
+             , GETDATE()
              , #{fnlEditUserId}
-             , SYSDATE
+             , GETDATE()
+             <if test="fileAtchId == ''">
+             , null
+             </if>
+             <if test="fileAtchId != ''">
              , #{fileAtchId}
+             </if>
+             , DATEDIFF(MINUTE, CONVERT(CHAR(16), CONVERT(VARCHAR, #{planStartYmd} + ' ' + #{planStartTime}+ ':00', 120), 120), CONVERT(CHAR(16), CONVERT(VARCHAR, #{planEndYmd} + ' ' + #{planEndTime}+ ':00', 120), 120))
+             , #{repairTp}
         )
     </insert>
 
@@ -304,14 +359,13 @@
     <update id="updateWO0201" parameterType="map" >
         <![CDATA[ /* wo0201.updateWO0201 */ ]]>
         UPDATE WO0201M
-           SET 
+           SET
                WO_NM             =  #{woNm}
              , EQ_NO             =  #{eqNo}
              , WO_TP             =  #{woTp}
              , WO_GRD            =  #{woGrd}
              , WORK_CNDT_CD      =  #{workCndtCd}
              , WORK_CNDT_HOUR    =  #{workCndtHour}
-             , WO_KIND           =  #{woKind}
              , PRIOR_CD          =  #{priorCd}
              , PLAN_USER_ID      =  #{planUserId}
              , PLAN_ORG_CD       =  #{planOrgCd}
@@ -321,13 +375,25 @@
              , PLAN_START_TIME   =  #{planStartTime}
              , PLAN_END_YMD      =  #{planEndYmd}
              , PLAN_END_TIME     =  #{planEndTime}
-             , PLAN_YMD          =  TO_CHAR(SYSDATE,'YYYY-MM-DD')
+             , PLAN_YMD          =  CONVERT(VARCHAR, GETDATE(), 23)
              , CMMNT             =  #{cmmnt}
              , WORK_DESC         =  #{workDesc}
-             , FNL_EDIT_DT       = SYSDATE
+             , BROKEN_START_YMD  =  #{brokenStartYmd}
+             , BROKEN_START_TIME =  #{brokenStartTime}
+             , BROKEN_END_YMD    =  #{brokenEndYmd}
+             , BROKEN_END_TIME   =  #{brokenEndTime}
+             , FNL_EDIT_DT       = GETDATE()
              , FNL_EDIT_USER_ID  = #{fnlEditUserId}
-             , FILE_ATCH_ID      = #{fileAtchId}
+             <if test="fileAtchId == ''">
+             , FILE_ATCH_ID     = null
+             </if>
+             <if test="fileAtchId != ''">
+             , FILE_ATCH_ID     = #{fileAtchId}
+             </if>
+             , WORK_HOUR              = DATEDIFF(MINUTE, CONVERT(CHAR(16), CONVERT(VARCHAR, #{planStartYmd} + ' ' + #{planStartTime}+ ':00', 120), 120), CONVERT(CHAR(16), CONVERT(VARCHAR, #{planEndYmd} + ' ' + #{planEndTime}+ ':00', 120), 120))
+             , REPAIR_TP     = #{repairTp}
          WHERE WO_NO = #{woNo}
+           AND COMPANY_CD = #{companyCd}
     </update>
 
     <!-- 해당 설비ID 삭제 -->
@@ -336,6 +402,7 @@
         DELETE
           FROM WO0201M
          WHERE WO_NO = #{woNo}
+           AND COMPANY_CD = #{companyCd}
     </delete>
 
     <!-- 작업 정보 저장  -->
@@ -343,6 +410,7 @@
         <![CDATA[ /* wo0201.insertJob */ ]]>
         INSERT INTO WO0203J (
                PLAN_JOB_NO
+             , COMPANY_CD
              , SEQ_NO
              , WORK_DESC
              , WO_NO
@@ -353,15 +421,16 @@
              , FNL_EDIT_DT
         )
         VALUES (
-               SQMT_PLAN_JOB_NO.NEXTVAL
+               NEXT VALUE FOR DBO.SQMT_PLAN_JOB_NO
+             , #{companyCd}
              , #{seqNo}
              , #{workDesc}
              , #{woNo}
              , #{cmmnt}
              , #{fstRegUserId}
-             , SYSDATE
+             , GETDATE()
              , #{fnlEditUserId}
-             , SYSDATE
+             , GETDATE()
         )
     </insert>
 
@@ -370,13 +439,14 @@
     <update id="updateJob" parameterType="map" >
         <![CDATA[ /* wo0201.updateJob */ ]]>
         UPDATE WO0203J
-           SET 
+           SET
                SEQ_NO            = #{seqNo}
              , WORK_DESC         = #{workDesc}
              , CMMNT             = #{cmmnt}
-             , FNL_EDIT_DT       = SYSDATE
+             , FNL_EDIT_DT       = GETDATE()
              , FNL_EDIT_USER_ID  = #{fnlEditUserId}
          WHERE PLAN_JOB_NO       = #{planJobNo}
+           AND COMPANY_CD        = #{companyCd}
     </update>
 
     <!-- 해당 작업ID 삭제 -->
@@ -385,6 +455,7 @@
         DELETE
           FROM WO0203J
          WHERE PLAN_JOB_NO   = #{planJobNo}
+           AND COMPANY_CD        = #{companyCd}
     </delete>
 
 
@@ -393,29 +464,35 @@
         <![CDATA[ /* wo0201.insertCraft */ ]]>
         INSERT INTO WO0203C (
                PLAN_OCCPT_NO
+             , COMPANY_CD
              , SEQ_NO
              , OCCPT_CD
              , WORK_USER_ID
              , WORK_HOUR
              , WO_NO
              , USER_COST
+             , IN_OUT_DIV
              , FST_REG_USER_ID
              , FST_REG_DT
              , FNL_EDIT_USER_ID
              , FNL_EDIT_DT
         )
         VALUES (
-               SQMT_PLAN_CRAFT_NO.NEXTVAL
+               NEXT VALUE FOR DBO.SQMT_PLAN_CRAFT_NO
+             , #{companyCd}
              , #{seqNo}
              , #{occptCd}
              , #{workUserId}
-             , #{workHour}
+             , CASE WHEN ISNULL(#{workHour},'') = ''  THEN (SELECT WORK_HOUR FROM WO0201M WHERE WO_NO = #{woNo})
+                    ELSE #{workHour} END
              , #{woNo}
-             , #{userCost}
+             , CASE WHEN ISNULL(#{workHour},'') = ''  THEN (SELECT WORK_HOUR * 400 FROM WO0201M WHERE WO_NO = #{woNo})
+                    ELSE #{userCost} END
+             , #{inOutDiv}
              , #{fstRegUserId}
-             , SYSDATE
+             , GETDATE()
              , #{fnlEditUserId}
-             , SYSDATE
+             , GETDATE()
        )
     </insert>
 
@@ -424,15 +501,17 @@
     <update id="updateCraft" parameterType="map" >
         <![CDATA[ /* wo0201.updateCraft */ ]]>
         UPDATE WO0203C
-           SET 
+           SET
                SEQ_NO           = #{seqNo}
              , OCCPT_CD         = #{occptCd}
              , WORK_USER_ID     = #{workUserId}
              , WORK_HOUR        = #{workHour}
              , USER_COST        = #{userCost}
-             , FNL_EDIT_DT      = SYSDATE
+             , IN_OUT_DIV       = #{inOutDiv}
+             , FNL_EDIT_DT      = GETDATE()
              , FNL_EDIT_USER_ID = #{fnlEditUserId}
             WHERE PLAN_OCCPT_NO = #{planOccptNo}
+              AND COMPANY_CD    = #{companyCd}
     </update>
 
     <!-- 해당 인건비ID 삭제 -->
@@ -441,6 +520,7 @@
         DELETE
           FROM WO0203C
          WHERE PLAN_OCCPT_NO   = #{planOccptNo}
+           AND COMPANY_CD    = #{companyCd}
     </delete>
 
     <!-- W/O 별 자재 저장  -->
@@ -448,6 +528,9 @@
         <![CDATA[ /* wo0201.insertMaterial */ ]]>
         INSERT INTO WO0201P (
                WO_NO
+             , COMPANY_CD
+             , PLANT_CODE
+             , FACTORY_CODE
              , PART_CD
              , UNIT_COST
              , USE_QTY
@@ -458,13 +541,16 @@
         )
         VALUES (
                #{woNo}
+             , #{companyCd}
+             , #{plantCode}
+             , #{factoryCode}
              , #{partCd}
              , #{unitCost}
              , #{useQty}
              , #{fstRegUserId}
-             , SYSDATE
+             , GETDATE()
              , #{fnlEditUserId}
-             , SYSDATE
+             , GETDATE()
         )
     </insert>
 
@@ -474,10 +560,11 @@
         UPDATE WO0201P
            SET USE_QTY           = #{useQty}
              , UNIT_COST         = #{unitCost}
-             , FNL_EDIT_DT       = SYSDATE
+             , FNL_EDIT_DT       = GETDATE()
              , FNL_EDIT_USER_ID  = #{fnlEditUserId}
          WHERE WO_NO             = #{woNo}
            AND PART_CD           = #{partCd}
+           AND COMPANY_CD        = #{companyCd}
     </update>
 
     <!-- 계획서 자재 삭제 -->
@@ -487,102 +574,136 @@
           FROM WO0201P
          WHERE WO_NO   = #{woNo}
            AND PART_CD = #{partCd}
+           AND COMPANY_CD = #{companyCd}
     </delete>
 
     <select id="retrieveEqAtchId" parameterType="map" resultType="map">
         <![CDATA[ /* wo0201.retrieveEqAtchId */ ]]>
-        SELECT TO_CHAR(FILE_ATCH_ID) AS FILE_ATCH_ID
+        SELECT CONVERT(VARCHAR, FILE_ATCH_ID) AS FILE_ATCH_ID
           FROM EQ0101M
          WHERE REV_NO = #{revNo}
            AND EQ_NO  = #{eqNo}
+           AND COMPANY_CD = #{companyCd}
     </select>
 
     <!-- 해당 설계 Total금액 수정 -->
-    <update id="updateWO0201Craft" parameterType="map" >
-        <![CDATA[ /* wo0201.updateWO0201Craft */ ]]>
-        UPDATE WO0201M x
-           SET 
-               X.PLAN_LABOR_COST    = (SELECT SUM(A.USER_COST)
+    <update id="updateTotalCraftCost" parameterType="map" >
+        <![CDATA[ /* wo0201.updateTotalCraftCost */ ]]>
+        UPDATE WO0201M
+           SET
+               PLAN_LABOR_COST    = (SELECT SUM(A.USER_COST)
                                          FROM WO0203C A
-                                        WHERE A.WO_NO = X.WO_NO)
-               , X.FNL_EDIT_DT      = SYSDATE
-               , X.FNL_EDIT_USER_ID = #{fnlEditUserId}
-           WHERE X.WO_NO            = #{woNo}
+                                        WHERE A.WO_NO = WO_NO AND A.COMPANY_CD = #{companyCd})
+               , FNL_EDIT_DT      = GETDATE()
+               , FNL_EDIT_USER_ID = #{fnlEditUserId}
+           WHERE WO_NO            = #{woNo}
+             AND COMPANY_CD    = #{companyCd}
     </update>
 
     <!-- 작업계획 설계자재비 Total금액 수정 -->
     <update id="updateWO0201Pt" parameterType="map" >
         <![CDATA[ /* wo0201.updateWO0201Pt */ ]]>
-        UPDATE WO0201M x
+        UPDATE WO0201M
            SET
-               X.PLAN_PT_COST     = (SELECT SUM((A.USE_QTY * A.UNIT_COST))
+               PLAN_PT_COST     = (SELECT SUM((A.USE_QTY * A.UNIT_COST))
                                        FROM WO0201P A
-                                      WHERE A.WO_NO = X.WO_NO)
-             , X.FNL_EDIT_DT      = SYSDATE
-             , X.FNL_EDIT_USER_ID = #{fnlEditUserId}
-         WHERE X.WO_NO            = #{woNo}
+                                      WHERE A.WO_NO = WO_NO AND A.COMPANY_CD = #{companyCd})
+             , FNL_EDIT_DT      = GETDATE()
+             , FNL_EDIT_USER_ID = #{fnlEditUserId}
+         WHERE WO_NO            = #{woNo}
+           AND COMPANY_CD    = #{companyCd}
     </update>
 
     <!-- 설계 취소 -->
-    <update id="updatePlanCancelWO0201" parameterType="map" >
-        <![CDATA[ /* wo0201.updatePlanCancelWO0201 */ ]]>
+    <update id="updatePlanConfirmWO0201" parameterType="map" >
+        <![CDATA[ /* wo0201.updatePlanConfirmWO0201 */ ]]>
         UPDATE WO0201M
-           SET 
+           SET
                WO_STS           = #{woSts}
-             , FNL_EDIT_DT      = SYSDATE
+             , FNL_EDIT_DT      = GETDATE()
              , FNL_EDIT_USER_ID = #{fnlEditUserId}
          WHERE WO_NO = #{woNo}
+           AND WO_STS = 'BA'
+           AND COMPANY_CD    = #{companyCd}
     </update>
 
 
     <select id="retrieveWO0201Detail" parameterType="map" resultType="map" >
-        <![CDATA[ /* wo0201.retrieveWO0201List */ ]]>
+        <![CDATA[ /* wo0201.retrieveWO0201Detail */ ]]>
         SELECT
-               X.WO_NO
-             , X.WO_NM
-             , X.WO_STS
-             , FN_NAME(X.WO_STS, 'WO_STS') WO_STS_NM
-             , FN_NAME(Z.REQ_ORG_CD, 'DEPT') REQ_ORG_CD_DESC
-             , Z.REQ_YMD
-             , FN_NAME(X.PLAN_ORG_CD, 'DEPT') PLAN_ORG_CD_DESC
-             , X.PLAN_ORG_CD
-             , FN_NAME(Z.REQ_USER_ID, 'USER') REQ_USER_ID
-             , FN_NAME(X.PLAN_USER_ID, 'USER')  PLAN_USER_DESC
-             , X.PLAN_USER_ID
-             , Y.ITEM_NO
-             , Y.EQ_NM
-             , Z.REQ_START_YMD
-             , Z.REQ_END_YMD
-             , X.PLAN_START_YMD
-             , X.PLAN_END_YMD
-             , X.REQ_NO
-             , X.EQ_NO
-             , X.WO_TP
-             , FN_NAME(X.WO_TP, 'WO_TP')  WO_TP_NM
-             , X.WO_GRD
-             , FN_NAME(X.WO_GRD, 'WO_GRD')  WO_GRD_NM
-             , X.PRIOR_CD
-             , X.WORK_CNDT_CD
-             , X.WORK_CNDT_HOUR
-             , X.WO_KIND
-             , FN_NAME(X.WO_KIND, 'WO_KIND')  WO_KIND_NM
-             , X.PRNT_WO_NO
-             , X.ORG_CD
-             , FN_NAME(X.ORG_CD, 'ORG_CD')  ORG_NM
-             , X.FILE_ATCH_ID
-             , X.PLAN_LABOR_COST
-             , X.PLAN_PT_COST
-             , FN_NAME(X.ORG_CD, 'DEPT') ORG_DESC
-             , X.WORK_USER_ID
-             , FN_NAME(X.WORK_USER_ID, 'USER')WORK_USER_NM
-             , X.PLAN_START_TIME
-             , X.PLAN_END_TIME
-             , X.CMMNT
-             , X.WORK_DESC
-          FROM WO0201M X, EQ0101M Y, WO0101M Z
-         WHERE Y.REV_NO = #{revNo}
-           AND X.EQ_NO  = Y.EQ_NO
-           AND X.req_no = Z.req_no(+)
-           AND X.WO_NO  = #{woNo}
+               (SELECT CLS_NM FROM EQ0201M WHERE COMPANY_CD = #{companyCd} AND PLANT_CODE = Y.PLANT_CODE AND FACTORY_CODE = Y.FACTORY_CODE AND CLS_CD = Y.EQ_LINE) + ' [' + Y.EQ_LINE + ']' AS EQ_LINE -- 설비라인
+             , X.WO_NM + ' [' + X.WO_NO + ']' AS WO_NO
+             , Y.EQ_NM + ' [' + X.EQ_NO + ']' AS EQ_NO
+             , X.WO_TP -- 작업구분
+             , X.WO_STS  -- 작업상태
+             , DBO.FN_NAME(X.WORK_CNDT_CD, 'WORK_CNDT_CD') + '( ' + ISNULL(CONVERT(VARCHAR, X.WORK_CNDT_HOUR),'0') + 'min)' AS WORK_CNDT_CD
+             , X.REQ_NO  -- 요청번호
+             , DBO.FN_NAME(Z.REQ_USER_ID, 'USER') + ' [' + Z.REQ_USER_ID + ']' AS REQ_USER_ID
+             , DBO.FN_NAME(X.PLAN_USER_ID, 'USER') + ' [' + X.PLAN_USER_ID + ']' AS PLAN_USER_ID
+             , DBO.FN_NAME(X.PLAN_ORG_CD, 'DEPT') + ' [' + X.PLAN_ORG_CD + ']' AS PLAN_ORG_CD
+             , X.WO_DIV
+             , CONVERT(CHAR(16), CONVERT(VARCHAR, Z.REQ_YMD + ' ' + Z.REQ_TIME+ ':00', 120), 120) AS REQ_DT
+             , CONVERT(CHAR(16), Z.RECEIPT_DT, 120) AS RECEIPT_DT
+             , CONVERT(CHAR(16), CONVERT(VARCHAR, X.PLAN_START_YMD + ' ' + X.PLAN_START_TIME+ ':00', 120), 120) + ' ~ ' + CONVERT(CHAR(16), CONVERT(VARCHAR, X.PLAN_END_YMD + ' ' + X.PLAN_END_TIME+ ':00', 120), 120) AS PLAN_TERM
+             , DBO.FN_NAME(X.WORK_USER_ID, 'USER') + ' [' + X.WORK_USER_ID + ']' AS WORK_USER_ID
+             , DBO.FN_NAME(X.ORG_CD, 'DEPT') + ' [' + X.ORG_CD + ']' AS ORG_CD
+             , CONVERT(CHAR(16), CONVERT(VARCHAR, X.BROKEN_START_YMD + ' ' + X.BROKEN_START_TIME+ ':00', 120), 120) AS BROKEN_DT
+             , X.WORK_DESC -- 작업내용
+             , X.CMMNT -- 주요지시사항
+          FROM WO0201M X
+         INNER JOIN EQ0101M Y ON (X.EQ_NO = Y.EQ_NO AND X.COMPANY_CD = Y.COMPANY_CD)
+          LEFT OUTER JOIN WO0101M Z ON (X.REQ_NO = Z.REQ_NO AND X.COMPANY_CD = Z.COMPANY_CD)
+         WHERE X.WO_NO  = #{woNo}
+           AND X.COMPANY_CD = #{companyCd}
      </select>
+
+     <select id="retrieveStNo2" parameterType="map" resultType="map" >
+        <![CDATA[ /* wo0201.retrieveStNo2 */ ]]>
+        SELECT
+               SEQ_NO
+             , WORK_NM AS WORK_DESC
+             , CMMNT
+             , COMPANY_CD
+          FROM CO0501J
+         WHERE STD_NO = #{stdNo}
+           AND COMPANY_CD = #{companyCd}
+         ORDER BY SEQ_NO
+    </select>
+
+    <select id="retrieveStNo3" parameterType="map" resultType="map" >
+        <![CDATA[ /* wo0201.retrieveStNo3 */ ]]>
+        SELECT
+               X.SEQ_NO
+             , X.OCCPT_CD
+             , X.WORK_USER_ID
+             , ISNULL(Z.USER_NM, Y.TRADE_NM)   WORK_USER_NM
+             , X.USER_COST
+             , X.WORK_HOUR
+             , X.IN_OUT_DIV
+             , X.COMPANY_CD
+          FROM CO0501C X
+         LEFT OUTER JOIN CO0601M Y ON (Y.TRADE_CD = X.WORK_USER_ID AND Y.COMPANY_CD = X.COMPANY_CD)
+         LEFT OUTER JOIN SC_USER Z ON (X.WORK_USER_ID = Z.USER_ID AND X.COMPANY_CD = Z.COMPANY_CD)
+         WHERE STD_NO = #{stdNo}
+           AND X.COMPANY_CD = #{companyCd}
+         ORDER BY X.SEQ_NO
+    </select>
+
+    <select id="retrieveStNo4" parameterType="map" resultType="map" >
+        <![CDATA[ /* wo0201.retrieveStNo4 */ ]]>
+        SELECT
+               X.PART_CD
+             , Y.UNIT_CD
+             , Y.PART_NM
+             , X.USE_QTY
+             , X.UNIT_COST
+             , (X.UNIT_COST * X.USE_QTY ) AS AMOUNT
+             , X.COMPANY_CD
+          FROM CO0501P X, PT0101M Y
+         WHERE X.PART_CD = Y.PART_CD
+           AND X.COMPANY_CD = Y.COMPANY_CD
+           AND STD_NO    = #{stdNo}
+           AND X.COMPANY_CD = #{companyCd}
+         ORDER BY X.PART_CD
+    </select>
 </mapper>

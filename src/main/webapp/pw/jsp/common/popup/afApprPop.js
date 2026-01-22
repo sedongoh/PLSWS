@@ -105,6 +105,7 @@ function cf_RetrieveApprList(flowTp){
 
 	var params = {
 			flowTp : flowTp,
+			flowTp : datas.companyCd,
 			orgCd  : gv_orgCd,
 			userId : gv_userId
 	};

@@ -1,0 +1,81 @@
+package com.bplus.pw.eq.controller;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.RequestMapping;
+
+import com.bplus.pw.eq.service.EQ0901Service;
+
+import idr.basis.data.GridData;
+import idr.common.utils.RequestUtil;
+import idr.extend.core.mvc.BqsRequest;
+import idr.extend.core.mvc.BqsResponse;
+import idr.extend.core.mvc.context.WebContext;
+
+/**2019-07-30
+ * <pre>
+ * ---------------------------------------------------------------
+ * System Class :
+ * Program Name : PT1101Controller
+ * Description : 탈착품 등록/수정/삭제를 위한 controller 클래스
+ * Author : Jun.
+ * Created Date : 2019-07-30
+ * History
+ * ---------------------------------------------------------------
+ * Updated Date          Name    Reason
+ * ---------------------------------------------------------------
+ *
+ * ---------------------------------------------------------------
+ * </pre>
+ * @author jun
+ * @version 1.0
+ */
+@Controller
+@RequestMapping("/pw/eq/*")
+public class EQ0901Controller {
+	/**
+	 * log 처리를 위한 변수 선언
+	 */
+	private static final Logger logger = LoggerFactory.getLogger(EQ0901Controller.class);
+
+	@Autowired
+	private EQ0901Service service;
+
+	/**
+	 * <pre>
+	 *  평가기준 조회
+	 * </pre>
+	 * @param request
+	 * @param response
+	 */
+	@RequestMapping("retrieveEQ0901List.*")
+	public void retrieveEQ0901List(BqsRequest request, BqsResponse response) {
+
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		List<Map<String, Object>> eq0901List = service.retrieveEQ0901List(map);
+		response.setList("ds_EQ0901List", eq0901List);
+
+	}
+
+	/**
+	 * <pre>
+	 *  평가기준 추가/수정/삭제
+	 * </pre>
+	 * @param request
+	 * @param response
+	 */
+	@RequestMapping("saveEQ0901.*")
+	public void saveEQ0901(BqsRequest request, BqsResponse response) {
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		GridData<HashMap> eq0901List= request.getGridData("ds_EQ0901List", HashMap.class); //종류 정보;
+
+		service.saveEQ0901(eq0901List,map);
+	}
+
+}

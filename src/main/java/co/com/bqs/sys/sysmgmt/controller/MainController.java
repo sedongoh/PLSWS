@@ -78,15 +78,6 @@ public class MainController {
 
 	}
 
-	@RequestMapping("retrieveMainMTList.*")
-	public void retrieveMainMTList(BqsRequest request, BqsResponse response) {
-
-		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
-		List<Map<String, Object>> ds_MainMTList = service.retrieveMainMTList(map);
-		response.setList("ds_MainMTList", ds_MainMTList);
-
-	}
-
 	@RequestMapping("retrieveMain0101Chart.*")
 	public void retrieveMain0101Chart(BqsRequest request, BqsResponse response) {
 
@@ -112,16 +103,7 @@ public class MainController {
 		response.setList("ds_NoticeList", ds_NoticeList);
 
 	}
-	
-	@RequestMapping("retrieveSafetyList.*")
-	public void retrieveSafetyList(BqsRequest request, BqsResponse response) {
-		
-		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
-		List<Map<String, Object>> ds_SafetyList = service.retrieveSafetyList(map);
-		response.setList("ds_SafetyList", ds_SafetyList);
-		
-	}
-	
+
 	@RequestMapping("retrieveWorkInfoCntList.*")
 	public void retrieveWorkInfoCntList(BqsRequest request, BqsResponse response) {
 
@@ -130,59 +112,23 @@ public class MainController {
 		response.setList("ds_WorkInfoCntList", ds_WorkInfoCntList);
 
 	}
-	
+
 	@RequestMapping("retrieveApprInfoCntList.*")
 	public void retrieveApprInfoCntList(BqsRequest request, BqsResponse response) {
-		
+
 		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
 		List<Map<String, Object>> ds_ApprInfoCntList = service.retrieveApprInfoCntList(map);
 		response.setList("ds_ApprInfoCntList", ds_ApprInfoCntList);
-		
+
 	}
-	
+
 	@RequestMapping("retrieveWeekInspectionChart.*")
 	public void retrieveWeekInspectionChart(BqsRequest request, BqsResponse response) {
-		
+
 		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
 		List<Map<String, Object>> ds_chart1 = service.retrieveWeekInspectionChart(map);
 		response.setList("ds_chart1", ds_chart1);
-		
-	}
-	
-	@RequestMapping("retrieveWorkOrderAnalysisChart.*")
-	public void retrieveWorkOrderAnalysisChart(BqsRequest request, BqsResponse response) {
-		
-		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
-		List<Map<String, Object>> ds_chart2 = service.retrieveWorkOrderAnalysisChart(map);
-		response.setList("ds_chart2", ds_chart2);
-		
-	}
-	
-	@RequestMapping("retrieveWeatherPrcsMT.*")
-	public void retrieveWeatherPrcsMT(BqsRequest request, BqsResponse response) {
-		
-		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
-		List<Map<String, Object>> ds_weather = service.retrieveWeatherPrcsMT(map);
-		response.setList("ds_weather", ds_weather);
-		
+
 	}
 
-	
-	@RequestMapping("retrieveWeatherTpMT.*")
-	public void retrieveWeatherTpMT(BqsRequest request, BqsResponse response) {
-		
-		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
-		List<Map<String, Object>> ds_weather = service.retrieveWeatherTpMT(map);
-		response.setList("ds_weather", ds_weather);
-		
-	}
-	
-	@RequestMapping("retrieveWeatherLocMT.*")
-	public void retrieveWeatherLocMT(BqsRequest request, BqsResponse response) {
-		
-		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
-		List<Map<String, Object>> ds_weather = service.retrieveWeatherLocMT(map);
-		response.setList("ds_weather", ds_weather);
-		
-	}
 }

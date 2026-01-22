@@ -1,0 +1,253 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--************************************************************************************
+* Program Name : util
+* Description :
+* Author :
+* Created Date :
+* SQL 목록
+***************************************************************************************
+* SQLID                 설명
+***************************************************************************************
+* retrieveSequence db sequence 조회
+* retrieveZpCdListPopup 우편번호 조회
+* retrieveLocaleCd locale code 조회
+*************************************************************************************-->
+<mapper namespace="util">
+
+     <!--***************************************************************
+    * 설명            : db sequence 조회
+    ****************************************************************-->
+    <select id="retrieveSequence" parameterType="map" resultType="String">
+        <![CDATA[ /* util.retrieveSequence */ ]]>
+        SELECT NEXT VALUE FOR DBO.${seqNm} AS SEQ_NUM
+    </select>
+
+    <!--***************************************************************
+    * 설명            : 우편번호 조회
+    ****************************************************************-->
+    <select id="retrieveZpCdListPopup" resultType="map" >
+        <![CDATA[ /* util.retrieveZpCdListPopup */ ]]>
+        SELECT zipcd
+             , zipcd_seq
+             , ADDR AS inq_addr
+             , ADDR_SI_DO  +  ' '  +  ADDR_SI_GUN_GU  +  ' '  +  DECODE( TRIM(ADDR_EUP_MYEON_DONG), NULL , '',  TRIM(ADDR_EUP_MYEON_DONG)  +  ' ' )  +
+               DECODE( TRIM(ADDR_LI), NULL , '',  TRIM(ADDR_LI)  +  ' ' )  +  TRIM(ADDR_BLDG_NM) AS ZIPCD_VALUE
+          FROM CO_ZIPCD
+        <where>
+          <if test="zipcd != null &amp;&amp; zipcd != ''">
+           AND ZIPCD LIKE '%' + #{zipcd} + '%'
+          </if>
+          <if test="name != null &amp;&amp; name != ''">
+           AND (ADDR_EUP_MYEON_DONG LIKE '%' + #{name} + '%' OR ADDR_LI LIKE '%' + #{name} + '%' OR ADDR LIKE '%' + #{name} + '%')
+          </if>
+        </where>
+    </select>
+
+    <!--***************************************************************
+    * 설명            : locale code 조회
+    ****************************************************************-->
+    <select id="retrieveLocaleCd" parameterType="map" resultType="map">
+        <![CDATA[ /* util.retrieveLocaleCd */ ]]>
+        SELECT DISTINCT LOCL_CD AS code
+             , LOCL_NM AS value
+          FROM CO_LOCL
+         WHERE USE_YN = 'Y'
+           AND SYS_CD = #{sysCd}
+    </select>
+
+    <!--***************************************************************
+    * 설명            : SYSDATE 조회
+    ****************************************************************-->
+    <select id="retrieveSysDate" parameterType="map" resultType="java.lang.String">
+        <![CDATA[ /* util.retrieveSysDate */ ]]>
+        SELECT CONVERT(VARCHAR, GETDATE(), 23) AS S_DATE
+    </select>
+
+    <!--***************************************************************
+    * 설명            : 개발자 조회
+    ****************************************************************-->
+    <select id="retrieveDevNm" parameterType="map" resultType="java.lang.String">
+        <![CDATA[ /* util.retrieveDevNm */ ]]>
+        SELECT DEV_NM
+          FROM W01S.IA950_PGM_VERF A, CO_MENU B
+         WHERE ITM_ID = MENU_CD
+           AND MENU_ID = #{menuId}
+    </select>
+
+    <!--***************************************************************
+    * 설명            : 미완료 건수 조회
+    ****************************************************************-->
+    <select id="retrieveTodoCnt" parameterType="map" resultType="java.lang.String">
+        <![CDATA[ /* util.retrieveTodoCnt */ ]]>
+        SELECT COUNT(1) AS cnt
+          FROM IA950_PGM_VERF_CHK A, IA950_PGM_VERF B, CO_MENU C
+         WHERE A.PGM_ID = B.PGM_ID
+           AND A.MDL_GB = B.MDL_GB
+           AND B.ITM_ID = C.MENU_CD
+           AND A.DEL_GB = 1
+           AND A.STATS = 'N'
+           AND C.MENU_ID = #{menuId}
+           AND A.SRI <![CDATA[ <> ]]> 'P'
+    </select>
+
+    <select id="retrievePrivUser" parameterType="map" resultType="map">
+        <![CDATA[ /* util.retrievePrivUser */ ]]>
+        SELECT A.USER_ID, FN_SC_DECRYPT_HEX(B.EMAIL) EMAIL
+          FROM SC_USER_CTG_PRIV A
+         INNER JOIN SC_USER B ON (A.USER_ID = B.USER_ID)
+         WHERE A.PRIV_CD = #{privCd}
+           AND B.USE_YN = 'Y'
+    </select>
+
+    <select id="retrieveAllUser" parameterType="map" resultType="map">
+        <![CDATA[ /* util.retrieveAllUser */ ]]>
+        SELECT A.USER_ID, FN_SC_DECRYPT_HEX(A.EMAIL) EMAIL
+          FROM SC_USER A
+         WHERE A.USE_YN = 'Y'
+    </select>
+
+    <select id="retrieveUser" parameterType="map" resultType="map">
+       <![CDATA[ /* util.retrieveUser */ ]]>
+       SELECT A.USER_ID, FN_SC_DECRYPT_HEX(A.EMAIL) EMAIL
+         FROM SC_USER A
+        WHERE A.USE_YN = 'Y'
+          AND A.USER_ID = #{toUserId}
+    </select>
+
+    <select id="retrieveOrgUser" parameterType="map" resultType="map">
+       <![CDATA[ /* util.retrieveOrgUser */ ]]>
+       SELECT A.USER_ID, FN_SC_DECRYPT_HEX(A.EMAIL) EMAIL
+         FROM SC_USER A
+        WHERE ORG_CD IN (SELECT ORG_CD FROM SC_ORG WHERE ORG_CD = #{orgCd})
+          AND A.USE_YN = 'Y'
+    </select>
+
+     <!--***************************************************************
+    * 설명            : db sequence Table 조회
+    ****************************************************************-->
+    <insert id="util.insertScSeq" parameterType="map">
+        <![CDATA[ /* util.insertScSeq */ ]]>
+        BEGIN TRAN
+        INSERT INTO SC_SEQ(MENU_ID, USE_YMD, SEQ, FST_REG_USER_ID, FST_REG_DT)
+        VALUES (
+                 #{menuId}
+                , CONVERT(VARCHAR, GETDATE(), 23)
+                , (SELECT
+                          ISNULL(CAST(MAX(SEQ) AS BIGINT) + 1, CAST(CONVERT(VARCHAR, GETDATE(), 112) + '0001' AS bigint)) AS SEQ
+                     FROM SC_SEQ
+                    WHERE MENU_ID = #{menuId}
+                      AND USE_YMD = CONVERT(VARCHAR, GETDATE(), 23)
+                  )
+                , #{fstRegUserId}
+                , GETDATE()
+        )
+        COMMIT TRAN
+    </insert>
+    <!-- 일자기준 SEQ -->
+    <select id="retrieveScSeq" parameterType="map" resultType="String">
+        <![CDATA[ /* util.retrieveScSeq */ ]]>
+        INSERT INTO SC_SEQ(MENU_ID, USE_YMD, SEQ, FST_REG_USER_ID, FST_REG_DT)
+        VALUES (
+                 #{menuId}
+                , CONVERT(VARCHAR, GETDATE(), 23)
+                , (SELECT
+                          ISNULL(CAST(MAX(SEQ) AS BIGINT) + 1, '9' + CAST(CONVERT(VARCHAR, GETDATE(), 112) + '0001' AS bigint)) AS SEQ
+                     FROM SC_SEQ
+                    WHERE MENU_ID = #{menuId}
+                      AND USE_YMD = CONVERT(VARCHAR, GETDATE(), 23)
+                  )
+                , #{fstRegUserId}
+                , GETDATE()
+        )
+        SELECT
+               ISNULL(CAST(MAX(SEQ) AS BIGINT), CAST(CONVERT(VARCHAR, GETDATE(), 112) + '0001' AS bigint)) AS SEQ
+          FROM SC_SEQ
+         WHERE MENU_ID = #{menuId}
+           AND USE_YMD = CONVERT(VARCHAR, GETDATE(), 23)
+    </select>
+
+
+    <!-- 일자+순번(4자리) -->
+    <select id="retrieveDateNumberSeq" parameterType="map" resultType="String">
+        <![CDATA[ /* util.retrieveDateNumberSeq */ ]]>
+        INSERT INTO SC_SEQ(MENU_ID, USE_YMD, SEQ, FST_REG_USER_ID, FST_REG_DT)
+        VALUES (
+                 #{menuId}
+                , CONVERT(VARCHAR, GETDATE(), 23)
+                , (SELECT
+                          ISNULL(CONVERT(VARCHAR, CAST(MAX(SEQ) AS BIGINT) + 1), CONVERT(VARCHAR, CAST(SUBSTRING(CONVERT(VARCHAR, GETDATE(), 112),3,6) + '0001' AS bigint)) ) AS SEQ
+                     FROM SC_SEQ
+                    WHERE MENU_ID = #{menuId}
+                      AND USE_YMD = CONVERT(VARCHAR, GETDATE(), 23)
+                  )
+                , #{fstRegUserId}
+                , GETDATE()
+        )
+        SELECT
+               ISNULL(CAST(MAX(SEQ) AS BIGINT), CAST(SUBSTRING(CONVERT(VARCHAR, GETDATE(), 112),3,6) + '0001' AS bigint)) AS SEQ
+          FROM SC_SEQ
+         WHERE MENU_ID = #{menuId}
+           AND USE_YMD = CONVERT(VARCHAR, GETDATE(), 23)
+    </select>
+
+    <!-- 순번기준 SEQ -->
+    <select id="retrieveScSeqOne" parameterType="map" resultType="String">
+        <![CDATA[ /* util.retrieveScSeqOne */ ]]>
+
+        MERGE INTO SC_SEQ A
+        USING (SELECT #{menuId} MENU_ID) B
+           ON (A.MENU_ID = B.MENU_ID)
+         WHEN MATCHED THEN
+              UPDATE
+        	     SET
+                     SEQ = (SELECT ISNULL(CAST(MAX(SEQ) AS BIGINT) + 1, '1') AS SEQ
+                              FROM SC_SEQ
+                             WHERE MENU_ID = #{menuId}
+                           )
+                   , FST_REG_USER_ID = #{fstRegUserId}
+                   , FST_REG_DT = GETDATE()
+         WHEN NOT MATCHED THEN
+              INSERT (MENU_ID, USE_YMD, SEQ, FST_REG_USER_ID, FST_REG_DT)
+              VALUES (
+                 #{menuId}
+                , CONVERT(VARCHAR, GETDATE(), 23)
+                , (SELECT ISNULL(CAST(MAX(SEQ) AS BIGINT) + 1, '1') AS SEQ
+                              FROM SC_SEQ
+                             WHERE MENU_ID = #{menuId}
+                  )
+                , #{fstRegUserId}
+                , GETDATE()
+              );
+
+        SELECT
+               ISNULL(CAST(MAX(SEQ) AS BIGINT), '1') AS SEQ
+          FROM SC_SEQ
+         WHERE MENU_ID = #{menuId}
+    </select>
+
+    <!-- 조건기준 SEQ -->
+    <select id="retrieveScSeqCondition" parameterType="map" resultType="String">
+        <![CDATA[ /* util.retrieveScSeqCondition */ ]]>
+        INSERT INTO SC_SEQ(MENU_ID, USE_YMD, CONDITION, SEQ, FST_REG_USER_ID, FST_REG_DT)
+        VALUES (
+                 #{menuId}
+                , CONVERT(VARCHAR, GETDATE(), 23)
+                , #{condition}
+                , (SELECT
+                          ISNULL(CAST(MAX(SEQ) AS BIGINT) + 1, '1') AS SEQ
+                     FROM SC_SEQ
+                    WHERE MENU_ID = #{menuId}
+                      AND CONDITION = #{condition}
+                  )
+                , #{fstRegUserId}
+                , GETDATE()
+        )
+        SELECT
+               ISNULL(CAST(MAX(SEQ) AS BIGINT), '1') AS SEQ
+          FROM SC_SEQ
+         WHERE MENU_ID = #{menuId}
+           AND CONDITION = #{condition}
+    </select>
+</mapper>
+

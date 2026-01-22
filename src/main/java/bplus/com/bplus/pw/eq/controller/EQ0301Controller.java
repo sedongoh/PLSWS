@@ -80,7 +80,22 @@ public class EQ0301Controller {
 
 	/**
 	 * <pre>
-	 *  기술문서문서 목록 조회
+	 *  트리에서 기술문서 목록 조회
+	 * </pre>
+	 * @param request
+	 * @param response
+	 */
+	@RequestMapping("retrieveEQ0301ListToTree.*")
+	public void retrieveEQ0301ListToTree(BqsRequest request, BqsResponse response) {
+
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		List<Map<String, Object>> eq0301List = service.retrieveEQ0301ListToTree(map);
+		response.setList("ds_EQ0301List", eq0301List);
+	}
+
+	/**
+	 * <pre>
+	 *  기술문서 설비 목록 조회
 	 * </pre>
 	 * @param request
 	 * @param response
@@ -94,9 +109,6 @@ public class EQ0301Controller {
 		response.setList("ds_EQList", eqList);
 
 	}
-
-
-
 
 
 	/**

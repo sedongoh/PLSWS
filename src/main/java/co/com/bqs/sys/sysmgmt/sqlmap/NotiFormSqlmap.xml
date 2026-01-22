@@ -14,9 +14,10 @@
 <mapper namespace="notiForm">
     <select id="retrieveNotiForm" parameterType="map" resultType="map" >
         <![CDATA[ /* notiForm.retrieveNotiForm */ ]]>
-        SELECT 
+        SELECT
                A.NOTI_NO
              , A.NOTI_NM
+             , A.COMPANY_CD
              , A.USE_YN
              , A.USER_ID
              , B.USER_NM
@@ -27,9 +28,9 @@
              , A.FILE_ATCH_ID
              , (SELECT COUNT(*) COUNT FROM SC_FILE B WHERE B.USE_YN = 'Y' AND B.FILE_ATCH_ID = A.FILE_ATCH_ID) AS FILE_CNT
           FROM SC_NOTI A
-         INNER JOIN SC_USER B ON (A.USER_ID = B.USER_ID)
+         INNER JOIN SC_USER B ON (A.USER_ID = B.USER_ID AND A.COMPANY_CD = B.COMPANY_CD)
          WHERE 1=1
-           AND A.NOTI_DIV = #{notiDiv}
+           AND A.COMPANY_CD = #{companyCd}
         <if test="fStartDate != null &amp;&amp; fStartDate != ''">
            AND #{fStartDate} BETWEEN A.START_YMD AND A.END_YMD
         </if>
@@ -41,12 +42,13 @@
         </if>
          ORDER BY A.IMPORT_YN DESC, A.NOTI_NO DESC
     </select>
-    
+
     <select id="retrieveNotiFirst" parameterType="map" resultType="map" >
         <![CDATA[ /* notiForm.retrieveNotiFirst */ ]]>
-        SELECT 
+        SELECT
                A.NOTI_NO
              , A.NOTI_NM
+             , A.COMPANY_CD
              , A.USE_YN
              , A.USER_ID
              , B.USER_NM
@@ -55,14 +57,12 @@
              , A.CMMNT
              , A.IMPORT_YN
              , A.FILE_ATCH_ID
-             , A.NOTI_DIV
              , A.FST_REG_DT
           FROM SC_NOTI A
          INNER JOIN SC_USER B ON (A.USER_ID = B.USER_ID)
          WHERE 1=1
            AND A.USE_YN = 'Y'
-           AND A.NOTI_DIV = #{notiDiv}
-           AND TO_CHAR(SYSDATE,'YYYY-MM-DD') BETWEEN A.START_YMD AND A.END_YMD
+           AND CONVERT(VARCHAR,GETDATE(),23) BETWEEN A.START_YMD AND A.END_YMD
         <if test="notiNo != null &amp;&amp; notiNo != ''">
            AND A.NOTI_NO = #{notiNo}
         </if>
@@ -71,9 +71,10 @@
 
     <insert id="saveNotiForm" parameterType="map" >
         <![CDATA[ /* notiForm.saveNotiForm */ ]]>
-        INSERT INTO SC_NOTI ( 
+        INSERT INTO SC_NOTI (
                NOTI_NO
              , NOTI_NM
+             , COMPANY_CD
              , USE_YN
              , USER_ID
              , START_YMD
@@ -88,26 +89,25 @@
         <if test="fileAtchId != null &amp;&amp; fileAtchId != ''">
              , FILE_ATCH_ID
         </if>
-             , NOTI_DIV
         )
-        VALUES (  
-               #{notiNo}
+        VALUES (
+               NEXT VALUE FOR SQNOTI_NO_01
              , #{notiNm}
+             , #{companyCd}
              , #{useYn}
              , #{userId}
              , #{startYmd}
              , #{endYmd}
              , #{cmmnt}
-             , NVL(#{importYn}, 'N')
+             , ISNULL(#{importYn}, 'N')
              , 'bpls'
-             , SYSDATE
+             , GETDATE()
              , #{fstRegUserId}
-             , SYSDATE
+             , GETDATE()
              , #{fnlEditUserId}
         <if test="fileAtchId != null &amp;&amp; fileAtchId != ''">
              , #{fileAtchId}
         </if>
-             , #{notiDiv}
         )
     </insert>
 
@@ -120,17 +120,21 @@
             , START_YMD        = #{startYmd}
             , END_YMD          = #{endYmd}
             , CMMNT            = #{cmmnt}
-            , IMPORT_YN        = NVL(#{importYn}, 'N')
-            , FNL_EDIT_DT    = SYSDATE
+            , IMPORT_YN        = ISNULL(#{importYn}, 'N')
+            , FNL_EDIT_DT    = GETDATE()
             , FNL_EDIT_USER_ID = #{fnlEditUserId}
+         <if test="fileAtchId != null &amp;&amp; fileAtchId != ''">
             , FILE_ATCH_ID   = #{fileAtchId}
+         </if>
         WHERE NOTI_NO = #{notiNo}
+          AND COMPANY_CD = #{companyCd}
     </update>
 
     <delete id="deleteNotiForm" parameterType="map" >
         <![CDATA[ /* notiForm.deleteNotiForm */ ]]>
-        DELETE 
+        DELETE
           FROM SC_NOTI
          WHERE NOTI_NO = #{notiNo}
+           AND COMPANY_CD = #{companyCd}
     </delete>
 </mapper>

@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--************************************************************************************
+* Program Name : AuthByUser
+* Description : Authorized By The User Management
+* Author : Jason PARK
+* Created Date : 2013.12.11
+* SQL 목록
+***************************************************************************************
+* SQLID                 Description
+***************************************************************************************
+* retrieveAuthByUserList : Authorized By The User Code List Retrieve
+* insertAuthByUser : Authorized By The User Code Insert
+* updateAuthByUser : Authorized By The User Code Update
+* deleteAuthByUser : Authorized By The User Code Delete
+*************************************************************************************-->
+<mapper namespace="authByUser">
+    <select id="retrieveAuthComboList" parameterType="map" resultType="map" >
+        <![CDATA[ /* authByUser.retrieveAuthComboList */ ]]>
+        SELECT
+               PRIV_CD CODE
+             , PRIV_NM VALUE
+          FROM SC_PRIV
+         WHERE SYS_CD = #{sysCd}
+        <if test="privCd != null &amp;&amp; privCd != ''">
+           AND PRIV_CD = #{privCd}
+        </if>
+         ORDER BY SYS_CD, PRIV_CD
+    </select>
+
+    <select id="retrieveUserList" parameterType="map" resultType="map" >
+        <![CDATA[ /* authByUser.retrieveUserList */ ]]>
+        SELECT
+               A.USER_ID
+             , A.USER_NM
+             , B.ORG_NM
+          FROM SC_USER A
+         INNER JOIN SC_ORG B ON (A.ORG_CD = B.ORG_CD)
+         WHERE 1=1
+        <if test="userIdS != null &amp;&amp; userIdS != ''">
+           AND (UPPER(USER_ID) LIKE '%' + UPPER(#{userIdS}) + '%' OR UPPER(USER_NM) LIKE '%' + UPPER(#{userIdS}) + '%')
+        </if>
+         ORDER BY A.ORG_CD, A.USER_ID
+    </select>
+
+    <select id="retrievePrivList" parameterType="map" resultType="map" >
+        <![CDATA[ /* authByUser.retrievePrivList */ ]]>
+        SELECT
+               A.PRIV_CD
+             , A.PRIV_NM
+          FROM SC_PRIV A
+         WHERE USE_YN = 'Y'
+        <if test="privCd != null &amp;&amp; privCd != ''">
+           AND (UPPER(PRIV_CD) LIKE '%' + UPPER(#{privCd}) + '%' OR UPPER(PRIV_NM) LIKE '%' + UPPER(#{privCd}) + '%')
+        </if>
+        ORDER BY A.PRIV_NM
+    </select>
+
+    <select id="retrieveAuthByUserList" parameterType="map" resultType="map" >
+        <![CDATA[ /* authByUser.retrieveAuthByUserList */ ]]>
+        SELECT
+               A.SYS_CD
+             , A.USER_ID
+             , B.USER_NM
+             , A.PRIV_CD
+             , C.PRIV_NM
+             , A.PRIV_ST_YMD PRIV_ST_YMD
+             , A.PRIV_ED_YMD PRIV_ED_YMD
+             , A.REM
+          FROM SC_USER_CTG_PRIV A, SC_USER B, SC_PRIV C
+         WHERE A.USER_ID = B.USER_ID
+           AND A.PRIV_CD = C.PRIV_CD
+           AND A.SYS_CD = #{sysCd}
+        <if test="privCd != null &amp;&amp; privCd != ''">
+           AND A.PRIV_CD = #{privCd}
+        </if>
+        <if test="userId != null &amp;&amp; userId != ''">
+           AND A.USER_ID = #{userId}
+        </if>
+        <if test="privStYmd != null &amp;&amp; privStYmd != ''">
+           AND A.PRIV_ST_YMD  = #{privStYmd}
+        </if>
+         ORDER BY A.SYS_CD, A.USER_ID, A.PRIV_CD
+    </select>
+
+    <select id="retrieveAuthByPrivList" parameterType="map" resultType="map" >
+        <![CDATA[ /* authByUser.retrieveAuthByPrivList */ ]]>
+        SELECT
+               A.SYS_CD
+             , A.USER_ID
+             , B.USER_NM
+             , A.PRIV_CD
+             , C.PRIV_NM
+             , A.PRIV_ST_YMD PRIV_ST_YMD
+             , A.PRIV_ED_YMD PRIV_ED_YMD
+             , A.REM
+          FROM SC_USER_CTG_PRIV A, SC_USER B, SC_PRIV C
+         WHERE A.USER_ID = B.USER_ID
+           AND A.PRIV_CD = C.PRIV_CD
+           AND A.SYS_CD = #{sysCd}
+        <if test="privCd != null &amp;&amp; privCd != ''">
+           AND A.PRIV_CD = #{privCd}
+        </if>
+        <if test="userId != null &amp;&amp; userId != ''">
+           AND A.USER_ID = #{userId}
+        </if>
+        <if test="privStYmd != null &amp;&amp; privStYmd != ''">
+           AND A.PRIV_ST_YMD = #{privStYmd}
+        </if>
+         ORDER BY A.SYS_CD, A.USER_ID, A.PRIV_CD
+    </select>
+
+    <insert id="insertAuthByUser" parameterType="map" >
+        <![CDATA[ /* authByUser.insertAuthByUser */ ]]>
+        INSERT INTO SC_USER_CTG_PRIV (
+               SYS_CD
+             , USER_ID
+             , PRIV_CD
+             , PRIV_ST_YMD
+             , PRIV_ED_YMD
+             , REM
+             , FST_REG_DT
+             , FST_REG_USER_ID
+             , FNL_EDIT_DT
+             , FNL_EDIT_USER_ID
+        )
+        VALUES (
+               #{sysCd}
+             , #{userId}
+             , #{privCd}
+             , #{privStYmd}
+             , #{privEdYmd}
+             , #{rem}
+             , GETDATE()
+             , #{fstRegUserId}
+             , GETDATE()
+             , #{fnlEditUserId}
+        )
+    </insert>
+
+    <update id="updateAuthByUser" parameterType="map" >
+        <![CDATA[ /* authByUser.updateAuthByUser */ ]]>
+        UPDATE SC_USER_CTG_PRIV
+           SET PRIV_ST_YMD      = #{privStYmd}
+             , PRIV_ED_YMD      = #{privEdYmd}
+             , REM          = #{rem}
+             , PRIV_CD  = #{privCd}
+             , FNL_EDIT_DT    = GETDATE()
+             , FNL_EDIT_USER_ID = #{fnlEditUserId}
+         WHERE SYS_CD   = #{sysCd}
+           AND USER_ID  = #{userId}
+    </update>
+
+    <delete id="deleteAuthByUser" parameterType="map" >
+        <![CDATA[ /* authByUser.deleteAuthByUser */ ]]>
+        DELETE
+          FROM SC_USER_CTG_PRIV
+         WHERE SYS_CD  = #{sysCd}
+           AND PRIV_CD = #{privCd}
+        <if test="userId != null &amp;&amp; userId != ''">
+           AND USER_ID = #{userId}
+        </if>
+    </delete>
+</mapper>

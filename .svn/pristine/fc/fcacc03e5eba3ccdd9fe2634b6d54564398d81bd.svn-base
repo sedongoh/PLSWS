@@ -1,0 +1,715 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--************************************************************************************
+* Program Name : Code
+* Description : 자재구매요청
+* Author :
+* Created Date :
+* SQL 목록
+***************************************************************************************
+* SQLID                 설명
+***************************************************************************************
+* retrievePT0301List : 자재구매요청 조회
+* insertPT0301 : 자재구매요청 추가
+* updatePT0301 : 자재구매요청 수정
+* deletePT0301 : 자재구매요청 삭제
+*************************************************************************************-->
+<mapper namespace="pt0302">
+    <select id="retrievePT0302MList" parameterType="map" resultType="map" >
+       <![CDATA[ /* pt0302.retrievePT0302MList */ ]]>
+       SELECT
+              A.PR_NO
+            , A.PR_NM
+            , A.PLANT_CODE
+            , A.FACTORY_CODE
+            , A.PROGRESS_STS
+            , dbo.FN_NAME(A.PROGRESS_STS, 'PROGRESS_STS') AS PROGRESS_STS_NM
+            , CASE A.AUTO_ORDER_YN WHEN 'Y' THEN 'Y' ELSE 'N' END AS AUTO_ORDER_YN
+            , A.PR_TYPE
+            , A.CMMNT
+            , A.FST_REG_DT
+            , A.FST_REG_USER_ID
+            , dbo.FN_NAME(A.FST_REG_USER_ID, 'USER') AS FST_REG_USER_NM
+            , A.FNL_EDIT_DT
+            , A.FNL_EDIT_USER_ID
+            , dbo.FN_NAME(A.FNL_EDIT_USER_ID, 'USER') AS FNL_EDIT_USER_NM
+         FROM PT0301M A
+        WHERE 1= 1
+          AND A.PLANT_CODE = #{plantCodeS}
+          AND A.SYS_DIV = 'TMS'
+       <if test="factoryCodeS!= null &amp;&amp; factoryCodeS != ''">
+         AND A.FACTORY_CODE IN (${factoryCodeS})
+       </if>
+       <if test="fprNo != null &amp;&amp; fprNo != ''">
+          AND (UPPER(A.PR_NO) LIKE '%'  +  UPPER(#{fprNo})  +  '%' OR UPPER(A.PR_NM) LIKE '%'  +  UPPER(#{fprNo})  +  '%' )
+       </if>
+       <if test="fprogressSts != null &amp;&amp; fprogressSts != ''">
+         AND A.PROGRESS_STS IN (${fprogressSts})
+       </if>
+       <if test="fpartCd != null &amp;&amp; fpartCd != ''">
+         AND (A.PR_NO IN (SELECT PR_NO FROM PT0301P WHERE PART_CD LIKE '%' + UPPER(#{fpartCd}) + '%')
+           OR A.PR_NO IN (SELECT PR_NO FROM PT0301P WHERE PART_CD IN (SELECT PART_CD FROM PT0101M WHERE PART_CD LIKE 'C%' AND PART_NM LIKE '%' + UPPER(#{fpartCd}) + '%')))
+       </if>
+       <if test="fserveonPartCd != null &amp;&amp; fserveonPartCd != ''">
+         AND A.PR_NO IN (SELECT PR_NO FROM PT0301P WHERE PART_CD IN (SELECT PART_CD FROM PT0101M WHERE PART_CD LIKE 'C%' AND SERVE_ONE_CD LIKE '%' + UPPER(#{fserveonPartCd}) + '%' AND PLANT_CODE = A.PLANT_CODE AND FACTORY_CODE = A.FACTORY_CODE))
+       </if>
+       <if test="fserveonePureqNo != null &amp;&amp; fserveonePureqNo != ''">
+         AND A.PR_NO IN (SELECT PR_NO FROM PT0301P WHERE SERVEONE_PUREQ_NO LIKE '%'  +  UPPER(#{fserveonePureqNo})  +  '%')
+       </if>
+       <if test="fStartYmd != null &amp;&amp; fStartYmd != ''">
+         AND CONVERT(VARCHAR, A.FNL_EDIT_DT, 23) >= #{fStartYmd}
+       </if>
+       <if test="fEndYmd != null &amp;&amp; fEndYmd != ''">
+         AND CONVERT(VARCHAR, A.FNL_EDIT_DT, 23) <![CDATA[ <= ]]> #{fEndYmd}
+       </if>
+        ORDER BY A.PR_NO DESC
+    </select>
+
+    <insert id="insertPT0302M" parameterType="map" >
+        <![CDATA[ /* pt0302.insertPT0302M */ ]]>
+        INSERT INTO PT0301M (
+               PR_NO
+             , PLANT_CODE
+             , FACTORY_CODE
+             , PR_NM
+             , PROGRESS_STS
+             , AUTO_ORDER_YN
+             , PR_TYPE
+             , CMMNT
+             , FST_REG_DT
+             , FST_REG_USER_ID
+             , FNL_EDIT_DT
+             , FNL_EDIT_USER_ID
+             , SYS_DIV
+
+        )
+        VALUES (
+               #{prNo}
+             , #{plantCode}
+             , #{factoryCode}
+             , #{prNm}
+             , #{progressSts}
+             , ISNULL(#{autoOrderYn}, 'N')
+             , #{prType}
+             , #{cmmnt}
+             , GETDATE()
+             , #{fstRegUserId}
+             , GETDATE()
+             , #{fnlEditUserId}
+             , 'TMS'
+        )
+    </insert>
+
+    <update id="updatePT0302M" parameterType="map" >
+        <![CDATA[ /* pt0302.updatePT0302M */ ]]>
+        BEGIN TRY
+        UPDATE PT0301M
+           SET
+               PR_NM               = #{prNm}
+             , PROGRESS_STS        = #{progressSts}
+             , AUTO_ORDER_YN       = ISNULL(#{autoOrderYn}, 'N')
+             , CMMNT               = #{cmmnt}
+             , FNL_EDIT_DT      = GETDATE()
+             , FNL_EDIT_USER_ID = #{fnlEditUserId}
+         WHERE PR_NO = #{prNo}
+        END TRY
+        BEGIN CATCH
+              IF @@TRANCOUNT > 0 ROLLBACK
+        END CATCH
+    </update>
+
+    <delete id="deletePT0302M" parameterType="map" >
+        <![CDATA[ /* pt0302.deletePT0302M */ ]]>
+        BEGIN TRY
+        DELETE
+          FROM PT0301M
+         WHERE PR_NO = #{prNo}
+        END TRY
+        BEGIN CATCH
+              IF @@TRANCOUNT > 0 ROLLBACK
+        END CATCH
+
+    </delete>
+
+    <delete id="deleteAllPT0302P" parameterType="map" >
+        <![CDATA[ /* pt0302.deleteAllPT0302P */ ]]>
+        BEGIN TRY
+        DELETE
+          FROM PT0301P
+         WHERE PR_NO = #{prNo}
+           END TRY
+         BEGIN CATCH
+            IF @@TRANCOUNT > 0 ROLLBACK
+           END CATCH
+    </delete>
+
+    <select id="retrievePT0302PList" parameterType="map" resultType="map" >
+       <![CDATA[ /* pt0302.retrievePT0302PList */ ]]>
+        SELECT
+               M.EQ_NO
+             , M.EQ_NM
+             , X.PART_CD
+             , Y.PART_NM
+             , X.SUPPLIER
+             , (SELECT TRADE_NM FROM CO0601M WHERE SUPPLIER = TRADE_CD) AS SUPPLIER_NM
+             , X.REQ_QTY
+             , Y.UNIT_CD
+             , X.REQ_UNIT_CD
+             , X.REQ_UNIT_COST
+             , (SELECT RECORD_COST FROM PT0101C WHERE PLANT = B.FACTORY_CODE AND PART_CD = X.PART_CD AND VENDER_CD = X.SUPPLIER) AS SAP_UNIT_COST
+             , (X.REQ_QTY * X.REQ_UNIT_COST) AS AMOUNT
+             , X.CURRENCY_CD
+             , CONVERT(VARCHAR, X.PR_REQ_YMD, 23) AS PR_REQ_YMD
+             , CONVERT(VARCHAR, X.DELIVERY_REQ_YMD, 23) AS DELIVERY_REQ_YMD
+             , X.CMMNT
+             , Y.SPEC
+             , X.REQ_USER_ID
+             , DBO.FN_NAME(X.REQ_USER_ID, 'USER') AS REQ_USER_NM
+             , X.REQ_ORG_CD
+             , DBO.FN_NAME(X.REQ_ORG_CD, 'DEPT') AS REQ_ORG_NM
+             , X.REQ_STS
+             , DBO.FN_NAME(X.REQ_STS, 'REQ_STS') AS REQ_STS_NM
+             , X.APPROVAL_FLAG
+             , DBO.FN_NAME(X.APPROVAL_FLAG, 'APPROVAL_FLAG') AS APPROVAL_FLAG_NM
+             , X.APPROVAL_REQUEST_DATE
+             , X.APPROVAL_DATE
+             , Y.MATERIAL_TP
+             , DBO.FN_NAME(Y.MATERIAL_TP, 'MATERIAL_TP') AS MATERIAL_TP_NM
+             , X.MOVE_TP
+             , X.COST_CENTER
+             , X.COST_CENTER_NM
+             , X.BUDGET_ACCOUNT
+             , X.BUDGET_ACCOUNT_NM
+             , X.MOVE_TP_NM
+             , X.PR_NO
+             , X.SEQ
+             , X.PR_NO_SAP
+             , X.PR_PART_NO_SAP
+             , X.MNFCTR_VNDR
+             , X.CONTACT_PHONE
+             , X.CONTACT_MAIL
+             , Y.PART_TYPE_CD
+             , Z.COMM_CD_NM PART_TYPE_NM
+             , X.INNER_ORDER
+             , Y.SERVE_ONE_CD
+             , X.SERVEONE_PUREQ_NO
+             , X.SERVEONE_PUREQ_SEQ
+             , Y.SERVE_ONE_CD AS SERVE_ONE_PART_NO
+             , B.PR_TYPE
+             , X.SERVEONE_PUR_TP
+             , DBO.FN_NAME(X.SERVEONE_PUR_TP, 'SERVEONE_PUR_TP') AS SERVEONE_PUR_TP_NM
+             , B.FACTORY_CODE
+             , B.PLANT_CODE
+             , X.EQP_REQ_TYPE
+             , X.CANCEL_DT
+             , X.CANCEL_REASON
+             , X.SAP_BUDGET_CHECK_DT
+             , X.SAP_BUDGET_CHECKT_MESSGAE
+          FROM PT0301P X
+         INNER JOIN PT0301M B ON (X.PR_NO = B.PR_NO)
+         LEFT OUTER JOIN PT0101M Y ON (X.PART_CD = Y.PART_CD AND B.PLANT_CODE = Y.PLANT_CODE AND B.FACTORY_CODE = Y.FACTORY_CODE AND (Y.PART_CD LIKE 'C%' OR Y.PART_CD LIKE 'M%'))
+         LEFT OUTER JOIN SC_COMM_CD Z ON (Z.COMM_CD = Y.PART_TYPE_CD AND COMM_GRP_CD = 'PART_TYPE')
+         LEFT OUTER JOIN SAP_BUDGET_ACCOUNT A ON (X.MOVE_TP = A.MOVE_TP AND Y.MATERIAL_TP = A.MATERIAL_TP AND X.BUDGET_ACCOUNT = A.GL_ACCOUNT_NO)
+         LEFT OUTER JOIN EQ0101M M ON (M.PLANT_CODE = B.PLANT_CODE AND M.FACTORY_CODE = B.FACTORY_CODE AND M.PART_CD = X.PART_CD)
+         WHERE X.PR_NO = #{prNo}
+           AND (Y.PART_CD LIKE 'C%' OR Y.PART_CD LIKE 'M%')
+    </select>
+
+    <insert id="insertPT0302P" parameterType="map" >
+        <![CDATA[ /* pt0302.insertPT0302P */ ]]>
+        BEGIN TRY
+        INSERT INTO PT0301P (
+               PR_NO
+			 , SEQ
+             , PART_CD
+             , SUPPLIER
+			 , REQ_QTY
+			 , REQ_UNIT_COST
+			 , REQ_UNIT_CD
+			 , CURRENCY_CD
+			 , PR_REQ_YMD
+			 , DELIVERY_REQ_YMD
+			 , CMMNT
+			 , REQ_USER_ID
+			 , REQ_ORG_CD
+			 , REQ_STS
+			 , MOVE_TP
+			 , COST_CENTER
+			 , BUDGET_ACCOUNT
+			 , COST_CENTER_NM
+			 , BUDGET_ACCOUNT_NM
+			 , MOVE_TP_NM
+			 , PR_NO_SAP
+			 , PR_PART_NO_SAP
+			 , MNFCTR_VNDR
+			 , CONTACT_PHONE
+			 , CONTACT_MAIL
+			 , INNER_ORDER
+             , SERVEONE_PUR_TP
+             , FST_REG_DT
+             , FST_REG_USER_ID
+             , FNL_EDIT_DT
+             , FNL_EDIT_USER_ID
+
+        )
+        VALUES (
+               #{prNo}
+			 , (SELECT ISNULL(MAX(SEQ),0)+1 FROM PT0301P WHERE PR_NO = #{prNo})
+             , #{partCd}
+             , #{supplier}
+			 , #{reqQty}
+			 , #{reqUnitCost}
+			 , #{reqUnitCd}
+			 , #{currencyCd}
+			 , #{prReqYmd}
+			 , #{deliveryReqYmd}
+			 , #{cmmnt}
+			 , #{reqUserId}
+			 , #{reqOrgCd}
+			 , #{reqSts}
+			 , #{moveTp}
+			 , #{costCenter}
+			 , #{budgetAccount}
+			 , #{costCenterNm}
+			 , #{budgetAccountNm}
+			 , #{moveTpNm}
+			 , #{prNoSap}
+			 , #{prPartNoSap}
+			 , #{mnfctrVndr}
+			 , #{contactPhone}
+			 , #{contactMail}
+			 , #{innerOrder}
+			 , 'N'
+             , GETDATE()
+             , #{fstRegUserId}
+             , GETDATE()
+             , #{fnlEditUserId}
+        )
+        END TRY
+        BEGIN CATCH
+              IF @@TRANCOUNT > 0 ROLLBACK
+        END CATCH
+    </insert>
+
+    <update id="updatePT0302P" parameterType="map" >
+        <![CDATA[ /* pt0302.updatePT0302P */ ]]>
+        BEGIN TRY
+        UPDATE PT0301P
+           SET
+               PART_CD               = #{partCd}
+             , SUPPLIER              = #{supplier}
+             , REQ_QTY               = #{reqQty}
+             , REQ_UNIT_COST         = #{reqUnitCost}
+             , REQ_UNIT_CD         = #{reqUnitCd}
+             , CURRENCY_CD           = #{currencyCd}
+             , PR_REQ_YMD            = #{prReqYmd}
+             , DELIVERY_REQ_YMD      = #{deliveryReqYmd}
+             , CMMNT                 = #{cmmnt}
+             , REQ_USER_ID           = #{reqUserId}
+             , REQ_ORG_CD            = #{reqOrgCd}
+             , REQ_STS               = #{reqSts}
+             , MOVE_TP               = #{moveTp}
+             , COST_CENTER           = #{costCenter}
+             , BUDGET_ACCOUNT        = #{budgetAccount}
+             , COST_CENTER_NM        = #{costCenterNm}
+             , BUDGET_ACCOUNT_NM     = #{budgetAccountNm}
+             , MOVE_TP_NM            = #{moveTpNm}
+             , PR_NO_SAP             = #{prNoSap}
+             , PR_PART_NO_SAP        = #{prPartNoSap}
+             , MNFCTR_VNDR           = #{mnfctrVndr}
+             , CONTACT_PHONE         = #{contactPhone}
+             , CONTACT_MAIL          = #{contactMail}
+             , INNER_ORDER           = #{innerOrder}
+             , FNL_EDIT_DT           = GETDATE()
+             , FNL_EDIT_USER_ID      = #{fnlEditUserId}
+         WHERE PR_NO = #{prNo}
+           AND SEQ = #{seq}
+        END TRY
+        BEGIN CATCH
+              IF @@TRANCOUNT > 0 ROLLBACK
+        END CATCH
+    </update>
+
+    <delete id="deletePT0302P" parameterType="map" >
+        <![CDATA[ /* pt0302.deletePT0302P */ ]]>
+        BEGIN TRY
+        DELETE
+          FROM PT0301P
+         WHERE PR_NO = #{prNo}
+           AND SEQ = #{seq}
+        END TRY
+        BEGIN CATCH
+              IF @@TRANCOUNT > 0 ROLLBACK
+        END CATCH
+    </delete>
+
+    <select id="retrieveNextPrNo" parameterType="map" resultType="map" >
+        <![CDATA[ /* pt0302.retrieveNextPrNo */ ]]>
+        SELECT CAST(MAX(PR_NO) AS BIGINT) + 1 AS PR_NO
+          FROM PT0301M
+         WHERE PR_NO LIKE CONVERT(VARCHAR, GETDATE(), 112) + '%'
+    </select>
+
+    <insert id="purchaseRequestERP0302" parameterType="map" >
+        <![CDATA[ /* pt0302.purchaseRequestERP0302 */ ]]>
+        INSERT INTO IF_EMS_0504
+        (
+               PUREQ_NO
+             , PUREQ_SEQ
+             , COMP_ID
+             , SYBSN_CODE
+             , PUR_TYPE
+             , MATNR
+             , STYPE
+             , MFRPN
+             , MTART
+             , BWART
+             , SAKTO
+             , TXZ01
+             , MSPEC
+             , BADAT
+             , MENGE
+             , MEINS
+             , PREIS
+             , WAERS
+             , WLIEF
+             , LFDAT
+             , KOSTL
+             , ANLN1
+             , POSID
+             , BANFN
+             , BNFPO
+             , LOEKZ
+             , MAKER
+             , COMMENT
+             , SERVEONE_PUREQ_NO
+             , SERVEONE_PUREQ_SEQ
+             , REQUEST_USER
+             , DEPT_CODE
+             , EQP_REQ_TYPE
+             , CANCEL_DATE
+             , CANCEL_REASON
+             , CONTACT_PHONE
+             , CONTACT_MAIL
+             , REQ_STATUS
+             , SAP_BUDGET_CHECK_DATE
+             , SAP_BUDGET_CHECKT_MESSGAE
+             , DOCUMENT_NO
+             , APPROVAL_REQUEST_DATE
+             , APPROVAL_DATE
+             , APPROVAL_FLAG
+             , IOIACTIONFLAG_
+             , CREATE_DT_
+        )
+        SELECT
+               X.PR_NO
+             , X.SEQ
+             , Y.PLANT_CODE
+             , Y.FACTORY_CODE
+             , Y.PR_TYPE
+             , X.PART_CD
+             , X.SERVEONE_PUR_TP
+             , X.SERVE_ONE_PART_NO
+			 , Z.MATERIAL_TP
+             , X.MOVE_TP
+             , X.BUDGET_ACCOUNT
+			 , Z.PART_NM
+			 , Z.SPEC
+             , X.PR_REQ_YMD
+             , X.REQ_QTY
+			 , Z.UNIT_CD
+             , X.REQ_UNIT_COST
+             , X.CURRENCY_CD
+             , X.SUPPLIER
+             , X.DELIVERY_REQ_YMD
+             , X.COST_CENTER
+			 , NULL
+			 , NULL
+             , X.PR_NO_SAP
+             , X.PR_PART_NO_SAP
+             , X.DEL_INDICATOR
+             , X.MNFCTR_VNDR
+             , X.CMMNT
+             , X.SERVEONE_PUREQ_NO
+             , X.SERVEONE_PUREQ_SEQ
+             , X.REQ_USER_ID
+             , X.REQ_ORG_CD
+             , X.EQP_REQ_TYPE
+             , X.CANCEL_DT
+             , X.CANCEL_REASON
+             , X.CONTACT_PHONE
+             , X.CONTACT_MAIL
+             , X.REQ_STS
+             , X.SAP_BUDGET_CHECK_DT
+             , X.SAP_BUDGET_CHECKT_MESSGAE
+             , X.DOCUMENT_NO
+             , X.APPROVAL_REQUEST_DATE
+             , X.APPROVAL_DATE
+             , X.APPROVAL_FLAG
+             , 'I'
+             , GETDATE()
+          FROM PT0301P X
+         INNER JOIN PT0301M Y ON (X.PR_NO = Y.PR_NO)
+         INNER JOIN PT0101M Z ON (X.PART_CD = Z.PART_CD AND Y.PLANT_CODE = Z.PLANT_CODE AND Y.FACTORY_CODE = Z.FACTORY_CODE AND Z.PART_CD LIKE 'C%')
+         WHERE X.PR_NO = #{prNo} AND X.REQ_STS = 'A'
+    </insert>
+
+    <update id="updateProgressStsQ0302" parameterType="map" >
+    	<![CDATA[ /* pt0302.updateProgressStsQ0302 */ ]]>
+    	UPDATE PT0301M
+    	   SET PROGRESS_STS = 'Q'
+    	 WHERE PR_NO = #{prNo}
+    	   AND PROGRESS_STS = 'A'
+    </update>
+
+
+    <select id="retrieveBudgetAccountList0302" parameterType="map" resultType="map" >
+       <![CDATA[ /* pt0302.retrieveBudgetAccountList0302 */ ]]>
+       SELECT
+              PLANT_CODE
+            , GL_ACCOUNT_NO
+            , GL_ACCOUNT_NM
+            , MATERIAL_TP
+            , MATERIAL_TP_NM
+            , MOVE_TP
+            , MOVE_TP_NM
+            , ISNULL(USE_YN, 'Y')
+            , PLANT_CODE
+         FROM SAP_BUDGET_ACCOUNT
+        WHERE ISNULL(USE_YN, 'Y') = 'Y'
+       <if test="fmaterialTp != null &amp;&amp; fmaterialTp != ''">
+          AND MATERIAL_TP = #{fmaterialTp}
+       </if>
+
+   </select>
+
+   <update id="updateReqSts0302" parameterType="map" >
+    	<![CDATA[ /* pt0302.updateReqSts0302 */ ]]>
+    	UPDATE PT0301P
+    	   SET PR_NO_SAP = #{BANFN}
+    	     , PR_PART_NO_SAP = #{BNFPO}
+    	     , REQ_STS = #{reqSts}
+    	     , SAP_BUDGET_CHECK_DT = GETDATE()
+    	     , SAP_BUDGET_CHECKT_MESSGAE = #{RESMG}
+    	 WHERE PR_NO = #{PDOCN}
+    	   AND SEQ = #{PDOCP}
+    </update>
+
+   <update id="updateProgressSts0302" parameterType="map" >
+    	<![CDATA[ /* pt0302.updateProgressSts0302 */ ]]>
+    	UPDATE PT0301M
+    	   SET PROGRESS_STS = #{reqSts}
+    	 WHERE PR_NO = #{PDOCN}
+    </update>
+
+   <update id="updatePT0302PCancel" parameterType="map" >
+    	<![CDATA[ /* pt0302.updatePT0302PCancel */ ]]>
+    	UPDATE PT0301P
+    	   SET DEL_INDICATOR = #{delIndicator}
+    	     , CANCEL_DT   = GETDATE()
+             , CANCEL_REASON = #{cancelReason}
+             , REQ_STS = 'C'
+    	 WHERE PR_NO = #{prNo}
+    	   AND SEQ = #{seq}
+    </update>
+
+
+
+    <insert id="purchaseRequestCancelERP0302" parameterType="map" >
+        <![CDATA[ /* pt0302.purchaseRequestCancelERP0302 */ ]]>
+        INSERT INTO IF_EMS_0504
+        (
+               PUREQ_NO
+             , PUREQ_SEQ
+             , COMP_ID
+             , SYBSN_CODE
+             , PUR_TYPE
+             , MATNR
+             , STYPE
+             , MFRPN
+             , MTART
+             , BWART
+             , SAKTO
+             , TXZ01
+             , MSPEC
+             , BADAT
+             , MENGE
+             , MEINS
+             , PREIS
+             , WAERS
+             , WLIEF
+             , LFDAT
+             , KOSTL
+             , ANLN1
+             , POSID
+             , BANFN
+             , BNFPO
+             , LOEKZ
+             , MAKER
+             , COMMENT
+             , SERVEONE_PUREQ_NO
+             , SERVEONE_PUREQ_SEQ
+             , REQUEST_USER
+             , DEPT_CODE
+             , EQP_REQ_TYPE
+             , CANCEL_DATE
+             , CANCEL_REASON
+             , CONTACT_PHONE
+             , CONTACT_MAIL
+             , REQ_STATUS
+             , SAP_BUDGET_CHECK_DATE
+             , SAP_BUDGET_CHECKT_MESSGAE
+             , DOCUMENT_NO
+             , APPROVAL_REQUEST_DATE
+             , APPROVAL_DATE
+             , APPROVAL_FLAG
+             , IOIACTIONFLAG_
+             , CREATE_DT_
+        ) VALUES(
+               #{prNo}
+             , #{seq}
+             , #{plantCode}
+             , #{factoryCode}
+             , #{prType}
+             , #{partCd}
+             , #{serveonePurTp}
+             , #{serveOnePartNo}
+             , #{materialTp}
+             , #{moveTp}
+             , #{budgetAccount}
+             , #{partNm}
+             , #{spec}
+             , #{prReqYmd}
+             , #{reqQty}
+             , #{unitCd}
+             , #{reqUnitCost}
+             , #{currencyCd}
+             , #{supplier}
+             , #{deliveryReqYmd}
+             , #{costCenter}
+             , NULL
+             , NULL
+             , #{prNoSap}
+             , #{prPartNoSap}
+             , #{delIndicator}
+             , #{mnfctrVndr}
+             , #{cmmnt}
+             , #{serveonePureqNo}
+             , #{serveonePureqSeq}
+             , #{reqUserId}
+             , #{reqOrgCd}
+             , #{eqpReqType}
+             , GETDATE()
+             , #{cancelReason}
+             , #{contactPhone}
+             , #{contactMail}
+             , 'C'
+             , #{sapBudgetCheckDt}
+             , #{sapBudgetChecktMessgae}
+             , #{documentNo}
+             , #{approvalRequestDate}
+             , #{approvalDate}
+             , #{approvalFlag}
+             , 'U'
+             , GETDATE()
+        )
+    </insert>
+
+     <select id="retrieveUnitCost0302" parameterType="map" resultType="map" >
+        <![CDATA[ /* pt0302.retrieveUnitCost0302 */ ]]>
+        SELECT RECORD_COST AS UNIT_COST
+             , ISNULL(CURRENCY_CD,'KRW') AS CURRENCY_CD
+          FROM PT0101C
+         WHERE PLANT = #{factoryCode}
+           AND VENDER_CD = #{supplier}
+           AND PART_CD = #{partCd}
+    </select>
+
+    <insert id="censApprReq0302" parameterType="map">
+        <![CDATA[ /* pt0302.censApprReq0302 */ ]]>
+        INSERT INTO IF_EMS_K031 (
+               DOC_KEY
+             , DOC_TYPE
+             , DOC_DATA
+             , DOCUMENT_NO
+             , DOCUMENT_KEY
+             , CREATE_TM
+             , CREATE_ID
+             , STATUS
+             , RECEIVE_DATE
+             , IF_FLAG
+             , REG_FLAG
+             , APPR_ID
+             , IOIACTIONFLAG_
+             , CREATE_DT
+             , LOCK_
+             , IF_MSG
+        )
+        VALUES (
+               #{docKey}
+             , '44'
+             , #{docData}
+             , NULL
+             , NULL
+             , GETDATE()
+             , #{createId}
+             , 'N'
+             , NULL
+             , 'N'
+             , NULL
+             , NULL
+             , 'I'
+             , GETDATE()
+             , 'F'
+             , NULL
+        )
+    </insert>
+
+    <update id="updatePT0302MStaus" parameterType="map">
+        <![CDATA[ /* pt0302.updatePT0302MStaus */ ]]>
+        UPDATE PT0301M
+           SET
+               DOCUMENT_NO  = #{docKey}
+             , FNL_EDIT_DT      = GETDATE()
+             , FNL_EDIT_USER_ID = #{createId}
+         WHERE PR_NO = #{prNo}
+    </update>
+
+    <update id="updatePT0302PStaus" parameterType="map">
+        <![CDATA[ /* pt0302.updatePT0302PStaus */ ]]>
+        UPDATE PT0301P
+           SET
+               DOCUMENT_NO  = #{docKey}
+             , FNL_EDIT_DT      = GETDATE()
+             , FNL_EDIT_USER_ID = #{createId}
+         WHERE PR_NO = #{prNo}
+    </update>
+
+    <select id="retrieveVendorListPopup0302" parameterType="map" resultType="map" >
+       <![CDATA[ /* pt0302.retrieveVendorListPopup0302 */ ]]>
+       SELECT
+               X.PURCHASE_ORG
+			 , X.PLANT AS FACTORY_CODE
+			 , X.VENDER_CD AS TRADE_CD
+			 , Z.TRADE_NM
+			 , X.PART_CD
+			 , X.RECORD_COST AS UNIT_COST
+			 , X.CURRENCY_CD
+			 , X.RECORD_NO
+          FROM PT0101C X
+         INNER JOIN PT0101M Y ON (X.PLANT = Y.FACTORY_CODE AND X.PART_CD = Y.PART_CD AND Y.PART_CD LIKE 'C%')
+		  LEFT OUTER JOIN CO0601M Z ON (X.VENDER_CD = Z.TRADE_CD)
+         WHERE 1= 1
+       <if test="menuCd != null &amp;&amp; menuCd != ''">
+           AND X.VENDER_CD != '105211'
+       </if>
+        <if test="tradeNmS != null &amp;&amp; tradeNmS != ''">
+           AND (UPPER(X.VENDER_CD) LIKE '%'  +  UPPER(#{tradeNmS})  +  '%' OR UPPER(Z.TRADE_NM) LIKE '%'  +  UPPER(#{tradeNmS})  +  '%' )
+        </if>
+        <if test="partCdS != null &amp;&amp; partCdS != ''">
+        	AND X.PART_CD = #{partCdS}
+        </if>
+         ORDER BY PART_CD, VENDER_CD
+    </select>
+
+</mapper>

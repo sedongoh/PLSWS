@@ -7,7 +7,7 @@
 
 /*Menu Dataset */
 var ds_MenuFormList = new DataSet(["menuId", "hgrMenuId", "sysCd", "subSysCd", "menuNm", "menuCd", "menuLvl", "arrayOrd"
-                                   , "qryYn", "useYn", "menuVar", "menuUrl", "menuExpl", "menuTp", "helpUri"]);
+                                   , "qryYn", "useYn", "menuVar", "menuUrl", "menuExpl", "menuTp", "helpUri", "menuSysDiv"]);
 //var ds_MenuFormTree = new DataSet(["menuId", "hgrMenuId", "sysCd", "subSysCd", "menuNm", "menuCd", "menuLvl", "arrayOrd"]);
 var ds_MenuFormTree = new DataSet(["code", "hgrCommCd", "value", "refCd1", "refCd2", "sysCd", "subSysCd", "menuLvl", "menuId", "hgrMenuId", "menuNm"]);
 var treeName = "menuFormTree" ;
@@ -17,6 +17,7 @@ var oldFindTreeName = "";		//트리서치 Text를 비교하기 위한 변수
 /*System Dataset, Dataset Local */
 var ds_SysCd = new DataSet(["code", "value"]);
 var ds_SubSysCd = new DataSet(["code", "value"]);
+var ds_MenuSysDiv = new DataSet(["code", "value"]);
 
 /*Selector box to be used for grid system list, a list of Local */
 var v_SysSelect;
@@ -42,6 +43,7 @@ $(function() {
 	cf_SetBinding();
 	cf_InitForm();
 	fn_MlangSet();
+	gf_PostSetInit();
 });
 
 /**
@@ -81,7 +83,7 @@ function cf_SetComponents()
 
 
 	menuFormList = eval(gf_EnvGrid(menuFormList)) ;
-	
+
 	$("#treeTabs").tabs({
 		active : 0
 	});
@@ -134,9 +136,24 @@ function cf_SetEventListener()
 		if(selectNode != null){
 			var row = gf_DataSetAddRow(ds_MenuFormList) ;
 			ds_MenuFormList.set(row, "sysCd", selectNode.sysCd);
-			ds_MenuFormList.set(row, "subSysCd", selectNode.subSysCd);
+			selectNode.subSysCd;
 			ds_MenuFormList.set(row, "hgrMenuId", selectNode.menuId);
 			ds_MenuFormList.set(row, "menuLvl", Number(selectNode.menuLvl) + 1);
+			if (selectNode.subSysCd == "AF"
+			  ||selectNode.subSysCd == "CO"
+			  ||selectNode.subSysCd == "SM" ) {		//공통, 시스템, 결재면  전체
+				ds_MenuFormList.set(row, "menuSysDiv", "ALL");
+			} else if (selectNode.subSysCd == "JM"
+			  ||selectNode.subSysCd == "JF"
+			  ||selectNode.subSysCd == "CY"
+			  ||selectNode.subSysCd == "JA"
+			  ||selectNode.subSysCd == "JB"
+			  ||selectNode.subSysCd == "TI"
+			  ||selectNode.subSysCd == "JC" ) {		//TMS 업무구분이면 TMS
+				ds_MenuFormList.set(row, "menuSysDiv", "TMS");
+			} else {
+				ds_MenuFormList.set(row, "menuSysDiv", "EMS");
+			}
 			ds_MenuFormList.set(row, "useYn", "Y");
 			ds_MenuFormList.set(row, "qryYn", "Y");
 		}
@@ -154,22 +171,22 @@ function cf_SetEventListener()
 	$("#treeExpand").click(function(){
 		cf_treeExpand(treeName) ;
 	});
-	
+
 	//트리리스트 collapse
 	$('#treeListId').on('show.bs.collapse', function () {
 		$('#toggleBtn').removeClass("fa fa-angle-right").addClass("fa fa-angle-left");
 		$('#toggleId').attr("class", "col-lg-9");
-		
+
 		menuFormList.repaint();
 	});
-	
+
 	$('#treeListId').on('hidden.bs.collapse', function () {
 		$('#toggleBtn').removeClass("fa fa-angle-left").addClass("fa fa-angle-right");
 		$('#toggleId').attr("class", "col-lg-12");
-		
+
 		menuFormList.repaint();
 	});
-	
+
 	//=================== Tree 찾기 기능 시작==============================//
 	// 관련변수선언 : var findTreeIndx = 0;
 	var findTreeIndx = 0;
@@ -205,7 +222,7 @@ function cf_SetEventListener()
 			$('#findTreeName').focus();
 		}
 	});
-	
+
 	/*  Tree 초기화 */
 	$("#treeInit").click(function(){
 		$.fn.zTree.getZTreeObj(treeName).refresh();
@@ -219,7 +236,7 @@ function cf_SetEventListener()
 					  treeName : treeName
 	                , findTreeName: findTreeName
 			}
-	
+
 			nodeList = findTreeNode(params) ;
 		} else {
 			if (findTreeIndx >= nodeList.length -1)  {
@@ -239,7 +256,7 @@ function cf_SetEventListener()
 					  treeName : treeName
 	                , findTreeName: findTreeName
 			}
-	
+
 			nodeList = findTreeNode(params) ;
 		} else {
 			if (findTreeIndx == 0)  {
@@ -266,8 +283,10 @@ function cf_InitForm()
 	//Sub System Code
 	gf_GetCommCds("bpls",  ds_SubSysCd);
 
+	//System Code
+	gf_GetCommCds("MENU_SYS_DIV",  ds_MenuSysDiv);
 	cf_RetrieveMenuFormTree();
-	
+
 	$('a[href="#treeTabs-MENU"]').tab('show');
 }
 
@@ -369,7 +388,7 @@ function f_RetrieveTree() {
 	var treeDataset = [ds_MenuFormTree];
 
 	var treeParams = {treeIdArr : treeId
-	                , dataSetArr: treeDataset 
+	                , dataSetArr: treeDataset
 	                , oldNode : null
 	                , listDataSet : ds_MenuFormTree
 	                , funcName : cf_RetrieveMenuFormList

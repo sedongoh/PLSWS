@@ -1,0 +1,605 @@
+﻿/**
+* @class 화면에서 사용될 전역변수를 아래에 기술함.
+* @author pochul2423
+* @since 2019-07-18
+* @version 1.0
+*/
+/*Menu Dataset */
+
+var ds_ST1201List = new DataSet([ "partTypeNm", "partCd" , "partNm", "spec", "wrhsCd", "wrhsNm", "rackCd", "yyyymm", "inputQty", "inputAmt", "outQty", "outAmt"]);
+var ds_ST1201ChartList = new DataSet([ ]);
+var ds_ST1201ChartList2 = new DataSet([ ]);
+var ds_ST1201List2 = new DataSet([ "beforeInputAmt", "beforeInputQty", "beforeOutAmt", "beforeOutQty", "currentInputAmt", "currentInputQty", "currentOutAmt", "currentOutQty", "inputQtyPrt", "inputAmtPrt", "outQtyPrt", "outAmtPrt", "totalStockAmt" ]);
+var ds_ST1201List3 = new DataSet([ "totalUnitCost" ]);
+var ds_ST1201List4 = new DataSet([ "beforeInputAmt", "beforeInputQty", "beforeOutAmt", "beforeOutQty", "currentInputAmt", "currentInputQty", "currentOutAmt", "currentOutQty", "inputQtyPrt", "inputAmtPrt", "outQtyPrt", "outAmtPrt", "totalStockAmt" ]);
+
+var ds_PlantCode    = new DataSet([ "code", "value" ]); // 사업장코드
+var ds_FactoryCode  = new DataSet([ "code", "value", "refCd1"]); // 사업부코드
+var ds_FactoryCode  = new DataSet([ "code", "value", "refCd1"]); // 사업부코드
+var ds_PartSts      = new DataSet([ "code", "value" ]); // 관리유형
+var ds_PartType     = new DataSet([ "code", "value"]);	// 자재종류 selectbox
+var ds_PT0901MList     = new DataSet([ "code", "value"]);	// 창고종류 selectbox
+
+var newDate = new Date();
+/* Selector box to be used for grid system list, a list of Local */
+var v_SysSelect;
+var v_LoclSelect;
+
+var CdRowNum = 0 ;
+
+var v_GetPisition = 0; ;
+
+var newDate = new Date();
+var picker = new ax5.ui.picker();
+
+
+/**
+ * @class After completion of the loading screen, perform the initial work
+ *        required. 1. Parameter Init 2. Component Init 3. Event Listener Init
+ *        4. Program Inside Form Object Init 5. MultiLanguage
+ * @author jason Park
+ * @since 2017-02-27
+ * @version 1.0
+ */
+$(function() {
+
+	cf_InitParam();
+	cf_SetComponents();
+	cf_SetEventListener();
+	cf_SetBinding();
+	cf_InitForm();
+	fn_MlangSet();
+	gf_PostSetInit();
+});
+
+/**
+ * @class Parameter Init
+ * @author jason Park
+ * @since 2017-02-27
+ * @version 1.0
+ */
+function cf_InitParam() {
+
+}
+
+/**
+ * @class When Form Onload - Component Init
+ * @author jason Park
+ * @since 2017-02-27
+ * @version 1.0
+ */
+function cf_SetComponents() {
+
+	st1201List = new ax5.ui.grid({
+		target : $('#st1201List'),
+		fixedWidth : false,
+		columns : [{}]
+	});
+
+	st1201List = eval(gf_EnvGrid(st1201List));
+
+    $("#tabs").tabs({
+		active : 0
+	});
+}
+
+/**
+ * @class When Form Onload - DataSet Binding
+ * @author Jason
+ * @since 2017-03-15
+ * @version 1.0
+ */
+function cf_SetBinding() {
+
+	ds_ST1201List.bind(st1201List);
+
+	ds_PlantCode.bind($("select[name=plantCodeS]")[0], {val: "code", text: "value"});
+	ds_FactoryCode.bind($("select[name=factoryCodeS]")[0], {val: "code", text: "value"});
+	ds_PartType.bind($("select[name=partTypeCdS]")[0], {val: "code", text: "value"});
+	ds_PartSts.bind($("select[name=partStsS]")[0], {val: "code", text: "value"});
+	ds_PT0901MList.bind($("select[name=wrhsCdS]")[0], {val: "code", text: "value"});
+
+}
+
+/**
+ * @class When Form Onload - Element/Component Event Init.
+ * @author Jason
+ * @since 2017-03-15
+ * @version 1.0
+ */
+function cf_SetEventListener() {
+	$("#searchForm").on("submit", function() {
+		return false;
+	}).delegate("input", "keypress", function(e) {
+		code = e.keyCode ? e.keyCode : e.which;
+		if (code.toString() == 13)
+			$("#formRetrieve").trigger("click");
+	});
+
+	$("#formRetrieve").click(function() {
+		cf_RetrieveST1201List();
+		cf_RetrieveST1201ChartList();
+		cf_RetrieveST1201ChartList2();
+		cf_RetrieveST1201List2();
+		cf_RetrieveST1201List4();
+		cf_RetrieveST1201List3();
+	});
+
+	// 엑셀 다운로드
+	gf_ContextMenu(st1201List, "월별수불현황리스트");
+
+	picker.bind({target: $('[data-ax5picker="basic"]'), direction: "top", content: {type: 'date', config: {mode: "month", selectMode: "month" }}}); // Multi date
+
+
+}
+
+/**
+ * @class When Form Onload - Form Init
+ * @author jason Park
+ * @since 2017-02-27
+ * @version 1.0
+ */
+function cf_InitForm() {
+	var params = {
+		wrhsDivS : 'MA'
+	};
+	gf_Transaction("RETRIEVE_PT0901M_LIST", "/pw/pt/retrievePT0901MCodeList.xpl", params, {}, "f_Callback", true);
+	var CONST_FILTER_FIRST_OPTION = {
+		code : "",
+		value : ""
+	};
+	var CONST_FILTER_EMPTY = {
+		code : "",
+		value : ""
+	};
+
+	$('a[href="#tabs-1"]').tab('show');
+	$('#tabs-2').attr('class','tab-pane');
+	$('#tabs-3').attr('class','tab-pane');
+
+	gf_GetCommCds("PLANT_CODE",  ds_PlantCode);
+	gf_GetCommCds("FACTORY_CODE",  ds_FactoryCode);
+	gf_GetCommCds("PART_TYPE",  ds_PartType);
+	gf_GetCommCds("PART_STS",  ds_PartSts);
+
+
+
+	$("#plantCodeS").val(gv_plantCd);
+	$("#factoryCode").val(gv_factoryCd);
+
+    $("#fStartDate").val(ax5.util.date(new Date(),{ return:'yyyy-MM'}));
+    $("#fEndDate").val(ax5.util.date(new Date(),{ return:'yyyy-MM'}));
+
+	$("#partTypeCdS").multipleSelect({width: 250});
+	$("#partStsS").multipleSelect({width: 250});
+
+}
+
+
+function cf_RetrieveST1201List() {
+	var partStsS = gf_MultiSelectParam($("#partStsS").val());
+	var partTypeCdS = gf_MultiSelectParam($("#partTypeCdS").val());
+	var wrhsCdS = gf_MultiSelectParam($("#wrhsCdS").val());
+
+	var params = {
+			         plantCode   : $("#plantCodeS").val()
+				   , factoryCode : $("#factoryCodeS").val()
+			       , fStartDate  : $("#fStartDate").val()
+			       , fEndDate    : $("#fEndDate").val()
+			       , partStsS    : partStsS
+			       , partTypeCdS : partTypeCdS
+			       , wrhsCdS : wrhsCdS
+	};
+
+	gf_Transaction("RETRIEVE_ST1201", "/pw/st/retrieveST1201List.xpl", params, {}, "f_Callback", true);
+}
+
+function cf_RetrieveST1201ChartList() {
+	var partTypeCdS = gf_MultiSelectParam($("#partTypeCdS").val());
+
+
+	var params = {
+			         plantCode   : $("#plantCodeS").val()
+				   , factoryCode : $("#factoryCodeS").val()
+			       , fStartDate  : $("#fStartDate").val()
+			       , fEndDate    : $("#fEndDate").val()
+	};
+
+	gf_Transaction("RETRIEVE_ST1201_CHART", "/pw/st/retrieveST1201ChartList.xpl", params, {}, "f_Callback", true);
+}
+
+function cf_RetrieveST1201ChartList2() {
+
+	var params = {
+			         plantCode   : $("#plantCodeS").val()
+				   , factoryCode : $("#factoryCodeS").val()
+			       , fStartDate  : $("#fStartDate").val()
+			       , fEndDate    : $("#fEndDate").val()
+	};
+
+	gf_Transaction("RETRIEVE_ST1201_CHART2", "/pw/st/retrieveST1201ChartList2.xpl", params, {}, "f_Callback", true);
+}
+
+function cf_RetrieveST1201List2() {
+
+	var params = {
+			         plantCode   : $("#plantCodeS").val()
+				   , factoryCode : $("#factoryCodeS").val()
+			       , fStartDate  : $("#fStartDate").val()
+			       , fEndDate    : $("#fEndDate").val()
+	};
+
+	gf_Transaction("RETRIEVE_ST1201_LIST2", "/pw/st/retrieveST1201List2.xpl", params, {}, "f_Callback", true);
+}
+
+function cf_RetrieveST1201List4() {
+
+	var params = {
+			         plantCode   : $("#plantCodeS").val()
+				   , factoryCode : $("#factoryCodeS").val()
+			       , fStartDate  : $("#fStartDate").val()
+			       , fEndDate    : $("#fEndDate").val()
+	};
+
+	gf_Transaction("RETRIEVE_ST1201_LIST4", "/pw/st/retrieveST1201List4.xpl", params, {}, "f_Callback", true);
+}
+
+function cf_RetrieveST1201List3() {
+	var partStsS = gf_MultiSelectParam($("#partStsS").val());
+	var partTypeCdS = gf_MultiSelectParam($("#partTypeCdS").val());
+
+	var params = {
+			         plantCode   : $("#plantCodeS").val()
+				   , factoryCode : $("#factoryCodeS").val()
+	};
+
+	gf_Transaction("RETRIEVE_ST1201_LIST3", "/pw/st/retrieveST1201List3.xpl", params, {}, "f_Callback", true);
+}
+
+/**
+ * @class Transaction Callback Function
+ * @author Jason
+ * @since 2017-03-15
+ * @version 1.0
+ */
+function f_Callback(strSvcId, resultData) {
+	if (!gf_ChkTransaction(strSvcId, resultData, true)) {
+		return;
+	}
+
+	switch (strSvcId) {
+		case "RETRIEVE_ST1201":
+			ds_ST1201List.setAllData(resultData.ds_ST1201List);
+			if (ds_ST1201List.size() > 0) {
+				ds_ST1201List.setPosition(v_GetPisition);
+			}
+			break;
+		case "RETRIEVE_ST1201_LIST2":
+			ds_ST1201List2.setAllData(resultData.ds_ST1201List2);
+			var totalStockAmt = ds_ST1201List2.get(0, "totalStockAmt");
+			totalStockAmt = totalStockAmt.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+			$("#totalStockAmt").text(totalStockAmt);
+			//전월 입고 금액
+			$("#inputPart1").text(ds_ST1201List2.get(0, "beforeInputAmt"));
+			//당월입고금액
+			$("#inputPart2").text(ds_ST1201List2.get(0, "currentInputAmt"));
+			//증가율 입고금액
+			$("#inputPart3").text(ds_ST1201List2.get(0, "inputAmtPrt"));
+			//전월 입고수량
+			$("#inputPart4").text(ds_ST1201List2.get(0, "beforeInputQty"));
+			//당월 입고수량
+			$("#inputPart5").text(ds_ST1201List2.get(0, "currentInputQty"));
+			//증가율 입고수량
+			$("#inputPart6").text(ds_ST1201List2.get(0, "inputQtyPrt"));
+			//전월 출고 금액
+			$("#outPart1").text(ds_ST1201List2.get(0, "beforeOutAmt"));
+			//당월출고금액
+			$("#outPart2").text(ds_ST1201List2.get(0, "currentOutAmt"));
+			//증가율 출고금액
+			$("#outPart3").text(ds_ST1201List2.get(0, "outAmtPrt"));
+			//전월 출고수량
+			$("#outPart4").text(ds_ST1201List2.get(0, "beforeOutQty"));
+			//당월 출고수량
+			$("#outPart5").text(ds_ST1201List2.get(0, "currentOutQty"));
+			//증가율 출고수량
+			$("#outPart6").text(ds_ST1201List2.get(0, "outQtyPrt"));
+
+
+			if( ds_ST1201List2.get(0, "beforeInputQty") > ds_ST1201List2.get(0, "currentInputQty")) {
+				$("#up1, #down1").remove();
+				$("#td1").append('<i class="fas fa-sort-down" id="down1" style="color: blue;"></i>');
+			} else if( ds_ST1201List2.get(0, "beforeInputQty") < ds_ST1201List2.get(0, "currentInputQty")) {
+				$("#up1, #down1").remove();
+				$("#td1").append('<i class="fas fa-sort-up" id="up1" style="color: red;"></i>');
+			} else {
+				$("#up1, #down1").remove();
+			}
+
+			if( ds_ST1201List2.get(0, "beforeInputAmt") > ds_ST1201List2.get(0, "currentInputAmt")) {
+				$("#up2, #down2").remove();
+				$("#td2").append('<i class="fas fa-sort-down" id="down2" style="color: blue;"></i>');
+			} else if( ds_ST1201List2.get(0, "beforeInputAmt") < ds_ST1201List2.get(0, "currentInputAmt")) {
+				$("#up2, #down2").remove();
+				$("#td2").append('<i class="fas fa-sort-up" id="up2" style="color: red;"></i>');
+			} else {
+				$("#up2, #down2").remove();
+			}
+
+			if( ds_ST1201List2.get(0, "beforeOutQty") > ds_ST1201List2.get(0, "currentOutQty")) {
+				$("#up3, #down3").remove();
+				$("#td3").append('<i class="fas fa-sort-down" id="down3" style="color: blue;"></i>');
+			} else if( ds_ST1201List2.get(0, "beforeOutQty") < ds_ST1201List2.get(0, "currentOutQty")) {
+				$("#up3, #down3").remove();
+				$("#td3").append('<i class="fas fa-sort-up" id="up3" style="color: red;"></i>');
+			} else {
+				$("#up3, #down3").remove();
+			}
+
+			if( ds_ST1201List2.get(0, "beforeOutAmt") > ds_ST1201List2.get(0, "currentOutAmt")) {
+				$("#up4, #down4").remove();
+				$("#td4").append('<i class="fas fa-sort-down" id="down4" style="color: blue;"></i>');
+			} else if( ds_ST1201List2.get(0, "beforeOutAmt") < ds_ST1201List2.get(0, "currentOutAmt")) {
+				$("#up4, #down4").remove();
+				$("#td4").append('<i class="fas fa-sort-up" id="up4" style="color: red;"></i>');
+			} else {
+				$("#up4, #down4").remove();
+			}
+
+
+			break;
+		case "RETRIEVE_ST1201_LIST4":
+			ds_ST1201List4.setAllData(resultData.ds_ST1201List4);
+			var totalStockAmt = ds_ST1201List4.get(0, "totalStockAmt");
+			totalStockAmt = totalStockAmt.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+			//전월 입고 금액
+			$("#ninputPart1").text(ds_ST1201List4.get(0, "beforeInputAmt"));
+			//당월입고금액
+			$("#ninputPart2").text(ds_ST1201List4.get(0, "currentInputAmt"));
+			//증가율 입고금액
+			$("#ninputPart3").text(ds_ST1201List4.get(0, "inputAmtPrt"));
+			//전월 입고수량
+			$("#ninputPart4").text(ds_ST1201List4.get(0, "beforeInputQty"));
+			//당월 입고수량
+			$("#ninputPart5").text(ds_ST1201List4.get(0, "currentInputQty"));
+			//증가율 입고수량
+			$("#ninputPart6").text(ds_ST1201List4.get(0, "inputQtyPrt"));
+			//전월 출고 금액
+			$("#noutPart1").text(ds_ST1201List4.get(0, "beforeOutAmt"));
+			//당월출고금액
+			$("#noutPart2").text(ds_ST1201List4.get(0, "currentOutAmt"));
+			//증가율 출고금액
+			$("#noutPart3").text(ds_ST1201List4.get(0, "outAmtPrt"));
+			//전월 출고수량
+			$("#noutPart4").text(ds_ST1201List4.get(0, "beforeOutQty"));
+			//당월 출고수량
+			$("#noutPart5").text(ds_ST1201List4.get(0, "currentOutQty"));
+			//증가율 출고수량
+			$("#noutPart6").text(ds_ST1201List4.get(0, "outQtyPrt"));
+
+
+			if( ds_ST1201List4.get(0, "beforeInputQty") > ds_ST1201List4.get(0, "currentInputQty")) {
+				$("#up1, #down1").remove();
+				$("#td1").append('<i class="fas fa-sort-down" id="down1" style="color: blue;"></i>');
+			} else if( ds_ST1201List4.get(0, "beforeInputQty") < ds_ST1201List4.get(0, "currentInputQty")) {
+				$("#up1, #down1").remove();
+				$("#td1").append('<i class="fas fa-sort-up" id="up1" style="color: red;"></i>');
+			} else {
+				$("#up1, #down1").remove();
+			}
+
+			if( ds_ST1201List4.get(0, "beforeInputAmt") > ds_ST1201List4.get(0, "currentInputAmt")) {
+				$("#up2, #down2").remove();
+				$("#td2").append('<i class="fas fa-sort-down" id="down2" style="color: blue;"></i>');
+			} else if( ds_ST1201List4.get(0, "beforeInputAmt") < ds_ST1201List4.get(0, "currentInputAmt")) {
+				$("#up2, #down2").remove();
+				$("#td2").append('<i class="fas fa-sort-up" id="up2" style="color: red;"></i>');
+			} else {
+				$("#up2, #down2").remove();
+			}
+
+			if( ds_ST1201List4.get(0, "beforeOutQty") > ds_ST1201List4.get(0, "currentOutQty")) {
+				$("#up3, #down3").remove();
+				$("#td3").append('<i class="fas fa-sort-down" id="down3" style="color: blue;"></i>');
+			} else if( ds_ST1201List4.get(0, "beforeOutQty") < ds_ST1201List4.get(0, "currentOutQty")) {
+				$("#up3, #down3").remove();
+				$("#td3").append('<i class="fas fa-sort-up" id="up3" style="color: red;"></i>');
+			} else {
+				$("#up3, #down3").remove();
+			}
+
+			if( ds_ST1201List4.get(0, "beforeOutAmt") > ds_ST1201List4.get(0, "currentOutAmt")) {
+				$("#up4, #down4").remove();
+				$("#td4").append('<i class="fas fa-sort-down" id="down4" style="color: blue;"></i>');
+			} else if( ds_ST1201List4.get(0, "beforeOutAmt") < ds_ST1201List4.get(0, "currentOutAmt")) {
+				$("#up4, #down4").remove();
+				$("#td4").append('<i class="fas fa-sort-up" id="up4" style="color: red;"></i>');
+			} else {
+				$("#up4, #down4").remove();
+			}
+
+
+			break;
+		case "RETRIEVE_ST1201_LIST3":
+			ds_ST1201List3.setAllData(resultData.ds_ST1201List3);
+			var totalUnitCost = ds_ST1201List3.get(0, "totalUnitCost");
+			totalUnitCost = totalUnitCost.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+			$("#totalUnitCost").text(totalUnitCost);
+			break;
+
+		case "RETRIEVE_ST1201_CHART":
+			ds_ST1201ChartList.clear();
+		    ds_ST1201ChartList.setAllData(resultData.ds_ST1201ChartList);
+			var _dataResult = resultData["ds_ST1201ChartList"];
+			var categoryList = [];
+  			var seriesVal = [];
+			var month = [];
+
+			var dataNm1 = "입고수량(EA)";
+			var dataNm2 = "입고금액";
+			var dataNm3 = "출고수량(EA)";
+			var dataNm4 = "출고금액";
+
+
+  			var dataVal1 = [];
+  			var dataVal2 = [];
+  			var dataVal3 = [];
+  			var dataVal4 = [];
+
+
+			if (_dataResult) {
+        		_dataResult.forEach(function(obj,index) {
+        		    //categoryList.push(obj.mon);
+
+        			dataVal1.push(parseFloat(obj.inputQty));
+        			dataVal2.push(parseFloat(obj.inputAmt));
+        			dataVal3.push(parseFloat(obj.outQty));
+        			dataVal4.push(parseFloat(obj.outAmt));
+
+        		});
+        	}
+
+			for(i= 1; i<=12; i++)
+			{
+				month.push(i+"월");
+			}
+
+			seriesVal.push({ type : 'column', yAxis: 1, name: dataNm1 , data:dataVal1 } );
+			seriesVal.push({ type : 'spline', name: dataNm2 , data:dataVal2 } );
+			seriesVal.push({ type : 'column', yAxis: 1, name: dataNm3 , data:dataVal3 } );
+			seriesVal.push({ type : 'spline', name: dataNm4 , data:dataVal4 } );
+
+			f_makeChart(month, seriesVal, 'chartGrid');
+
+			break;
+		case "RETRIEVE_ST1201_CHART2":
+			ds_ST1201ChartList2.clear();
+		    ds_ST1201ChartList2.setAllData(resultData.ds_ST1201ChartList2);
+			var _dataResult = resultData["ds_ST1201ChartList2"];
+			var categoryList = [];
+  			var seriesVal = [];
+			var month = [];
+
+			var dataNm1 = "입고수량(EA)";
+			var dataNm2 = "입고금액";
+			var dataNm3 = "출고수량(EA)";
+			var dataNm4 = "출고금액";
+
+
+  			var dataVal1 = [];
+  			var dataVal2 = [];
+  			var dataVal3 = [];
+  			var dataVal4 = [];
+
+
+			if (_dataResult) {
+        		_dataResult.forEach(function(obj,index) {
+        		    //categoryList.push(obj.mon);
+
+        			dataVal1.push(parseFloat(obj.inputQty));
+        			dataVal2.push(parseFloat(obj.inputAmt));
+        			dataVal3.push(parseFloat(obj.outQty));
+        			dataVal4.push(parseFloat(obj.outAmt));
+
+        		});
+        	}
+
+			for(i= 1; i<=12; i++)
+			{
+				month.push(i+"월");
+			}
+
+			seriesVal.push({ type : 'column', yAxis: 1, name: dataNm1 , data:dataVal1 } );
+			seriesVal.push({ type : 'spline', name: dataNm2 , data:dataVal2 } );
+			seriesVal.push({ type : 'column', yAxis: 1, name: dataNm3 , data:dataVal3 } );
+			seriesVal.push({ type : 'spline', name: dataNm4 , data:dataVal4 } );
+
+			f_makeChart(month, seriesVal, 'chartGrid2');
+
+			break;
+		case "RETRIEVE_PT0901M_LIST" :
+			ds_PT0901MList.setAllData(resultData.ds_PT0901MList);
+			$('#wrhsCdS').multipleSelect({width: 200});
+			break;
+		break;
+	}
+}
+
+function f_makeChart(categoryList, seriesVal, chartGridNm){
+	//var inputQty = [ds_ST1201ChartList.getAllData()[0].inputQty01, ds_ST1201ChartList.getAllData()[0].inputQty02, ds_ST1201ChartList.getAllData()[0].inputQty03, ds_ST1201ChartList.getAllData()[0].inputQty04, ds_ST1201ChartList.getAllData()[0].inputQty05, ds_ST1201ChartList.getAllData()[0].inputQty06, ds_ST1201ChartList.getAllData()[0].inputQty07, ds_ST1201ChartList.getAllData()[0].inputQty08, ds_ST1201ChartList.getAllData()[0].inputQty09, ds_ST1201ChartList.getAllData()[0].inputQty10, ds_ST1201ChartList.getAllData()[0].inputQty11, ds_ST1201ChartList.getAllData()[0].inputQty12];
+	//var inputAmt = [ds_ST1201ChartList.getAllData()[0].inputAmt01, ds_ST1201ChartList.getAllData()[0].inputAmt02, ds_ST1201ChartList.getAllData()[0].inputAmt03, ds_ST1201ChartList.getAllData()[0].inputAmt04, ds_ST1201ChartList.getAllData()[0].inputAmt05, ds_ST1201ChartList.getAllData()[0].inputAmt06, ds_ST1201ChartList.getAllData()[0].inputAmt07, ds_ST1201ChartList.getAllData()[0].inputAmt08, ds_ST1201ChartList.getAllData()[0].inputAmt09, ds_ST1201ChartList.getAllData()[0].inputAmt10, ds_ST1201ChartList.getAllData()[0].inputAmt11, ds_ST1201ChartList.getAllData()[0].inputAmt12];
+	//var outQty = [ds_ST1201ChartList.getAllData()[0].outQty01, ds_ST1201ChartList.getAllData()[0].outQty02, ds_ST1201ChartList.getAllData()[0].outQty03, ds_ST1201ChartList.getAllData()[0].outQty04, ds_ST1201ChartList.getAllData()[0].outQty05, ds_ST1201ChartList.getAllData()[0].outQty06, ds_ST1201ChartList.getAllData()[0].outQty07, ds_ST1201ChartList.getAllData()[0].outQty08, ds_ST1201ChartList.getAllData()[0].outQty09, ds_ST1201ChartList.getAllData()[0].outQty10, ds_ST1201ChartList.getAllData()[0].outQty11, ds_ST1201ChartList.getAllData()[0].outQty12];
+	//var outAmt = [ds_ST1201ChartList.getAllData()[0].outAmt01, ds_ST1201ChartList.getAllData()[0].outAmt02, ds_ST1201ChartList.getAllData()[0].outAmt03, ds_ST1201ChartList.getAllData()[0].outAmt04, ds_ST1201ChartList.getAllData()[0].outAmt05, ds_ST1201ChartList.getAllData()[0].outAmt06, ds_ST1201ChartList.getAllData()[0].outAmt07, ds_ST1201ChartList.getAllData()[0].outAmt08, ds_ST1201ChartList.getAllData()[0].outAmt09, ds_ST1201ChartList.getAllData()[0].outAmt10, ds_ST1201ChartList.getAllData()[0].outAmt11, ds_ST1201ChartList.getAllData()[0].outAmt12];
+
+	chartGrid = new Highcharts.Chart({
+		chart: {
+			renderTo: chartGridNm
+			//width : 1200
+		},
+	    title: {
+	        text: ''
+	    },
+		credits: {
+            enabled: false
+        },
+	    xAxis: {
+	    	categories : categoryList
+	    },
+    	yAxis: [{
+        	title: {
+            	text: '',
+            	style: {
+                	color: Highcharts.getOptions().colors[1]
+            	}
+        	},
+
+        	labels: {
+            	style: {
+                	color: Highcharts.getOptions().colors[1]
+            	}
+        	},
+        	opposite: true
+    	},
+    	{ // Secondary yAxis
+        	gridLineWidth: 0,
+        	labels: {
+            	style: {
+                	color: Highcharts.getOptions().colors[0]
+            	}
+        	},
+        	title: {
+            	text: '건수',
+            	style: {
+                	color: Highcharts.getOptions().colors[0]
+            	}
+        	},
+    	}],
+	    legend: {
+	        shadow: false
+	    },
+    	tooltip: {
+        	shared: true
+    	},
+		exporting: {
+	        enabled: true
+	    },
+	    series : seriesVal
+	});
+}
+
+
+// Grid환경설정후 Call Back
+function cf_GridReSet() {
+	location.reload(); // 적용후 프레임 새로고침
+}
+
+/**
+ * @class Close Check
+ * @author sj.lee
+ * @since 2013-12-26
+ * @version 1.0
+ */
+function cf_IsClosed() {
+	if (ds_ST1201List.isUpdate() ) {
+		return gf_ConfirmMsg("gw.cfm.tabClosed");
+	}
+}

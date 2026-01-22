@@ -1,0 +1,174 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--************************************************************************************
+* Program Name : 점검일정 생성
+* Description : 점검일정 생성
+* Author : jit13
+* Created Date :
+* SQL 목록
+***************************************************************************************
+* SQLID                 설명
+***************************************************************************************
+* retrieveTI1101    : 점검일정 생성 조회
+*************************************************************************************-->
+<mapper namespace="ti1101">
+ <!-- 점검일정 생성 조회 -->
+    <select id="retrieveTI1101" parameterType="map" resultType="map" >
+        <![CDATA[ /* ti1101.retrieveTI1101 */ ]]>
+        SELECT
+               W.PLANT_CODE
+             , DBO.FN_NAME(W.PLANT_CODE, 'PLANT_CODE') AS PLANT_NM
+             , W.FACTORY_CODE
+             , DBO.FN_NAME(W.FACTORY_CODE, 'FACTORY_CODE') AS FACTORY_NM
+             , M.CHK_NM
+             , D.PM_TP
+             , DBO.FN_NAME(D.PM_TP, 'PM_TP') AS PM_TP_NM
+             , D.CYCLE_TP
+             , DBO.FN_NAME(D.CYCLE_TP, 'CYCLE_TP') AS CYCLE_TP_NM
+             , W.CHK_YMD
+             , W.CHK_NO
+             , W.SEQ_NO
+             , W.EQ_NO
+             , A.EQ_NM
+             , W.SERIAL_NO
+             , S.SERIAL_NM
+             , W.CMPLT_YN
+             , D.CHK_DTL_NM
+             , D.CHK_PART_DESC
+             , D.CHK_METHOD
+             , D.ABNORMAL_METHOD
+             , D.FILE_ATCH_ID
+             , D.INPUT_TP
+             , DBO.FN_NAME(D.INPUT_TP, 'INPUT_TP') AS INPUT_TP_NM
+             , D.CHK_STD_VAL
+             , D.CHK_MIN_VAL
+             , D.CHK_MAX_VAL
+             , D.UNIT_CD
+             , (SELECT UNIT_NM FROM CO0401M WHERE UNIT_CD = D.UNIT_CD) UNIT_NM
+             , D.UBM_CYCLE_CD
+             , DBO.FN_NAME(D.UBM_CYCLE_CD, 'UBM_CYCLE_CD') AS UBM_CYCLE_NM
+             , D.UBM_CYCLE_TP
+             , DBO.FN_NAME(D.UBM_CYCLE_TP, 'UBM_CYCLE_TP') AS UBM_CYCLE_TP_NM
+             , D.UBM_CREATE_PER
+             , D.CMMNT
+          FROM TI1001W W
+         INNER JOIN TI1001E E ON (W.PLANT_CODE = E.PLANT_CODE AND W.FACTORY_CODE = E.FACTORY_CODE AND W.CHK_NO = E.CHK_NO AND W.EQ_NO = E.EQ_NO)
+         INNER JOIN TI1001M M ON (W.PLANT_CODE = M.PLANT_CODE AND W.FACTORY_CODE = M.FACTORY_CODE AND W.CHK_NO = M.CHK_NO)
+         INNER JOIN TI1001D D ON (D.PLANT_CODE = W.PLANT_CODE AND D.FACTORY_CODE = W.FACTORY_CODE AND D.CHK_NO = W.CHK_NO AND D.SEQ_NO = W.SEQ_NO)
+         INNER JOIN EQ0101M A ON (W.PLANT_CODE = A.PLANT_CODE AND W.FACTORY_CODE = A.FACTORY_CODE AND W.EQ_NO = A.EQ_NO)
+         INNER JOIN PT0102S S ON (S.PLANT_CODE = A.PLANT_CODE AND S.FACTORY_CODE = A.FACTORY_CODE AND S.PART_CD = A.PART_CD AND S.SERIAL_NO = W.SERIAL_NO)
+		 WHERE W.PLANT_CODE = #{plantCodeS}
+       <if test="factoryCodeS != null &amp;&amp; factoryCodeS != ''">
+           AND W.FACTORY_CODE IN (${factoryCodeS})
+       </if>
+       <if test="cycleTpS != null &amp;&amp; cycleTpS != ''">
+           AND D.CYCLE_TP IN (${cycleTpS})
+       </if>
+       <if test="pmTpS != null &amp;&amp; pmTpS != ''">
+           AND D.PM_TP IN (${pmTpS})
+       </if>
+        <if test="eqNoS != null &amp;&amp; eqNoS != ''">
+           AND W.EQ_NO = #{eqNoS}
+        </if>
+        <if test="cmpltYnS != null &amp;&amp; cmpltYnS != ''">
+           AND ISNULL(W.CMPLT_YN, 'N') = #{cmpltYnS}
+        </if>
+        <if test="chkNoS != null &amp;&amp; chkNoS != ''">
+           AND W.CHK_NO = #{chkNoS}
+        </if>
+           AND W.CHK_YMD <![CDATA[ >= ]]> #{fChkYmdS}
+           AND W.CHK_YMD <![CDATA[ <= ]]> #{tChkYmdS}
+		 ORDER BY W.CHK_NO, W.SEQ_NO, W.EQ_NO, W.SERIAL_NO, W.CHK_YMD
+    </select>
+
+    <!-- 계획일 하루후로 변경 W/O 미생성 대상만 적용  -->
+    <update id="moveDayPlusTI1101" parameterType="map" >
+        <![CDATA[ /* ti1101.moveDayPlusTI1101 */ ]]>
+        DELETE FROM TI1001W
+         WHERE PLANT_CODE = #{plantCode}
+           AND FACTORY_CODE = #{factoryCode}
+           AND CHK_YMD = ${moveDaysA}
+           AND CHK_NO = #{chkNo}
+           AND SEQ_NO = #{seqNo}
+           AND EQ_NO = #{eqNo}
+           AND SERIAL_NO = #{serialNo}
+           AND ISNULL(CMPLT_YN,'N') = 'N'
+           AND SUBSTRING(#{chkYmd},1,4) = SUBSTRING(${moveDaysA},1,4)
+
+        BEGIN TRY
+            UPDATE TI1001W
+               SET
+                   CHK_YMD          = ${moveDays}
+                 , FNL_EDIT_DT      = GETDATE()
+                 , FNL_EDIT_USER_ID = #{fnlEditUserId}
+             WHERE PLANT_CODE = #{plantCode}
+               AND FACTORY_CODE = #{factoryCode}
+               AND CHK_YMD = #{chkYmd}
+               AND CHK_NO = #{chkNo}
+               AND SEQ_NO = #{seqNo}
+               AND EQ_NO = #{eqNo}
+               AND SERIAL_NO = #{serialNo}
+               AND ISNULL(CMPLT_YN,'N') = 'N'
+               AND SUBSTRING(#{chkYmd},1,4) = SUBSTRING(${moveDaysA},1,4)
+        END TRY
+        BEGIN CATCH
+        END CATCH
+
+        DELETE FROM TI1001W
+         WHERE PLANT_CODE = #{plantCode}
+           AND FACTORY_CODE = #{factoryCode}
+           AND CHK_YMD = #{chkYmd}
+           AND CHK_NO = #{chkNo}
+           AND SEQ_NO = #{seqNo}
+           AND EQ_NO = #{eqNo}
+           AND SERIAL_NO = #{serialNo}
+           AND ISNULL(CMPLT_YN,'N') = 'N'
+           AND SUBSTRING(#{chkYmd},1,4) = SUBSTRING(${moveDaysA},1,4)
+    </update>
+
+    <!--  계획일 하루전으로 변경 W/O 미생성 대상만 적용  -->
+    <update id="moveDayMinusTI1101" parameterType="map" >
+        <![CDATA[ /* ti1101.moveDayMinusTI1101 */ ]]>
+        DELETE FROM TI1001W
+         WHERE PLANT_CODE = #{plantCode}
+           AND FACTORY_CODE = #{factoryCode}
+           AND CHK_YMD = ${moveDaysA}
+           AND CHK_NO = #{chkNo}
+           AND SEQ_NO = #{seqNo}
+           AND EQ_NO = #{eqNo}
+           AND SERIAL_NO = #{serialNo}
+           AND ISNULL(CMPLT_YN,'N') = 'N'
+           AND SUBSTRING(#{chkYmd},1,4) = SUBSTRING(${moveDaysA},1,4)
+
+        BEGIN TRY
+            UPDATE TI1001W
+               SET
+                   CHK_YMD         = ${moveDays}
+                 , FNL_EDIT_DT      = GETDATE()
+                 , FNL_EDIT_USER_ID = #{fnlEditUserId}
+             WHERE PLANT_CODE = #{plantCode}
+               AND FACTORY_CODE = #{factoryCode}
+               AND CHK_YMD = #{chkYmd}
+               AND CHK_NO = #{chkNo}
+               AND SEQ_NO = #{seqNo}
+               AND EQ_NO = #{eqNo}
+               AND SERIAL_NO = #{serialNo}
+               AND ISNULL(CMPLT_YN,'N') = 'N'
+               AND SUBSTRING(#{chkYmd},1,4) = SUBSTRING(${moveDaysA},1,4)
+        END TRY
+        BEGIN CATCH
+        END CATCH
+
+        DELETE FROM TI1001W
+         WHERE PLANT_CODE = #{plantCode}
+           AND FACTORY_CODE = #{factoryCode}
+           AND CHK_YMD = #{chkYmd}
+           AND CHK_NO = #{chkNo}
+           AND SEQ_NO = #{seqNo}
+           AND EQ_NO = #{eqNo}
+           AND SERIAL_NO = #{serialNo}
+           AND ISNULL(CMPLT_YN,'N') = 'N'
+           AND SUBSTRING(#{chkYmd},1,4) = SUBSTRING(${moveDaysA},1,4)
+    </update>
+
+</mapper>

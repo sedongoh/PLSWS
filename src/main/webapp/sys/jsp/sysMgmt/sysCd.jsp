@@ -47,15 +47,17 @@
 					<div class="col-lg-12">
 						<div class="box">
 							<header>
-								<div class="icons">
-									<i class="fa fa-th-large"></i>
+								<div class="icons" id="menuFavorites">
+									<img id=menuFavoritesImg src="${contextPath}/images/common/favorOff.png"">
 								</div>
-								<h5 id="menuPath">시스템관리 > 시스템관리 > 시스템코드</h5>
-
+								<div class="icons" id="menuHelp">
+									<img id=menuHelpImg src="${contextPath}/images/common/help.png">
+								</div>
+                                <h5 id="menuPath">시스템관리 > 시스템관리 > 시스템코드</h5>
 								<div class="toolbar">
 									<nav style="padding: 6px;">
-										<button type="button" class="btn btn-primary" id="sysCdSave">저장</button>
-										<button type="button" class="btn btn-primary" id="sysCdRetrieve">조회</button>
+										<button type="button" class="btn btn-primary" id="sysCdSave">save</button>
+										<button type="button" class="btn btn-primary" id="sysCdRetrieve">retrieve</button>
 									</nav>
 								</div>
 							</header>
@@ -79,9 +81,9 @@
 							<div class="col-lg-12">
 								<div class="box">
 									<div class="" style="text-align:right;">
-										<button type="button" class="btn btn-light btn-sm" id="sysAddRowSave">Add</button>
-										<button type="button" class="btn btn-light btn-sm" id="sysDelRowSave">Delete</button>
-										<button type="button" class="btn btn-light btn-sm" id="sysCancelBtnSave">Cancel</button>
+										<button type="button" class="btn btn-light btn-sm" id="sysAddRowSave">add</button>
+										<button type="button" class="btn btn-light btn-sm" id="sysDelRowSave">delete</button>
+										<button type="button" class="btn btn-light btn-sm" id="sysCancelBtnSave">cancel</button>
 									</div>
 								</div>
 								<div class="panel-body" style="position:grid; height:300px; padding-top: 5px; padding-right: 0px; padding-left: 0px;">
@@ -94,9 +96,9 @@
 							<div class="col-lg-12">
 								<div class="box" id="buttonBox">
 									<div class="" style="text-align:right;">
-										<button type="button" class="btn btn-light btn-sm" id="subAddRowSave">Add</button>
-										<button type="button" class="btn btn-light btn-sm" id="subDelRowSave">Delete</button>
-										<button type="button" class="btn btn-light btn-sm" id="subCancelBtnSave">Cancel</button>
+										<button type="button" class="btn btn-light btn-sm" id="subAddRowSave">add</button>
+										<button type="button" class="btn btn-light btn-sm" id="subDelRowSave">delete</button>
+										<button type="button" class="btn btn-light btn-sm" id="subCancelBtnSave">cancel</button>
 									</div>
 								</div>
 								<div class="panel-body" style="position:grid; height:300px; padding-top: 5px; padding-right: 0px; padding-left: 0px;">

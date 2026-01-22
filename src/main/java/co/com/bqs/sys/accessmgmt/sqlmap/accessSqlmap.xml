@@ -40,13 +40,13 @@
            AND CONVERT(VARCHAR, GL.ACCESS_DT,112) <![CDATA[ >= ]]> REPLACE(#{fromDate}, '-', '')
         </if>
         <if test="toDate != null &amp;&amp; toDate != ''">
-           AND CONVERT(VARCHAR, GL.ACCESS_DT,112) <![CDATA[ <= ]]> REPLACE(#{toDate}, '-', '') 
+           AND CONVERT(VARCHAR, GL.ACCESS_DT,112) <![CDATA[ <= ]]> REPLACE(#{toDate}, '-', '')
         </if>
         <if test="userId != null &amp;&amp; userId != ''">
            AND GL.USER_ID = #{userId}
         </if>
         <if test="menuCd != null &amp;&amp; menuCd != ''">
-           AND UPPER(GL.MENU_CD) LIKE '%'||UPPER(#{menuCd})||'%' OR UPPER(GM.MENU_NM) LIKE '%'||UPPER(#{menuCd})||'%'
+           AND UPPER(GL.MENU_CD) LIKE '%' + UPPER(#{menuCd}) + '%' OR UPPER(GM.MENU_NM) LIKE '%' + UPPER(#{menuCd}) + '%'
         </if>
         </where>
          ORDER BY GL.ACCESS_DT DESC
@@ -54,7 +54,7 @@
 
     <select id="retrieveAccessSystemList" parameterType="map" resultType="map" >
         <![CDATA[ /* access.retrieveAccessSystemList */ ]]>
-        SELECT 
+        SELECT
                GSD.SYS_CD
              , GSD.DUTY_SYS_CD
              , GSD.DUTY_SYS_NM
@@ -77,7 +77,7 @@
                    AND CONVERT(VARCHAR, GL.ACCESS_DT,112) <![CDATA[ >= ]]> REPLACE(#{fromDate}, '-', '')
                 </if>
                 <if test="toDate != null &amp;&amp; toDate != ''">
-                   AND CONVERT(VARCHAR, GL.ACCESS_DT,112) <![CDATA[ >= ]]> REPLACE(#{toDate}, '-', '') 
+                   AND CONVERT(VARCHAR, GL.ACCESS_DT,112) <![CDATA[ >= ]]> REPLACE(#{toDate}, '-', '')
                 </if>
                ) ACCESS_CNT
           FROM SC_SYS_DUTY GSD

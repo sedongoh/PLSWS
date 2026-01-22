@@ -1,0 +1,3431 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--************************************************************************************
+* Program Name : User
+* Description : User Management
+* Author : Jason PARK
+* Created Date : 2013.12.20
+* SQL 목록
+***************************************************************************************
+* SQLID                 Description
+***************************************************************************************
+* retrieveOrgDrop : Organization List Retrieve
+* retrieveUserList : User List Retrieve
+* retrieveUserListFromAddr : User List Retrieve
+* insertUser : User Insert
+* updateUser : User Update
+* deleteUser : User Delete
+*************************************************************************************-->
+<mapper namespace="apprReq">
+    <select id="retrieveChkApprReq" parameterType="map" resultType="map" >
+        <![CDATA[ /* apprReq.retrieveChkApprReq */ ]]>
+        SELECT *
+          FROM AF0101M X, AF0101A Y
+         WHERE X.APPR_NO = Y.APPR_NO
+           AND X.APPR_STS IN ('APP01', 'APP02')
+           AND X.APPR_TP = #{apprTp}
+           AND Y.DUTY_NO = #{dutyNo}
+    </select>
+
+    <insert id="saveAF0101MList" parameterType="map" >
+        <![CDATA[ /* apprReq.saveAF0101MList */ ]]>
+        INSERT INTO AF0101M (
+               APPR_NO
+             , TITLE
+             , APPR_TP
+             , APPR_STS
+             , DUTY_NO
+             , CMMNT
+             , APPR_YMD
+             , APPR_TIME
+             , FST_REG_DT
+             , FST_REG_USER_ID
+             , FNL_EDIT_DT
+             , FNL_EDIT_USER_ID
+        )
+        VALUES (
+               #{apprNo}
+             , #{title}
+             , #{apprTp}
+             , #{apprSts}
+             , #{dutyNo}
+             , #{cmmnt}
+             , CONVERT(VARCHAR, GETDATE(), 23)
+             , REPLACE(SUBSTRING(CONVERT(NVARCHAR, GETDATE(), 121), 12, 5),':','')
+             , GETDATE()
+             , #{fstRegUserId}
+             , GETDATE()
+             , #{fnlEditUserId}
+        )
+    </insert>
+
+    <insert id="saveAF0101AList" parameterType="map" >
+        <![CDATA[ /* apprReq.saveAF0101AList */ ]]>
+        INSERT INTO AF0101A (
+               APPR_NO
+             , DUTY_NO
+             , FST_REG_DT
+             , FST_REG_USER_ID
+             , FNL_EDIT_DT
+             , FNL_EDIT_USER_ID
+        )
+        VALUES (
+               #{apprNo}
+             , #{dutyNo}
+             , GETDATE()
+             , #{fstRegUserId}
+             , GETDATE()
+             , #{fnlEditUserId}
+        )
+    </insert>
+
+    <insert id="saveAF0101DetailFirst" parameterType="map" >
+        <![CDATA[ /* apprReq.saveAF0101DetailFirst */ ]]>
+        INSERT INTO AF0101D (
+               APPR_NO
+             , APPR_FLOW_NO
+             , APPR_SEQ_NO
+             , USER_ID
+             , APPR_YMD
+             , APPR_TIME
+             , FLOW_STS
+             , FLOW_TRAN
+             , APPR_USER_ID
+             , FST_REG_DT
+             , FST_REG_USER_ID
+             , FNL_EDIT_DT
+             , FNL_EDIT_USER_ID
+        )
+        VALUES (
+               #{apprNo}
+             , NEXT VALUE FOR DBO.SQAPP_FLOW_NO
+             , #{apprSeqNo}
+             , #{userId}
+             , CONVERT(VARCHAR, GETDATE(), 23)
+             , REPLACE(SUBSTRING(CONVERT(NVARCHAR, GETDATE(), 121), 12, 5),':','')
+             , #{flowSts}
+             , #{flowTran}
+             , #{apprUserId}
+             , GETDATE()
+             , #{fstRegUserId}
+             , GETDATE()
+             , #{fnlEditUserId}
+        )
+    </insert>
+
+    <insert id="saveAF0101Detail" parameterType="map" >
+        <![CDATA[ /* apprReq.saveAF0101Detail */ ]]>
+        INSERT INTO AF0101D (
+               APPR_NO
+             , APPR_FLOW_NO
+             , APPR_SEQ_NO
+             , APPR_DIV
+             , USER_ID
+             , FLOW_STS
+             , FLOW_TRAN
+             , FST_REG_DT
+             , FST_REG_USER_ID
+             , FNL_EDIT_DT
+             , FNL_EDIT_USER_ID
+        )
+        VALUES (
+               #{apprNo}
+             , NEXT VALUE FOR DBO.SQAPP_FLOW_NO
+             , #{apprSeqNo}
+             , #{apprDiv}
+             , #{userId}
+             , #{flowSts}
+             , #{flowTran}
+             , GETDATE()
+             , #{fstRegUserId}
+             , GETDATE()
+             , #{fnlEditUserId}
+        )
+    </insert>
+
+    <insert id="saveSelfAF0101Flow" parameterType="map" >
+        <![CDATA[ /* apprReq.saveSelfAF0101Flow */ ]]>
+        INSERT INTO AF0101D (
+               APPR_NO
+             , APPR_FLOW_NO
+             , APPR_SEQ_NO
+             , APPR_DIV
+             , USER_ID
+             , APPR_USER_ID
+             , FLOW_STS
+             , FLOW_TRAN
+             , APPR_YMD
+             , APPR_TIME
+             , FST_REG_DT
+             , FST_REG_USER_ID
+             , FNL_EDIT_DT
+             , FNL_EDIT_USER_ID
+        )
+        VALUES (
+               #{apprNo}
+             , NEXT VALUE FOR DBO.SQAPP_FLOW_NO
+             , '1'
+             , 'AP'
+             , #{userId}
+             , #{apprUserId}
+             , 'C'
+             , 'C'
+             , CONVERT(VARCHAR, GETDATE(), 23)
+             , REPLACE(SUBSTRING(CONVERT(NVARCHAR, GETDATE(), 121), 12, 5),':','')
+             , GETDATE()
+             , #{fstRegUserId}
+             , GETDATE()
+             , #{fnlEditUserId}
+        )
+    </insert>
+
+    <select id="retrieveChkApprLine" parameterType="map" resultType="map" >
+        <![CDATA[ /* apprReq."retrieveChkApprLine" */ ]]>
+        SELECT TOP 1 *
+          FROM AF0101D
+         WHERE APPR_DIV <![CDATA[ <> ]]> 'NT'
+           AND APPR_SEQ_NO <![CDATA[ <> ]]> 0
+           AND APPR_NO = #{apprNo}
+    </select>
+
+    <select id="retrieveFindDocNo" parameterType="map" resultType="map" >
+        <![CDATA[ /* apprReq."retrieveFindDocNo" */ ]]>
+        SELECT X.DUTY_NO, Y.APPR_TP
+          FROM AF0101A X
+          INNER JOIN AF0101M Y
+		  ON X.APPR_NO = Y.APPR_NO
+         WHERE X.APPR_NO = #{apprNo}
+    </select>
+
+
+    <update id="updateApprStatus" parameterType="map" >
+        <![CDATA[ /* apprReq.updateApprStatus */ ]]>
+        UPDATE AF0101M
+           SET
+               APPR_STS         = #{apprSts}
+             , FNL_EDIT_DT      = GETDATE()
+             , FNL_EDIT_USER_ID = #{fnlEditUserId}
+         WHERE APPR_NO  = #{apprNo}
+        <if test='apprSts == "APP02"'>
+           AND APPR_STS IN ('APP01', 'APP02')
+        </if>
+    </update>
+
+    <update id="updateApprDocStsWor" parameterType="map" >
+        <![CDATA[ /* apprReq.updateApprDocStsWor */ ]]>
+        UPDATE WO0101M
+           SET
+               WO_REQ_STS       = #{woReqSts}
+             , FNL_EDIT_DT      = GETDATE()
+             , FNL_EDIT_USER_ID = #{fnlEditUserId}
+         WHERE REQ_NO  = #{dutyNo}
+    </update>
+
+    <insert id="createWorkOrderWor" parameterType="map" >
+        <![CDATA[ /* apprReq.createWorkOrderWor */ ]]>
+        INSERT INTO WO0201M (
+               WO_NO
+             , WO_NM
+             , WO_TP
+             , WO_STS
+             , WO_GRD
+             , WO_DIV
+             , PRIOR_CD
+             , EQ_NO
+             , EQ_GRD
+             , REQ_NO
+             , PLAN_YMD
+             , PLAN_ORG_CD
+             , PLAN_START_YMD
+             , PLAN_START_TIME
+             , PLAN_END_YMD
+             , PLAN_END_TIME
+             , NO_PLAN_YN
+             , MAINT_YN
+             , RELAY_YN
+             , ETC_YN
+             , PTW1_YN
+             , PTW2_YN
+             , PTW3_YN
+             , PTW4_YN
+             , PTW5_YN
+             , PTW6_YN
+             , PTW7_YN
+             , FST_REG_DT
+             , FST_REG_USER_ID
+             , FNL_EDIT_DT
+             , FNL_EDIT_USER_ID
+             , EQ_GRD
+             , DEVICE_TP
+        )
+        SELECT
+               NEXT VALUE FOR DBO.SQWO_NO_01
+             , REQ_NM
+             , WO_TP
+             , 'BA'
+             , WO_GRD
+             , 'WO0101'
+             , PRIOR_CD
+             , EQ_NO
+             , (SELECT EQ_GRD FROM EQ0101M WHERE EQ_NO = X.EQ_NO)
+             , REQ_NO
+             , CONVERT(VARCHAR, GETDATE(), 23)
+             , PLAN_ORG_CD
+             , REQ_YMD
+             , '08:00'
+             , REQ_YMD
+             , '17:00'
+             , 'N'
+             , MAINT_YN
+             , RELAY_YN
+             , ETC_YN
+             , PTW1_YN
+             , PTW2_YN
+             , PTW3_YN
+             , PTW4_YN
+             , PTW5_YN
+             , PTW6_YN
+             , PTW7_YN
+             , GETDATE()
+             , #{fstRegUserId}
+             , GETDATE()
+             , #{fnlEditUserId}
+             , (SELECT EQ_GRD FROM EQ0101M WHERE EQ_NO = X.EQ_NO)
+             , 'PC'
+          FROM WO0101M X
+         WHERE X.REQ_NO = #{dutyNo}
+    </insert>
+
+    <update id="setApprWfSts" parameterType="map" >
+        <![CDATA[ /* apprReq.setApprWfSts */ ]]>
+        UPDATE AF0101D
+           SET FLOW_TRAN         = 'Z'
+             , FNL_EDIT_DT       = GETDATE()
+             , FNL_EDIT_USER_ID  = #{fnlEditUserId}
+         WHERE APPR_NO = #{apprNo}
+           AND FLOW_TRAN = 'P'
+    </update>
+
+    <update id="setDropApprWfSts" parameterType="map" >
+        <![CDATA[ /* apprReq.setDropApprWfSts */ ]]>
+        UPDATE AF0101D
+           SET FLOW_TRAN         = 'Z'
+             , FNL_EDIT_DT       = GETDATE()
+             , FNL_EDIT_USER_ID  = #{fnlEditUserId}
+         WHERE APPR_NO = #{apprNo}
+           AND FLOW_TRAN = 'P'
+           AND APPR_SEQ_NO = (SELECT A.APPR_SEQ_NO
+                                  FROM AF0101D A
+                                 WHERE A.APPR_FLOW_NO = #{apprFlowNo}
+                                )
+    </update>
+
+    <update id="setApprWfTargetSts" parameterType="map" >
+        <![CDATA[ /* apprReq.setApprWfTargetSts */ ]]>
+        UPDATE AF0101D
+           SET FLOW_TRAN         = #{flowTran}
+             , FNL_EDIT_DT       = GETDATE()
+             , FNL_EDIT_USER_ID  = #{fnlEditUserId}
+         WHERE APPR_NO = #{apprNo}
+           AND APPR_SEQ_NO = #{apprSeqNo}
+    </update>
+
+    <update id="setApprFlow" parameterType="map" >
+        <![CDATA[ /* apprReq.setApprFlow */ ]]>
+        UPDATE AF0101D
+           SET FLOW_TRAN         = #{flowTran}
+             , FLOW_STS          = #{flowSts}
+             , APPR_YMD          = CONVERT(VARCHAR, GETDATE(), 23)
+             , APPR_TIME         = REPLACE(SUBSTRING(CONVERT(NVARCHAR, GETDATE(), 121), 12, 5),':','')
+             , FNL_EDIT_DT       = GETDATE()
+             , FNL_EDIT_USER_ID  = #{fnlEditUserId}
+         WHERE APPR_FLOW_NO = #{apprFlowNo}
+    </update>
+
+    <insert id="insertCancelUser" parameterType="map" >
+        <![CDATA[ /* apprReq.insertCancelUser */ ]]>
+        INSERT INTO AF0101D (
+               APPR_NO
+             , APPR_FLOW_NO
+             , APPR_SEQ_NO
+             , USER_ID
+             , APPR_USER_ID
+             , APPR_YMD
+             , APPR_TIME
+             , FLOW_STS
+             , FLOW_TRAN
+             , FST_REG_DT
+             , FST_REG_USER_ID
+             , FNL_EDIT_DT
+             , FNL_EDIT_USER_ID
+        )
+        VALUES (
+               #{apprNo}
+             , NEXT VALUE FOR DBO.SQAPP_FLOW_NO
+             , (SELECT MAX(A.APPR_SEQ_NO) + 1 FROM AF0101D A WHERE A.APPR_NO = #{apprNo})
+             , #{fnlEditUserId}
+             , #{fnlEditUserId}
+             , CONVERT(VARCHAR, GETDATE(), 23)
+             , REPLACE(SUBSTRING(CONVERT(NVARCHAR, GETDATE(), 121), 12, 5),':','')
+             , 'E'
+             , 'C'
+             , GETDATE()
+             , #{fstRegUserId}
+             , GETDATE()
+             , #{fnlEditUserId}
+        )
+    </insert>
+
+    <update id="sendNotApprDoc" parameterType="map" >
+        <![CDATA[ /* apprReq.sendNotApprDoc */ ]]>
+        UPDATE AF0101D
+           SET FLOW_STS = 'Z'
+             , FLOW_TRAN = 'P'
+         WHERE APPR_NO = #{apprNo}
+           AND APPR_DIV = 'NT'
+
+    </update>
+
+    <insert id="insertNotAppr" parameterType="map" >
+        <![CDATA[ /* apprReq.insertNotAppr */ ]]>
+        INSERT INTO AF0101D (
+               APPR_NO
+             , APPR_FLOW_NO
+             , APPR_SEQ_NO
+             , USER_ID
+             , APPR_DIV
+             , FLOW_STS
+             , FLOW_TRAN
+             , FST_REG_DT
+             , FST_REG_USER_ID
+             , FNL_EDIT_DT
+             , FNL_EDIT_USER_ID
+         )
+         SELECT
+               X.APPR_NO
+             , NEXT VALUE FOR DBO.SQAPP_FLOW_NO
+             , '999'
+             , X.USER_ID
+             , 'NT'
+             , 'Z'
+             , 'P'
+             , GETDATE()
+             , #{fstRegUserId}
+             , GETDATE()
+             , #{fnlEditUserId}
+          FROM AF0101D X
+         WHERE X.APPR_NO = #{apprNo}
+           AND X.APPR_SEQ_NO = 0
+    </insert>
+
+    <update id="setApprDocSts" parameterType="map" >
+        <![CDATA[ /* apprReq.setApprDocSts */ ]]>
+        UPDATE AF0101M
+           SET
+               APPR_STS         = 'APP05'
+             , FNL_EDIT_DT       = GETDATE()
+             , FNL_EDIT_USER_ID  = #{fnlEditUserId}
+         WHERE APPR_NO = #{apprNo}
+    </update>
+
+    <select id="getNextApprInfo" parameterType="map" resultType="map" >
+        <![CDATA[ /* apprReq.getNextApprInfo" */ ]]>
+        SELECT X.APPR_SEQ_NO, X.APPR_DIV
+          FROM AF0101D X
+         WHERE X.APPR_NO = #{apprNo}
+           AND X.APPR_SEQ_NO = (SELECT MIN(A.APPR_SEQ_NO)
+                                  FROM AF0101D A
+                                 WHERE A.APPR_NO = #{apprNo}
+                                   AND A.APPR_SEQ_NO > #{apprSeqNo}
+                                   AND A.APPR_DIV != 'NT'
+                               )
+    </select>
+
+
+    <update id="updateApprDocStsWoc" parameterType="map" >
+        <![CDATA[ /* apprReq.updateApprDocStsWoc */ ]]>
+        UPDATE WO0201M
+          SET
+              WO_STS           = #{woSts}
+            , FNL_EDIT_DT      = GETDATE()
+            , FNL_EDIT_USER_ID = #{fnlEditUserId}
+        <if test='woSts == "YZ"'>
+            , HOLD_YN = 'N'
+        </if>
+            , CMPL_USER_ID = #{cmplUserId}
+        WHERE WO_NO  = #{dutyNo}
+    </update>
+
+    <update id="updateWoCost" parameterType="map" >
+        <![CDATA[ /* apprReq.updateWoCost */ ]]>
+        UPDATE WO0201M
+           SET
+               LABOR_COST = (SELECT SUM(ISNULL(USER_COST,0)) FROM WO0302C WHERE WO_NO = #{dutyNo} AND IN_OUT_DIV = '1')
+             , ETC_COST = (SELECT SUM(ISNULL(USER_COST,0)) FROM WO0302C WHERE WO_NO = #{dutyNo} AND IN_OUT_DIV = '2')
+             , PT_COST = (SELECT SUM(USE_QTY * UNIT_COST) FROM WO0301P WHERE WO_NO = #{dutyNo})
+         WHERE WO_NO = #{dutyNo}
+    </update>
+
+    <update id="updateEqStsWoc" parameterType="map" >
+        <![CDATA[ /* apprReq.updateEqStsWoc */ ]]>
+        UPDATE EQ0101M
+          SET
+               EQ_STS          = '1'
+             , FNL_EDIT_DT        = GETDATE()
+             , FNL_EDIT_USER_ID  = #{fnlEditUserId}
+         WHERE EQ_NO  = (SELECT Y.EQ_NO
+                           FROM WO0201M Y
+                          WHERE Y.WO_NO = #{dutyNo}
+                         )
+    </update>
+
+    <select id="getPmNoWoc" parameterType="map" resultType="map" >
+        <![CDATA[ /* apprReq.getPmNoWoc" */ ]]>
+        SELECT X.PM_NO, Y.PM_TP
+          FROM WO0201M X
+		  LEFT OUTER JOIN MT0101M Y ON (Y.PM_NO = X.PM_NO)
+         WHERE X.WO_NO = #{dutyNo}
+           AND X.PM_NO IS NOT NULL
+    </select>
+
+    <update id="updateUbmWoSumWoc" parameterType="map" >
+        <![CDATA[ /* apprReq.updateUbmWoSumWoc */ ]]>
+        UPDATE MT0401M
+           SET WO_SUM          = '0'
+             , WO_NO                = #{dutyNo}
+             , FNL_EDIT_DT        = GETDATE()
+             , FNL_EDIT_USER_ID  = #{fnlEditUserId}
+         WHERE PM_NO = #{pmNo}
+           AND USE_YMD  = (SELECT MAX(A.USE_YMD)
+                               FROM MT0401M A
+                              WHERE A.PM_NO = #{pmNo}
+                             )
+    </update>
+
+    <update id="updateLastPmDateWoc" parameterType="map" >
+        <![CDATA[ /* apprReq."updateLastPmDateWoc" */ ]]>
+        UPDATE MT0101M
+        SET LAST_PM_YMD      = (SELECT MAX(A.END_YMD)
+                                    FROM WO0201M A
+                                   WHERE A.PM_NO = X.PM_NO
+                                     AND A.WO_STS = 'YZ')
+          , FNL_EDIT_DT      = GETDATE()
+          , FNL_EDIT_USER_ID = #{fnlEditUserId}
+      WHERE PM_NO = #{pmNo}
+    </update>
+
+    <update id="updateApprDocStsWop" parameterType="map" >
+        <![CDATA[ /* apprReq.updateApprDocStsWop */ ]]>
+        UPDATE WO0201M
+           SET WO_STS           = #{woSts}
+             , FNL_EDIT_DT      = GETDATE()
+             , FNL_EDIT_USER_ID = #{fnlEditUserId}
+         WHERE WO_NO  = #{dutyNo}
+           AND WO_STS != #{woSts}
+    </update>
+
+    <insert id="insertWoResultJob" parameterType="map" >
+        <![CDATA[ /* apprReq.insertWoResultJob */ ]]>
+        INSERT INTO WO0302J (
+               WO_JOB_NO
+             , SEQ_NO
+             , WORK_DESC
+             , WO_NO
+             , CMMNT
+             , FST_REG_USER_ID
+             , FST_REG_DT
+             , FNL_EDIT_USER_ID
+             , FNL_EDIT_DT
+        )
+        SELECT
+               NEXT VALUE FOR DBO.SQWO_JOB_NO_01
+             , SEQ_NO
+             , WORK_DESC
+             , WO_NO
+             , CMMNT
+             , #{fstRegUserId}
+             , GETDATE()
+             , #{fnlEditUserId}
+             , GETDATE()
+         FROM WO0203J
+        WHERE WO_NO = #{dutyNo}
+    </insert>
+
+    <insert id="insertWoResultCraft" parameterType="map" >
+        <![CDATA[ /* apprReq.insertWoResultCraft */ ]]>
+        INSERT INTO WO0302C (
+               WO_OCCPT_NO
+             , SEQ_NO
+             , OCCPT_CD
+             , WORK_USER_ID
+             , WORK_HOUR
+             , WO_NO
+             , USER_COST
+             , IN_OUT_DIV
+             , FST_REG_USER_ID
+             , FST_REG_DT
+             , FNL_EDIT_USER_ID
+             , FNL_EDIT_DT
+        )
+         SELECT
+               NEXT VALUE FOR DBO.SQWO_OCCPT_NO_01
+             , SEQ_NO
+             , OCCPT_CD
+             , WORK_USER_ID
+             , WORK_HOUR
+             , WO_NO
+             , USER_COST
+             , IN_OUT_DIV
+             , #{fstRegUserId}
+             , GETDATE()
+             , #{fnlEditUserId}
+             , GETDATE()
+          FROM WO0203C
+         WHERE WO_NO = #{dutyNo}
+    </insert>
+
+    <insert id="insertWoResultMaterial" parameterType="map" >
+        <![CDATA[ /* apprReq.insertWoResultMaterial */ ]]>
+        INSERT INTO WO0301P (
+                PART_CD
+              , WO_NO
+              , UNIT_COST
+              , USE_QTY
+              , DISPEND_QTY
+              , RETURN_QTY
+              , FST_REG_USER_ID
+              , FST_REG_DT
+              , FNL_EDIT_USER_ID
+              , FNL_EDIT_DT
+        )
+         SELECT
+                PART_CD
+              , WO_NO
+              , UNIT_COST
+              , USE_QTY
+              , 0
+              , 0
+              , #{fstRegUserId}
+              , GETDATE()
+              , #{fnlEditUserId}
+              , GETDATE()
+           FROM WO0201P
+          WHERE WO_NO = #{dutyNo}
+    </insert>
+
+    <insert id="insertWoSymp" parameterType="map" >
+       <![CDATA[ /* apprReq.insertWoSymp */ ]]>
+       INSERT INTO WO0303S (
+              WO_SYMPTM_NO
+            , SYMPTM_CD
+            , WO_NO
+            , CMMNT
+            , FST_REG_USER_ID
+            , FST_REG_DT
+            , FNL_EDIT_USER_ID
+            , FNL_EDIT_DT
+       )
+       SELECT
+              NEXT VALUE FOR DBO.SQWO_SYMPTM_NO_01
+            , X.SYMPTM_CD
+            , Y.WO_NO
+            , X.CMMNT
+            , #{fstRegUserId}
+            , GETDATE()
+            , #{fnlEditUserId}
+            , GETDATE()
+         FROM WO0102M X
+		INNER JOIN WO0201M Y ON (X.REQ_NO = Y.REQ_NO)
+        WHERE Y.WO_NO = #{dutyNo}
+    </insert>
+
+    <update id="updateWorkJobWop" parameterType="map" >
+        <![CDATA[ /* apprReq.updateWorkJobWop */ ]]>
+        UPDATE WO0201M
+        SET
+            PT_COST     = PLAN_PT_COST
+          , ETC_COST    = (SELECT SUM(A.WO_ETC_COST)
+                             FROM WO0302E A
+                            WHERE A.WO_NO = WO_NO
+                          )
+          , LABOR_COST  = (SELECT SUM(A.USER_COST)
+                             FROM WO0302C A
+                            WHERE A.WO_NO = WO_NO
+                          )
+          , START_YMD   = PLAN_START_YMD
+          , START_TIME  = PLAN_START_TIME
+          , END_YMD     = PLAN_END_YMD
+          , END_TIME    = PLAN_END_TIME
+        WHERE WO_NO     = #{dutyNo}
+    </update>
+    <select id="getEqSts" parameterType="map" resultType="map" >
+        <![CDATA[ /* apprReq.getEqSts */ ]]>
+        SELECT Y.EQ_STS
+          FROM WO0101M X
+         INNER JOIN EQ0101M Y ON (Y.EQ_NO = X.EQ_NO)
+         WHERE REQ_NO = #{dutyNo}
+    </select>
+
+    <select id="retrieveWocPartList" parameterType="map" resultType="map" >
+        <![CDATA[ /* apprReq.retrieveWocPartList */ ]]>
+        SELECT
+               Y.EQ_NO
+             , X.PART_CD
+             , X.USE_QTY
+             , X.PLANT_CODE
+             , X.FACTORY_CODE
+			 , X.WO_NO
+			 , Z.OUT_YMD
+          FROM WO0301P X
+         INNER JOIN WO0201M Y ON (X.WO_NO = Y.WO_NO)
+		 INNER JOIN PT0501M T ON (X.WO_NO = T.WO_NO)
+		 INNER JOIN PT0601I Z ON (T.OUT_NO = Z.OUT_NO AND X.PART_CD = Z.PART_CD AND X.PLANT_CODE = Z.PLANT_CODE AND X.FACTORY_CODE = Z.FACTORY_CODE)
+         WHERE X.WO_NO = #{dutyNo}
+    </select>
+
+    <select id="retrieveWocPartCnt" parameterType="map" resultType="int" >
+        <![CDATA[ /* apprReq.retrieveWocPartCnt */ ]]>
+            SELECT
+                   COUNT(*) AS CNT
+              FROM EQ0106B X
+             WHERE X.PART_CD = #{partCd}
+               AND X.EQ_NO = #{eqNo}
+    </select>
+
+
+    <insert id="saveEQ0106BList" parameterType="map" >
+        <![CDATA[ /* apprReq.saveEQ0106BList */ ]]>
+        INSERT INTO EQ0106B (
+               BOM_NO
+             , EQ_NO
+             , PART_CD
+             , FST_REG_DT
+             , FST_REG_USER_ID
+             , FNL_EDIT_DT
+             , FNL_EDIT_USER_ID
+        )
+        VALUES (
+               NEXT VALUE FOR DBO.SQEQ_BOM_NO_01
+             , #{eqNo}
+             , #{partCd}
+             , GETDATE()
+             , #{fstRegUserId}
+             , GETDATE()
+             , #{fnlEditUserId}
+        )
+    </insert>
+
+    <update id="updateIM0201SApprSts" parameterType="map" >
+        <![CDATA[ /* apprReq.updateIM0201SApprSts */ ]]>
+        UPDATE IM0201S
+           SET SAFE_APPR_STS           = #{safeApprSts}
+             , FNL_EDIT_DT      = GETDATE()
+             , FNL_EDIT_USER_ID = #{fnlEditUserId}
+         WHERE SAFE_NO  = #{dutyNo}
+    </update>
+
+    <update id="updateIM0201CApprSts" parameterType="map" >
+        <![CDATA[ /* apprReq.updateIM0201CApprSts */ ]]>
+        UPDATE IM0201C
+           SET CMPL_APPR_STS           = #{cmplApprSts}
+             , FNL_EDIT_DT      = GETDATE()
+             , FNL_EDIT_USER_ID = #{fnlEditUserId}
+         WHERE INVST_NO  = #{dutyNo}
+    </update>
+
+    <update id="updateIM0101MPrcsSts" parameterType="map" >
+        <![CDATA[ /* apprReq.updateIM0101MPrcsSts */ ]]>
+        UPDATE IM0101M
+           SET PRCS_STS           = #{prcsSts}
+             , FNL_EDIT_DT      = GETDATE()
+             , FNL_EDIT_USER_ID = #{fnlEditUserId}
+         WHERE INVST_NO  = #{dutyNo}
+    </update>
+
+    <update id="updateEQ0101REqRevSts" parameterType="map" >
+        <![CDATA[ /* apprReq.updateEQ0101REqRevSts */ ]]>
+        UPDATE EQ0101R
+           SET EQ_REV_STS           = #{eqRevSts}
+             <if test='eqRevSts == "30"'>
+             , EQ_REV_NO = NEXT VALUE FOR DBO.EQ_REV_NO_SEQ_01
+             , EQ_REV_START_YMD = GETDATE()
+             </if>
+             , FNL_EDIT_DT      = GETDATE()
+             , FNL_EDIT_USER_ID = #{fnlEditUserId}
+         WHERE EQ_REV_SEQ  = #{dutyNo}
+    </update>
+
+    <select id="retrieveEQ0101R" parameterType="map" resultType="map" >
+        <![CDATA[ /* apprReq.retrieveEQ0101R */ ]]>
+        SELECT
+               REV_NO
+             , EQ_NO
+             , PRNT_EQ_NO
+             , EQ_NM
+             , MNG_ORG_CD
+             , EQ_GRD
+             , EQ_STS
+             , EQ_DIV
+             , EQ_TP
+             , EQ_LOC
+             , EQ_PRCS
+             , MNFCTR_VNDR
+             , MNFCTR_YMD
+             , TAG_NO
+             , MODEL_NO
+             , SERIAL_NO
+             , INST_YMD
+             , CMMNT
+             , FILE_ATCH_ID
+             , FNL_EDIT_DT
+             , FNL_EDIT_USER_ID
+             , FST_REG_DT
+             , FST_REG_USER_ID
+             , EQ_REV_NO
+             , MNG_REC_NO
+             , MNG_REC_NM
+             , ASSET_STS
+             , PROD_RECOM_LIFE
+             , AML_CODE
+             , SUPPLIER_CD
+             , PREV_CHK_YN
+             , CALIBRATION_YN
+             , MONITORING_YN
+             , PREV_MAINT_YN
+             , PLANT_CODE
+             , FACTORY_CODE
+             , INST_DIV
+             , OUT_INST_CORP
+             , INST_PLANT
+             , INST_FACTORY
+             , INST_WORK_GROUP
+             , PROD_TRANS
+             , MGN_STROKE
+             , GRT_STROKE
+             , CAVITY
+             , MNG_DIV
+             , MATERIAL
+             , SERIAL_MNG_YN
+             , ISNULL(COST_CNTR, '') AS COST_CNTR
+             , ASSET_MNG
+             , USE_YN
+             , PART_CD
+             , SERIAL_PASSIVE_YN
+             , PROPERTY_TOOL_YN
+             , VENDOR_CD
+             , PURCHASE_COST
+             , STORAGE_YN
+             , PART_TYPE_CD
+             , MNFCTR_VNDR
+             , RACK_LOC
+             , WRHS_CD
+             , BOX_QTY
+             , EQ_LINE
+          FROM EQ0101R R
+         WHERE R.EQ_REV_SEQ = #{dutyNo}
+    </select>
+
+    <select id="retrieveEQ0101M" parameterType="map" resultType="map" >
+        <![CDATA[ /* apprReq.retrieveEQ0101M */ ]]>
+        SELECT
+               REV_NO
+             , EQ_NO
+             , PRNT_EQ_NO
+             , EQ_NM
+             , MNG_ORG_CD
+             , EQ_GRD
+             , EQ_STS
+             , EQ_DIV
+             , EQ_TP
+             , EQ_LOC
+             , EQ_PRCS
+             , MNFCTR_VNDR
+             , MNFCTR_YMD
+             , TAG_NO
+             , MODEL_NO
+             , SERIAL_NO
+             , INST_YMD
+             , CMMNT
+             , FILE_ATCH_ID
+             , FNL_EDIT_DT
+             , FNL_EDIT_USER_ID
+             , EQ_REV_NO
+             , MNG_REC_NO
+             , MNG_REC_NM
+             , ASSET_STS
+             , PROD_RECOM_LIFE
+             , AML_CODE
+             , SUPPLIER_CD
+             , PREV_CHK_YN
+             , CALIBRATION_YN
+             , MONITORING_YN
+             , PREV_MAINT_YN
+             , PLANT_CODE
+             , FACTORY_CODE
+             , INST_DIV
+             , OUT_INST_CORP
+             , INST_PLANT
+             , INST_FACTORY
+             , INST_WORK_GROUP
+             , PROD_TRANS
+             , MGN_STROKE
+             , GRT_STROKE
+             , CAVITY
+             , MNG_DIV
+             , MATERIAL
+             , SERIAL_MNG_YN
+             , ISNULL(COST_CNTR, '') AS COST_CNTR
+             , ASSET_MNG
+             , USE_YN
+             , PART_TYPE_CD
+          FROM EQ0101M
+         WHERE EQ_NO = (SELECT EQ_NO FROM EQ0101R R WHERE R.EQ_REV_SEQ = #{dutyNo})
+    </select>
+
+    <update id="updateEQ0101M" parameterType="map" >
+        <![CDATA[ /* apprReq.updateEQ0101M */ ]]>
+        UPDATE EQ0101M
+           SET
+               PRNT_EQ_NO        = #{prntEqNo}
+             , EQ_NM             = #{eqNm}
+             , MNG_ORG_CD        = #{mngOrgCd}
+             , EQ_GRD            = #{eqGrd}
+             , EQ_STS            = #{eqSts}
+             , EQ_TP             = #{eqTp}
+             , EQ_LOC            = #{eqLoc}
+             , EQ_PRCS           = #{eqPrcs}
+             , MNFCTR_VNDR       = #{mnfctrVndr}
+             , MNFCTR_YMD        = #{mnfctrYmd}
+             , TAG_NO            = #{tagNo}
+             , MODEL_NO          = #{modelNo}
+             , SERIAL_NO         = #{serialNo}
+             , INST_YMD          = #{instYmd}
+             , CMMNT             = #{cmmnt}
+             <if test="fileAtchId == ''">
+             , FILE_ATCH_ID     = null
+             </if>
+             <if test="fileAtchId != ''">
+             , FILE_ATCH_ID     = #{fileAtchId}
+             </if>
+             , FNL_EDIT_DT       = GETDATE()
+             , FNL_EDIT_USER_ID  = #{fnlEditUserId}
+             , EQ_REV_NO         = #{eqRevNo}
+             , MNG_REC_NO        = #{mngRecNo}
+             , MNG_REC_NM        = #{mngRecNm}
+             , ASSET_STS         = #{assetSts}
+             , PROD_RECOM_LIFE   = #{prodRecomLife}
+             , AML_CODE          = #{amlCode}
+             , SUPPLIER_CD       = #{supplierCd}
+             , PREV_CHK_YN       = #{prevChkYn}
+             , CALIBRATION_YN    = #{calibrationYn}
+             , MONITORING_YN     = #{monitoringYn}
+             , PREV_MAINT_YN     = #{prevMaintYn}
+             , PLANT_CODE        = #{plantCode}
+             , FACTORY_CODE      = #{factoryCode}
+             , INST_DIV          = #{instDiv}
+             , OUT_INST_CORP     = #{outInstCorp}
+             , INST_PLANT        = #{instPlant}
+             , INST_FACTORY      = #{instFactory}
+             , INST_WORK_GROUP   = #{instWorkGroup}
+             , PROD_TRANS        = #{prodTrans}
+             , MGN_STROKE        = #{mgnStroke}
+             , GRT_STROKE        = #{grtStroke}
+             , CAVITY            = #{cavity}
+             , MNG_DIV           = #{mngDiv}
+             , MATERIAL          = #{material}
+             , SERIAL_MNG_YN     = #{serialMngYn}
+             , PART_TYPE_CD      = #{partTypeCd}
+             , COST_CNTR         = #{costCntr}
+             , ASSET_MNG         = #{assetMng}
+             , USE_YN            = #{useYn}
+             , EQ_LINE           = dbo.FN_NAME(#{eqPrcs},'EQ_LINE_CD')
+             , PART_CD           = #{partCd}
+             , SERIAL_PASSIVE_YN = #{serialPassiveYn}
+             , PROPERTY_TOOL_YN  = #{propertyToolYn}
+             , VENDOR_CD         = #{vendorCd}
+             , PURCHASE_COST     = #{purchaseCost}
+             , STORAGE_YN        = #{storageYn}
+             , RACK_LOC          = #{rackLoc}
+             , WRHS_CD           = #{wrhsCd}
+             , BOX_QTY           = #{boxQty}
+             , LOCK_YN           = 'F'
+             , LOCK_USER_ID      = ''
+         WHERE REV_NO            = #{revNo}
+           AND EQ_NO             = #{eqNo}
+    </update>
+
+    <!-- 고정자산 설비번호 IF (EMS<->SAP) -->
+    <insert id="insertIfFi001" parameterType="map" >
+        <![CDATA[ /* apprReq.insertIfFi001 */ ]]>
+        INSERT INTO IF_FI_001M (
+               EQ_NO
+             , EQ_NM
+             , PLANT_CD
+             , FACTORY_CD
+             , COST_CNTR
+             , I_PERNR
+             , IOIACTIONFLAG_
+             , CREATE_DT
+             , IF_MSG
+        )
+        VALUES (
+               #{eqNo}
+             , #{eqNm}
+             , #{plantCode}
+             , #{factoryCode}
+             , #{costCntr}
+             , #{fnlEditUserId}
+             , 'I'
+             , GETDATE()
+             , null
+        )
+    </insert>
+
+    <insert id="insertIfFi002M" parameterType="map">
+        <![CDATA[ /* apprReq.insertIfFi002M */ ]]>
+        INSERT INTO IF_FI_002M (
+               EQ_NO
+             , PLANT_CD
+             , TRANS_DT
+             , FACTORY_CD
+             , INST_FACTORY_CD
+             , COST_CNTR
+             , TRANS_USER_ID
+             , INST_PLANT_CD
+             , IOIACTIONFLAG_
+             , CREATE_DT
+             , IF_MSG
+        )
+        VALUES (
+               #{eqNo}
+             , #{plantCode}
+             , CONVERT(VARCHAR, GETDATE(), 112)
+             , #{factoryCode}
+             , #{instFactory}
+             , #{costCntr}
+             , #{fnlEditUserId}
+             , #{instPlant}
+             , 'U'
+             , GETDATE()
+             , null
+        )
+
+    </insert>
+
+    <select id="retrieveEQ0102R" parameterType="map" resultType="map" >
+        <![CDATA[ /* apprReq.retrieveEQ0102R */ ]]>
+        SELECT
+               EQ_NO
+             , EQ_SPEC_NO
+             , SEQ_NO
+             , EQ_SPEC_NM
+             , EQ_SPEC_VAL
+             , EQ_MIN_VAL
+             , EQ_MAX_VAL
+             , UNIT_CD
+             , UNIT_NM
+             , CMMNT
+             , ARRAY_ORD
+             , FST_REG_USER_ID
+          FROM EQ0102R R
+         WHERE R.EQ_REV_SEQ = #{dutyNo}
+    </select>
+
+    <select id="retrievePT0102R" parameterType="map" resultType="map" >
+        <![CDATA[ /* apprReq.retrievePT0102R */ ]]>
+        SELECT
+               PLANT_CODE
+             , FACTORY_CODE
+             , EQ_REV_SEQ
+             , PART_CD
+             , SERIAL_NO
+             , SERIAL_NM
+             , INST_DIV
+             , ASSET_PLANT
+             , ASSET_FACTORY
+             , ASSET_STS
+             , INST_PLANT
+             , INST_FACTORY
+             , INST_ORG
+             , JT_OPER_STS
+             , CUMULATIVE_LIFE
+             , NUM_CORRECTION
+             , MNFCTR_VNDR
+             , MNFCTR_YMD
+             , BUYER_CD
+             , PURCHASE_COST
+             , COST_UNIT
+             , MNFCTR_COST
+             , MNFCTR_UNIT
+             , PURCHASE_YMD
+             , CMMNT
+             , USE_YN USE_YN_SER
+             , STOCK_QTY
+             , WRHS_CD
+             , DEFAULT_WRHS_LOC
+             , DEFAULT_RACK_LOC
+             , RACK_CD
+             , SERIAL_STS
+             , FST_REG_USER_ID
+             , FST_REG_DT
+             , FNL_EDIT_DT
+             , FNL_EDIT_USER_ID
+          FROM PT0102R R
+         WHERE R.EQ_REV_SEQ = #{dutyNo}
+    </select>
+
+	<!-- 구매금액 입력시 자재마스터에 update 처리 -->
+    <update id="updatePT0101M" parameterType="map" >
+        <![CDATA[ /* eq0701.updatePT0101M */ ]]>
+        UPDATE PT0101M
+           SET
+               UNIT_COST          = #{purchaseCost}
+             , FNL_EDIT_DT        = GETDATE()
+             , FNL_EDIT_USER_ID   = #{fnlEditUserId}
+         WHERE PART_CD = #{partCd}
+    </update>
+
+
+    <insert id="insertPT0102S" parameterType="map" >
+        <![CDATA[ /* apprReq.insertPT0102S */ ]]>
+        MERGE INTO PT0102S A
+        USING (SELECT #{plantCode} PLANT_CODE, #{factoryCode} FACTORY_CODE, #{partCd} PART_CD, #{serialNo} SERIAL_NO) B
+           ON (B.SERIAL_NO = A.SERIAL_NO AND B.PART_CD = A.PART_CD AND B.PLANT_CODE = A.PLANT_CODE AND B.FACTORY_CODE = A.FACTORY_CODE)
+         WHEN MATCHED THEN
+              UPDATE
+        	     SET
+		               SERIAL_NM          = #{serialNm}
+		             , INST_DIV           = #{instDiv}
+		             , ASSET_PLANT        = #{assetPlant}
+		             , ASSET_FACTORY      = #{assetFactory}
+		             , ASSET_STS          = #{assetSts}
+		             , INST_PLANT         = #{instPlant}
+		             , INST_FACTORY       = #{instFactory}
+		             , WRHS_CD            = #{wrhsCd}
+		             , RACK_CD            = #{rackCd}
+		             , DEFAULT_WRHS_LOC   = #{defaultWrhsLoc}
+		             , DEFAULT_RACK_LOC   = #{defaultRackLoc}
+		             , INST_ORG           = #{instOrg}
+		             , JT_OPER_STS        = #{jtOperSts}
+		             , CUMULATIVE_LIFE    = #{cumulativeLife}
+		             , NUM_CORRECTION     = #{numCorrection}
+		             , MNFCTR_VNDR        = #{mnfctrVndr}
+		             , MNFCTR_YMD         = #{mnfctrYmd}
+		             , BUYER_CD           = #{buyerCd}
+		             , PURCHASE_COST      = #{purchaseCost}
+		             , COST_UNIT          = #{costUnit}
+		             , MNFCTR_COST        = #{mnfctrCost}
+		             , MNFCTR_UNIT        = #{mnfctrUnit}
+		             , PURCHASE_YMD       = #{purchaseYmd}
+		             , CMMNT              = #{cmmnt}
+		             , USE_YN             = #{useYnSer}
+		             , SERIAL_STS         = #{serialSts}
+		             , FNL_EDIT_DT        = GETDATE()
+		             , FNL_EDIT_USER_ID   = #{fnlEditUserId}
+         WHEN NOT MATCHED THEN
+              INSERT (
+		               PLANT_CODE
+		             , FACTORY_CODE
+		             , PART_CD
+		             , SERIAL_NO
+		             , SERIAL_NM
+		             , INST_DIV
+		             , ASSET_PLANT
+		             , ASSET_FACTORY
+		             , ASSET_STS
+		             , INST_PLANT
+		             , INST_FACTORY
+		             , INST_ORG
+		             , JT_OPER_STS
+		             , CUMULATIVE_LIFE
+		             , NUM_CORRECTION
+		             , MNFCTR_VNDR
+		             , MNFCTR_YMD
+		             , BUYER_CD
+		             , PURCHASE_COST
+		             , COST_UNIT
+		             , MNFCTR_COST
+		             , MNFCTR_UNIT
+		             , PURCHASE_YMD
+		             , CMMNT
+		             , USE_YN
+		             , STOCK_QTY
+		             , WRHS_CD
+		             , DEFAULT_WRHS_LOC
+		             , DEFAULT_RACK_LOC
+		             , RACK_CD
+		             , SERIAL_STS
+		             , FST_REG_USER_ID
+		             , FST_REG_DT
+		             , FNL_EDIT_DT
+		             , FNL_EDIT_USER_ID
+        		)
+        		VALUES (
+		               #{plantCode}
+		             , #{factoryCode}
+		             , #{partCd}
+		             , ISNULL(#{serialNo}, '')
+		             , #{serialNm}
+		             , #{instDiv}
+		             , #{assetPlant}
+		             , #{assetFactory}
+		             , #{assetSts}
+		             , #{instPlant}
+		             , #{instFactory}
+		             , #{instOrg}
+		             , #{jtOperSts}
+		             , #{cumulativeLife}
+		             , #{numCorrection}
+		             , #{mnfctrVndr}
+		             , #{mnfctrYmd}
+		             , #{buyerCd}
+		             , #{purchaseCost}
+		             , #{costUnit}
+		             , #{mnfctrCost}
+		             , #{mnfctrUnit}
+		             , #{purchaseYmd}
+		             , #{cmmnt}
+		             , #{useYnSer}
+		             , '1'
+		             , #{wrhsCd}
+		             , #{wrhsCd}
+		             , #{rackCd}
+		             , #{rackCd}
+		             , #{serialSts}
+		             , #{fstRegUserId}
+		             , GETDATE()
+		             , #{fnlEditUserID}
+		             , GETDATE()
+              	);
+    </insert>
+
+    <insert id="insertEQ0102M" parameterType="map" >
+        <![CDATA[ /* apprReq.insertEQ0102M */ ]]>
+        MERGE INTO EQ0102M A
+        USING (SELECT #{eqSpecNo} EQ_SPEC_NO) B
+           ON (A.EQ_SPEC_NO = B.EQ_SPEC_NO)
+         WHEN MATCHED THEN
+              UPDATE
+        	     SET
+        	         SEQ_NO            = #{seqNo}
+                   , EQ_SPEC_NM        = #{eqSpecNm}
+                   , EQ_SPEC_VAL       = #{eqSpecVal}
+                   , EQ_MIN_VAL        = #{eqMinVal}
+                   , EQ_MAX_VAL        = #{eqMaxVal}
+                   , UNIT_CD           = #{unitCd}
+                   , UNIT_NM           = #{unitNm}
+                   , CMMNT             = #{cmmnt}
+                   , ARRAY_ORD         = #{arrayOrd}
+                   , FNL_EDIT_DT       = GETDATE()
+                   , FNL_EDIT_USER_ID  = #{fnlEditUserId}
+         WHEN NOT MATCHED THEN
+              INSERT (
+                     EQ_NO
+                   , EQ_SPEC_NO
+                   , SEQ_NO
+                   , EQ_SPEC_NM
+                   , EQ_SPEC_VAL
+                   , EQ_MIN_VAL
+                   , EQ_MAX_VAL
+                   , UNIT_CD
+                   , UNIT_NM
+                   , CMMNT
+                   , ARRAY_ORD
+                   , FST_REG_USER_ID
+                   , FST_REG_DT
+                   , FNL_EDIT_USER_ID
+                   , FNL_EDIT_DT
+              )
+              VALUES (
+                     #{eqNo}
+                   , #{eqSpecNo}
+                   , #{seqNo}
+                   , #{eqSpecNm}
+                   , #{eqSpecVal}
+                   , #{eqMinVal}
+                   , #{eqMaxVal}
+                   , #{unitCd}
+                   , #{unitNm}
+                   , #{cmmnt}
+                   , #{arrayOrd}
+                   , #{fstRegUserId}
+                   , GETDATE()
+                   , #{fnlEditUserId}
+                   , GETDATE()
+              );
+    </insert>
+
+    <delete id="deleteEQ0102M" parameterType="map" >
+        <![CDATA[ /* apprReq.deleteEQ0102M */ ]]>
+        DELETE
+          FROM EQ0102M
+         WHERE EQ_NO  = #{eqNo}
+    </delete>
+
+    <update id="updateEQ0202M" parameterType="map" >
+        <![CDATA[ /* apprReq.updateEQ0202M */ ]]>
+        UPDATE EQ0202M
+           SET CLS_REV_STS           = #{clsRevSts}
+             <if test='clsRevSts == "30"'>
+           	 , CLS_REV_START_YMD   = GETDATE()
+             </if>
+             , FNL_EDIT_DT      = GETDATE()
+             , FNL_EDIT_USER_ID = #{fnlEditUserId}
+         WHERE CLS_REV_NO  = #{dutyNo}
+    </update>
+
+    <select id="retrieveEqCls" parameterType="map" resultType="map" >
+        <![CDATA[ /* apprReq.retrieveEqCls */ ]]>
+         SELECT
+               X.CLS_REV_NO
+             , X.EQ_CLS
+             , X.CLS_TYPE
+          FROM EQ0202M X
+         WHERE X.CLS_REV_NO = #{dutyNo}
+    </select>
+    <select id="retrieveRevNo" parameterType="map" resultType="map" >
+        <![CDATA[ /* apprReq.retrieveRevNo */ ]]>
+          SELECT   TOP 1 X.REV_NO
+            FROM EQ0201M X
+         WHERE X.EQ_CLS = #{eqCls}
+    </select>
+
+    <delete id="deleteEQ0201M" parameterType="map" >
+        <![CDATA[ /* apprReq.deleteEQ0201M */ ]]>
+        DELETE
+          FROM EQ0201M
+         WHERE EQ_CLS = #{eqCls}
+           AND CLS_TYPE = #{clsType}
+    </delete>
+
+    <insert id="insertEQ0201M" parameterType="map" >
+        <![CDATA[ /* apprReq.insertEQ0201M */ ]]>
+        INSERT INTO EQ0201M (
+               CLS_REV_NO
+			 , REV_NO
+			 , CLS_CD
+			 , CLS_NM
+			 , PRNT_CLS_CD
+			 , EQ_CLS
+			 , CLS_LVL
+			 , SUM_CLS_CD
+			 , USE_YN
+			 , ORG_CD
+			 , MNG_ORG_CD
+             , PLANT_CODE
+             , FACTORY_CODE
+             , MDM_CD
+             , MDM_CD_NM
+             , COST_ACCOUNT_CD
+             , ASSET_CD
+             , CLS_TYPE
+             , EQ_CLS_DIV
+             , FST_REG_DT
+             , FST_REG_USER_ID
+             , FNL_EDIT_DT
+             , FNL_EDIT_USER_ID
+             , MONITORING_YN
+        )
+        SELECT
+               CLS_REV_NO
+			 , #{revNo}
+			 , CLS_CD
+			 , CLS_NM
+			 , PRNT_CLS_CD
+			 , EQ_CLS
+			 , CLS_LVL
+			 , SUM_CLS_CD
+			 , USE_YN
+			 , ORG_CD
+			 , MNG_ORG_CD
+             , PLANT_CODE
+             , FACTORY_CODE
+             , MDM_CD
+             , MDM_CD_NM
+             , COST_ACCOUNT_CD
+             , ASSET_CD
+             , CLS_TYPE
+             , EQ_CLS_DIV
+             , GETDATE()
+             , #{fstRegUserId}
+             , GETDATE()
+             , #{fnlEditUserId}
+             , MONITORING_YN
+          FROM EQ0202R X
+         WHERE X.CLS_REV_NO = #{dutyNo}
+           AND X.EQ_CLS = #{eqCls}
+           AND X.CLS_TYPE = #{clsType}
+    </insert>
+
+    <select id="retrieveEQ0108R" parameterType="map" resultType="map" >
+        <![CDATA[ /* apprReq.retrieveEQ0108R */ ]]>
+         SELECT
+                EQ_NO
+        	  , EQ_REV_SEQ
+        	  , MNFCTR_COST
+        	  , MNFCTR_COST_CD
+        	  , EQ_WEIGHT
+        	  , PHASE_DIV
+        	  , VOLTAGE
+        	  , POWER_CONSUM
+        	  , HORIZONTAL
+        	  , VERTICAL
+        	  , HEIGHT
+        	  , SQUARE_METER
+        	  , REMARKS
+              , MODEL_NO
+              , MATERIAL
+           FROM EQ0108R
+          WHERE EQ_REV_SEQ = #{dutyNo}
+    </select>
+
+    <insert id="insertEQ0108M" parameterType="map" >
+        <![CDATA[ /* apprReq.insertEQ0108M */ ]]>
+        MERGE INTO EQ0108M A
+        USING (SELECT #{eqNo} EQ_NO) B
+           ON (A.EQ_NO = B.EQ_NO)
+         WHEN MATCHED THEN
+              UPDATE
+        	     SET
+        	         EQ_NO              = #{eqNo}
+                   , MNFCTR_COST        = #{mnfctrCost}
+                   , MNFCTR_COST_CD     = #{mnfctrCostCd}
+                   , EQ_WEIGHT          = #{eqWeight}
+                   , PHASE_DIV          = #{phaseDiv}
+                   , VOLTAGE            = #{voltage}
+                   , POWER_CONSUM       = #{powerConsum}
+                   , HORIZONTAL         = #{horizontal}
+                   , VERTICAL           = #{vertical}
+                   , HEIGHT             = #{height}
+                   , SQUARE_METER       = #{squareMeter}
+                   , REMARKS            = #{remarks}
+                   , MODEL_NO           = #{modelNo}
+                   , MATERIAL           = #{material}
+                   , FNL_EDIT_DT        = GETDATE()
+                   , FNL_EDIT_USER_ID   = #{fnlEditUserId}
+         WHEN NOT MATCHED THEN
+              INSERT (
+                     EQ_NO
+                   , MNFCTR_COST
+                   , MNFCTR_COST_CD
+                   , EQ_WEIGHT
+                   , PHASE_DIV
+                   , VOLTAGE
+                   , POWER_CONSUM
+                   , HORIZONTAL
+                   , VERTICAL
+                   , HEIGHT
+                   , SQUARE_METER
+                   , REMARKS
+                   , MODEL_NO
+                   , MATERIAL
+                   , FST_REG_USER_ID
+                   , FST_REG_DT
+                   , FNL_EDIT_USER_ID
+                   , FNL_EDIT_DT
+              )
+              VALUES (
+                     #{eqNo}
+                   , #{mnfctrCost}
+                   , #{mnfctrCostCd}
+                   , #{eqWeight}
+                   , #{phaseDiv}
+                   , #{voltage}
+                   , #{powerConsum}
+                   , #{horizontal}
+                   , #{vertical}
+                   , #{height}
+                   , #{squareMeter}
+                   , #{remarks}
+                   , #{modelNo}
+                   , #{material}
+                   , #{fstRegUserId}
+                   , GETDATE()
+                   , #{fnlEditUserId}
+                   , GETDATE()
+              );
+    </insert>
+
+    <update id="updateMT0101RPmRevSts" parameterType="map" >
+        <![CDATA[ /* apprReq.updateMT0101RPmRevSts */ ]]>
+        UPDATE MT0101M_R
+           SET PM_REV_STS           = #{pmRevSts}
+             <if test='pmRevSts == "30"'>
+             , PM_REV_NO = NEXT VALUE FOR DBO.PM_REV_NO_01
+             , PM_REV_YMD = GETDATE()
+             </if>
+             , FNL_EDIT_DT      = GETDATE()
+             , FNL_EDIT_USER_ID = #{fnlEditUserId}
+         WHERE PM_REV_SEQ  = #{dutyNo}
+    </update>
+
+
+    <select id="retrieveMT0101RList" parameterType="map" resultType="map" >
+        <![CDATA[ /* apprReq.retrieveMT0101RList */ ]]>
+        SELECT
+               X.PM_REV_NO
+             , X.PM_REV_SEQ
+             , X.PM_REV_YMD
+             , X.PM_REV_STS
+             , X.PM_NO
+             , X.PM_NM
+             , X.EQ_NO
+             , X.PM_TP
+             , X.CYCLE_CD
+             , X.CYCLE_TP
+             , X.PLAN_ORG_CD
+             , X.PM_HOUR
+             , X.PREV_PM_YMD
+             , X.LAST_PM_YMD
+             , X.CMMNT
+             , ISNULL(X.ACT_YN,'N') ACT_YN
+             , X.EQ_NO
+             , X.CAL_CD
+             , X.WO_GRD
+             , X.PRIOR_CD
+             , X.WORK_CNDT_CD
+             , X.USE_AMT
+             , X.UNIT_CD
+             , X.GRP_YN
+             , X.DAY_WEEK
+             , X.WORK_DESC
+             , X.CYCLE_CHANGE_YN
+          FROM MT0101M_R X
+         WHERE X.PM_REV_SEQ = #{dutyNo}
+    </select>
+
+    <!-- 예방정비 리스트 정보 수정  -->
+    <update id="updateMT0101List" parameterType="map" >
+        <![CDATA[ /* apprReq.updateMT0101List */ ]]>
+        UPDATE MT0101M
+          SET
+              WO_GRD           = #{woGrd}
+            , PM_REV_NO        = #{pmRevNo}
+            , ACT_YN           = #{actYn}
+            , PM_NM            = #{pmNm}
+            , PRIOR_CD         = #{priorCd}
+            , EQ_NO            = #{eqNo}
+            , CAL_CD           = #{calCd}
+            , PLAN_ORG_CD      = #{planOrgCd}
+            , PM_HOUR          = #{pmHour}
+            , WORK_CNDT_CD     = #{workCndtCd}
+            , LAST_PM_YMD      = #{lastPmYmd}
+            , PM_TP            = #{pmTp}
+            , CMMNT            = #{cmmnt}
+            , WORK_DESC        = #{workDesc}
+            , CYCLE_CD         = #{cycleCd}
+            , CYCLE_TP         = #{cycleTp}
+            , USE_AMT          = #{useAmt}
+            , UNIT_CD          = #{unitCd}
+            , GRP_YN           = #{grpYn}
+            , DAY_WEEK         = #{dayWeek}
+            , CYCLE_CHANGE_YN  = #{cycleChangeYn}
+            , FNL_EDIT_DT      = GETDATE()
+            , FNL_EDIT_USER_ID = #{fnlEditUserId}
+        WHERE PM_NO            = #{pmNo}
+    </update>
+
+    <!-- Revision-작업 -->
+    <select id="retrieveMT0102JRList" parameterType="map" resultType="map" >
+        <![CDATA[ /* apprReq.retrieveMT0102JRList */ ]]>
+        SELECT
+               X.PM_REV_SEQ
+             , X.PM_NO
+             , X.SEQ_NO
+             , X.WORK_NM
+             , X.CMMNT
+             , X.PM_JOB_NO
+             , X.WORK_PART
+             , X.WORK_METHOD
+          FROM MT0102J_R X
+         WHERE X.PM_REV_SEQ = #{dutyNo}
+    </select>
+
+    <delete id="deleteMT0102J" parameterType="map" >
+        <![CDATA[ /* apprReq.deleteMT0102J */ ]]>
+        DELETE
+          FROM MT0102J
+         WHERE PM_NO  = #{pmNo}
+    </delete>
+
+    <insert id="insertMT0102J" parameterType="map" >
+        <![CDATA[ /* apprReq.insertMT0102J */ ]]>
+        MERGE INTO MT0102J A
+        USING (SELECT #{pmJobNo} PM_JOB_NO) B
+           ON (A.PM_JOB_NO = B.PM_JOB_NO)
+         WHEN MATCHED THEN
+              UPDATE
+        	     SET
+        	         SEQ_NO            = #{seqNo}
+                   , WORK_NM           = #{workNm}
+                   , CMMNT             = #{cmmnt}
+                   , WORK_PART         = #{workPart}
+                   , WORK_METHOD       = #{workMethod}
+                   , FNL_EDIT_DT       = GETDATE()
+                   , FNL_EDIT_USER_ID  = #{fnlEditUserId}
+         WHEN NOT MATCHED THEN
+              INSERT (
+                     PM_NO
+                   , PM_JOB_NO
+                   , WORK_NM
+                   , SEQ_NO
+                   , WORK_PART
+                   , WORK_METHOD
+                   , CMMNT
+                   , FST_REG_USER_ID
+                   , FST_REG_DT
+                   , FNL_EDIT_USER_ID
+                   , FNL_EDIT_DT
+              )
+              VALUES (
+                     #{pmNo}
+                   , #{pmJobNo}
+                   , #{workNm}
+                   , #{seqNo}
+                   , #{workPart}
+                   , #{workMethod}
+                   , #{cmmnt}
+                   , #{fstRegUserId}
+                   , GETDATE()
+                   , #{fnlEditUserId}
+                   , GETDATE()
+              );
+    </insert>
+
+    <!-- Revision-인력 -->
+    <select id="retrieveMT0102CRList" parameterType="map" resultType="map" >
+        <![CDATA[ /* apprReq.retrieveMT0102CRList */ ]]>
+        SELECT
+               X.PM_REV_SEQ
+             , X.PM_NO
+             , X.SEQ_NO
+             , X.OCCPT_CD
+             , X.WORK_USER_ID
+             , X.USER_COST
+             , X.WORK_HOUR
+             , X.PM_OCCPT_NO
+             , X.IN_OUT_DIV
+          FROM MT0102C_R X
+         WHERE X.PM_REV_SEQ = #{dutyNo}
+    </select>
+
+    <delete id="deleteMT0102C" parameterType="map" >
+        <![CDATA[ /* apprReq.deleteMT0102C */ ]]>
+        DELETE
+          FROM MT0102C
+         WHERE PM_NO  = #{pmNo}
+    </delete>
+
+    <insert id="insertMT0102C" parameterType="map" >
+        <![CDATA[ /* apprReq.insertMT0102C */ ]]>
+        MERGE INTO MT0102C A
+        USING (SELECT #{pmOccptNo} PM_OCCPT_NO) B
+           ON (A.PM_OCCPT_NO = B.PM_OCCPT_NO)
+         WHEN MATCHED THEN
+              UPDATE
+        	     SET
+        	         SEQ_NO           = #{seqNo}
+                   , OCCPT_CD         = #{occptCd}
+                   , WORK_HOUR        = #{workHour}
+                   , WORK_USER_ID     = #{workUserId}
+                   , USER_COST        = #{userCost}
+                   , IN_OUT_DIV       = #{inOutDiv}
+                   , FNL_EDIT_DT      = GETDATE()
+                   , FNL_EDIT_USER_ID = #{fnlEditUserId}
+         WHEN NOT MATCHED THEN
+              INSERT (
+                     PM_NO
+                   , PM_OCCPT_NO
+                   , SEQ_NO
+                   , OCCPT_CD
+                   , WORK_HOUR
+                   , WORK_USER_ID
+                   , USER_COST
+                   , IN_OUT_DIV
+                   , FST_REG_USER_ID
+                   , FST_REG_DT
+                   , FNL_EDIT_USER_ID
+                   , FNL_EDIT_DT
+              )
+              VALUES (
+                     #{pmNo}
+                   , #{pmOccptNo}
+                   , #{seqNo}
+                   , #{occptCd}
+                   , #{workHour}
+                   , #{workUserId}
+                   , #{userCost}
+                   , #{inOutDiv}
+                   , #{fstRegUserId}
+                   , GETDATE()
+                   , #{fnlEditUserId}
+                   , GETDATE()
+              );
+    </insert>
+
+     <!-- Revision-자재 -->
+    <select id="retrieveMT0102PRList" parameterType="map" resultType="map" >
+        <![CDATA[ /* apprReq.retrieveMT0102PRList */ ]]>
+           SELECT
+                  X.PM_REV_SEQ
+                , X.PM_PART_NO
+                , X.PART_CD
+                , X.USE_QTY
+                , X.PM_NO
+                , X.UNIT_COST
+                , X.FST_REG_USER_ID
+             FROM MT0102P_R X
+            WHERE X.PM_REV_SEQ = #{dutyNo}
+    </select>
+
+    <delete id="deleteMT0102P" parameterType="map" >
+        <![CDATA[ /* apprReq.deleteMT0102P */ ]]>
+        DELETE
+          FROM MT0102P
+         WHERE PM_NO  = #{pmNo}
+    </delete>
+
+    <insert id="insertMT0102P" parameterType="map" >
+        <![CDATA[ /* apprReq.insertMT0102P */ ]]>
+        MERGE INTO MT0102P A
+        USING (SELECT #{pmPartNo} PM_PART_NO) B
+           ON (A.PM_PART_NO = B.PM_PART_NO)
+         WHEN MATCHED THEN
+              UPDATE
+        	     SET
+                     PART_CD          = #{partCd}
+                   , USE_QTY          = #{useQty}
+                   , UNIT_COST        = #{unitCost}
+                   , FNL_EDIT_DT       = GETDATE()
+                   , FNL_EDIT_USER_ID  = #{fnlEditUserId}
+         WHEN NOT MATCHED THEN
+              INSERT (
+                     PM_PART_NO
+                   , PART_CD
+                   , USE_QTY
+                   , PM_NO
+                   , UNIT_COST
+                   , FST_REG_USER_ID
+                   , FST_REG_DT
+                   , FNL_EDIT_USER_ID
+                   , FNL_EDIT_DT
+              )
+              VALUES (
+                     #{pmPartNo}
+                   , #{partCd}
+                   , #{useQty}
+                   , #{pmNo}
+                   , #{unitCost}
+                   , #{fstRegUserId}
+                   , GETDATE()
+                   , #{fnlEditUserId}
+                   , GETDATE()
+              );
+    </insert>
+
+    <update id="updateIN0201RChkRevSts" parameterType="map" >
+        <![CDATA[ /* apprReq.updateIN0201RChkRevSts */ ]]>
+        UPDATE IN0201M_R
+           SET CHK_REV_STS           = #{chkRevSts}
+             <if test='chkRevSts == "30"'>
+             , CHK_REV_NO = NEXT VALUE FOR DBO.CHK_REV_NO_01
+             , CHK_REV_YMD = GETDATE()
+             </if>
+             , FNL_EDIT_DT      = GETDATE()
+             , FNL_EDIT_USER_ID = #{fnlEditUserId}
+         WHERE CHK_REV_SEQ  = #{dutyNo}
+    </update>
+
+    <update id="updateTI0201RChkRevSts" parameterType="map" >
+        <![CDATA[ /* apprReq.updateTI0201RChkRevSts */ ]]>
+        UPDATE TI0201M_R
+           SET CHK_REV_STS           = #{chkRevSts}
+             <if test='chkRevSts == "30"'>
+             , CHK_REV_NO = NEXT VALUE FOR DBO.CHK_REV_NO_01
+             , CHK_REV_YMD = GETDATE()
+             </if>
+             , FNL_EDIT_DT      = GETDATE()
+             , FNL_EDIT_USER_ID = #{fnlEditUserId}
+         WHERE CHK_REV_SEQ  = #{dutyNo}
+    </update>
+
+    <select id="retrieveIN0201MRList" parameterType="map" resultType="map" >
+        <![CDATA[ /* apprReq.retrieveIN0201MRList */ ]]>
+        SELECT
+               X.CHK_REV_NO
+             , X.CHK_REV_SEQ
+             , X.CHK_REV_YMD
+             , X.CHK_REV_STS
+             , X.CHK_NO
+             , X.CHK_NM
+             , X.EQ_NO
+             , X.CHK_TP
+             , X.ORG_CD
+             , X.CAL_CD
+             , X.ACT_YN
+             , X.DAY_YN
+             , X.LAST_CHK_YMD
+             , X.CHK_DIV
+             , X.PM_TP
+             , X.USE_AMT
+             , X.UNIT_CD
+             , X.GRP_YN
+             , X.CHK_GRP_NO
+             , '' AS CHK_GRP_NM
+             , X.CHK_GRP_YN
+          FROM IN0201M_R X
+         WHERE X.CHK_REV_SEQ = #{dutyNo}
+    </select>
+
+    <select id="retrieveTI0201MRList" parameterType="map" resultType="map" >
+        <![CDATA[ /* apprReq.retrieveTI0201MRList */ ]]>
+        SELECT
+               X.CHK_REV_NO
+             , X.CHK_REV_SEQ
+             , X.CHK_REV_YMD
+             , X.CHK_REV_STS
+             , X.CHK_NO
+             , X.CHK_NM
+             , X.EQ_NO
+             , X.CHK_TP
+             , X.CYCLE_CD
+             , X.CYCLE_TP
+             , X.ORG_CD
+             , X.CAL_CD
+             , X.ACT_YN
+             , X.DAY_YN
+             , X.LAST_CHK_YMD
+             , X.DAY_WEEK
+             , X.CHK_DIV
+             , X.PM_TP
+             , X.USE_AMT
+             , X.UNIT_CD
+             , X.GRP_YN
+             , X.CHK_GRP_NO
+             , '' AS CHK_GRP_NM
+             , X.CHK_GRP_YN
+             , X.CHK_STD_MD
+             , X.UBM_CYCLE_TP
+             , X.UBM_CYCLE_CD
+             , X.UBM_CREATE_PER
+          FROM TI0201M_R X
+         WHERE X.CHK_REV_SEQ = #{dutyNo}
+    </select>
+
+    <!-- 예방정비 리스트 정보 수정  -->
+    <update id="updateIN0201MList" parameterType="map" >
+        <![CDATA[ /* apprReq.updateIN0201MList */ ]]>
+        UPDATE IN0201M
+          SET
+              CHK_TP           = #{chkTp}
+            , CHK_NM           = #{chkNm}
+            , CAL_CD           = #{calCd}
+            , EQ_NO            = #{eqNo}
+            , LAST_CHK_YMD     = #{lastChkYmd}
+            , ORG_CD           = #{orgCd}
+            , ACT_YN           = #{actYn}
+            , DAY_YN           = #{dayYn}
+            , CHK_DIV          = #{chkDiv}
+            , PM_TP            = #{pmTp}
+            , USE_AMT          = #{useAmt}
+            , UNIT_CD          = #{unitCd}
+            , GRP_YN           = #{grpYn}
+            , FNL_EDIT_DT      = GETDATE()
+            , FNL_EDIT_USER_ID = #{fnlEditUserId}
+            , CHK_REV_NO = #{chkRevNo}
+        WHERE CHK_NO = #{chkNo}
+    </update>
+
+    <!-- 예방정비 리스트 정보 수정  -->
+    <update id="updateTI0201MList" parameterType="map" >
+        <![CDATA[ /* apprReq.updateTI0201MList */ ]]>
+        UPDATE TI0201M
+          SET
+              CHK_TP           = #{chkTp}
+            , CHK_NM           = #{chkNm}
+            , CAL_CD           = #{calCd}
+            , EQ_NO            = #{eqNo}
+            , LAST_CHK_YMD     = #{lastChkYmd}
+            , ORG_CD           = #{orgCd}
+            , ACT_YN           = #{actYn}
+            , DAY_YN           = #{dayYn}
+            , CHK_DIV          = #{chkDiv}
+            , PM_TP            = #{pmTp}
+            , CYCLE_CD         = #{cycleCd}
+            , CYCLE_TP         = #{cycleTp}
+            , USE_AMT          = #{useAmt}
+            , UNIT_CD          = #{unitCd}
+            , GRP_YN           = #{grpYn}
+            , DAY_WEEK         = #{dayWeek}
+            , CHK_STD_MD         = #{chkStdMd}
+            , FNL_EDIT_DT    = GETDATE()
+            , FNL_EDIT_USER_ID = #{fnlEditUserId}
+            , UBM_CYCLE_TP     = #{ubmCycleTp}
+            , UBM_CYCLE_CD     = #{ubmCycleCd}
+            , UBM_CREATE_PER   = #{ubmCreatePer}
+        WHERE CHK_NO = #{chkNo}
+    </update>
+
+    <!-- 예방점검항목 리스트 데이터 조회 -->
+    <select id="retrieveIN0201DRList" parameterType="map" resultType="map" >
+        <![CDATA[ /* apprReq.retrieveIN0201DRList */ ]]>
+        SELECT
+               X.CHK_REV_SEQ
+             , X.SEQ_NO
+             , X.CHK_NO
+             , X.CHK_DTL_NO
+             , X.CHK_DTL_NM
+             , X.CHK_PART_DESC
+             , X.INPUT_TP
+             , X.CHK_MIN_VAL
+             , X.CHK_MAX_VAL
+             , X.CHK_STD_VAL
+             , X.UNIT_CD
+             , X.CMMNT
+             , X.CHK_DTL_NO
+             , X.WARN_MIN_VAL
+             , X.WARN_MAX_VAL
+             , X.CHK_METHOD
+             , X.AUTO_CHK
+             , X.CHK_CON
+             , X.FST_REG_USER_ID
+             , X.WORK_TP
+          FROM IN0201D_R X
+         WHERE X.CHK_REV_SEQ = #{dutyNo}
+    </select>
+
+    <!-- 예방점검항목 리스트 데이터 조회 -->
+    <select id="retrieveTI0201DRList" parameterType="map" resultType="map" >
+        <![CDATA[ /* apprReq.retrieveTI0201DRList */ ]]>
+        SELECT
+               X.CHK_REV_SEQ
+             , X.SEQ_NO
+             , X.CHK_NO
+             , X.CHK_DTL_NO
+             , X.CHK_DTL_NM
+             , X.CHK_PART_DESC
+             , X.INPUT_TP
+             , X.CHK_MIN_VAL
+             , X.CHK_MAX_VAL
+             , X.CHK_STD_VAL
+             , X.UNIT_CD
+             , X.CMMNT
+             , X.CHK_DTL_NO
+             , X.WARN_MIN_VAL
+             , X.WARN_MAX_VAL
+             , X.CHK_METHOD
+             , X.AUTO_CHK
+             , X.CHK_CON
+             , X.FST_REG_USER_ID
+          FROM TI0201D_R X
+         WHERE X.CHK_REV_SEQ = #{dutyNo}
+    </select>
+
+    <delete id="deleteIN0201D" parameterType="map" >
+        <![CDATA[ /* apprReq.deleteIN0201D */ ]]>
+        DELETE
+          FROM IN0201D
+         WHERE CHK_NO  = #{chkNo}
+    </delete>
+
+    <delete id="deleteTI0201D" parameterType="map" >
+        <![CDATA[ /* apprReq.deleteTI0201D */ ]]>
+        DELETE
+          FROM TI0201D
+         WHERE CHK_NO  = #{chkNo}
+    </delete>
+
+    <insert id="insertIN0201D" parameterType="map" >
+        <![CDATA[ /* apprReq.insertIN0201D */ ]]>
+        MERGE INTO IN0201D A
+        USING (SELECT #{chkDtlNo} CHK_DTL_NO) B
+           ON (A.CHK_DTL_NO = B.CHK_DTL_NO)
+         WHEN MATCHED THEN
+              UPDATE
+        	     SET
+        	         SEQ_NO           = #{seqNo}
+                   , CHK_DTL_NM       = #{chkDtlNm}
+                   , CHK_PART_DESC    = #{chkPartDesc}
+                   , INPUT_TP         = #{inputTp}
+                   , CHK_MIN_VAL      = #{chkMinVal}
+                   , CHK_MAX_VAL      = #{chkMaxVal}
+                   , WARN_MIN_VAL     = #{warnMinVal}
+                   , WARN_MAX_VAL     = #{warnMaxVal}
+                   , CHK_STD_VAL      = #{chkStdVal}
+                   , UNIT_CD          = #{unitCd}
+                   , CMMNT            = #{cmmnt}
+                   , CHK_METHOD       = #{chkMethod}
+                   , AUTO_CHK         = #{autoChk}
+                   , CHK_CON         = #{chkCon}
+                   , FNL_EDIT_DT      = GETDATE()
+                   , FNL_EDIT_USER_ID = #{fnlEditUserId}
+                   , WORK_TP = #{workTp}
+         WHEN NOT MATCHED THEN
+              INSERT (
+                     CHK_DTL_NO
+                   , CHK_NO
+                   , SEQ_NO
+                   , CHK_DTL_NM
+                   , CHK_PART_DESC
+                   , INPUT_TP
+                   , CHK_MIN_VAL
+                   , CHK_MAX_VAL
+                   , CHK_STD_VAL
+                   , WARN_MIN_VAL
+                   , WARN_MAX_VAL
+                   , UNIT_CD
+                   , CMMNT
+                   , CHK_METHOD
+                   , AUTO_CHK
+                   , CHK_CON
+                   , FST_REG_DT
+                   , FST_REG_USER_ID
+                   , FNL_EDIT_DT
+                   , FNL_EDIT_USER_ID
+                   , WORK_TP
+              )
+              VALUES (
+                     #{chkDtlNo}
+                   , #{chkNo}
+                   , #{seqNo}
+                   , #{chkDtlNm}
+                   , #{chkPartDesc}
+                   , #{inputTp}
+                   , #{chkMinVal}
+                   , #{chkMaxVal}
+                   , #{chkStdVal}
+                   , #{warnMinVal}
+                   , #{warnMaxVal}
+                   , #{unitCd}
+                   , #{cmmnt}
+                   , #{chkMethod}
+                   , #{autoChk}
+                   , #{chkCon}
+                   , GETDATE()
+                   , #{fstRegUserId}
+                   , GETDATE()
+                   , #{fnlEditUserId}
+                   , #{workTp}
+              );
+    </insert>
+
+    <insert id="updateChkDtlNoIN0401M" parameterType="map" >
+        <![CDATA[ /* apprReq.updateChkDtlNoIN0401M */ ]]>
+        UPDATE IN0401M
+           SET CHK_REV_SEQ      = (SELECT ISNULL(MAX(CHK_REV_SEQ),'') FROM IN0201D_R WHERE CHK_NO = #{chkNo} )
+             , FNL_EDIT_DT      = GETDATE()
+             , FNL_EDIT_USER_ID = #{fnlEditUserId}
+         WHERE CHK_NO           = #{chkNo}
+           AND CMPLT_YN         <![CDATA[ <> ]]> 'Y'
+    </insert>
+
+    <insert id="insertTI0201D" parameterType="map" >
+        <![CDATA[ /* apprReq.insertTI0201D */ ]]>
+        MERGE INTO TI0201D A
+        USING (SELECT #{chkDtlNo} CHK_DTL_NO) B
+           ON (A.CHK_DTL_NO = B.CHK_DTL_NO)
+         WHEN MATCHED THEN
+              UPDATE
+        	     SET
+        	         SEQ_NO           = #{seqNo}
+                   , CHK_DTL_NM       = #{chkDtlNm}
+                   , CHK_PART_DESC    = #{chkPartDesc}
+                   , INPUT_TP         = #{inputTp}
+                   , CHK_MIN_VAL      = #{chkMinVal}
+                   , CHK_MAX_VAL      = #{chkMaxVal}
+                   , WARN_MIN_VAL     = #{warnMinVal}
+                   , WARN_MAX_VAL     = #{warnMaxVal}
+                   , CHK_STD_VAL      = #{chkStdVal}
+                   , UNIT_CD          = #{unitCd}
+                   , CMMNT            = #{cmmnt}
+                   , CHK_METHOD       = #{chkMethod}
+                   , AUTO_CHK         = #{autoChk}
+                   , CHK_CON         = #{chkCon}
+                   , FNL_EDIT_DT      = GETDATE()
+                   , FNL_EDIT_USER_ID = #{fnlEditUserId}
+         WHEN NOT MATCHED THEN
+              INSERT (
+                     CHK_DTL_NO
+                   , CHK_NO
+                   , SEQ_NO
+                   , CHK_DTL_NM
+                   , CHK_PART_DESC
+                   , INPUT_TP
+                   , CHK_MIN_VAL
+                   , CHK_MAX_VAL
+                   , CHK_STD_VAL
+                   , WARN_MIN_VAL
+                   , WARN_MAX_VAL
+                   , UNIT_CD
+                   , CMMNT
+                   , CHK_METHOD
+                   , AUTO_CHK
+                   , CHK_CON
+                   , FST_REG_DT
+                   , FST_REG_USER_ID
+                   , FNL_EDIT_DT
+                   , FNL_EDIT_USER_ID
+              )
+              VALUES (
+                     #{chkDtlNo}
+                   , #{chkNo}
+                   , #{seqNo}
+                   , #{chkDtlNm}
+                   , #{chkPartDesc}
+                   , #{inputTp}
+                   , #{chkMinVal}
+                   , #{chkMaxVal}
+                   , #{chkStdVal}
+                   , #{warnMinVal}
+                   , #{warnMaxVal}
+                   , #{unitCd}
+                   , #{cmmnt}
+                   , #{chkMethod}
+                   , #{autoChk}
+                   , #{chkCon}
+                   , GETDATE()
+                   , #{fstRegUserId}
+                   , GETDATE()
+                   , #{fnlEditUserId}
+              );
+    </insert>
+
+    <insert id="updateChkDtlNoTI0401M" parameterType="map" >
+        <![CDATA[ /* apprReq.updateChkDtlNoTI0401M */ ]]>
+        UPDATE TI0401M
+           SET CHK_REV_SEQ      = (SELECT ISNULL(MAX(CHK_REV_SEQ),'') FROM TI0201D_R WHERE CHK_NO = #{chkNo} )
+             , FNL_EDIT_DT      = GETDATE()
+             , FNL_EDIT_USER_ID = #{fnlEditUserId}
+         WHERE CHK_NO           = #{chkNo}
+           AND CMPLT_YN         <![CDATA[ <> ]]> 'Y'
+    </insert>
+
+
+    <update id="updatePT0301MProgressSts" parameterType="map" >
+        <![CDATA[ /* apprReq.updatePT0301MProgressSts */ ]]>
+        UPDATE PT0301M
+           SET PROGRESS_STS           = #{progressSts}
+             , FNL_EDIT_DT            = GETDATE()
+             , FNL_EDIT_USER_ID       = #{fnlEditUserId}
+         WHERE PR_NO  = #{dutyNo}
+    </update>
+
+
+    <!-- 수리품 반출입 M -->
+    <update id="updatePT1201MProgressSts" parameterType="map" >
+        <![CDATA[ /* apprReq.updatePT1201MProgressSts */ ]]>
+        UPDATE PT1201M
+           SET IN_OUT_STS         = #{inOutSts}
+             , FNL_EDIT_DT      = GETDATE()
+             , FNL_EDIT_USER_ID = #{fnlEditUserId}
+         WHERE REPAIR_CD  = #{dutyNo}
+    </update>
+
+    <!-- 수리품 반출입 D -->
+    <update id="updatePT1201DProgressSts" parameterType="map" >
+        <![CDATA[ /* apprReq.updatePT1201DProgressSts */ ]]>
+        UPDATE PT1201D
+           SET REPAIR_STS       = #{repairSts}
+             , FNL_EDIT_DT      = GETDATE()
+             , FNL_EDIT_USER_ID = #{fnlEditUserId}
+         WHERE REPAIR_CD  = #{dutyNo}
+    </update>
+
+    <!-- 자재매각  -->
+    <update id="updatePT1701MProgressSts" parameterType="map" >
+        <![CDATA[ /* apprReq.updatePT1701MProgressSts */ ]]>
+        UPDATE PT1701M
+           SET SALE_STS         = #{saleSts}
+             , FNL_EDIT_DT      = GETDATE()
+             , FNL_EDIT_USER_ID = #{fnlEditUserId}
+         WHERE SALE_CD  = #{dutyNo}
+           AND SALE_STS != #{saleSts}
+    </update>
+
+    <!-- 공구매각  -->
+    <update id="updatePT1702MProgressSts" parameterType="map" >
+        <![CDATA[ /* apprReq.updatePT1702MProgressSts */ ]]>
+        UPDATE PT1702M
+           SET SALE_STS         = #{saleSts}
+		<if test="saleSts == '30'">
+			 , SALE_YMD         = CONVERT(VARCHAR, GETDATE(), 23)
+		</if>
+             , FNL_EDIT_DT      = GETDATE()
+             , FNL_EDIT_USER_ID = #{fnlEditUserId}
+         WHERE SALE_CD  = #{dutyNo}
+           AND SALE_STS != #{saleSts}
+    </update>
+
+
+    <!-- 작업계획서 조회 -->
+    <select id="retrieveWO0201M" parameterType="map" resultType="map" >
+        <![CDATA[ /* apprReq.retrieveWO0201M */ ]]>
+        SELECT
+               X.WO_NO
+             , X.WO_NM
+             , X.PLAN_ORG_CD
+             , X.PLAN_USER_ID
+             , ISNULL(Y.OUT_NO, '') AS OUT_NO
+          FROM WO0201M X
+          LEFT OUTER JOIN PT0501M Y ON (X.WO_NO = Y.WO_NO)
+         WHERE X.WO_NO = #{dutyNo}
+    </select>
+
+    <!-- 작업계획서 조회 -->
+    <select id="retrievePT1201D" parameterType="map" resultType="map" >
+        <![CDATA[ /* apprReq.retrievePT1201D */ ]]>
+       SELECT X.PART_CD
+            , X.SERIAL_NO
+            , X.REPAIR_REQ_QTY
+            , X.REPAIR_QTY
+            , X.DISPOSAL_QTY
+            , B.PLANT_CODE
+            , B.FACTORY_CODE
+         FROM PT1201D X
+	    INNER JOIN PT1201M B ON X.REPAIR_CD = B.REPAIR_CD
+        WHERE X.REPAIR_CD = #{dutyNo}
+	      AND X.REPAIR_STS     = '10'
+		  AND B.PART_INPUT_DIV  = 'JI'
+    </select>
+
+    <insert id="updatePT0102S" parameterType="map" >
+        <![CDATA[ /* apprReq.updatePT0102S */ ]]>
+        UPDATE PT0102S
+           SET STOCK_QTY        = STOCK_QTY - #{repairQty} - #{disposalQty}
+             , FNL_EDIT_DT      = GETDATE()
+             , FNL_EDIT_USER_ID = #{fnlEditUserId}
+         WHERE PLANT_CODE       = #{plantCode}
+           AND FACTORY_CODE     = #{factoryCode}
+           AND PART_CD          = (SELECT PART_CD FROM EQ0101M WHERE EQ_NO = #{partCd})
+           AND SERIAL_NO        = #{serialNo}
+    </insert>
+
+    <insert id="updatePT0102R" parameterType="map" >
+        <![CDATA[ /* apprReq.updatePT0102R */ ]]>
+        UPDATE PT0102R
+           SET STOCK_QTY        = 0
+             , ASSET_STS        = '4'
+             , USE_YN           = 'N'
+             , FNL_EDIT_DT      = GETDATE()
+             , FNL_EDIT_USER_ID = #{fnlEditUserId}
+         WHERE EQ_REV_SEQ       = #{eqRevSeq}
+           AND PART_CD          = (SELECT PART_CD FROM EQ0101M WHERE EQ_NO = #{partCd})
+           AND SERIAL_NO        = #{serialNo}
+    </insert>
+
+    <insert id="updatePT0102S2" parameterType="map" >
+        <![CDATA[ /* apprReq.updatePT0102S2 */ ]]>
+        UPDATE PT0102S
+           SET STOCK_QTY        = 0
+             , ASSET_STS        = '4'
+             , USE_YN           = 'N'
+             , FNL_EDIT_DT      = GETDATE()
+             , FNL_EDIT_USER_ID = #{fnlEditUserId}
+         WHERE PLANT_CODE       = #{plantCode}
+           AND FACTORY_CODE     = #{factoryCode}
+           AND PART_CD          = (SELECT PART_CD FROM EQ0101M WHERE EQ_NO = #{partCd})
+           AND SERIAL_NO        = #{serialNo}
+    </insert>
+
+    <!-- 작업계획서에 투입예정인 자재 목록 조회 -->
+    <select id="retrieveWO0201PList" parameterType="map" resultType="map" >
+        <![CDATA[ /* apprReq.retrieveWO0201PList */ ]]>
+        SELECT
+               WO_NO
+             , PLANT_CODE
+             , FACTORY_CODE
+             , WRHS_CD
+             , PART_CD
+             , USE_QTY
+          FROM WO0201P
+         WHERE WO_NO = #{dutyNo}
+    </select>
+
+    <!-- 공구 마스터  조회 -->
+    <select id="retrievePTEQ0101M" parameterType="map" resultType="map" >
+        <![CDATA[ /* apprReq.retrievePTEQ0101M */ ]]>
+        SELECT
+               EQ_REV_NO
+          FROM EQ0101M
+         WHERE EQ_NO        = #{partCd}
+<!--            AND LOCK_YN      = 'D' -->
+<!--            AND LOCK_USER_ID = 'lockuserid' -->
+    </select>
+
+    <insert id="InsertEQ0101R" parameterType="map" >
+        <![CDATA[ /* apprReq.InsertEQ0101R */ ]]>
+        INSERT INTO EQ0101R (
+               REV_NO
+             , EQ_REV_NO
+             , EQ_REV_SEQ
+             , EQ_REV_STS
+             , EQ_REV_START_YMD
+             , EQ_NO
+             , EQ_NM
+             , EQ_DIV
+             , EQ_TP
+             , MNG_DIV
+             , MATERIAL
+             , MODEL_NO
+             , PREV_CHK_YN
+             , PLANT_CODE
+             , FACTORY_CODE
+             , INST_DIV
+             , OUT_INST_CORP
+             , INST_PLANT
+             , INST_FACTORY
+             , SERIAL_MNG_YN
+             , FILE_ATCH_ID
+             , CMMNT
+             , PART_CD
+             , PROPERTY_TOOL_YN
+             , VENDOR_CD
+             , PURCHASE_COST
+             , STORAGE_YN
+             , PART_TYPE_CD
+             , MNFCTR_VNDR
+             , RACK_LOC
+             , WRHS_CD
+             , BOX_QTY
+             , USE_YN
+             , REV_CNFRM_YN
+             , FST_REG_USER_ID
+             , FST_REG_DT
+             , FNL_EDIT_USER_ID
+             , FNL_EDIT_DT
+		)
+		SELECT
+               REV_NO
+             , #{eqRevNo}
+             , #{eqRevSeq}
+             , EQ_REV_STS
+             , GETDATE()
+             , EQ_NO
+             , EQ_NM
+             , EQ_DIV
+             , EQ_TP
+             , MNG_DIV
+             , MATERIAL
+             , MODEL_NO
+             , PREV_CHK_YN
+             , PLANT_CODE
+             , FACTORY_CODE
+             , INST_DIV
+             , OUT_INST_CORP
+             , INST_PLANT
+             , INST_FACTORY
+             , SERIAL_MNG_YN
+             , FILE_ATCH_ID
+             , CMMNT
+             , PART_CD
+             , PROPERTY_TOOL_YN
+             , VENDOR_CD
+             , PURCHASE_COST
+             , STORAGE_YN
+             , PART_TYPE_CD
+             , MNFCTR_VNDR
+             , RACK_LOC
+             , WRHS_CD
+             , BOX_QTY
+             , USE_YN
+             , 'Y'
+             , FST_REG_USER_ID
+             , GETDATE()
+             , FNL_EDIT_USER_ID
+             , GETDATE()
+          FROM EQ0101R
+         WHERE EQ_REV_NO = #{oldEqRevNo}
+    </insert>
+
+    <!-- 스펙  조회 -->
+    <select id="retrieveEQ0102R2" parameterType="map" resultType="map" >
+        <![CDATA[ /* apprReq.retrieveEQ0102R2 */ ]]>
+		SELECT
+               EQ_NO
+             , EQ_REV_SEQ
+             , EQ_SPEC_NO
+             , SEQ_NO
+             , EQ_SPEC_NM
+             , EQ_SPEC_VAL
+             , EQ_MIN_VAL
+             , EQ_MAX_VAL
+             , UNIT_CD
+             , UNIT_NM
+             , CMMNT
+             , ARRAY_ORD
+             , FST_REG_USER_ID
+             , GETDATE()
+             , FNL_EDIT_USER_ID
+             , GETDATE()
+          FROM EQ0102R
+         WHERE EQ_REV_SEQ = (SELECT EQ_REV_SEQ FROM EQ0101R WHERE EQ_REV_NO =  #{oldEqRevNo})
+    </select>
+
+    <insert id="InsertEQ0102R" parameterType="map" >
+        <![CDATA[ /* apprReq.InsertEQ0102R */ ]]>
+        INSERT INTO EQ0102R (
+               EQ_NO
+             , EQ_REV_SEQ
+             , EQ_SPEC_NO
+             , SEQ_NO
+             , EQ_SPEC_NM
+             , EQ_SPEC_VAL
+             , EQ_MIN_VAL
+             , EQ_MAX_VAL
+             , UNIT_CD
+             , UNIT_NM
+             , CMMNT
+             , ARRAY_ORD
+             , FST_REG_USER_ID
+             , FST_REG_DT
+             , FNL_EDIT_USER_ID
+             , FNL_EDIT_DT
+		) VALUES (
+               #{eqNo}
+             , #{eqRevSeq}
+             , #{eqSpecNo}
+             , #{seqNo}
+             , #{eqSpecNm}
+             , #{eqSpecVal}
+             , #{eqMinVal}
+             , #{eqMaxVal}
+             , #{unitCd}
+             , #{unitNm}
+             , #{cmmnt}
+             , #{arrayOrd}
+             , #{fstRegUserId}
+             , GETDATE()
+             , #{FnlEditUserId}
+             , GETDATE()
+        )
+    </insert>
+
+    <insert id="InsertPT0102R" parameterType="map" >
+        <![CDATA[ /* apprReq.InsertPT0102R */ ]]>
+        INSERT INTO PT0102R (
+               PLANT_CODE
+             , FACTORY_CODE
+             , EQ_REV_SEQ
+             , PART_CD
+             , SERIAL_NO
+             , SERIAL_NM
+             , INST_DIV
+             , ASSET_PLANT
+             , ASSET_FACTORY
+             , ASSET_STS
+             , INST_PLANT
+             , INST_FACTORY
+             , INST_ORG
+             , JT_OPER_STS
+             , CUMULATIVE_LIFE
+             , NUM_CORRECTION
+             , MNFCTR_VNDR
+             , MNFCTR_YMD
+             , BUYER_CD
+             , PURCHASE_COST
+             , COST_UNIT
+             , MNFCTR_COST
+             , MNFCTR_UNIT
+             , PURCHASE_YMD
+             , CMMNT
+             , USE_YN
+             , STOCK_QTY
+             , WRHS_CD
+             , DEFAULT_WRHS_LOC
+             , DEFAULT_RACK_LOC
+             , RACK_CD
+             , SERIAL_STS
+             , FST_REG_USER_ID
+             , FST_REG_DT
+             , FNL_EDIT_USER_ID
+             , FNL_EDIT_DT
+		)
+		SELECT
+               PLANT_CODE
+             , FACTORY_CODE
+             , #{eqRevSeq}
+             , PART_CD
+             , SERIAL_NO
+             , SERIAL_NM
+             , INST_DIV
+             , ASSET_PLANT
+             , ASSET_FACTORY
+             , ASSET_STS
+             , INST_PLANT
+             , INST_FACTORY
+             , INST_ORG
+             , JT_OPER_STS
+             , CUMULATIVE_LIFE
+             , NUM_CORRECTION
+             , MNFCTR_VNDR
+             , MNFCTR_YMD
+             , BUYER_CD
+             , PURCHASE_COST
+             , COST_UNIT
+             , MNFCTR_COST
+             , MNFCTR_UNIT
+             , PURCHASE_YMD
+             , CMMNT
+             , USE_YN
+             , STOCK_QTY
+             , WRHS_CD
+             , DEFAULT_WRHS_LOC
+             , DEFAULT_RACK_LOC
+             , RACK_CD
+             , SERIAL_STS
+             , FST_REG_USER_ID
+             , GETDATE()
+             , FNL_EDIT_USER_ID
+             , GETDATE()
+          FROM PT0102R
+         WHERE EQ_REV_SEQ = (SELECT EQ_REV_SEQ FROM EQ0101R WHERE EQ_REV_NO =  #{oldEqRevNo})
+    </insert>
+
+    <insert id="InsertEQ0108R" parameterType="map" >
+        <![CDATA[ /* apprReq.InsertEQ0108R */ ]]>
+        INSERT INTO EQ0108R (
+               EQ_NO
+             , EQ_REV_SEQ
+             , MNFCTR_COST
+             , MNFCTR_COST_CD
+             , EQ_WEIGHT
+             , HORIZONTAL
+             , VERTICAL
+             , HEIGHT
+             , REMARKS
+        	 , MODEL_NO
+        	 , MATERIAL
+             , FST_REG_USER_ID
+             , FST_REG_DT
+             , FNL_EDIT_USER_ID
+             , FNL_EDIT_DT
+        )
+		SELECT
+               EQ_NO
+             , #{eqRevSeq}
+             , MNFCTR_COST
+             , MNFCTR_COST_CD
+             , EQ_WEIGHT
+             , HORIZONTAL
+             , VERTICAL
+             , HEIGHT
+             , REMARKS
+        	 , MODEL_NO
+        	 , MATERIAL
+             , FST_REG_USER_ID
+             , GETDATE()
+             , FNL_EDIT_USER_ID
+             , GETDATE()
+          FROM EQ0108R
+         WHERE EQ_REV_SEQ = (SELECT EQ_REV_SEQ FROM EQ0101R WHERE EQ_REV_NO =  #{oldEqRevNo})
+    </insert>
+
+    <update id="updateEQ0101Lock" parameterType="map" >
+        <![CDATA[ /* apprReq.updateEQ0101Lock */ ]]>
+        BEGIN TRY
+        UPDATE EQ0101M
+           SET
+               EQ_REV_NO          = #{eqRevNo}
+             , LOCK_YN            = #{lockYn}
+             , LOCK_USER_ID       = #{lockUserId}
+         WHERE PLANT_CODE         = #{plantCode}
+           AND FACTORY_CODE       = #{factoryCode}
+           AND EQ_NO              = #{partCd}
+
+        END TRY
+        BEGIN CATCH
+              ROLLBACK
+        END CATCH
+    </update>
+
+
+
+    <insert id="insertPT0501M" parameterType="map" >
+        <![CDATA[ /* apprReq.insertPT0501M */ ]]>
+        INSERT INTO PT0501M (
+               OUT_NO
+			 , OUT_NM
+			 , PLANT_CODE
+			 , FACTORY_CODE
+			 , OUT_STS
+			 , REQ_USER_ID
+			 , REQ_ORG_CD
+			 , REQ_OUT_YMD
+			 , PART_INPUT_DIV
+			 , PART_OUT_TP
+			 , WO_NO
+             , CMMNT
+             , FST_REG_DT
+             , FST_REG_USER_ID
+             , FNL_EDIT_DT
+             , FNL_EDIT_USER_ID
+        ) VALUES (
+               #{outNo}
+			 , #{outNm}
+			 , (SELECT PLANT_CODE FROM SC_USER WHERE USER_ID = #{reqUserId})
+             , (SELECT FACTORY_CODE FROM SC_USER WHERE USER_ID = #{reqUserId})
+			 , #{outSts}
+			 , #{reqUserId}
+			 , #{reqOrgCd}
+			 , CONVERT(VARCHAR,GETDATE(),23)
+			 , #{partInputDiv}
+			 , #{partOutTp}
+			 , #{dutyNo}
+             , #{cmmnt}
+             , GETDATE()
+             , #{fstRegUserId}
+             , GETDATE()
+             , #{fnlEditUserId}
+        )
+    </insert>
+
+    <insert id="insertPT0501I" parameterType="map" >
+        <![CDATA[ /* apprReq.insertPT0501I */ ]]>
+        INSERT INTO PT0501I (
+               OUT_NO
+             , PLANT_CODE
+             , FACTORY_CODE
+             , PART_CD
+             , SEQ
+             , WRHS_CD
+             , REQ_OUT_QTY
+             , FST_REG_DT
+             , FST_REG_USER_ID
+             , FNL_EDIT_DT
+             , FNL_EDIT_USER_ID
+        ) VALUES (
+               #{outNo}
+             , #{plantCode}
+             , #{factoryCode}
+             , #{partCd}
+             , #{seq}
+             , #{wrhsCd}
+             , #{useQty}
+             , GETDATE()
+             , #{fstRegUserId}
+             , GETDATE()
+             , #{fnlEditUserId}
+        )
+    </insert>
+
+    <select id="retrieveApprReqUser" parameterType="map" resultType="map" >
+        <![CDATA[ /* apprReq.retrieveApprReqUser" */ ]]>
+        SELECT APPR_USER_ID
+             , (SELECT ORG_CD FROM SC_USER WHERE USER_ID = APPR_USER_ID) AS ORG_CD
+             , APPR_YMD
+          FROM AF0101D
+         WHERE APPR_NO = #{apprNo}
+           AND FLOW_STS = 'A'
+    </select>
+
+    <insert id="insertPT1101M" parameterType="map" >
+        <![CDATA[ /* apprReq.insertPT1101M */ ]]>
+        MERGE INTO PT1101M A
+        USING (SELECT #{dutyNo} WO_NO, #{partCd} PART_CD, #{plantCode} PLANT_CODE, #{factoryCode} FACTORY_CODE) B
+           ON (A.PLANT_CODE = B.PLANT_CODE AND A.FACTORY_CODE = B.FACTORY_CODE AND A.PART_CD = B.PART_CD AND A.WO_NO = B.WO_NO)
+         WHEN MATCHED THEN
+              UPDATE
+        	     SET
+        	         DSRPT_SQTY        = DSRPT_SQTY + CONVERT(INT, #{useQty})
+                   , DSRPT_QTY         = DSRPT_QTY + CONVERT(INT, #{useQty})
+                   , FNL_EDIT_DT       = GETDATE()
+                   , FNL_EDIT_USER_ID  = #{fnlEditUserId}
+         WHEN NOT MATCHED THEN
+              INSERT (
+                     WO_NO
+                   , PART_CD
+                   , PLANT_CODE
+                   , FACTORY_CODE
+                   , DSRPT_SQTY
+                   , DSRPT_QTY
+                   , REPAIR_QTY
+                   , DISPOSAL_QTY
+                   , FST_REG_USER_ID
+                   , FST_REG_DT
+                   , FNL_EDIT_USER_ID
+                   , FNL_EDIT_DT
+              )
+              VALUES (
+                     #{dutyNo}
+                   , #{partCd}
+                   , #{plantCode}
+                   , #{factoryCode}
+                   , CONVERT(INT, #{useQty})
+                   , CONVERT(INT, #{useQty})
+                   , 0
+                   , 0
+                   , #{fstRegUserId}
+                   , GETDATE()
+                   , #{fnlEditUserId}
+                   , GETDATE()
+              );
+    </insert>
+
+
+    <insert id="insertIfEms007Bop" parameterType="map" >
+        <![CDATA[ /* apprReq.insertIfEms007Bop */ ]]>
+        INSERT INTO IF_EMS_007_BOP (
+               REV_NO
+             , EQ_NO
+             , EQ_NM
+             , EQ_DIV
+             , EQ_TP
+             , CMMNT
+             , EQ_REV_NO
+             , PREV_CHK_YN
+             , MONITORING_YN
+             , PLANT_CODE
+             , FACTORY_CODE
+             , INST_DIV
+             , OUT_INST_CORP
+             , INST_PLANT
+             , INST_FACTORY
+             , FST_REG_USER_ID
+             , FST_REG_DT
+             , FNL_EDIT_USER_ID
+             , FNL_EDIT_DT
+             , MGN_STROKE
+             , GRT_STROKE
+             , CAVITY
+             , MNG_DIV
+             , MATERIAL
+             , SERIAL_MNG_YN
+             , IOIACTIONFLAG_
+             , CREATE_DT_
+        )
+        VALUES (
+               #{revNo}
+             , #{eqNo}
+             , #{eqNm}
+             , #{eqDiv}
+             , #{eqTp}
+             , #{cmmnt}
+             , #{eqRevNo}
+             , #{prevChkYn}
+             , #{monitoringYn}
+             , #{plantCode}
+             , #{factoryCode}
+             , #{instDiv}
+             , #{outInstCorp}
+             , #{instPlant}
+             , #{instFactory}
+             , #{fstRegUserId}
+             , GETDATE()
+             , #{fnlEditUserId}
+             , GETDATE()
+             , #{mgnStroke}
+             , #{grtStroke}
+             , #{cavity}
+             , #{mngDiv}
+             , #{material}
+             , #{serialMngYn}
+             , 'U'
+             , GETDATE()
+        )
+
+    </insert>
+
+     <insert id="insertIfEms0108" parameterType="map" >
+        <![CDATA[ /* apprReq.insertIfEms0108 */ ]]>
+        WITH EQ_LOC_MDM AS (
+             SELECT CLS_CD, PRNT_CLS_CD, CLS_LVL
+               FROM EQ0201M
+              WHERE CLS_CD = #{eqLoc}
+
+              UNION ALL
+
+             SELECT Y.CLS_CD, Y.PRNT_CLS_CD, Y.CLS_LVL
+               FROM EQ_LOC_MDM X
+              INNER JOIN EQ0201M Y ON X.PRNT_CLS_CD = Y.CLS_CD
+        )
+        INSERT INTO IF_EMS_0108 (
+               PLANT_CODE
+             , FACTORY_CODE
+             , EQ_NO
+             , REV_NO
+             , EQ_NM
+             , PRNT_EQ_NO
+             , PRNT_EQ_NO_LOC
+             , ITEM_NO
+             , EQ_CLASS
+             , EQ_LINE
+             , MNG_ORG_CD
+             , EQ_GRD
+             , TAG_NO
+             , EQ_STS
+             , EQ_DIV
+             , EQ_PRCS
+             , EQ_TP
+             , EQ_LOC
+             , MNFCTR_YMD
+             , MODEL_NO
+             , SERIAL_NO
+             , CONST_VNDR
+             , INST_YMD
+             , CMMNT
+             , EQ_REV_NO
+             , MNG_REC_NM
+             , ASSET_STS
+             , PROD_RECOM_LIFE
+             , AML_CODE
+             , SUPPLIER_CD
+             , PREV_CHK_YN
+             , CALIBRATION_YN
+             , MONITORING_YN
+             , PREV_MAINT_YN
+             , INST_DIV
+             , OUT_INST_CORP
+             , INST_PLANT
+             , INST_FACTORY
+             , INST_WORK_GROUP
+             , PROD_TRANS
+             , FST_REG_USER_ID
+             , FST_REG_DT
+             , FNL_EDIT_USER_ID
+             , FNL_EDIT_DT
+			 , UseFlag
+             , EQ_LOC_MDM
+			 , IOIACTIONFLAG_
+			 , CREATE_DT_
+
+        )
+        VALUES (
+               #{plantCode}
+             , #{factoryCode}
+             , #{eqNo}
+             , #{revNo}
+             , #{eqNm}
+             , #{prntEqNo}
+             , DBO.FN_NAME(#{eqNo}, 'PRNT_EQ_NO_LOC')
+             , #{itemNo}
+             , (SELECT EQ_CLS_DIV FROM EQ0201M WHERE CLS_TYPE = 'E' AND EQ_CLS = 'EQ_LOC' AND CLS_CD = #{eqLoc})
+             , #{eqLine}
+             , #{mngOrgCd}
+             , #{eqGrd}
+             , #{tagNo}
+             , #{eqSts}
+             , #{eqDiv}
+             , #{eqPrcs}
+             , #{eqTp}
+             , #{eqLoc}
+             , #{mnfctrYmd}
+             , #{modelNo}
+             , ISNULL(#{serialNo}, '')
+             , #{constVndr}
+             , #{instYmd}
+             , #{cmmnt}
+             , #{eqRevNo}
+             , #{mngRecNm}
+             , #{assetSts}
+             , #{prodRecomLife}
+             , #{amlCode}
+             , #{supplierCd}
+             , #{prevChkYn}
+             , #{calibrationYn}
+             , #{monitoringYn}
+             , #{prevMaintYn}
+             , #{instDiv}
+             , #{outInstCorp}
+             , #{instPlant}
+             , #{instFactory}
+             , #{instWorkGroup}
+             , #{prodTrans}
+             , #{fstRegUserId}
+             , #{fstRegDt}
+             , #{fnlEditUserId}
+             , #{fnlEditDt}
+			 , #{useYn}
+             , DBO.FN_NAME(#{eqLoc}, 'EQ_LINE_LOC')
+			 , 'U'
+			 , GETDATE()
+        )
+    </insert>
+
+    <update id="updateStockCntSts" parameterType="map">
+        <![CDATA[ /* apprReq.updateStockCntSts */ ]]>
+        UPDATE PT0701M
+           SET
+               STOCK_CNT_YMD      = CONVERT(VARCHAR, GETDATE(), 23)
+             , STOCK_CNT_STS = #{stockCntSts}
+         WHERE STOCK_CNT_CD = #{dutyNo}
+           AND STOCK_CNT_STS != #{stockCntSts}
+    </update>
+
+    <select id="retrievePT0701Sub01CheckList" parameterType="map" resultType="map" >
+       <![CDATA[ /* apprReq.retrievePT0701Sub01CheckList */ ]]>
+       SELECT
+              STOCK_CNT_CD
+            , PLANT_CODE
+            , FACTORY_CODE
+            , WRHS_CD
+            , RACK_CD
+            , PART_CD
+            , STOCK_CNT_QTY
+         FROM PT0701D X
+        WHERE 1= 1
+          AND STOCK_CNT_CD  = #{dutyNo}
+    </select>
+
+    <select id="retrievePT0702Sub01CheckList" parameterType="map" resultType="map" >
+       <![CDATA[ /* apprReq.retrievePT0702Sub01CheckList */ ]]>
+       SELECT
+              STOCK_CNT_CD
+            , PLANT_CODE
+            , FACTORY_CODE
+            , WRHS_CD
+            , RACK_CD
+            , EQ_NO
+            , SERIAL_NO
+            , PART_CD
+            , STOCK_CNT_QTY
+         FROM PT0702D X
+        WHERE 1= 1
+          AND STOCK_CNT_CD  = #{dutyNo}
+    </select>
+
+    <insert id="insertIfEms0507" parameterType="map">
+        <![CDATA[ /* apprReq.insertIfEms0507 */ ]]>
+        INSERT INTO IF_EMS_0507(PLANT_CD, STOCK_CNT_CD, STOCK_CNT_YMD, FACTORY_CD, WRHS_CD, PART_CD, UNIT_CD, BEFORE_QTY
+                                , STOCK_QTY, STOCK_DIFF, CHECK_CD, IOIACTIONFLAG_, CREATE_DT, LOCK_)
+        SELECT
+               Y.PLANT_CODE
+             , Y.STOCK_CNT_CD
+             , Y.STOCK_CNT_YMD
+             , Y.FACTORY_CODE
+             , CASE WHEN Z.MATERIAL_TP = 'STO2' THEN '5000'
+                    WHEN Z.MATERIAL_TP = 'STO3' THEN '6000'
+               ELSE '' END
+             , X.PART_CD
+             , ISNULL(Z.UNIT_CD, '')
+             , X.STOCK_QTY
+             , X.STOCK_CNT_QTY
+             , X.STOCK_CNT_QTY - X.STOCK_QTY
+             , X.STOCK_CNT_REASON
+             , 'I'
+             , GETDATE()
+             , 'F'
+          FROM PT0701D X
+         INNER JOIN PT0701M Y ON (X.STOCK_CNT_CD = Y.STOCK_CNT_CD)
+         INNER JOIN PT0101M Z ON (X.PART_CD = Z.PART_CD AND X.PLANT_CODE = Z.PLANT_CODE AND X.FACTORY_CODE = Z.FACTORY_CODE)
+         WHERE X.STOCK_CNT_CD = #{dutyNo}
+
+    </insert>
+
+    <insert id="purchaseRequestERP" parameterType="map" >
+        <![CDATA[ /* apprReq.purchaseRequestERP */ ]]>
+        INSERT INTO IF_EMS_0504
+        (
+               PUREQ_NO
+             , PUREQ_SEQ
+             , COMP_ID
+             , SYBSN_CODE
+             , PUR_TYPE
+             , MATNR
+             , STYPE
+             , MFRPN
+             , MTART
+             , BWART
+             , SAKTO
+             , TXZ01
+             , MSPEC
+             , BADAT
+             , MENGE
+             , MEINS
+             , PREIS
+             , WAERS
+             , WLIEF
+             , LFDAT
+             , KOSTL
+             , ANLN1
+             , POSID
+             , BANFN
+             , BNFPO
+             , LOEKZ
+             , MAKER
+             , COMMENT
+             , SERVEONE_PUREQ_NO
+             , SERVEONE_PUREQ_SEQ
+             , REQUEST_USER
+             , DEPT_CODE
+             , EQP_REQ_TYPE
+             , CANCEL_DATE
+             , CANCEL_REASON
+             , CONTACT_PHONE
+             , CONTACT_MAIL
+             , REQ_STATUS
+             , SAP_BUDGET_CHECK_DATE
+             , SAP_BUDGET_CHECKT_MESSGAE
+             , DOCUMENT_NO
+             , APPROVAL_REQUEST_DATE
+             , APPROVAL_DATE
+             , APPROVAL_FLAG
+             , IOIACTIONFLAG_
+             , CREATE_DT_
+        )
+        SELECT
+               X.PR_NO
+             , X.SEQ
+             , Y.PLANT_CODE
+             , Y.FACTORY_CODE
+             , Y.PR_TYPE
+             , X.PART_CD
+             , X.SERVEONE_PUR_TP
+             , X.SERVE_ONE_PART_NO
+			 , Z.MATERIAL_TP
+             , X.MOVE_TP
+             , X.BUDGET_ACCOUNT
+			 , Z.PART_NM
+			 , CONVERT(VARCHAR(20), Z.SPEC)
+             , X.PR_REQ_YMD
+             , X.REQ_QTY
+			 , Z.UNIT_CD
+             , X.REQ_UNIT_COST
+             , X.CURRENCY_CD
+             , X.SUPPLIER
+             , X.DELIVERY_REQ_YMD
+             , X.COST_CENTER
+			 , NULL
+			 , NULL
+             , X.PR_NO_SAP
+             , X.PR_PART_NO_SAP
+             , X.DEL_INDICATOR
+             , X.MNFCTR_VNDR
+             , X.CMMNT
+             , X.SERVEONE_PUREQ_NO
+             , X.SERVEONE_PUREQ_SEQ
+             , X.REQ_USER_ID
+             , X.REQ_ORG_CD
+             , X.EQP_REQ_TYPE
+             , X.CANCEL_DT
+             , X.CANCEL_REASON
+             , X.CONTACT_PHONE
+             , X.CONTACT_MAIL
+             , X.REQ_STS
+             , X.SAP_BUDGET_CHECK_DT
+             , X.SAP_BUDGET_CHECKT_MESSGAE
+             , X.DOCUMENT_NO
+             , X.APPROVAL_REQUEST_DATE
+             , X.APPROVAL_DATE
+             , X.APPROVAL_FLAG
+             , 'I'
+             , GETDATE()
+          FROM PT0301P X
+         INNER JOIN PT0301M Y ON (X.PR_NO = Y.PR_NO)
+         INNER JOIN PT0101M Z ON (X.PART_CD = Z.PART_CD AND Y.PLANT_CODE = Z.PLANT_CODE AND Y.FACTORY_CODE = Z.FACTORY_CODE)
+         WHERE X.PR_NO = #{dutyNo} AND X.REQ_STS = 'S'
+    </insert>
+
+    <update id="updatePT1401MDisposalSts" parameterType="map">
+        <![CDATA[ /* apprReq.updatePT1401MDisposalSts */ ]]>
+        UPDATE PT1401M
+           SET
+               DISPOSAL_STS = #{disposalSts}
+         WHERE DISPOSAL_CD = #{dutyNo}
+           AND DISPOSAL_STS != #{disposalSts}
+    </update>
+
+    <update id="updatePT1601MDisposalSts" parameterType="map">
+        <![CDATA[ /* apprReq.updatePT1601MDisposalSts */ ]]>
+        UPDATE PT1601M
+           SET
+               DISPOSAL_STS = #{disposalSts}
+         WHERE DISPOSAL_CD = #{dutyNo}
+           AND DISPOSAL_STS != #{disposalSts}
+    </update>
+
+    <insert id="insertPT0101M" parameterType="map">
+        <![CDATA[ /* apprReq.insertPT0101M */ ]]>
+        MERGE INTO PT0101M A
+        USING (SELECT #{plantCode} PLANT_CODE, #{factoryCode} FACTORY_CODE, #{partCd} PART_CD) B
+           ON (A.PLANT_CODE = B.PLANT_CODE AND A.FACTORY_CODE = B.FACTORY_CODE AND A.PART_CD = B.PART_CD)
+         WHEN NOT MATCHED THEN
+              INSERT (
+        	           PLANT_CODE
+        	         , FACTORY_CODE
+        	         , PART_CD
+        	         , PART_NM
+        	         , MATERIAL_TP
+        	         , TOOL_MATERIAL_TP
+                     , FST_REG_DT
+                     , FST_REG_USER_ID
+                     , FNL_EDIT_DT
+                     , FNL_EDIT_USER_ID
+              )
+              VALUES (
+                       #{plantCode}
+                     , #{factoryCode}
+                     , #{partCd}
+                     , #{eqNm}
+                     , 'STO3'
+                     , '10'
+                     , GETDATE()
+                     , #{fstRegUserId}
+                     , GETDATE()
+                     , #{fnlEditUserId}
+              );
+    </insert>
+
+    <select id="retrievePT0301PList" parameterType="map" resultType="map">
+        <![CDATA[ /* apprReq.retrievePT0301PList */ ]]>
+        SELECT SEQ FROM PT0301P WHERE PR_NO = #{dutyNo} AND REQ_STS IN ('A', 'Q')
+    </select>
+
+    <update id="updatePT0301PApprReqSts" parameterType="map">
+        <![CDATA[ /* apprReq.updatePT0301PApprSts */ ]]>
+        UPDATE PT0301P
+           SET DOCUMENT_NO = (SELECT ISNULL(MAX(DOCUMENT_NO)+1, 9000001) FROM PT0301P)
+             , APPROVAL_REQUEST_DATE = GETDATE()
+             , APPROVAL_FLAG = #{approvalFlag}
+             , REQ_STS = #{reqSts}
+         WHERE PR_NO = #{dutyNo}
+           AND SEQ = #{seq}
+    </update>
+
+    <update id="updatePT0301PApprSts" parameterType="map">
+        <![CDATA[ /* apprReq.updatePT0301PApprSts */ ]]>
+        UPDATE PT0301P
+           SET DOCUMENT_NO = ISNULL((SELECT DOCUMENT_NO FROM PT0301P WHERE PR_NO = #{dutyNo} AND SEQ = #{seq}), (SELECT ISNULL(MAX(DOCUMENT_NO)+1, 9000001) FROM PT0301P))
+             , APPROVAL_DATE = GETDATE()
+             , APPROVAL_FLAG = #{approvalFlag}
+             , APPROVAL_REQUEST_DATE = ISNULL((SELECT APPROVAL_REQUEST_DATE FROM PT0301P WHERE PR_NO = #{dutyNo} AND SEQ = #{seq}), GETDATE())
+             , REQ_STS = #{reqSts}
+         WHERE PR_NO = #{dutyNo}
+           AND SEQ = #{seq}
+    </update>
+
+    <select id="retrievePT1401Sub01CheckList" parameterType="map" resultType="map" >
+       <![CDATA[ /* apprReq.retrievePT1401Sub01CheckList */ ]]>
+       SELECT PART_CD
+            , SERIAL_NO
+            , DISPOSAL_QTY
+            , WO_NO
+         FROM PT1401D X
+        WHERE 1= 1
+          AND X.DISPOSAL_CD = #{dutyNo}
+
+    </select>
+
+    <select id="retrievePT2401Sub01CheckList" parameterType="map" resultType="map" >
+       <![CDATA[ /* apprReq.retrievePT2401Sub01CheckList */ ]]>
+       SELECT X.PLANT_CODE
+            , X.FACTORY_CODE
+            , X.PART_CD
+            , X.SERIAL_NO
+            , X.DISPOSAL_QTY
+         FROM PT1401D X
+        WHERE 1= 1
+          AND X.DISPOSAL_CD = #{dutyNo}
+
+    </select>
+
+
+    <update id="apprReq.updatePT0801MStatus" parameterType="map">
+        <![CDATA[ /* apprReq.updatePT0801MStatus */ ]]>
+        UPDATE PT0801M
+           SET STOCK_MOV_STS = #{stockMovSts}
+             , FNL_EDIT_DT = GETDATE()
+             , FNL_EDIT_USER_ID = #{fnlEditUserId}
+         WHERE STOCK_MOV_CD = #{dutyNo}
+           AND STOCK_MOV_STS != #{stockMovSts}
+           AND STOCK_MOV_STS NOT IN ('30', '40', '50')
+    </update>
+
+    <select id="retrievePT0801DList" parameterType="map" resultType="map" >
+       <![CDATA[ /* apprReq.retrievePT0801DList */ ]]>
+       SELECT
+               X.STOCK_MOV_CD
+             , X.SEQ
+             , X.PART_CD
+             , X.SCR_PLANT_CODE
+             , X.SCR_FACTORY_CODE
+             , X.SCR_WRHS_CD
+             , X.SCR_RACK_CD
+             , X.TRG_PLANT_CODE
+             , X.TRG_FACTORY_CODE
+             , X.TRG_WRHS_CD
+             , X.TRG_RACK_CD
+             , X.MOV_QTY
+          FROM PT0801D X
+          INNER JOIN PT0801M Y ON (X.STOCK_MOV_CD = Y.STOCK_MOV_CD)
+         WHERE X.STOCK_MOV_CD = #{dutyNo}
+           AND Y.STOCK_MOV_STS != '40'
+    </select>
+
+    <update id="updateStockQtyMinus" parameterType="map">
+        <![CDATA[ /* apprReq.updateStockQtyMinus */ ]]>
+        UPDATE PT0201I
+           SET STOCK_QTY = STOCK_QTY - #{movQty}
+             , FNL_EDIT_DT = GETDATE()
+        	 , FNL_EDIT_USER_ID = #{fnlEditUserId}
+         WHERE PLANT_CODE = #{scrPlantCode}
+          AND FACTORY_CODE = #{scrFactoryCode}
+          AND WRHS_CD = #{scrWrhsCd}
+          AND RACK_CD = #{scrRackCd}
+          AND PART_CD = #{partCd}
+    </update>
+
+    <select id="retrieveRackChk" parameterType="map" resultType="int">
+        <![CDATA[ /* apprReq.retrieveRackChk */ ]]>
+        SELECT
+               COUNT(*) AS chkCnt
+          FROM PT0201I
+         WHERE PLANT_CODE = #{trgPlantCode}
+           AND FACTORY_CODE = #{trgFactoryCode}
+           AND WRHS_CD = #{trgWrhsCd}
+           AND RACK_CD = #{trgRackCd}
+           AND PART_CD = #{partCd}
+    </select>
+
+    <update id="updateStockQtyPlus" parameterType="map">
+        <![CDATA[ /* apprReq.updateStockQtyPlus */ ]]>
+        UPDATE PT0201I
+           SET STOCK_QTY = STOCK_QTY + #{movQty}
+             , FNL_EDIT_DT = GETDATE()
+        	 , FNL_EDIT_USER_ID = #{fnlEditUserId}
+         WHERE PLANT_CODE = #{trgPlantCode}
+           AND FACTORY_CODE = #{trgFactoryCode}
+           AND WRHS_CD = #{trgWrhsCd}
+           AND RACK_CD = #{trgRackCd}
+           AND PART_CD = #{partCd}
+    </update>
+
+    <insert id="insertPT0201M" parameterType="map">
+        <![CDATA[ /* apprReq.updateStockQtyPlus */ ]]>
+        MERGE INTO PT0201M A
+        USING (SELECT #{trgPlantCode} PLANT_CODE, #{trgFactoryCode} FACTORY_CODE, #{partCd} PART_CD, #{trgWrhsCd} WRHS_CD) B
+           ON (A.PLANT_CODE = B.PLANT_CODE AND A.FACTORY_CODE = B.FACTORY_CODE AND A.PART_CD = B.PART_CD AND A.WRHS_CD = B.WRHS_CD)
+         WHEN NOT MATCHED THEN
+              INSERT (
+        	           PLANT_CODE
+        	         , FACTORY_CODE
+        	         , PART_CD
+        	         , WRHS_CD
+        	         , RESV_QTY
+                     , FST_REG_DT
+                     , FST_REG_USER_ID
+                     , FNL_EDIT_DT
+                     , FNL_EDIT_USER_ID
+              )
+              VALUES (
+                       #{trgPlantCode}
+                     , #{trgFactoryCode}
+                     , #{partCd}
+                     , #{trgWrhsCd}
+                     , 0
+                     , GETDATE()
+                     , #{fnlEditUserId}
+                     , GETDATE()
+                     , #{fnlEditUserId}
+              );
+    </insert>
+
+    <insert id="insertPT0201I" parameterType="map">
+        <![CDATA[ /* apprReq.updateStockQtyPlus */ ]]>
+        MERGE INTO PT0201I A
+        USING (SELECT #{trgPlantCode} PLANT_CODE, #{trgFactoryCode} FACTORY_CODE, #{partCd} PART_CD, #{trgWrhsCd} WRHS_CD, #{trgRackCd} RACK_CD) B
+           ON (A.PLANT_CODE = B.PLANT_CODE AND A.FACTORY_CODE = B.FACTORY_CODE AND A.PART_CD = B.PART_CD AND A.WRHS_CD = B.WRHS_CD AND A.RACK_CD = B.RACK_CD)
+         WHEN NOT MATCHED THEN
+              INSERT (
+        	           PLANT_CODE
+        	         , FACTORY_CODE
+        	         , WRHS_CD
+        	         , RACK_CD
+        	         , PART_CD
+        	         , STOCK_QTY
+                     , FST_REG_DT
+                     , FST_REG_USER_ID
+                     , FNL_EDIT_DT
+                     , FNL_EDIT_USER_ID
+              )
+              VALUES (
+                       #{trgPlantCode}
+                     , #{trgFactoryCode}
+                     , #{trgWrhsCd}
+                     , #{trgRackCd}
+                     , #{partCd}
+                     , #{movQty}
+                     , GETDATE()
+                     , #{fnlEditUserId}
+                     , GETDATE()
+                     , #{fnlEditUserId}
+              );
+    </insert>
+
+    <update id="updateOutProcess" parameterType="map" >
+        <![CDATA[ /* apprReq.updateOutProcess */ ]]>
+        BEGIN TRY
+        UPDATE PT0601I
+           SET OUT_PROCESS = #{outProcess}
+             , FNL_EDIT_USER_ID = #{fnlEditUserId}
+             , FNL_EDIT_DT = GETDATE()
+         WHERE OUT_NO = (SELECT OUT_NO FROM PT0501M WHERE WO_NO = #{dutyNo})
+           AND OUT_PROCESS = '20'
+        END TRY
+        BEGIN CATCH
+              IF @@TRANCOUNT > 0 ROLLBACK
+        END CATCH
+	</update>
+
+	<insert id="insertIfEms0506" parameterType="map" >
+        <![CDATA[ /* apprReq.insertIfEms0506 */ ]]>
+        INSERT INTO IF_EMS_0506 (
+               IDOCN
+             , IDOCP
+             , WERKS
+             , LGORT
+             , WADAT
+             , MATNR
+             , MENGE
+             , MEINS
+             , KOSTL
+             , AUFNR
+             , IOIACTIONFLAG_
+             , CREATE_DT_
+             , LOCK_
+        )
+        SELECT
+               (SELECT OUT_NO FROM PT0501M WHERE WO_NO = X.WO_NO)
+             , (SELECT MIN(OUT_SEQ) FROM PT0601I WHERE OUT_NO = (SELECT OUT_NO FROM PT0501M WHERE WO_NO = X.WO_NO))
+             , X.FACTORY_CODE
+             , '5000'
+             , CONVERT(VARCHAR, X.FST_REG_DT, 23)
+             , X.PART_CD
+             , X.USE_QTY
+             , Y.UNIT_CD
+             ,(SELECT CASE WHEN COST_CNTR = '1110170002' THEN '1110150002' ELSE COST_CNTR END FROM EQ0101M WHERE EQ_NO = (SELECT EQ_NO FROM WO0201M WHERE WO_NO = X.WO_NO))
+             , X.INNER_ORDER
+             , 'I'
+             , CONVERT(VARCHAR, X.FST_REG_DT, 23)
+             , 'F'
+          FROM WO0301P X
+         INNER JOIN PT0101M Y ON (X.PLANT_CODE = Y.PLANT_CODE AND X.FACTORY_CODE = Y.FACTORY_CODE AND X.PART_CD = Y.PART_CD AND Y.PART_TYPE_CD = '10')
+         WHERE X.WO_NO = #{dutyNo}
+           AND ISNULL(X.USE_QTY, 0) > 0
+    </insert>
+
+    <update id="updateWO0301PSts" parameterType="map" >
+        <![CDATA[ /* apprReq.updateWO0301PSts */ ]]>
+        UPDATE WO0301P
+           SET OUT_YN = 'Y'
+         WHERE WO_NO = #{dutyNo}
+    </update>
+
+    <select id="retrievePT1701DList" parameterType="map" resultType="map" >
+       <![CDATA[ /* apprReq.retrievePT1701DList */ ]]>
+       SELECT PLANT_CODE
+            , FACTORY_CODE
+            , WRHS_CD
+            , RACK_CD
+            , PART_CD
+            , SALE_CD
+         FROM PT1701D WHERE SALE_CD = #{dutyNo}
+   </select>
+
+    <select id="retrievePT1702DList" parameterType="map" resultType="map" >
+       <![CDATA[ /* apprReq.retrievePT1702DList */ ]]>
+       SELECT PLANT_CODE
+            , FACTORY_CODE
+            , SALE_CD
+            , PART_CD
+            , SERIAL_NO
+         FROM PT1702D WHERE SALE_CD = #{dutyNo}
+   </select>
+
+
+   <update id="updatePT0201I" parameterType="map" >
+        <![CDATA[ /* apprReq.updatePT0201I */ ]]>
+        UPDATE PT0201I
+           SET STOCK_QTY = STOCK_QTY - (SELECT CAST(SALE_QTY AS INT) SALE_QTY FROM PT1701D WHERE SALE_CD = #{saleCd})
+        WHERE PLANT_CODE = (SELECT PLANT_CODE FROM PT1701D WHERE SALE_CD = #{saleCd})
+          AND FACTORY_CODE = (SELECT FACTORY_CODE FROM PT1701D WHERE SALE_CD = #{saleCd})
+          AND WRHS_CD = (SELECT WRHS_CD FROM PT1701D WHERE SALE_CD = #{saleCd})
+          AND RACK_CD = (SELECT RACK_CD FROM PT1701D WHERE SALE_CD = #{saleCd})
+          AND PART_CD = (SELECT X.PART_CD
+                           FROM PT1701D X
+                          INNER JOIN PT0101M Y ON X.PLANT_CODE = Y.PLANT_CODE AND X.FACTORY_CODE = Y.FACTORY_CODE AND X.PART_CD = Y.PART_CD
+                          WHERE SALE_CD = #{saleCd}
+                            AND Y.PART_STS != '10')
+    </update>
+
+   <update id="updatePT0102SJI" parameterType="map" >
+        <![CDATA[ /* apprReq.updatePT0102SJI */ ]]>
+        BEGIN TRY
+        UPDATE PT0102S
+           SET
+               STOCK_QTY         = #{stockCntQty}
+             , FNL_EDIT_DT       = GETDATE()
+             , FNL_EDIT_USER_ID  = #{fnlEditUserId}
+         WHERE PLANT_CODE        = #{plantCode}
+           AND FACTORY_CODE      = #{factoryCode}
+           AND WRHS_CD           = #{wrhsCd}
+           AND RACK_CD           = #{rackCd}
+           AND PART_CD           = #{partCd}
+           AND SERIAL_NO         = #{serialNo}
+        END TRY
+        BEGIN CATCH
+              ROLLBACK
+        END CATCH
+    </update>
+
+
+    <insert id="insertPT1501H" parameterType="map" >
+        <![CDATA[ /* apprReq.insertPT1501H */ ]]>
+        INSERT INTO PT1501H (
+               RECORD_SEQ
+             , PART_CD
+             , PLANT_CODE
+             , FACTORY_CODE
+             , RECORD_DIV
+             , WO_NO
+             , RECORD_NO
+             , FST_REG_DT
+             , FST_REG_USER_ID
+        ) VALUES (
+        	   #{recordSeq}
+             , #{partCd}
+             , #{plantCode}
+             , #{factoryCode}
+             , #{recordDiv}
+             , #{woNo}
+             , #{dutyNo}
+             , GETDATE()
+             , #{fstRegUserId}
+        )
+    </insert>
+
+    <select id="retrievePt1401mWoNo" parameterType="map" resultType="map" >
+       <![CDATA[ /* apprReq.retrievePt1401mWoNo */ ]]>
+       SELECT X.WO_NO
+            , X.PART_CD
+            , X.PLANT_CODE
+            , X.FACTORY_CODE
+         FROM PT1401D X
+        INNER JOIN PT1401M Y ON (X.DISPOSAL_CD = Y.DISPOSAL_CD)
+        WHERE X.DISPOSAL_CD = #{dutyNo}
+    </select>
+
+    <select id="retrievePt1201mWoNo" parameterType="map" resultType="map" >
+       <![CDATA[ /* apprReq.retrievePt1201mWoNo */ ]]>
+       SELECT X.WO_NO
+            , X.PART_CD
+            , X.PLANT_CODE
+            , X.FACTORY_CODE
+         FROM PT1201D X
+        WHERE X.REPAIR_CD = #{dutyNo}
+    </select>
+
+    <select id="retrieveFindWorkDetail" parameterType="map" resultType="map" >
+        <![CDATA[ /* apprReq.retrieveFindWorkDetail */ ]]>
+        SELECT REQ_NO
+			  , WO_NM
+			  , END_YMD
+			  , END_TIME
+			  , CONCAT(END_YMD, ' ' , END_TIME) AS COMP_TIME
+			  , CONVERT(VARCHAR, GETDATE(), 120) AS EVENT_TIME
+			  , WORK_USER_ID
+		FROM WO0201M
+		WHERE WO_NO = #{dutyNo}
+    </select>
+
+
+</mapper>

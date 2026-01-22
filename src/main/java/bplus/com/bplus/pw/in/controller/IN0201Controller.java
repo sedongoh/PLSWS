@@ -50,7 +50,7 @@ public class IN0201Controller {
 
 	/**
 	 * <pre>
-	 *  설비별 점검데이터 목록 조회
+	 *  점검데이터 목록 조회
 	 * </pre>
 	 * @param request
 	 * @param response
@@ -60,6 +60,21 @@ public class IN0201Controller {
 
 		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
 		List<Map<String, Object>> ds_IN0201List = service.retrieveIN0201(map);
+		response.setList("ds_IN0201List", ds_IN0201List);
+	}
+
+	/**
+	 * <pre>
+	 *  트리에서 점검데이터 목록 조회
+	 * </pre>
+	 * @param request
+	 * @param response
+	 */
+	@RequestMapping("retrieveIN0201ToTree.*")
+	public void retrieveIN0201ToTree(BqsRequest request, BqsResponse response) {
+
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		List<Map<String, Object>> ds_IN0201List = service.retrieveIN0201ToTree(map);
 		response.setList("ds_IN0201List", ds_IN0201List);
 	}
 

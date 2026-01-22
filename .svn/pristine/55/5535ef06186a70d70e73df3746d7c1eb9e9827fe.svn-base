@@ -1,0 +1,183 @@
+package com.bplus.pw.pt.service;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.stereotype.Service;
+
+import idr.basis.data.GridData;
+import idr.common.code.CodeCache;
+import idr.extend.core.exception.BizException;
+import idr.extend.core.mvc.context.WebContext;
+import idr.extend.iam.UserInfo;
+import idr.extend.query.CommonDao;
+import idr.extend.query.callback.AbstractRowStatusCallback;
+import idr.extend.util.SpringUtil;
+
+/**
+ * <pre>
+ * ---------------------------------------------------------------
+ * System Class : 공통모듈
+ * Program Name : PT0901DService
+ * Description : 공통코드 등록/수정/삭제를 위한 @Service 클래스
+ * Author : Jun.
+ * Created Date : 2013-12-10
+ * History
+ * ---------------------------------------------------------------
+ * Updated Date          Name    Reason
+ * ---------------------------------------------------------------
+ *
+ * ---------------------------------------------------------------
+ * </pre>
+ *
+ * @version 1.0
+ */
+@Service
+public class PT1201Service {
+	/**
+	 * log 처리를 위한 변수 선언
+	 */
+	private static final Logger logger = LoggerFactory.getLogger(PT1201Service.class);
+
+	/**
+	 * DB처리를 위한 공통 dao
+	 */
+	@Autowired
+	@Qualifier("mainDB")
+	private CommonDao dao;
+
+	public List<Map<String, Object>> retrievePT1201List(Map<String, Object> data) {
+		return dao.queryForMapList("pt1201.retrievePT1201List", data);
+	}
+
+	public List<Map<String, Object>> retrievePT1201Sub01List(Map<String, Object> data) {
+		return dao.queryForMapList("pt1201.retrievePT1201Sub01List", data);
+	}
+//반출저장, 반입 버튼 모두 처리 함
+	public void updateExportPT1201(GridData<HashMap> gridData, Map<String, Object> map) {
+		map.put("fnlEditUserId", UserInfo.getUserId());
+		map.put("fstRegUserId", UserInfo.getUserId());
+		if ( map.get("inOutSts").equals("") ) { // 최초일경우  반출저장 상태로
+			map.put("inOutSts", "10");
+			dao.update("pt1201.updatePT1201M", map);
+			map.put("repairSts", "10");
+			updateExportPT1201Sub01(gridData, map);
+		} else if ( map.get("inOutSts").equals("10")) { // 반출저장 상태 변경
+			map.put("inOutSts", "10");
+			dao.update("pt1201.updatePT1201M", map);
+			map.put("repairSts", "10");
+			updateExportPT1201Sub01(gridData, map);
+		} else if ( map.get("inOutSts").equals("20") ||  map.get("inOutSts").equals("30") ||  map.get("inOutSts").equals("40")) { // 반출 또는 반입중 상태시
+			updateExportPT1201Sub01(gridData, map);
+			List<Map<String, Object>> pt1201Sub01List = dao.queryForMapList("pt1201.retrievePT1201Sub01CheckList", map);
+
+			// 모든 자재의 반입이 완료가 되면 pt1201M 테이블의 상태를 반입완료 처리
+		    dao.update("pt1201.updatePT1201MSts", map);
+
+		    // 폐기번호 생성
+			map.put("menuId", "PT1101");
+			List<Map<String, Object>> dispoNo = dao.queryForMapList("util.retrieveScSeq", map);
+			map.put("dispoNo", dispoNo.get(0).get("seq"));
+			map.put("dispoNo", map.get("dispoNo"));
+
+			dao.update("pt1201.insertPT1401M", map);
+
+
+		    for(int i=0; i < pt1201Sub01List.size(); i++ ) {
+		    	//수리수량
+		    	int repairQty = 0;
+		    	//폐기수량
+		    	int disposalQty = 0;
+		    	int dsrptQtyMinus = 0;
+
+		    	//수리수량 폐기수량 탈착품 현황에 update 처리
+		    	Map<String, Object> data = new HashMap<String, Object>();
+		    	data.put("partCd", pt1201Sub01List.get(i).get("partCd").toString());
+		    	data.put("woNo", pt1201Sub01List.get(i).get("woNo").toString());
+		    	repairQty = Integer.parseInt(pt1201Sub01List.get(i).get("repairQty").toString());
+		    	disposalQty = Integer.parseInt(pt1201Sub01List.get(i).get("disposalQty").toString());
+		    	dsrptQtyMinus = repairQty + disposalQty;
+		    	data.put("repairQty", repairQty );
+		    	data.put("disposalQty", disposalQty );
+		    	data.put("dsrptQtyMinus", dsrptQtyMinus );
+		    	data.put("fnlEditUserId", UserInfo.getUserId());
+
+		    	dao.update("pt1201.updatePT1101M", data);
+
+		    	pt1201Sub01List.get(i).put("fstRegUserId", UserInfo.getUserId());
+		    	pt1201Sub01List.get(i).put("fnlEditUserId", UserInfo.getUserId());
+
+
+		    	/*
+		    	 * 수리 반입 시 폐기처리되는 자재에 대해서 폐기데이터 생성해주기(2021/12/15)
+		    	 * 폐기마스터 1개 생성 후 디테일에 폐기 자재 목록 생성(폐기수량이 1개 이상인 자재에 한해서)
+		    	 */
+		    	if(disposalQty > 0) {
+	    			pt1201Sub01List.get(i).put("dispoNo", map.get("dispoNo"));
+		    		pt1201Sub01List.get(i).put("disposalQty", disposalQty);
+		    		dao.update("pt1201.insertPT1401D", pt1201Sub01List.get(i));
+		    	}
+
+
+		    	if(repairQty > 0) {
+		    		// 수리품인경우 R코드 생성 및 재고 등록 프로세스 추가
+			    	int repairCnt = dao.queryForInt("pt0101.retrieveRepairPartCnt", pt1201Sub01List.get(i));
+			    	if(repairCnt == 0) {
+			    		// 생성할 수리품이 없는 경우 PT0101M 자재마스터 생성
+			    		pt1201Sub01List.get(i).put("partSts", "30");	// 관리유형 : 수리품
+			    		pt1201Sub01List.get(i).put("partTypeCd", "20"); // 자재종류 : 비관리품
+			    		dao.update("pt0101.createRepairPart", pt1201Sub01List.get(i));
+			    		// 신규 생성된 R코드를 저장 할 창고 지정
+		    			dao.update("pt1201.insertPT0201M", pt1201Sub01List.get(i));
+		    			// 신규 생성된 R코드를 저장 할 Rack 지정
+		    			dao.update("pt1201.insertPT0201I", pt1201Sub01List.get(i));
+			    	// 기존 수리품이 있는 경우 재고수량 update
+			    	} else {
+			    		// 수리품에 대한 RACK이 존재하는지 체크
+			    		int rackCnt = dao.queryForInt("pt1201.retrieveRackCnt", pt1201Sub01List.get(i));
+			    		int wrhsCnt = dao.queryForInt("pt1201.retrieveWrhsCnt", pt1201Sub01List.get(i));
+			    		// R코드에 대한 재고 창고가 없는 경우
+			    		if(rackCnt == 0 && wrhsCnt == 0) {
+			    			// 신규 생성된 R코드를 저장 할 창고 지정
+			    			dao.update("pt1201.insertPT0201M", pt1201Sub01List.get(i));
+			    			// 신규 생성된 R코드를 저장 할 Rack 지정
+			    			dao.update("pt1201.insertPT0201I", pt1201Sub01List.get(i));
+			    		} else if (wrhsCnt > 0 && rackCnt == 0) {
+			    			// 신규 생성된 R코드를 저장 할 Rack 지정
+			    			dao.update("pt1201.insertPT0201I", pt1201Sub01List.get(i));
+			    		}else {
+			    			// R코드에 대한 재고 창고가 기존에 있는 경우 수리품 수량만큼 재고 증가(N개의 rack에 재고가 있는 경우가 있으므로 Top(1)로 쿼리 수정
+			    			dao.update("pt1201.updatePT0201I", pt1201Sub01List.get(i));
+			    		}
+
+			    	}
+		    	}
+
+		    }
+		}
+
+
+	}
+
+	public void updateExportPT1201Sub01(GridData<HashMap> gridData, Map<String, Object> map) {
+		gridData.forEachRow(new AbstractRowStatusCallback<HashMap>() {
+			public void update(HashMap newRecord, HashMap oldRecord, int arg2) {
+				newRecord.put("fnlEditUserId", UserInfo.getUserId());
+
+				dao.update("pt1201.updateExportPT1201Sub01", newRecord);
+			}
+		});
+	}
+
+	public void deletePT1201(Map<String, Object> map) {
+		dao.update("pt1201.deletePT1201D", map);
+		dao.update("pt1201.deletePT1201M", map);
+	}
+
+}
+

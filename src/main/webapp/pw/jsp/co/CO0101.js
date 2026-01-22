@@ -6,8 +6,8 @@
 */
 
 /*Code Group Dataset, Dataset common code */
-var ds_CO0101MList = new DataSet(["specNo", "specNm", "eqTp", "eqTpNm"]);
-var ds_CO0101DList = new DataSet(["seqNo","specDesc", "specNo", "specDtlNo"]);
+var ds_CO0101MList = new DataSet(["companyCd", "specDiv", "specNo", "specNm", "eqTp", "eqTpNm"]);
+var ds_CO0101DList = new DataSet(["companyCd", "seqNo","specDesc", "specNo", "specDtlNo", "unitCd", "unitNm", "arrayOrd"]);
 
 /*System Dataset, Dataset subsystem */
 //var ds_SubSysCdDs = new DataSet(["code", "value"]);
@@ -15,6 +15,8 @@ var ds_CO0101DList = new DataSet(["seqNo","specDesc", "specNo", "specDtlNo"]);
 var co0101MRowNum = 0 ;
 var rowIndex = 0 ;
 var colIndex = 0 ;
+var specDiv = "" ;
+var v_SSpecNo = '' ;		//저장전 WoNo
 
 /**
 * @class After completion of the loading screen, perform the initial work required.
@@ -46,7 +48,7 @@ $(function() {
 */
 function cf_InitParam()
 {
-
+	specDiv = "MA";
 }
 
 /**
@@ -124,10 +126,6 @@ function cf_SetEventListener()
     		$("#commonRetrieve").trigger("click");
 	});
 	/* Code group to be viewed. */
-	$("#commonTemp").click(function(){
-		ds_CO0101DList.set("4", "seqNo", "10");
-	});
-	/* Code group to be viewed. */
 	$("#commonReg").click(function(){
 		rowCnt = ds_CO0101DList.size() - 1 ;
 		var clipboardData = navigator.clipboard.readText().then(function (clipboardData) {
@@ -155,24 +153,6 @@ function cf_SetEventListener()
 	});
 
 	/* Code group to be viewed. */
-//	$("#commonReg").click(function(){
-//		var clipboardData = navigator.clipboard.readText().then(function (clipboardData) {
-//			var pasteTextReturnArray = [] ;
-//			pasteTextReturnArray = clipboardData.split('\n');
-//			var pasteTextTabArray = [];
-//			var colValue ;
-//
-//			for (var r = 0; r < pasteTextReturnArray.length - 1 ; r++) {
-//				pasteTextTabArray = pasteTextReturnArray[r].split('\t');
-//				for (i=0  ; i < pasteTextTabArray.length ; i++) {
-//					colValue = pasteTextTabArray[i] ;
-//					ds_CO0101DList.set(rowindex, colNm, colValue);
-//				}
-//			}
-//		});
-//	});
-
-	/* Code group to be viewed. */
 	$("#commonRetrieve").click(function(){
 		cf_RetrieveCO0101MList();
 	});
@@ -186,7 +166,9 @@ function cf_SetEventListener()
 
 		fv_GvSingleData = gf_GetDBSequence("SQSPEC_NO_01");
 		var row = gf_DataSetAddRow(ds_CO0101MList) ;
+		ds_CO0101MList.set(row, "specDiv", specDiv);
 		ds_CO0101MList.set(row, "specNo", fv_GvSingleData);
+		ds_CO0101MList.set(row, "companyCd", gv_companyCd);
 	});
 	/* Code group row has been deleted. */
 	$("#grpDelRowSave").click(function(){
@@ -210,6 +192,7 @@ function cf_SetEventListener()
 		}
 		ds_CO0101DList.set(row, "specNo", specNo);
 		ds_CO0101DList.set(row, "specDtlNo", fv_GvSingleData);
+		ds_CO0101DList.set(row, "companyCd", gv_companyCd);
 
 	});
 
@@ -228,23 +211,22 @@ function cf_SetEventListener()
 		body: {
 			onExtendClick : function(obj){
            	 if(obj.key == "eqTpNm") {	//설비종류 팝업
- 	            	var datas = {
- 	        		};
- 	        		var newWin = gf_PostOpen("/pw/jsp/common/popup/equipTpPop.jsp", "equipTpPop", "toolbar=no,scrollbars=no,width=500,height=450", datas, false, true, function(data){
+            	var datas = {
+            		revNo : gv_revNo,
+            		companyCd : gv_companyCd,
+            		eqTp : ds_CO0101MList.get(obj.dindex,"eqTp")
+        		};
+        		var newWin = gf_PostOpen("/pw/jsp/common/popup/equipTpPop.jsp", "equipTpPop", "toolbar=no,scrollbars=no,width=500,height=450", datas, false, true, function(data){
  	        			ds_CO0101MList.set(obj.dindex, "eqTp", data.clsCd);
  	        			ds_CO0101MList.set(obj.dindex, "eqTpNm", data.clsNm);
  	        		});
-             	}
+         		}
            },
            onRowChanged: function(rowId, status, e){
 				co0101MRowNum = rowId.dindex ;
+				if (rowId.dindex == -1) return ;
 				cf_RetrieveCO0101DList();
 	    	}
-//	       onClick: function(obj){
-//	    	   colIndex = obj.colIndex ;
-//	    	   rowIndex = obj.dindex ;
-//	    	   alert("Master onClick - colIndex : "+colIndex+ ", rowIndex : "+rowIndex);
-//		    }
 		}
 	});
 	// 이벤트삽입
@@ -253,22 +235,11 @@ function cf_SetEventListener()
 	       onClick: function(obj){
 	    	   colIndex = obj.colIndex ;
 	    	   rowIndex = obj.dindex ;
-		    }
+		    },
+			onExtendClick : function(obj){
+			}
+
 		}
-	});
-	//상세정보 설비종류 버튼 이벤트
-	$("#eqTpBtn").on("click",function(event){
-		event.preventDefault();
-		var position = co0101MList.getPosition();
-		
-		var datas = {
-			eqTp : co0101MList.get(position,"eqTp")
-		};
-		
-		var newWin = gf_PostOpen("/pw/jsp/common/popup/equipTpPop.jsp", "equipTpPop", "toolbar=no,scrollbars=no,width=500,height=450", datas, false, true, function(data){
-			ds_CO0101MList.set(position, "eqTp", data["clsCd"]);
-        	ds_CO0101MList.set(position, "eqTpNm", data["clsNm"]);
-		});
 	});
 
 }
@@ -306,7 +277,7 @@ function cf_InitForm()
 function cf_RetrieveCO0101MList(){
 	var params =  $.extend(
 			$("#searchForm").serializeObject(),
-			{revNo : gv_revNo}
+			{revNo : gv_revNo, specDivS : specDiv, companyCd : gv_companyCd}
 	);
 
 	var dataSets ={
@@ -325,6 +296,7 @@ function cf_RetrieveCO0101DList(params){
 	var params =  $.extend(
 			$("#searchForm").serializeObject(),
 			{revNo : gv_revNo},
+			{companyCd : gv_companyCd},
 			{specNo : ds_CO0101MList.get(co0101MRowNum, "specNo")}
 	);
 
@@ -345,6 +317,7 @@ function cf_SaveCO0101M(){
 	var pos = ds_CO0101MList.getPosition();
 	var commGrpCd;
 
+	v_SSpecNo = ds_CO0101MList.get(pos, "specNo") ;
 	if(!ds_CO0101DList.isUpdate() && !ds_CO0101MList.isUpdate()){
 		gf_AlertMsg("bqs.err.noSaveData");
 		return;
@@ -360,7 +333,7 @@ function cf_SaveCO0101M(){
 			ds_CO0101MList : ds_CO0101MList.getAllData("U")
 			, ds_CO0101DList : ds_CO0101DList.getAllData("U")
 	};
-	gf_Transaction("SAVE_COMM_GRP_CD", "/pw/co/saveCO0101.xpl", params, dataSets, "f_Callback", true);
+	gf_Transaction("SAVE_CO0101", "/pw/co/saveCO0101.xpl", params, dataSets, "f_Callback", true);
 }
 
 /**
@@ -379,15 +352,25 @@ function f_Callback(strSvcId, resultData){
 	  switch(strSvcId) {
 	  	case "RETRIEVE_CO0101M_LIST" :
 	  		ds_CO0101MList.setAllData(resultData.ds_CO0101MList);
-	  		ds_CO0101DList.clear();
-	  		if(ds_CO0101MList.size()) ds_CO0101MList.setPosition(0);
+	  		if (ds_CO0101MList.size() > 0) {
+				var findRow = ds_CO0101MList.find("specNo", v_SSpecNo);
+
+				if (findRow == -1) {
+					ds_CO0101MList.setPosition(0);
+				} else {
+					ds_CO0101MList.setPosition(findRow);
+				}
+	  		} else {
+	  			ds_CO0101DList.clear();
+	  		}
+	  		//ds_CO0101DList.clear();
+	  		//if(ds_CO0101MList.size()) ds_CO0101MList.setPosition(0);
 			break;
 	  	case "RETRIEVE_CO0101D_LIST" :
 	  		ds_CO0101DList.setAllData(resultData.ds_CO0101DList);
 			break;
 	  	case "SAVE_CO0101" :
-	  		ds_CO0101MList.apply();
-	  		ds_CO0101DList.apply();
+			cf_RetrieveCO0101MList();
 			gf_ToastMsg('저장이 완료되었습니다', 'primary', 'N') ;
 			break;
 	  	default :
@@ -424,64 +407,6 @@ function cf_dataCheck(){
 //	}
 	return msg ;
 }
-
-//colindex = obj.colIndex ;
-//colNm = ds_CO0101DList.getColumns()[colindex].key ;
-//rowId = obj.dindex ;
-//rowCnt = obj.list.length ;
-//ds_CO0101DList.set(row, "specNo", ds_CO0101MList.get(co0101MRowNum, "specNo"));
-//function cf_PasteData() {
-//    var isChrome = navigator.userAgent.indexOf("Chrome") > -1,
-//    isSafari = !isChrome && navigator.userAgent.indexOf("Safari") > -1,
-//    isIE = /*@cc_on!@*/false || !!document.documentMode; // this works with IE10 and IE11 both :)
-//
-//	rowCntA = ds_CO0101DList.size() - 1 ;
-//	colindexA = colindex ;
-//	if (isIE){		//IE일때
-//		var clipboardData = window.clipboardData.getData("Text") ;
-//			var pasteTextReturnArray = [] ;
-//			pasteTextReturnArray = clipboardData.split('\n');
-//			var pasteTextTabArray = [];
-//			var colValue ;
-//
-//			for (var r = 0; r < pasteTextReturnArray.length - 1 ; r++) {
-//				if (rowindex > rowCntA) {
-//					row = gf_DataSetAddRow(ds_CO0101DList) ;
-//				}
-//				pasteTextTabArray = pasteTextReturnArray[r].split('\t');
-//				for (i=0  ; i < pasteTextTabArray.length ; i++) {
-//			    	colNm = ds_CO0101DList.getColumns()[colindexA].key ;
-//			    	colValue = pasteTextTabArray[i] ;
-//					ds_CO0101DList.set(rowindex, colNm, colValue);
-//					colindexA = colindexA + 1 ;
-//				}
-//				colindexA = colindex ;
-//				rowindex = rowindex + 1;
-//			}
-//	} else {	//IE 안 일때
-//		var clipboardData = navigator.clipboard.readText().then(function (clipboardData) {
-//			var pasteTextReturnArray = [] ;
-//			pasteTextReturnArray = clipboardData.split('\n');
-//			var pasteTextTabArray = [];
-//			var colValue ;
-//
-//			for (var r = 0; r < pasteTextReturnArray.length - 1 ; r++) {
-//				if (rowindex > rowCntA) {
-//					row = gf_DataSetAddRow(ds_CO0101DList) ;
-//				}
-//				pasteTextTabArray = pasteTextReturnArray[r].split('\t');
-//				for (i=0  ; i < pasteTextTabArray.length ; i++) {
-//			    	colNm = ds_CO0101DList.getColumns()[colindexA].key ;
-//			    	colValue = pasteTextTabArray[i] ;
-//					ds_CO0101DList.set(rowindex, colNm, colValue);
-//					colindexA = colindexA + 1 ;
-//				}
-//				colindexA = colindex ;
-//				rowindex = rowindex + 1;
-//			}
-//		});
-//	}
-//}
 
 // Excel 붙여넣기
 function cf_PasteData() {

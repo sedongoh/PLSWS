@@ -469,7 +469,7 @@ public class SecurityUtil extends SeedBase {
      * @return
      */
     public static String makeUniqueKey( String args) {
-        return makeUniqueKey( args, "TripleDES" );
+        return makeUniqueKey( args, "SHA-512" );
     }
     public static String makeUniqueKey( String args, String algorithm ) {
         if(algorithm.equals("TripleDES")) {

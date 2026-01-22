@@ -57,7 +57,7 @@
 
 								<div class="toolbar">
 									<nav style="padding: 6px;">
-										<button type="button" class="btn btn-primary btn-sm" id="af0401Save">저장</button>
+										<button type="button" class="btn btn-primary btn-sm" id="af0401Save">save</button>
 									</nav>
 								</div>
 							</header>
@@ -82,7 +82,7 @@
 										<div class="col-lg-4">
 											<label class="col-lg-3 col-form-label" style="text-align:right;line-height: 250%;">결재라인구분</label>
 											<div class="col-lg-9" style="display: flex; line-height: 250%;">
-												<div class="custom-control custom-checkbox custom-control-inline" style="width:25%;">    
+												<div class="custom-control custom-checkbox custom-control-inline" style="width:25%;">
 												  <input type="radio" class="custom-control-input" name="flowTp" id="flowTp1" value="U" checked="checked">
 												  <label class="custom-control-label" for="flowTp1">사용자</label>
 												</div>
@@ -118,9 +118,9 @@
 										<h5>결재라인리스트</h5>
 										<div class="toolbar">
 											<div class="" style="text-align:right;">
-												<button type="button" class="btn btn-light btn-sm" id="addRowSave" style="margin-right: 10px;">Add</button>
-												<button type="button" class="btn btn-light btn-sm" id="delRowSave" style="margin-right: 10px;">Delete</button>
-												<button type="button" class="btn btn-light btn-sm" id="cancelBtnSave">Cancel</button>
+												<button type="button" class="btn btn-light btn-sm" id="addRowSave" style="margin-right: 10px;">add</button>
+												<button type="button" class="btn btn-light btn-sm" id="delRowSave" style="margin-right: 10px;">delete</button>
+												<button type="button" class="btn btn-light btn-sm" id="cancelBtnSave">cancel</button>
 											</div>
 										</div>
 									</header>
@@ -136,7 +136,7 @@
 												<button type="button" class="btn btn-light btn-sm" id="apprMoveUp" style="margin-right: 10px;">△</button>
 												<button type="button" class="btn btn-light btn-sm" id="apprMoveDown" style="margin-right: 10px;">▽</button>
 												<button type="button" class="btn btn-light btn-sm" id="apprDel" style="margin-right: 10px;">결재자 삭제</button>
-												<button type="button" class="btn btn-light btn-sm" id="apprCancel">Cancel</button>
+												<button type="button" class="btn btn-light btn-sm" id="apprCancel">cancel</button>
 											</div>
 										</div>
 									</header>
@@ -144,7 +144,7 @@
 								<div style="position: grid;height:250px;">
 								    <div id="af0401Line" data-ax5grid="af0401Line" data-ax5grid-config="{ showLineNumber: true, showRowSelector: true, sortable: true, header: {align:'center'} }" style="height: 100%;"></div>
 								</div>
-							</div>							
+							</div>
 							<div class="col-lg-4">
 								<div class="box ui-sortable-handle">
 									<header>
@@ -152,7 +152,7 @@
 									</header>
 								</div>
 								<div style="position: grid;height:660px;">
-								    <div id="af0401List" data-ax5grid="af0401List" data-ax5grid-config="{ showLineNumber: true, showRowSelector: true, autowidth:true, sortable: false, header: {align:'center'}, dsNm:'ds_AF0401List', grdNm:'리스트' }" style="height: 100%;"></div>
+								    <div id="af0401List" data-ax5grid="af0401List" data-ax5grid-config="{ showLineNumber: true, showRowSelector: false, autowidth:true, sortable: false, header: {align:'center'}, dsNm:'ds_AF0401List', grdNm:'리스트' }" style="height: 100%;"></div>
 								</div>
 							</div>
 						</div>

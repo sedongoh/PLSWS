@@ -72,5 +72,20 @@ public class AF0201Controller {
 		response.setList("ds_AF0201SubList", af0201SubList);
 	}
 
+	/**
+	 * <pre>
+	 *  결재상세정보-예방정비 리비전 조회
+	 * </pre>
+	 * @param request
+	 * @param response
+	 */
+	@RequestMapping("retrieveMT0101Detail.*")
+	public void retrieveMT0101Detail(BqsRequest request, BqsResponse response) {
+
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		List<Map<String, Object>> mt0101RDetail = service.retrieveMT0101Detail(map);
+		response.setList("ds_MT0101Detail", mt0101RDetail);
+	}
+
 
 }

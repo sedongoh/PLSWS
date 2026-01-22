@@ -1,0 +1,249 @@
+package com.bplus.pw.pt.service;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.stereotype.Service;
+
+import idr.basis.data.GridData;
+import idr.extend.iam.UserInfo;
+import idr.extend.query.CommonDao;
+import idr.extend.query.callback.AbstractRowStatusCallback;
+
+/**
+ * <pre>
+ * ---------------------------------------------------------------
+ * System Class : 자재출고요청
+ * Program Name : PT0601DService
+ * Description : 자재출고요청 등록/수정/삭제를 위한 @Service 클래스
+ * Author : Jun.
+ * Created Date : 2021-05-14
+ * History
+ * ---------------------------------------------------------------
+ * Updated Date          Name    Reason
+ * ---------------------------------------------------------------
+ *
+ * ---------------------------------------------------------------
+ * </pre>
+ *
+ * @version 1.0
+ */
+@Service
+public class PT0601Service {
+	/**
+	 * log 처리를 위한 변수 선언
+	 */
+	private static final Logger logger = LoggerFactory.getLogger(PT0601Service.class);
+
+	/**
+	 * DB처리를 위한 공통 dao
+	 */
+	@Autowired
+	@Qualifier("mainDB")
+	private CommonDao dao;
+
+	/**
+	 * 출고요청자재 목록 조회
+	 *
+	 * @return List<Map<String, Object>>
+	 */
+	public List<Map<String, Object>> retrievePT0601MList(Map<String, Object> data) {
+		return dao.queryForMapList("pt0601.retrievePT0601MList", data);
+	}
+
+	/**
+	 * 출고요청자재 목록 조회
+	 *
+	 * @return List<Map<String, Object>>
+	 */
+	public List<Map<String, Object>> retrievePT0601DList(Map<String, Object> data) {
+		return dao.queryForMapList("pt0601.retrievePT0601DList", data);
+	}
+
+	/**
+	 * 불출요청공구 목록 조회
+	 *
+	 * @return List<Map<String, Object>>
+	 */
+	public List<Map<String, Object>> retrievePT0601DJIList(Map<String, Object> data) {
+		return dao.queryForMapList("pt0601.retrievePT0601DJIList", data);
+	}
+
+	/**
+	 * 출고자재 목록 조회
+	 *
+	 * @return List<Map<String, Object>>
+	 */
+	public List<Map<String, Object>> retrievePT0601IList(Map<String, Object> data) {
+		return dao.queryForMapList("pt0601.retrievePT0601IList", data);
+	}
+
+	/**
+	 * 불출공구 목록 조회
+	 *
+	 * @return List<Map<String, Object>>
+	 */
+	public List<Map<String, Object>> retrievePT0601IJIList(Map<String, Object> data) {
+		return dao.queryForMapList("pt0601.retrievePT0601IJIList", data);
+	}
+	public void saveProcess(GridData<HashMap>  ds_PT0601IList) {
+		savePT0601I(ds_PT0601IList);
+	}
+
+	public void saveProcessJI(GridData<HashMap>  ds_PT0601IList) {
+		savePT0601IJI(ds_PT0601IList);
+	}
+
+	public void partOutProcessPop(GridData<HashMap>  pt0601PopSubList) {
+		savePT0601I(pt0601PopSubList);
+	}
+
+	/**
+	 * 출고 목록 추가/수정
+	 *
+	 * @return void
+	 */
+	public void savePT0601I(GridData<HashMap>  gridData) {
+		gridData.forEachRow(new AbstractRowStatusCallback<HashMap>() {
+
+			public void insert(HashMap record, int index) {
+				record.put("fstRegUserId", UserInfo.getUserId());
+				record.put("fnlEditUserId", UserInfo.getUserId());
+
+				// W/O가 있는 출고이면 작업결과서의 자재투입란에 불출자재 등록
+				if(record.get("woNo") != null && !"".equals(record.get("woNo"))) {
+					// 작업결과서 자재투입란에 동일한 자재가 있으면 수량 UPDATE, 동일한 자재가 없는 경우 신규 INSERT
+					int updCnt = dao.update("pt0601.updateDispendQtyAdd", record);
+
+				}
+				record.put("outProcess", "20");
+				dao.update("pt0601.insertPT0601I", record);
+				// 불출 시 출고요청서의 출고요청수량을 조회하여 예약수량을 빼주기
+				dao.update("pt0601.updateResvQty", record);
+				// 불출 시 재고 수량 감소
+				dao.update("pt0601.updateStockQty", record);
+			}
+
+			public void update(HashMap newRecord, HashMap oldRecord, int arg2) {
+				newRecord.put("fnlEditUserId", UserInfo.getUserId());
+				if(newRecord.get("woNo") != null && !"".equals(newRecord.get("woNo"))) {
+					dao.update("pt0601.updateDispendQty", newRecord);
+				}
+				dao.update("pt0601.updatePT0601I", newRecord);
+				dao.update("pt0601.updateStockQty", newRecord);
+			}
+
+			public void delete(HashMap record, int index) {
+				dao.update("pt0601.deletePT0601I", record);
+			}
+		});
+	}
+
+	/**
+	 * 출고 목록 추가/수정
+	 *
+	 * @return void
+	 */
+	public void savePT0601IJI(GridData<HashMap>  gridData) {
+		gridData.forEachRow(new AbstractRowStatusCallback<HashMap>() {
+
+			public void insert(HashMap record, int index) {
+				record.put("fstRegUserId", UserInfo.getUserId());
+				record.put("fnlEditUserId", UserInfo.getUserId());
+
+				// W/O가 있는 출고이면 작업결과서의 자재투입란에 불출자재 등록
+				if(record.get("woNo") != null && !"".equals(record.get("woNo"))) {
+
+					// 작업결과서 자재투입란에 동일한 자재가 있으면 수량 UPDATE, 동일한 자재가 없는 경우 신규 INSERT
+					int updCnt = dao.update("pt0601.updateDispendQtyAdd", record);
+
+				}
+				record.put("outProcess", "20");
+				dao.update("pt0601.insertPT0601I", record);
+				// 불출 시 재고 수량 감소
+				dao.update("pt0601.updateStockJIQty", record);
+			}
+
+			public void update(HashMap newRecord, HashMap oldRecord, int arg2) {
+				newRecord.put("fnlEditUserId", UserInfo.getUserId());
+				if(newRecord.get("woNo") != null && !"".equals(newRecord.get("woNo"))) {
+					dao.update("pt0601.updateDispendQty", newRecord);
+				}
+				dao.update("pt0601.updatePT0601I", newRecord);
+			}
+
+			public void delete(HashMap record, int index) {
+				dao.update("pt0601.deletePT0601I", record);
+			}
+		});
+	}
+
+	/**
+	 * 출고완료 처리
+	 * @return void
+	 */
+	public void confirmPT0601I(GridData<HashMap>  gridData) {
+		gridData.forEachRow(new AbstractRowStatusCallback<HashMap>() {
+			public void insert(HashMap record, int index) {
+				record.put("fstRegUserId", UserInfo.getUserId());
+				record.put("fnlEditUserId", UserInfo.getUserId());
+
+				int updateCnt = dao.update("pt0601.updateOutProcess", record);
+
+				if(updateCnt > 0) {
+
+//					Map<String, Object> pt0201MCnt = dao.queryForMap("pt0201.retrievePT0201MCnt", record);
+//					Map<String, Object> pt0201ICnt = dao.queryForMap("pt0201.retrievePT0201ICnt", record);
+
+//					if((int)pt0201ICnt.get("rackCnt") > 0) {
+//						dao.update("pt0601.updateStockQty", record); // 재고수량 - 출고수량
+//						dao.update("pt0601.updateResvQty", record);	 // 예약수량 - 출고수량
+//					}
+
+					// 출고완료 시 SAP에 출고정보 전송
+					dao.update("pt0601.insertIfEms0506", record);
+					// 작업에 사용한 자재의 출고여부 변경(I/F를 하기 위해 추가)
+					dao.update("pt0601.updateWO0301PSts", record);
+
+					//치공구 일때 라인재고 추가
+					if ("JI".equals(record.get("partInputDiv"))) {
+						dao.update("pt0601.insertJF0101L", record);
+					}
+
+
+//					List<Map<String, Object>> outProcessList = dao.queryForMapList("pt0601.retrieveOutProcess", record);
+//					for(int i=0; i < outProcessList.size(); i++) {
+//						if(!"30".equals(outProcessList.get(i).get("outProcess"))) {
+//							record.put("a", "20");	// a는 PT0501I의 상태값 컬럼명(컬럼명 정의 후 수정)
+//							break;
+//						} else {
+//							record.put("a", "30");
+//						}
+//					}
+//
+//					if(record.get("a") == "30") {
+//						Map<String, Object> chkQty = dao.queryForMap("pt0401.retrieveCheckQty", record);
+//
+//						if(chkQty.get("reqOutQty").equals(chkQty.get("outQty"))) {
+//							record.put("a", "30");
+//						} else {
+//							record.put("a", "20");
+//						}
+//
+//						dao.update("pt0401.updatePoInputSts", record);
+//
+//					} else {
+//						dao.update("pt0401.updatePoInputSts", record);
+//					}
+				}
+			}
+
+		});
+	}
+
+}

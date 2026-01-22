@@ -120,7 +120,7 @@ body {
 /* BEGIN TOP bar */
 #top .navbar {
   margin-bottom: 0;
-  border-top: 3px solid #CD0067;
+  border-top: 3px solid #ffffff;
 }
 #top .navbar-brand {
   padding: 0;
@@ -2408,11 +2408,11 @@ div.uploader {
 }
 .bg-dark.dker,
 .bg-dark > .dker {
-  background-color: #303030 !important;
+  background-color: 293042 !important;
 }
 .bg-dark.dk,
 .bg-dark > .dk {
-  background-color: #3a3a3a !important;
+  background-color: #293042 !important;
 }
 .bg-dark.lt,
 .bg-dark > .lt {
@@ -2588,17 +2588,17 @@ body.error .logo h1 {
 /* END LOGIN PAGE STYLES */
 
 
-@media (max-width:1450px) {  
+@media (max-width:1450px) {
 	.ztree {
 		height : auto;
 		max-height: 580px;
 		min-height: 100px;
-	}  
+	}
 }
 
-@media (min-width:1450px) {  
+@media (min-width:1450px) {
 	.ztree {
 		height : 580px;
 		max-height: 580px;
-	}  
+	}
 }

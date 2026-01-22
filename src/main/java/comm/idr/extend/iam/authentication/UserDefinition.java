@@ -98,6 +98,38 @@ public class UserDefinition extends UserMapping {
 
     private String countryCd ;  //지역코드
 
+    private String menuSysDiv ;  //메뉴구분
+
+    private String gridInfo ;  //그리드정보
+
+    private String stageDiv ;  //environment-config.properties에서 설정 : LOCAL(L)/DEV(D)/QA(Q)/PROD(P)
+
+    private String companyCd ;  //회사코드
+
+    public String getStageDiv(){
+        return stageDiv;
+    }
+
+    public void setStageDiv(String stageDiv){
+        this.stageDiv = stageDiv;
+    }
+
+    public String getMenuSysDiv(){
+        return menuSysDiv;
+    }
+
+    public void setMenuSysDiv(String menuSysDiv){
+        this.menuSysDiv = menuSysDiv;
+    }
+
+    public void setGridInfo(String gridInfo){
+        this.gridInfo = gridInfo;
+    }
+
+    public String getGridInfo() {
+		return gridInfo;
+	}
+
     public String getCountryCd() {
 		return countryCd;
 	}
@@ -771,5 +803,13 @@ public class UserDefinition extends UserMapping {
     public void setEmpno(String empno){
         this.empno = empno;
     }
+
+	public String getCompanyCd() {
+		return companyCd;
+	}
+
+	public void setCompanyCd(String companyCd) {
+		this.companyCd = companyCd;
+	}
 
 }

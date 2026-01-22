@@ -73,6 +73,7 @@ public class AF0401Service {
 	public List<Map<String, Object>> retrieveAF0401Flow(Map<String, Object> data) {
 //		data.put("userId", UserInfo.getUserId());
 //		data.put("orgCd", UserInfo.getOrgCd());
+		data.put("companyCd", UserInfo.getCompanyCd());
 		return dao.queryForMapList("af0401.retrieveAF0401Flow", data);
 	}
 
@@ -84,6 +85,7 @@ public class AF0401Service {
 	public List<Map<String, Object>> retrieveAF0401Line(Map<String, Object> data) {
 		data.put("userId", UserInfo.getUserId());
 		data.put("orgCd", UserInfo.getOrgCd());
+		data.put("companyCd", UserInfo.getCompanyCd());
 		return dao.queryForMapList("af0401.retrieveAF0401Line", data);
 	}
 

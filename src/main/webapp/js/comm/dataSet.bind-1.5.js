@@ -722,7 +722,9 @@ DataSet.Bind.Form.prototype = {
 			$(elm).bind("change", function(e){_that._changedValue(e);});
 		}*/
 		//$(this.form).delegate("input, select, textarea", "change", function(e){_that._changedValue(e);});
-		$(this.form).find("input, select, textarea").change(function(e){_that._changedValue(e);});
+		$(this.form).find("select").change(function(e){_that._changedValue(e);});
+		//$(this.form).find("input, textarea").change(function(e){_that._changedValue(e);});
+		$(this.form).find("input, textarea").on("propertychange change keyup paste input", function(e){_that._changedValue(e);});
 	},
 	/**
 	 * 데이터 바인딩을 위해 이벤트를 해제함.
@@ -741,7 +743,10 @@ DataSet.Bind.Form.prototype = {
 
 			//$(this.form).undelegate("input, select, textarea", "change", function(e){_that._changedValue(e);});
 		}
-		$(this.form).find("input, select, textarea").unchange(function(e){_that._changedValue(e);});
+		//$(this.form).find(input, select, textarea").unchange(function(e){_that._changedValue(e);});
+		$(this.form).find("select").change(function(e){_that._changedValue(e);});
+		//$(this.form).find("input, textarea").change(function(e){_that._changedValue(e);});
+		$(this.form).find("input, textarea").on("propertychange change keyup paste input", function(e){_that._changedValue(e);});
 		this.form = null;
 		this.dataSet = null;
 		this.elms = null;

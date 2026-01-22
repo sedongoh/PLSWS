@@ -29,7 +29,9 @@ import com.nets.sso.agent.SSOConfig;
 
 import idr.extend.core.mvc.context.WebContext;
 import idr.extend.iam.authentication.UserDefinition;
+import idr.extend.iam.handler.service.AddUserInfoService;
 import idr.extend.query.CommonDao;
+import idr.extend.util.ServletUtil;
 import idr.extend.util.StringUtil;
 
 /**
@@ -62,6 +64,9 @@ public class ServletSSOService {
     @Autowired
 	private UserDetailsService userDetailsService;
 
+	@Autowired(required = false)
+	protected AddUserInfoService additionalUserService;
+
 //    @Autowired
 //    private AdditionalUserInfoServiceImpl auis;
 
@@ -74,13 +79,13 @@ public class ServletSSOService {
 	@Autowired
 	@Qualifier("mainDB")
 	private CommonDao commonDao;
-	
-	
-	public void checkSSOAuthentication() throws Exception {
-    	
+
+
+	public void SSOLoginProcess() throws Exception {
+
 		String userId = "";
 		// 여기에 sso 처리를 넣어보자
-		
+
 		HttpServletResponse res = WebContext.getResponse();
 		HttpServletRequest  req = WebContext.getRequest();
 		/**
@@ -97,7 +102,7 @@ public class ServletSSOService {
     	String cookieId = StringUtil.getText(map.get("JSESSIONID"));
     	String cookieUserId = StringUtil.getText(map.get("userId"));
     	String netsCookieUserId = "";
-    	
+
 		//if ( !(req.getSession().getAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY) != null) ) {
 			try {
 			    SSOConfig.request = req;
@@ -108,6 +113,7 @@ public class ServletSSOService {
 		        	iMap.put("message", "if(status == AuthStatus.SSOSuccess)");
 		        	System.out.println("SSO success");
 		            userId = auth.getSSODomainCookieValue("loginid");
+		            checkAuthentication(userId);
 		            netsCookieUserId = auth.getSSODomainCookieValue("loginid");
 		        }
 		        else
@@ -123,8 +129,8 @@ public class ServletSSOService {
 		    	throw ex;
 		    }
 
-			
-	    	
+
+
 			UserDefinition uInfo = (idr.extend.iam.authentication.UserDefinition)userDetailsService.loadUserByUsername(userId);
 
 			String name = uInfo.getUsername();
@@ -140,9 +146,9 @@ public class ServletSSOService {
 			SecurityContext securityContext = new SecurityContextImpl();
 			securityContext.setAuthentication(authenticatedUser);
 			SecurityContextHolder.setContext(securityContext);
-			
+
 			req.getSession().setAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY, securityContext);
-			
+
 			/**
 			 * Cookie 출동 방지 체크 -> Session 사용자 정보
 			 */
@@ -151,15 +157,15 @@ public class ServletSSOService {
 	    	HttpSession session = WebContext.getSession();
             sessionId = session.getId();
             sessionUserId = uInfo.getUsername();
-            
-             
+
+
             iMap.put("type", "ServletSSOService");
             iMap.put("cookieId", cookieId);
             iMap.put("cookieUserId", userId);
             iMap.put("sessionId", sessionId);
             iMap.put("sessionUserId", sessionUserId);
             iMap.put("referer", req.getHeader("referer"));
-            
+
             try{
             	commonDao.update("Log.insertLog", iMap);
             }catch(Exception e){
@@ -200,7 +206,47 @@ public class ServletSSOService {
 	    	throw ex;
 		}
 	}
-	
+
+	public void checkAuthentication(String userId) throws Exception {
+		try {
+			// 여기에 sso 처리를 넣어보자
+			HttpServletResponse res = WebContext.getResponse();
+			HttpServletRequest  req = WebContext.getRequest();
+			logger.debug("checkAuthentication() sessionId 1 :" + req.getSession().getId());
+			//if ( !(req.getSession().getAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY) != null) ) {
+//			AuthenSuccessHandler.java 에서 사용한 문법
+//			UserDefinition userDefinition = (UserDefinition) authentication
+//					.getPrincipal();
+
+			UserDefinition userDefinition = (idr.extend.iam.authentication.UserDefinition)userDetailsService.loadUserByUsername(userId);
+			logger.info(userDefinition.getUserId() + "("
+					+ userDefinition.getUserNm() + ")님이 접속하였습니다.");
+
+			UsernamePasswordAuthenticationToken newAuth = new UsernamePasswordAuthenticationToken(userId, userDefinition.getPassword() );
+
+//			newAuth.setDetails(authentication.getDetails());
+			newAuth.setDetails(new WebAuthenticationDetails(req));
+
+			Authentication authenticatedUser = authenticationManager.authenticate(newAuth);
+
+			SecurityContextHolder.getContext().setAuthentication(authenticatedUser);
+
+			userDefinition = (UserDefinition) authenticatedUser.getPrincipal();		//인증후 principal에 적용된 세션을 추후 addUserInfo 호출시 추가된 Session값을 Principal에 적용 해줌
+			additionalUserService.addUserInfo(req, userDefinition);
+
+			SecurityContext securityContext = new SecurityContextImpl();
+			securityContext.setAuthentication(authenticatedUser);
+			SecurityContextHolder.setContext(securityContext);
+
+			req.getSession().setAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY, securityContext);
+			logger.debug("checkAuthentication() sessionId 2 :" + req.getSession().getId());
+		}
+		catch (Exception ex) {
+			logger.trace("Exception catched during auth check "+ex.getStackTrace());
+	    	throw ex;
+		}
+	}
+
 	public void insertLog(Map<String, Object> map) {
 		try{
         	commonDao.update("Log.insertLog", map);

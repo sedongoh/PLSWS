@@ -50,7 +50,7 @@ public class ST0701Controller {
 
 	/**
 	 * <pre>
-	 *  점검데이터 목록 조회
+	 *  작업요청현상별집계 목록 조회
 	 * </pre>
 	 * @param request
 	 * @param response
@@ -63,14 +63,6 @@ public class ST0701Controller {
 		response.setList("ds_ST0701List", ds_ST0701List);
 	}
 
-	@RequestMapping("retrieveST0701Tree.*")
-	public void retrieveEQ0101Tree(BqsRequest request, BqsResponse response) {
-
-		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
-		List<Map<String, Object>> ds_ST0701Tree = service2.retrieveEQ0101Tree(map);
-		response.setList("ds_ST0701Tree", ds_ST0701Tree);
-
-	}
 
 	@RequestMapping("retrieveST0701SubList.*")
 	public void retrieveST0701SubList(BqsRequest request, BqsResponse response) {

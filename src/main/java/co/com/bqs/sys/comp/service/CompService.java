@@ -106,4 +106,13 @@ public class CompService {
 	public List<Map<String, Object>> retrieveCommEmpCon(Map<String, Object> data) {
 		return dao.queryForMapList("comp.retrieveCommEmpCon", data);
 	}
+
+	/**
+	 * Common Employee Condition Retrieve
+	 *
+	 * @return List<Map<String, Object>>
+	 */
+	public List<Map<String, Object>> retrieveUserDs(Map<String, Object> data) {
+		return dao.queryForMapList("comp.retrieveUserDs", data);
+	}
 }

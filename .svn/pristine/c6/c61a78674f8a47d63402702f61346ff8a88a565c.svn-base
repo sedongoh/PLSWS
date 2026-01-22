@@ -1,0 +1,178 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--************************************************************************************
+* Program Name : PT0101
+* Description : 자재마스터
+* Author :
+* Created Date :
+* SQL 목록
+***************************************************************************************
+* SQLID                 설명
+***************************************************************************************
+* retrievePT0101List : 자재마스터 목록 조회
+* insertPT0101 : 자재마스터 목록 추가
+* updatePT0101 : 자재마스터 목록 수정
+* deletePT0101 : 자재마스터 목록 삭제
+*************************************************************************************-->
+<mapper namespace="pt2501">
+     <select id="retrievePT2501MList" parameterType="map" resultType="map" >
+         <![CDATA[ /* pt2501.retrievePT2501MList */ ]]>
+         SELECT
+              X.PLANT_CODE
+            , X.FACTORY_CODE
+            , X.PART_TYPE_CD
+            , X.PART_CD
+            , X.PART_NM
+            , X.SPEC
+            , SUM(ISNULL(Z.STOCK_QTY, 0)) AS STOCK_QTY
+            , ISNULL((SELECT RECORD_COST FROM PT0101C WHERE PLANT = X.FACTORY_CODE AND VENDER_CD = '105211' AND PART_CD = X.PART_CD),0) AS UNIT_COST
+            , ISNULL((SELECT UNIT_CD FROM PT0101C WHERE PLANT = X.FACTORY_CODE AND VENDER_CD = '105211' AND PART_CD = X.PART_CD),0) AS UNIT_CD
+            , SUM(ISNULL(Z.STOCK_QTY, 0)) * ISNULL((SELECT RECORD_COST FROM PT0101C WHERE PLANT = X.FACTORY_CODE AND VENDER_CD = '105211' AND PART_CD = X.PART_CD),0) AS STOCK_TOTAL_COST
+            , X.CURRENCY_CD
+            , ISNULL(X.MAX_STOCK_QTY, 0) AS MAX_STOCK_QTY
+            , ISNULL(X.MIN_STOCK_QTY, 0) AS MIN_STOCK_QTY
+            , X.DELIVERY_PERIOD
+            , CASE WHEN ISNULL(X.MIN_STOCK_QTY, 0) >= ISNULL(SUM(Z.STOCK_QTY), 0) THEN CONVERT(VARCHAR, DATEADD(D, X.DELIVERY_PERIOD, GETDATE()), 23)
+              ELSE '' END DELIVERY_YMD
+            , X.SERVE_ONE_CD
+            , CASE WHEN (SELECT TOP 1 PO_INPUT_STS FROM PT0401P WHERE PLANT_CODE = X.PLANT_CODE AND FACTORY_CODE = X.FACTORY_CODE AND PART_CD = X.PART_CD ORDER BY PO_NO DESC ) = '30' THEN '10'
+                   WHEN (SELECT TOP 1 PO_INPUT_STS FROM PT0401P WHERE PLANT_CODE = X.PLANT_CODE AND FACTORY_CODE = X.FACTORY_CODE AND PART_CD = X.PART_CD ORDER BY PO_NO DESC ) IS NULL THEN '10'
+                   ELSE '20' END AS AUTO_PO_STS
+            , CASE WHEN (SELECT TOP 1 PO_INPUT_STS FROM PT0401P WHERE PLANT_CODE = X.PLANT_CODE AND FACTORY_CODE = X.FACTORY_CODE AND PART_CD = X.PART_CD ORDER BY PO_NO DESC ) = '30'
+			       THEN CASE WHEN ISNULL(X.MIN_STOCK_QTY, 0) >= SUM(ISNULL(Z.STOCK_QTY, 0)) THEN ISNULL(X.MAX_STOCK_QTY, 0) - SUM(ISNULL(Z.STOCK_QTY, 0))
+                             ELSE 0 END
+                   WHEN (SELECT TOP 1 PO_INPUT_STS FROM PT0401P WHERE PLANT_CODE = X.PLANT_CODE AND FACTORY_CODE = X.FACTORY_CODE AND PART_CD = X.PART_CD ORDER BY PO_NO DESC ) IS NULL
+				   THEN CASE WHEN ISNULL(X.MIN_STOCK_QTY, 0) >= SUM(ISNULL(Z.STOCK_QTY, 0)) THEN ISNULL(X.MAX_STOCK_QTY, 0) - SUM(ISNULL(Z.STOCK_QTY, 0))
+                             ELSE 0 END
+                   ELSE (SELECT TOP 1 PO_QTY_ORIGIN FROM PT0401P WHERE PLANT_CODE = X.PLANT_CODE AND FACTORY_CODE = X.FACTORY_CODE AND PART_CD = X.PART_CD ORDER BY PO_NO DESC ) END AS REQ_QTY
+            , CASE WHEN ISNULL(X.MIN_STOCK_QTY, 0) >= SUM(ISNULL(Z.STOCK_QTY, 0)) THEN 'Y'
+                   ELSE 'N' END TARGET_YN
+            , CASE WHEN ISNULL(X.MIN_STOCK_QTY, 0) >= SUM(ISNULL(Z.STOCK_QTY, 0)) THEN (ISNULL(X.MAX_STOCK_QTY, 0) - SUM(ISNULL(Z.STOCK_QTY, 0))) * UNIT_COST
+                   ELSE 0 END REQ_TOTAL_COST
+            , '105211' AS VENDOR_CD
+            , (SELECT TRADE_NM FROM CO0601M WHERE TRADE_CD = '105211') AS VENDOR_NM
+            , (SELECT WRHS_NM FROM PT0901M WHERE PLANT_CODE = X.PLANT_CODE AND FACTORY_CODE = X.FACTORY_CODE AND WRHS_CD = Y.WRHS_CD) AS WRHS_NM
+         FROM PT0101M X
+         LEFT OUTER JOIN PT0201M Y ON (X.PART_CD = Y.PART_CD AND X.PLANT_CODE = Y.PLANT_CODE AND X.FACTORY_CODE = Y.FACTORY_CODE)
+         LEFT OUTER JOIN PT0201I Z ON (Y.PLANT_CODE = Z.PLANT_CODE AND Y.FACTORY_CODE = Z.FACTORY_CODE AND Y.PART_CD = Z.PART_CD AND Y.WRHS_CD = Z.WRHS_CD)
+        WHERE 1= 1
+          AND X.AUTO_PO_TARGET_YN = 'Y'
+          AND X.MATERIAL_TP = 'STO2'
+          AND X.PART_STS = '20'
+          AND X.USE_YN = 'Y'
+         <if test="plantCodeS != null &amp;&amp; plantCodeS != ''">
+            AND X.PLANT_CODE = #{plantCodeS}
+         </if>
+         <if test="factoryCodeS != null &amp;&amp; factoryCodeS != ''">
+            AND X.FACTORY_CODE IN (${factoryCodeS})
+         </if>
+         <if test="partStsS != null &amp;&amp; partStsS != ''">
+            AND X.PART_STS IN (${partStsS})
+         </if>
+         <if test="materialTpS != null &amp;&amp; materialTpS != ''">
+            AND X.MATERIAL_TP IN (${materialTpS})
+         </if>
+         <if test="partNmS != null &amp;&amp; partNmS != ''">
+            AND (UPPER(X.PART_CD) LIKE '%'  +  UPPER(#{partNmS})  +  '%' OR UPPER(X.PART_NM) LIKE '%'  +  UPPER(#{partNmS})  +  '%' )
+         </if>
+         <if test="specS != null &amp;&amp; specS != ''">
+            AND (UPPER(X.SPEC) LIKE '%'  +  UPPER(#{specS}) + '%')
+         </if>
+         <if test="partTypeCdS != null &amp;&amp; partTypeCdS != ''">
+            AND X.PART_TYPE_CD IN (${partTypeCdS})
+         </if>
+         <if test="autoPoTargetYnS != null &amp;&amp; autoPoTargetYnS != ''">
+            <if test='autoPoTargetYnS == "Y"'>
+            AND ISNULL(X.MIN_STOCK_QTY, 0) >= (SELECT ISNULL(SUM(C.STOCK_QTY),0)
+                                                  FROM PT0101M A
+                                                  LEFT OUTER JOIN PT0201M B ON (A.PART_CD = B.PART_CD AND A.PLANT_CODE = B.PLANT_CODE AND A.FACTORY_CODE = B.FACTORY_CODE)
+                                                  LEFT OUTER JOIN PT0201I C ON (B.PART_CD = C.PART_CD AND B.WRHS_CD = C.WRHS_CD)
+                                                 WHERE X.PART_CD = A.PART_CD
+                                                )
+            </if>
+            <if test='autoPoTargetYnS == "N"'>
+            AND ISNULL(X.MIN_STOCK_QTY, 0) <![CDATA[ < ]]> (SELECT ISNULL(SUM(C.STOCK_QTY),0)
+                                                  FROM PT0101M A
+                                                  LEFT OUTER JOIN PT0201M B ON (A.PART_CD = B.PART_CD AND A.PLANT_CODE = B.PLANT_CODE AND A.FACTORY_CODE = B.FACTORY_CODE)
+                                                  LEFT OUTER JOIN PT0201I C ON (B.PART_CD = C.PART_CD AND B.WRHS_CD = C.WRHS_CD)
+                                                 WHERE X.PART_CD = A.PART_CD
+                                                )
+            </if>
+         </if>
+         <if test="emergencyTargetYnS != null &amp;&amp; emergencyTargetYnS != ''">
+          	<if test='emergencyTargetYnS == "Y"'>
+          		AND ISNULL(Z.STOCK_QTY, 0) = 0
+          	</if>
+         	<if test='emergencyTargetYnS == "N"'>
+         		AND ISNULL(Z.STOCK_QTY, 0) != 0
+         	</if>
+         </if>
+        GROUP BY X.PLANT_CODE, X.FACTORY_CODE, X.PART_CD, X.PART_NM, X.PART_TYPE_CD, X.SPEC, X.VENDOR_CD, X.MIN_STOCK_QTY, X.MAX_STOCK_QTY, X.UNIT_CD, X.LARGE_TYPE_CD, X.MIDDLE_TYPE_CD
+            , X.SMALL_TYPE_CD, X.UNIT_COST, X.CURRENCY_CD, X.SERVE_ONE_CD, X.DELIVERY_PERIOD, X.USE_YN, X.AUTO_PO_TARGET_YN, X.PART_STS, X.MATERIAL_TP, Y.WRHS_CD
+        ORDER BY X.PART_CD
+     </select>
+
+
+     <insert id="autoPoRequest" parameterType="map">
+        <![CDATA[ /* pt2501.autoPoRequest */ ]]>
+        INSERT INTO IF_EMS_K009(
+               ODOCN
+             , ODOCP
+             , MATNR
+             , WERKS
+             , LIFNR
+             , MENGE
+             , MEINS
+             , NETPR
+             , EINDT
+             , BADAT
+             , AFNAM
+             , IOIACTIONFLAG_
+             , LOCK_
+             , CREATE_DT_
+
+        )VALUES(
+               #{poNo}
+             , #{poSeq}
+             , #{partCd}
+             , #{factoryCode}
+             , #{vendorCd}
+             , #{reqQty}
+             , #{unitCd}
+             , #{unitCost}
+             , #{deliveryYmd}
+             , GETDATE()
+             , #{reqUserId}
+             , 'I'
+             , 'F'
+             , GETDATE()
+        )
+
+    </insert>
+
+     <insert id="insertPT2501M" parameterType="map">
+        <![CDATA[ /* pt2501.insertPT2501M */ ]]>
+        INSERT INTO PT2501M(
+               AUTO_REQ_NO
+             , PLANT_CODE
+             , FACTORY_CODE
+             , PART_CD
+             , REQ_QTY
+             , AUTO_REQ_STS
+             , FST_REG_DT
+             , FST_REG_USER_ID
+        )VALUES(
+               #{poNo}
+             , #{factoryCode}
+             , #{factoryCode}
+             , #{partCd}
+             , #{reqQty}
+             , '15'
+             , GETDATE()
+             , #{reqUserId}
+        )
+
+    </insert>
+
+</mapper>
+

@@ -42,8 +42,8 @@
 				<span id="tempUserId" style="display:none ;width:170px; height:24px"></span>
 				<!-- Button -->
 				<div class="buttons">
-					<button class="button-a" id="apptSave">저장</button>
-					<button class="button-a" id="apptRetrieve">조회</button>
+					<button class="button-a" id="apptSave">save</button>
+					<button class="button-a" id="apptRetrieve">retrieve</button>
 				</div>
 
 				<form id="searchForm" action="" >
@@ -77,9 +77,9 @@
 							Additional Position List
 							<strong id="listCnt2"></strong>
 							<span class="pull-right">
-								<a href="javascript:;" class="button-light" id="addRowSave">Add</a>
-								<a href="javascript:;" class="button-light" id="delRowSave">Delete</a>
-								<a href="javascript:;" class="button-light" id="cancelBtnSave">Cancel</a>
+								<a href="javascript:;" class="button-light" id="addRowSave">add</a>
+								<a href="javascript:;" class="button-light" id="delRowSave">delete</a>
+								<a href="javascript:;" class="button-light" id="cancelBtnSave">cancel</a>
 							</span>
 						</p>
 						<table id="apptList" class="table-b"></table>

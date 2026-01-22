@@ -1,0 +1,99 @@
+<%@ page language="java" contentType="text/html; charset=UTF-8"
+         pageEncoding="UTF-8" %>
+<%@include file="/jsp/comm/include/baseSetting.jsp" %>
+<html>
+<head>
+    <jsp:include page="/jsp/comm/include/clientLib.jsp">
+        <jsp:param value="Monitoring" name="title"/>
+        <jsp:param value="popup" name="type"/>
+    </jsp:include>
+
+    <!-- Bootstrap -->
+    <ut:link href="${contextPath}/js/framework/bootstrap/public/assets/lib/bootstrap/css/bootstrap.css" rel="stylesheet"></ut:link>
+	<!-- Font Awesome -->
+	<ut:link href="${contextPath}/js/framework/bootstrap/public/assets/lib/font-awesome/css/font-awesome.css" rel="stylesheet"></ut:link>
+
+    <!-- Metis core stylesheet -->
+    <ut:link href="${contextPath}/js/framework/bootstrap/public/assets/css/main.css" rel="stylesheet"></ut:link>
+
+
+    <ut:script src="${contextPath}/sys/jsp/main/monitoring.js"></ut:script>
+
+	<script type="text/javascript">
+    </script>
+
+    <style>
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+      }
+      #content {
+        width: 100%;
+        height: 100%;
+        background: #000000;
+      }
+      .headRow {
+		hegith : 10%;
+      }
+      .topRow {
+		hegith : 70%;
+      }
+      .bottomRow {
+		hegith : 20%;
+      }
+    </style>
+
+</head>
+<body>
+	<div id="content">
+		<div class="row headRow">
+			<div class="col-lg-12">
+				<div class="box ui-sortable-handle" style="text-align: center;">
+					<label style="color: #ffffff; font-size: 20px;">상태범례 :</label>
+					<label style="color: #ff0000; font-size: 20px;">수리요청</label>
+					<label style="color: #ffff00; font-size: 20px; margin: 0% 1%;">작업시작</label>
+					<label style="color: #81ff81; font-size: 20px;">보전작업완료</label>
+					<label style="color: #7f7fff; font-size: 20px; margin: 0% 1%;">POM작업완료</label>
+				</div>
+
+			</div> <!-- monitoringView End -->
+		</div> <!-- row End -->
+		<div class="row topRow">
+			<div class="col-lg-12" id="monitoringView" style="margin-left:2%">
+				<ul class="row" id="monitoringUI">
+
+				</ul> <!-- monitoringUI End -->
+			</div> <!-- monitoringView End -->
+		</div> <!-- row End -->
+		<div class="row bottomRow">
+			<div class="col-lg-10">
+				<div class="box ui-sortable-handle">
+					<header>
+						<h5>작업현황</h5>
+						<div class="" style="text-align:right; margin-right: 2%; line-height: 250%;">
+							<label for="pomChk" style="cursor: pointer;">POM요청보기</label>
+							<input type="checkbox" id="pomChk" style="cursor: pointer;" >
+						</div>
+					</header>
+				</div>
+				<div style="position: grid; height:300px; margin-bottom:5px;">
+				    <div id="woStatusList" data-ax5grid="woStatusList" data-ax5grid-config="{ showLineNumber: false, showRowSelector: false, sortable: true, header: {align:'center'} }" style="height: 100%;"></div>
+				</div>
+			</div>
+			<div class="col-lg-2">
+				<div class="box ui-sortable-handle">
+					<header>
+						<h5>작업자 가용현황</h5>
+					</header>
+				</div>
+				<div style="position: grid; height:300px;">
+				    <div id="workUserList" data-ax5grid="workUserList" data-ax5grid-config="{ showLineNumber: false, showRowSelector: false, sortable: true, header: {align:'center'} }" style="height: 100%;"></div>
+				</div>
+			</div>
+
+		</div><!-- row End -->
+	</div>	<!-- content End -->
+</body>
+
+</html>

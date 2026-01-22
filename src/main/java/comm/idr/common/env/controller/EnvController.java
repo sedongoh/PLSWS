@@ -50,7 +50,7 @@ public class EnvController {
     @Autowired
     @Qualifier("appProperties")
     private Properties appProperties;
-    
+
 	@RequestMapping("retrieveEnvGridInfo.*")
 	public void retrieveEnvGridInfo(BqsRequest request, BqsResponse response) {
 

@@ -1,6 +1,5 @@
 package com.bplus.pw.mt.service;
 
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -15,7 +14,6 @@ import idr.basis.data.GridData;
 import idr.extend.iam.UserInfo;
 import idr.extend.query.CommonDao;
 import idr.extend.query.callback.AbstractRowStatusCallback;
-import ch.qos.logback.core.net.SyslogOutputStream;
 
 /**
  * <pre>
@@ -50,7 +48,7 @@ public class MT0101Service {
 	private CommonDao dao;
 
 	/**
-	 * 점검작성 목록 조회
+	 * 예방정비 목록 조회
 	 *
 	 * @return List<Map<String, Object>>
 	 */
@@ -59,24 +57,28 @@ public class MT0101Service {
 	}
 
 	/**
-	 * 점검항목 목록 조회
+	 * 트리에서 예방정비 목록 조회
 	 *
 	 * @return List<Map<String, Object>>
 	 */
+	public List<Map<String, Object>> retrieveMT0101ToTree(Map<String, Object> data) {
+		return dao.queryForMapList("mt0101.retrieveMT0101ToTree", data);
+	}
+
 	public List<Map<String, Object>> retrieveMT0101Sub(Map<String, Object> data) {
 		return dao.queryForMapList("mt0101.retrieveMT0101Sub", data);
 	}
 
 	public List<Map<String, Object>> retrieveMT0101SubJob(Map<String, Object> data) {
-		return dao.queryForMapList("mt0101.retrieveMT0101SubJob", data);
+		return dao.queryForMapList("mt0101.retrieveMT0101SubJobList", data);
 	}
 
 	public List<Map<String, Object>> retrieveMT0101SubCraft(Map<String, Object> data) {
-		return dao.queryForMapList("mt0101.retrieveMT0101SubCraft", data);
+		return dao.queryForMapList("mt0101.retrieveMT0101SubCraftList", data);
 	}
 
 	public List<Map<String, Object>> retrieveMT0101SubParts(Map<String, Object> data) {
-		return dao.queryForMapList("mt0101.retrieveMT0101SubParts", data);
+		return dao.queryForMapList("mt0101.retrieveMT0101SubPartsList", data);
 	}
 
 	/**
@@ -88,11 +90,23 @@ public class MT0101Service {
 		return dao.queryForMapList("mt0101.retrieveMT0101Sub2", data);
 	}
 
-	public void saveMainMT0101List(GridData<HashMap> ds_MT0101List, GridData<HashMap> ds_MT0101SubJobList,  GridData<HashMap> ds_MT0101SubCraftList, GridData<HashMap> ds_MT0101SubPartsList){
-		saveMT0101List(ds_MT0101List);
-		saveMT0101ListSubJob(ds_MT0101SubJobList);
-		saveMT0101ListSubCraft(ds_MT0101SubCraftList);
-		saveMT0101ListSubPart(ds_MT0101SubPartsList);
+	public void saveMainMT0101List(GridData<HashMap> ds_MT0101List, GridData<HashMap> ds_MT0101SubJobList
+			,  GridData<HashMap> ds_MT0101SubCraftList, GridData<HashMap> ds_MT0101SubPartsList, Map<String, Object> map) {
+
+		Map<String, Object> pmRevSeq = dao.queryForMap("mt0101.retrievePmRevSeqNextValue", null);
+		Map<String, Object> pmRevNo = dao.queryForMap("mt0101.retrievePmRevNoNextValue", null);
+
+		saveMT0101List(ds_MT0101List, pmRevSeq, pmRevNo);
+
+		if( "C".equals(map.get("saveDiv")) ) {
+			saveMT0102J(ds_MT0101SubJobList, pmRevSeq);
+			saveMT0102C(ds_MT0101SubCraftList, pmRevSeq);
+			saveMT0102P(ds_MT0101SubPartsList, pmRevSeq);
+		} else if( "U".equals(map.get("saveDiv")) ) {
+			saveMT0102JR(ds_MT0101SubJobList, pmRevSeq);
+			saveMT0102CR(ds_MT0101SubCraftList, pmRevSeq);
+			saveMT0102PR(ds_MT0101SubPartsList, pmRevSeq);
+		}
 	}
 
 	/**
@@ -100,29 +114,54 @@ public class MT0101Service {
 	 *
 	 * @return List<Map<String, Object>>
 	 */
-	public void saveMT0101List(GridData<HashMap> gridData) {
+	public void saveMT0101List(GridData<HashMap> gridData, Map<String, Object> pmRevSeq, Map<String, Object> pmRevNo) {
 		gridData.forEachRow(new AbstractRowStatusCallback<HashMap>() {
 
 			public void insert(HashMap record, int index) {
 				record.put("fstRegUserId", UserInfo.getUserId());
 				record.put("fnlEditUserId", UserInfo.getUserId());
+				record.put("pmRevSeq", pmRevSeq.get("pmRevSeq"));
+				record.put("pmRevNo", pmRevNo.get("pmRevNo"));
+				record.put("cycleChangeYn", "N");
 
 				//TBM인지 UBM인지 구분해서 처리
 				if ("T".equals(record.get("pmTp"))){
-					dao.update("mt0101.saveMT0101ListTpm", record);
+					dao.update("mt0101.saveMT0101ListTbm", record);
+					dao.update("mt0101.saveMT0101RListTbm", record);
 				} else {
-					dao.update("mt0101.saveMT0101ListUpm", record);
+					if(!"Y".equals(record.get("grpYn"))) {
+						record.put("grpYn", "N");
+					}
+					dao.update("mt0101.saveMT0101ListUbm", record);
+					dao.update("mt0101.saveMT0101RListUbm", record);
 				}
 
 			}
 
 			public void update(HashMap newRecord, HashMap oldRecord, int arg2) {
+				newRecord.put("fstRegUserId", UserInfo.getUserId());
 				newRecord.put("fnlEditUserId", UserInfo.getUserId());
+				newRecord.put("pmRevSts", "10");
+				newRecord.put("pmRevYmd", null);
+				newRecord.put("pmRevSeq", pmRevSeq.get("pmRevSeq"));
+				newRecord.put("pmRevNo", null);
+				newRecord.put("cycleChangeYn", "N");
+
+				/* PM구분, 주기, 요일 변경 시 주기변경여부 값 변경
+				 * CYCLE_CHANGE_YN = "Y" 인 경우 정비일정을 재생성 하라는 alert창 띄움
+				 */
+				if(newRecord.get("pmTp") != oldRecord.get("pmTp") || newRecord.get("cycleCd") != oldRecord.get("cycleCd")
+						|| newRecord.get("cycleTp") != oldRecord.get("cycleTp") || newRecord.get("dayWeek") != oldRecord.get("dayWeek")) {
+					newRecord.put("cycleChangeYn", "Y");
+				}
 
 				if ("T".equals(newRecord.get("pmTp"))){
-					dao.update("mt0101.updateMT0101ListTpm", newRecord);
+					dao.update("mt0101.saveMT0101RListTbm", newRecord);
 				} else {
-					dao.update("mt0101.updateMT0101ListUpm", newRecord);
+					if(!"Y".equals(newRecord.get("grpYn"))) {
+						newRecord.put("grpYn", "N");
+					}
+					dao.update("mt0101.saveMT0101RListUbm", newRecord);
 				}
 			}
 
@@ -130,74 +169,99 @@ public class MT0101Service {
 	}
 
 	/**
-	 * 점검항목 추가/수정/삭제
+	 * 작업 항목 정보 저장
 	 *
 	 * @return List<Map<String, Object>>
 	 */
-	public void saveMT0101ListSubJob(GridData<HashMap> gridData) {
-		gridData.forEachRow(new AbstractRowStatusCallback<HashMap>() {
+	public void saveMT0102J(GridData<HashMap> gridData, Map<String, Object> pmRevSeq) {
+		for(int i = 0; i < gridData.size(); i++) {
+			Map<String, Object> pmJobNo = dao.queryForMap("mt0101.retrievePmJobNoSeqNextValue", null);
 
-			public void insert(HashMap record, int index) {
-				record.put("fstRegUserId", UserInfo.getUserId());
-				record.put("fnlEditUserId", UserInfo.getUserId());
+			gridData.get(i).put("fstRegUserId", UserInfo.getUserId());
+			gridData.get(i).put("fnlEditUserId", UserInfo.getUserId());
+			gridData.get(i).put("pmRevSeq", pmRevSeq.get("pmRevSeq"));
+			gridData.get(i).put("pmJobNo", pmJobNo.get("pmJobNo"));
 
-				dao.update("mt0101.saveMT0101ListSubJob", record);
-			}
-
-			public void update(HashMap newRecord, HashMap oldRecord, int arg2) {
-				newRecord.put("fnlEditUserId", UserInfo.getUserId());
-
-				dao.update("mt0101.updateMT0101ListSubJob", newRecord);
-			}
-
-			public void delete(HashMap record, int index) {
-				dao.update("mt0101.deleteMT0101ListSubJob", record);
-			}
-		});
+			dao.update("mt0101.insertMT0102JR", gridData.get(i));
+			dao.update("mt0101.insertMT0102J", gridData.get(i));
+		}
 	}
 
-	public void saveMT0101ListSubCraft(GridData<HashMap> gridData) {
-		gridData.forEachRow(new AbstractRowStatusCallback<HashMap>() {
+	public void saveMT0102C(GridData<HashMap> gridData, Map<String, Object> pmRevSeq) {
+		for(int i = 0; i < gridData.size(); i++) {
+			Map<String, Object> pmOccptNo = dao.queryForMap("mt0101.retrievePmOccptNoSeqNextValue", null);
 
-			public void insert(HashMap record, int index) {
-				record.put("fstRegUserId", UserInfo.getUserId());
-				record.put("fnlEditUserId", UserInfo.getUserId());
+			gridData.get(i).put("fstRegUserId", UserInfo.getUserId());
+			gridData.get(i).put("fnlEditUserId", UserInfo.getUserId());
+			gridData.get(i).put("pmRevSeq", pmRevSeq.get("pmRevSeq"));
+			gridData.get(i).put("pmOccptNo", pmOccptNo.get("pmOccptNo"));
 
-				dao.update("mt0101.saveMT0101ListSubCraft", record);
-			}
-
-			public void update(HashMap newRecord, HashMap oldRecord, int arg2) {
-				newRecord.put("fnlEditUserId", UserInfo.getUserId());
-
-				dao.update("mt0101.updateMT0101ListSubCraft", newRecord);
-			}
-
-			public void delete(HashMap record, int index) {
-				dao.update("mt0101.deleteMT0101ListSubCraft", record);
-			}
-		});
+			dao.update("mt0101.insertMT0102CR", gridData.get(i));
+			dao.update("mt0101.insertMT0102C", gridData.get(i));
+		}
 	}
-	
-	public void saveMT0101ListSubPart(GridData<HashMap> gridData) {
-		gridData.forEachRow(new AbstractRowStatusCallback<HashMap>() {
 
-			public void insert(HashMap record, int index) {
-				record.put("fstRegUserId", UserInfo.getUserId());
-				record.put("fnlEditUserId", UserInfo.getUserId());
+	public void saveMT0102P(GridData<HashMap> gridData, Map<String, Object> pmRevSeq) {
+		for(int i = 0; i < gridData.size(); i++) {
+			Map<String, Object> pmPartNo = dao.queryForMap("mt0101.retrievePmPartNoSeqNextValue", null);
 
-				dao.update("mt0101.saveMT0101ListSubPart", record);
-			}
+			gridData.get(i).put("fstRegUserId", UserInfo.getUserId());
+			gridData.get(i).put("fnlEditUserId", UserInfo.getUserId());
+			gridData.get(i).put("pmRevSeq", pmRevSeq.get("pmRevSeq"));
+			gridData.get(i).put("pmPartNo", pmPartNo.get("pmPartNo"));
 
-			public void update(HashMap newRecord, HashMap oldRecord, int arg2) {
-				newRecord.put("fnlEditUserId", UserInfo.getUserId());
+			dao.update("mt0101.insertMT0102PR", gridData.get(i));
+			dao.update("mt0101.insertMT0102P", gridData.get(i));
+		}
+	}
 
-				dao.update("mt0101.updateMT0101ListSubPart", newRecord);
-			}
 
-			public void delete(HashMap record, int index) {
-				dao.update("mt0101.deleteMT0101ListSubPart", record);
-			}
-		});
+	/**
+	 * 작업 항목 정보 저장
+	 *
+	 * @return List<Map<String, Object>>
+	 */
+	public void saveMT0102JR(GridData<HashMap> gridData, Map<String, Object> pmRevSeq) {
+		for(int i = 0; i < gridData.size(); i++) {
+			Map<String, Object> pmJobNo = dao.queryForMap("mt0101.retrievePmJobNoSeqNextValue", null);
+
+			gridData.get(i).put("fstRegUserId", UserInfo.getUserId());
+			gridData.get(i).put("fnlEditUserId", UserInfo.getUserId());
+			gridData.get(i).put("pmRevSeq", pmRevSeq.get("pmRevSeq"));
+			gridData.get(i).put("pmJobNo", pmJobNo.get("pmJobNo"));
+
+			dao.update("mt0101.saveMT0101MRList", gridData.get(i));
+			dao.update("mt0101.insertMT0102JR", gridData.get(i));
+		}
+	}
+
+	public void saveMT0102CR(GridData<HashMap> gridData, Map<String, Object> pmRevSeq) {
+		for(int i = 0; i < gridData.size(); i++) {
+			Map<String, Object> pmOccptNo = dao.queryForMap("mt0101.retrievePmOccptNoSeqNextValue", null);
+
+			gridData.get(i).put("fstRegUserId", UserInfo.getUserId());
+			gridData.get(i).put("fnlEditUserId", UserInfo.getUserId());
+			gridData.get(i).put("pmRevSeq", pmRevSeq.get("pmRevSeq"));
+			gridData.get(i).put("pmOccptNo", pmOccptNo.get("pmOccptNo"));
+
+
+			dao.update("mt0101.saveMT0101MRList", gridData.get(i));
+			dao.update("mt0101.insertMT0102CR", gridData.get(i));
+		}
+	}
+
+	public void saveMT0102PR(GridData<HashMap> gridData, Map<String, Object> pmRevSeq) {
+		for(int i = 0; i < gridData.size(); i++) {
+			Map<String, Object> pmPartNo = dao.queryForMap("mt0101.retrievePmPartNoSeqNextValue", null);
+
+			gridData.get(i).put("fstRegUserId", UserInfo.getUserId());
+			gridData.get(i).put("fnlEditUserId", UserInfo.getUserId());
+			gridData.get(i).put("pmRevSeq", pmRevSeq.get("pmRevSeq"));
+			gridData.get(i).put("pmPartNo", pmPartNo.get("pmPartNo"));
+
+			dao.update("mt0101.saveMT0101MRList", gridData.get(i));
+			dao.update("mt0101.insertMT0102PR", gridData.get(i));
+		}
 	}
 
 	public List<Map<String, Object>> retrieveStNo1(Map<String, Object> data) {
@@ -217,6 +281,28 @@ public class MT0101Service {
 	}
 
 	public List<Map<String, Object>> retrieveCalender(Map<String, Object> data) {
+		if(data.get("companyCd") == null || "".equals(data.get("companyCd"))) {
+			data.put("companyCd", UserInfo.getCompanyCd());
+		}
 		return dao.queryForMapList("mt0101.retrieveCalender", data);
 	}
+
+	public List<Map<String, Object>> retrieveMT0101RList(Map<String, Object> data) {
+		return dao.queryForMapList("mt0101.retrieveMT0101RList", data);
+	}
+
+	public List<Map<String, Object>> retrieveMT0101SubJobRList(Map<String, Object> data) {
+		return dao.queryForMapList("mt0101.retrieveMT0101SubJobRList", data);
+	}
+
+	public List<Map<String, Object>> retrieveMT0101SubCraftRList(Map<String, Object> data) {
+		return dao.queryForMapList("mt0101.retrieveMT0101SubCraftRList", data);
+	}
+
+	public List<Map<String, Object>> retrieveMT0101SubPartsRList(Map<String, Object> data) {
+		return dao.queryForMapList("mt0101.retrieveMT0101SubPartsRList", data);
+	}
+
+
+
 }

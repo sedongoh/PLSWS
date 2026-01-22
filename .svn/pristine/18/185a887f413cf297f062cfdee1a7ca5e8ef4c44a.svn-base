@@ -1,0 +1,102 @@
+<%@ page language="java" contentType="text/html; charset=UTF-8"
+         pageEncoding="UTF-8" %>
+<%@include file="/jsp/comm/include/baseSetting.jsp" %>
+
+<html>
+	<head>
+	    <jsp:include page="/jsp/comm/include/clientLib.jsp">
+	        <jsp:param value="재고실사정보" name="title"/>
+	        <jsp:param value="popup" name="type"/>
+	    </jsp:include>
+
+	    <!-- Bootstrap -->
+	    <ut:link href="${contextPath}/js/framework/bootstrap/public/assets/lib/bootstrap/css/bootstrap.css" rel="stylesheet"></ut:link>
+
+		<!-- Font Awesome -->
+		<ut:link href="${contextPath}/js/framework/bootstrap/public/assets/lib/font-awesome/css/font-awesome.css" rel="stylesheet"></ut:link>
+
+	    <!-- Metis core stylesheet -->
+	    <ut:link href="${contextPath}/js/framework/bootstrap/public/assets/css/main.css" rel="stylesheet"></ut:link>
+
+	    <ut:script src="${contextPath}/pw/jsp/common/popup/pt0701DetailPop.js"/>
+
+		<script type="text/javascript">
+	       var gContextPath = "${contextPath}";
+	       var datas = ${param.datas};
+	    </script>
+
+	    <style>
+			.col-form-label { padding: 0px; font-size: 13px;}
+			.form-control { font-weight: bold; font-size: 12px;}
+			.form-row { margin-bottom: 3px;}
+		</style>
+
+	</head>
+
+	<body>
+		<div class="row">
+			<div class="col-md-12">
+				<div class="box">
+					<header>
+						<div class="icons">
+							<i class="fa fa-th-large"></i>
+						</div>
+						<h5>[결재정보]-재고실사</h5>
+
+						<div class="toolbar">
+							<nav style="padding: 6px;">
+								<a href="#" onclick="return false;" class="close" id="btnClose" >
+									<i class="fa fa-window-close" style="font-size:25px;"></i>
+								</a>
+							</nav>
+						</div>
+					</header>
+				</div>
+			</div>
+		</div>
+
+		<div id="content">
+			<div class="row">
+				<div class="box">
+					<form id="pt0701Form" action="" >
+						<div class="col-md-12 form-row">
+							<label class="col-md-1 col-form-label" style="text-align:right;line-height: 250%;">재고실사코드</label>
+							<div class="col-md-4">
+								<input class="form-control form-control-sm" name="stockCntCd" id="stockCntCd" type="text" readonly="readonly"/>
+							</div>
+							<label class="col-md-1 col-form-label" style="text-align:right;line-height: 250%;">재고실사명</label>
+							<div class="col-md-4">
+								<input class="form-control form-control-sm" name="stockCntNm" id="stockCntNm" type="text" readonly="readonly"/>
+							</div>
+						</div>
+
+						<div class="col-md-12 form-row">
+							<label class="col-md-1 col-form-label" style="text-align:right;line-height: 250%;">실사예정일</label>
+							<div class="col-md-4">
+								<input class="form-control form-control-sm" name="stockCntPlanYmd" id="stockCntPlanYmd" type="text" readonly="readonly"/>
+							</div>
+							<label class="col-md-1 col-form-label" style="text-align:right;line-height: 250%;">실사상태</label>
+							<div class="col-md-4">
+								<select class="form-control" name="stockCntSts" id="stockCntSts" disabled="disabled"></select>
+							</div>
+						</div>
+
+						<div class="col-md-12 form-row">
+							<label class="col-md-1 col-form-label" style="text-align:right;line-height: 250%;">실사자</label>
+							<div class="col-md-4">
+								<input class="form-control form-control-sm" name="stockCntUserNm" id="stockCntUserNm" type="text" readonly="readonly"/>
+							</div>
+						</div>
+
+						<div class="col-md-12 form-row">
+							<label class="col-md-1 col-form-label" style="text-align:right;line-height: 250%;">실사사유</label>
+							<div class="col-md-9">
+								<input class="form-control form-control-sm" name="stockCntReason" id="stockCntReason" type="text" readonly="readonly" style="height: 200px"/>
+							</div>
+						</div>
+					</form>
+				</div>
+			</div>
+		</div>
+	</body>
+</html>

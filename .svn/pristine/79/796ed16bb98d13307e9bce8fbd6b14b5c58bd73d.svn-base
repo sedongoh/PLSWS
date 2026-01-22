@@ -1,0 +1,307 @@
+package com.bplus.pw.eq.service;
+
+import java.util.Calendar;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.stereotype.Service;
+
+import idr.basis.data.GridData;
+import idr.extend.iam.UserInfo;
+import idr.extend.query.CommonDao;
+import idr.extend.query.callback.AbstractRowStatusCallback;
+
+/**
+ * <pre>
+ * ---------------------------------------------------------------
+ * System Class : 공통모듈
+ * Program Name : PT0901DService
+ * Description : 공통코드 등록/수정/삭제를 위한 @Service 클래스
+ * Author : Jun.
+ * Created Date : 2013-12-10
+ * History
+ * ---------------------------------------------------------------
+ * Updated Date          Name    Reason
+ * ---------------------------------------------------------------
+ *
+ * ---------------------------------------------------------------
+ * </pre>
+ *
+ * @version 1.0
+ */
+@Service
+public class EQ1001Service {
+	/**
+	 * log 처리를 위한 변수 선언
+	 */
+	private static final Logger logger = LoggerFactory.getLogger(EQ1001Service.class);
+
+	/**
+	 * DB처리를 위한 공통 dao
+	 */
+	@Autowired
+	@Qualifier("mainDB")
+	private CommonDao dao;
+
+	public List<Map<String, Object>> retrieveEQ1001List(Map<String, Object> data) {
+		return dao.queryForMapList("eq1001.retrieveEQ1001List", data);
+	}
+
+	public List<Map<String, Object>> retrieveEQ1001SubList(Map<String, Object> data) {
+		return dao.queryForMapList("eq1001.retrieveEQ1001SubList", data);
+	}
+
+	public List<Map<String, Object>> retrieveEQ1101List(Map<String, Object> data) {
+		return dao.queryForMapList("eq1001.retrieveEQ1101List", data);
+	}
+
+	/**
+	 * 기준산정 추가/수정/삭제
+	 *
+	 * @return List<Map<String, Object>>
+	 */
+	public void saveEQ1001(GridData<HashMap> gridData, Map<String, Object> data) {
+		gridData.forEachRow(new AbstractRowStatusCallback<HashMap>() {
+			public void insert(HashMap record, int index) {
+				record.put("fstRegUserId", UserInfo.getUserId());
+				record.put("fnlEditUserId", UserInfo.getUserId());
+
+				dao.update("eq1001.insertEQ1001", record);
+			}
+
+			public void update(HashMap newRecord, HashMap oldRecord, int arg2) {
+				newRecord.put("fnlEditUserId", UserInfo.getUserId());
+
+				dao.update("eq1001.updateEQ1001", newRecord);
+			}
+
+			public void delete(HashMap record, int index) {
+				dao.update("eq1001.deleteEQ1001", record);
+			}
+		});
+	}
+
+	/**
+	 * 등급계산
+	 *
+	 * @return List<Map<String, Object>>
+	 */
+	public List<Map<String, Object>> evalCul(Map<String, Object> data) {
+        dao.update("eq1001.deleteEQ1001T", data);		//임시저장테이블 삭제
+        dao.update("eq1001.insertEQ1001T", data);		//임시저장테이블 생성
+        //등급 자료 생성
+        List<Map<String, Object>> evalTempList = dao.queryForMapList("eq1001.retrieveEQ1001TList", "");		//Temp Table에 만들어 놓은 자료 읽기
+
+        for (int i=0; i < evalTempList.size(); i++){
+           Map<String, Object> evalData = new HashMap<String, Object>();
+
+           evalData.put("plantCode", evalTempList.get(i).get("plantCode"));  		//사업부
+           evalData.put("factoryCode", evalTempList.get(i).get("factoryCode"));  	//사업장
+           evalData.put("eqNo", evalTempList.get(i).get("eqNo"));  					//설비번호(Line Level의  설비만 가져옮
+           evalData.put("evalYear", evalTempList.get(i).get("evalYear"));  			//작업년도
+
+           //해당 Line 하위에 모든 설비 고장건수, 수리시간, 가동시간, MTTR, MTBF 가져옴
+           List<Map<String, Object>> evalCulReturn = dao.queryForMapList("eq1001.retrieveEvalCulReturnList", evalData);
+           Integer failureCnt = (Integer) evalCulReturn.get(0).get("failureCnt") ;			//고장건수 (작업결과서 WO0201M 의 건수를 가져옮.  조건 : 긴급, 결재완료
+           Integer repairHour = (Integer) evalCulReturn.get(0).get("repairHour") ;			//수리시간(작업결과서 WO0201M 의 작업시각일시에서 작업 종료일시까지의 분을 시간으로 변경 하여 가져옮  조건 : 긴급, 결재완료
+           Integer workHour = (Integer) evalCulReturn.get(0).get("workHour") ;				//가동시간 (EQ0901W CYCLETIME) - 초단위로 들어가 있는것을 시간으로 변경하여 가져옮
+           Integer mttr = (Integer) evalCulReturn.get(0).get("mttr") ;						//MTTR (분) = 설비고장 수리시간(EM) / 설비고장 건수(EM)
+           Integer mtbf = (Integer) evalCulReturn.get(0).get("mtbf") ;						//MTBF (시간) = 가동시간(생산실적I/F) / 설비고장 건수(EM) / 60
+
+           //가져온 값들에 맞는 점수 산정(EQ0901M)
+           Integer failureCntScore = FailureScore(failureCnt) ;			//고장건수에 맞는 점수
+           Integer repairHourScore = RepairScore(repairHour) ;			//수리시간에 맞는 점수
+           Integer workHourScore = WorkScore(workHour) ;				//가동시간에 맞는 점수
+           Integer mttrScore = MttrScore(mttr) ;						//MTTR에 맞는 점수
+           Integer mtbfScore = MtbfScore(mtbf) ;						//MTBF에 맞는 점수
+
+           Integer totalScore = failureCntScore + repairHourScore + workHourScore + mttrScore + mtbfScore ;		//전체점수 합산
+           String eqGrd = GetGrade(totalScore) ;				//합산된 점수의 등급 계산
+
+           evalData.put("failureCnt", failureCnt);  			//고장건수
+           evalData.put("repairHour", repairHour);  			//수리시간
+           evalData.put("workHour", workHour);  				//가동시간
+           evalData.put("mttr", mttr);  						//MTTR
+           evalData.put("mtbf", mtbf);  						//MTBF
+           evalData.put("failureCntScore", failureCntScore);	//고장점수
+           evalData.put("repairHourScore", repairHourScore);	//수리점수
+           evalData.put("workHourScore", workHourScore);  		//가동점수
+           evalData.put("mttrScore", mttrScore);  				//MTTR점수
+           evalData.put("mtbfScore", mtbfScore);  				//MTBF점수
+           evalData.put("totalScore", totalScore);  			//총점
+           evalData.put("eqGrd", eqGrd);  						//등급
+
+           dao.update("eq1001.updateEQ1001T", evalData);		//임시저장테이블 계산값 UPDATE
+        }
+        return dao.queryForMapList("eq1001.retrieveEQ1001TList", data);		//저장된값 재조회
+
+	}
+
+	/**
+	 * 등급계산
+	 *
+	 * @return List<Map<String, Object>>
+	 */
+	public void evalSave(Map<String, Object> data) {
+        dao.update("eq1001.insertEQ1001E", data);		//임시테이블 자료 작업 자료로 Insert 함
+        //등급 자료 생성
+        List<Map<String, Object>> evalTempList = dao.queryForMapList("eq1001.retrieveEQ1001TList", "");		//Temp Table에 만들어 놓은 자료 읽기
+        String cycleCd = "" ;		//예방정비횟수
+        String cycleTp = "" ;		//주기구분(년월주일)
+        String dayYn = "" ;
+        for (int i=0; i < evalTempList.size(); i++){
+           Map<String, Object> evalData = new HashMap<String, Object>();
+
+           evalData.put("plantCode", evalTempList.get(i).get("plantCode"));  		//사업부
+           evalData.put("factoryCode", evalTempList.get(i).get("factoryCode"));  	//사업장
+           evalData.put("eqNo", evalTempList.get(i).get("eqNo"));  					//설비번호(Line Level의  설비만 가져옮
+           evalData.put("evalYear", evalTempList.get(i).get("evalYear"));  			//작업년도
+           evalData.put("eqGrd", evalTempList.get(i).get("eqGrd"));  				//작업년도
+
+           if(evalTempList.get(i).get("eqGrd").equals("A")) {						//년 점검주기 4회이상
+               cycleCd = "4" ;
+               cycleTp = "Y" ;
+        	   dayYn = "N" ;
+           } else if(evalTempList.get(i).get("eqGrd").equals("B")) {				//년 점검주기 3회이상
+               cycleCd = "3" ;
+               cycleTp = "Y" ;
+        	   dayYn = "N" ;
+           } else if(evalTempList.get(i).get("eqGrd").equals("C")) {				//년 점검주기 2회이상
+               cycleCd = "2" ;
+               cycleTp = "Y" ;
+        	   dayYn = "N" ;
+           } else if(evalTempList.get(i).get("eqGrd").equals("D")) {				//년 점검주기 1회이상
+               cycleCd = "1" ;
+               cycleTp = "Y" ;
+        	   dayYn = "N" ;
+           } else if(evalTempList.get(i).get("eqGrd").equals("E")) {				//일상점검
+               cycleCd = "" ;
+               cycleTp = "" ;
+        	   dayYn = "Y" ;
+           }
+           evalData.put("cycleCd", cycleCd);  			//예방정비횟수
+           evalData.put("cycleTp", cycleTp);  			//주기구분(년월주일)
+           evalData.put("dayYn", dayYn);  			//일상점검
+
+           //설비 MASTER UPDATE
+           dao.update("eq1001.updateEQ0101MGrd", evalData);		//해당라인 하위의 모든 설비의 등급을 동일하게 Update 한다
+           //예방점검 MASTER UPDATE
+           dao.update("eq1001.updateIN0201MCycle", evalData);	//Grade에 맞는 주기 및 횟수, 일상점검을 Update 한다
+        }
+	}
+
+	//고장건수 점수 가져오기
+	public static int FailureScore(Integer failureCnt)
+    {
+    	Integer Score = 0 ;
+        if (failureCnt >= 0 && failureCnt <= 10) {
+        	Score = 4 ;
+        } else if (failureCnt > 11 && failureCnt <= 15) {
+        	Score = 8 ;
+        } else if (failureCnt > 16 && failureCnt <= 20) {
+        	Score = 12 ;
+        } else if (failureCnt > 21 && failureCnt <= 25) {
+        	Score = 16 ;
+        } else {
+        	Score = 20 ;
+        }
+		return Score;
+    }
+
+	//수리시간 점수 가져오기
+    public static int RepairScore(Integer inputValue)
+    {
+    	Integer Score = 0 ;
+        if (inputValue >= 0 && inputValue <= 150) {
+        	Score = 4 ;
+        } else if (inputValue > 151 && inputValue <= 300) {
+        	Score = 8 ;
+        } else if (inputValue > 301 && inputValue <= 450) {
+        	Score = 12 ;
+        } else if (inputValue > 451 && inputValue <= 600) {
+        	Score = 16 ;
+        } else {
+        	Score = 20 ;
+        }
+		return Score;
+    }
+
+	//가동시간 점수 가져오기
+    public static int WorkScore(Integer inputValue)
+    {
+    	Integer Score = 0 ;
+        if (inputValue >= 0 && inputValue <= 1000) {
+        	Score = 4 ;
+        } else if (inputValue > 1001 && inputValue <= 2000) {
+        	Score = 8 ;
+        } else if (inputValue > 2001 && inputValue <= 3000) {
+        	Score = 12 ;
+        } else if (inputValue > 3001 && inputValue <= 4000) {
+        	Score = 16 ;
+        } else {
+        	Score = 20 ;
+        }
+		return Score;
+    }
+
+	//MTTR 점수 가져오기
+    public static int MttrScore(Integer inputValue)
+    {
+    	Integer Score = 0 ;
+        if (inputValue >= 0 && inputValue <= 25) {
+        	Score = 4 ;
+        } else if (inputValue > 26 && inputValue <= 30) {
+        	Score = 8 ;
+        } else if (inputValue > 31 && inputValue <= 35) {
+        	Score = 12 ;
+        } else if (inputValue > 36 && inputValue <= 40) {
+        	Score = 16 ;
+        } else {
+        	Score = 20 ;
+        }
+		return Score;
+    }
+
+	//MTBF 점수 가져오기
+    public static int MtbfScore(Integer inputValue)
+    {
+    	Integer Score = 0 ;
+        if (inputValue >= 0 && inputValue <= 15) {
+        	Score = 20 ;
+        } else if (inputValue > 16 && inputValue <= 20) {
+        	Score = 16 ;
+        } else if (inputValue > 21 && inputValue <= 30) {
+        	Score = 12 ;
+        } else if (inputValue > 31 && inputValue <= 50) {
+        	Score = 8 ;
+        } else {
+        	Score = 4 ;
+        }
+		return Score;
+    }
+
+	//등급 가져오기
+	public static String GetGrade(Integer totalScore)
+    {
+    	String Score = "" ;
+        if (totalScore >= 0 && totalScore < 50) {
+        	Score = "E" ;
+        } else if (totalScore >= 50 && totalScore < 60) {
+        	Score = "D" ;
+        } else if (totalScore >= 60 && totalScore < 70) {
+        	Score = "C" ;
+        } else if (totalScore >= 70 && totalScore < 80) {
+        	Score = "B" ;
+        } else {
+        	Score = "A" ;
+        }
+		return Score;
+    }
+
+}
+

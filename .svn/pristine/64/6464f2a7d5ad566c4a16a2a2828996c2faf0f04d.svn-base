@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--************************************************************************************
+* Program Name : Code
+* Description : 자재입고
+* Author :
+* Created Date :
+* SQL 목록
+***************************************************************************************
+* SQLID                 설명
+***************************************************************************************
+* retrievePT0401List : 자재입고 조회
+* insertPT0401 : 자재입고 추가
+* updatePT0401 : 자재입고 수정
+* deletePT0401 : 자재입고 삭제
+*************************************************************************************-->
+<mapper namespace="pt0401">
+    <select id="retrievePT0401OList" parameterType="map" resultType="map" >
+       <![CDATA[ /* pt0401.retrievePT0401OList */ ]]>
+       SELECT
+              X.PO_NO
+            , X.PR_NO
+            , Y.DELIVERY_REQ_YMD
+            , Y.REQ_USER_ID
+            , (SELECT USER_NM FROM SC_USER WHERE USER_ID = Y.REQ_USER_ID ) AS REQ_USER_NM
+            , Y.PR_TYPE
+            , DBO.FN_NAME(Y.PR_TYPE, 'PR_TYPE') AS PR_TYPE_NM
+         FROM PT0401O X
+        INNER JOIN PT0301M Y ON (X.PR_NO = Y.PR_NO)
+        WHERE 1=1
+        <if test="fpoNo != null &amp;&amp; fpoNo != ''">
+          AND X.PO_NO LIKE '%' + #{fpoNo} + '%'
+        </if>
+        <if test="fprNo != null &amp;&amp; fprNo != ''">
+          AND X.PR_NO LIKE '%' + #{fprNo} + '%'
+        </if>
+    </select>
+
+    <select id="retrievePT0401MList" parameterType="map" resultType="map" >
+       <![CDATA[ /* pt0401.retrievePT0401MList */ ]]>
+       SELECT
+              X.PO_NO
+            , X.PART_CD
+            , K.PART_NM
+            , Y.WRHS_CD
+            , (SELECT WRHS_NM FROM PT0901M C WHERE C.WRHS_CD = Y.WRHS_CD) AS WRHS_NM
+            , Y.RACK_CD
+            , W.REQ_QTY
+            , X.PO_QTY
+            , ISNULL(Y.INPUT_QTY, 0) AS INPUT_QTY
+            , 0 AS ENTER_QTY
+            , ISNULL(CAST(X.PO_QTY AS bigint), 0) - ISNULL(CAST(Y.INPUT_QTY AS bigint), 0) AS LEFT_QTY
+            , K.UNIT_COST
+            , ISNULL(Y.INPUT_QTY, 0) * ISNULL(K.UNIT_COST, 0) AS INPUT_COST
+            , Y.INPUT_USER_ID
+            , V.REQ_USER_ID
+            , W.MNFCTR_VNDR
+            , (SELECT TRADE_NM FROM CO0601M C WHERE C.TRADE_CD = W.MNFCTR_VNDR) AS MNFCTR_VNDR_NM
+            , ISNULL(Y.INPUT_STS, '10') AS INPUT_STS
+            , ISNULL(CAST(X.PO_QTY AS bigint), 0) - ISNULL(CAST(Y.INPUT_QTY AS bigint), 0) AS ORIGIN_LEFT_QTY
+            , ISNULL(Y.INPUT_DT, CONVERT(VARCHAR, GETDATE(), 120)) AS INPUT_DT
+         FROM PT0401P X
+         LEFT OUTER JOIN PT0401M Y ON (X.PO_NO = Y.PO_NO AND X.PART_CD = Y.PART_CD)
+         LEFT JOIN PT0401O Z ON (X.PO_NO = Z.PO_NO)
+        INNER JOIN PT0301M V ON (Z.PR_NO = V.PR_NO)
+        INNER JOIN PT0301P W ON (W.PART_CD = X.PART_CD AND V.PR_NO = W.PR_NO)
+        INNER JOIN PT0101M K ON (K.PART_CD = X.PART_CD)
+        WHERE X.PO_NO = #{poNo}
+    </select>
+
+
+    <insert id="insertPT0401M" parameterType="map" >
+        <![CDATA[ /* pt0401.insertPT0401M */ ]]>
+        INSERT INTO PT0401M (
+               PO_NO
+             , WRHS_CD
+             , RACK_CD
+             , PART_CD
+             , INPUT_QTY
+             , INPUT_USER_ID
+             , INPUT_DT
+             , INPUT_STS
+             , FST_REG_USER_ID
+             , FST_REG_DT
+             , FNL_EDIT_USER_ID
+             , FNL_EDIT_DT
+        )
+        VALUES (
+               #{poNo}
+             , #{wrhsCd}
+             , #{rackCd}
+             , #{partCd}
+             , #{inputQty}
+             , #{inputUserId}
+             , #{inputDt}
+             , #{inputSts}
+             , #{fstRegUserId}
+             , GETDATE()
+             , #{fnlEditUserId}
+             , GETDATE()
+        )
+
+    </insert>
+
+    <update id="updatePT0401M" parameterType="map" >
+        <![CDATA[ /* pt0401.updatePT0401M */ ]]>
+        UPDATE PT0401M
+           SET
+
+    </update>
+
+    <delete id="deletePT0401M" parameterType="map" >
+        <![CDATA[ /* pt0401.deletePT0401M */ ]]>
+    </delete>
+
+</mapper>

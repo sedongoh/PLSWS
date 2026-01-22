@@ -1,0 +1,64 @@
+package com.bplus.pw.pt.controller;
+
+import java.util.List;
+import java.util.Map;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.RequestMapping;
+
+import com.bplus.pw.pt.service.PT1501Service;
+
+import idr.common.utils.RequestUtil;
+import idr.extend.core.mvc.BqsRequest;
+import idr.extend.core.mvc.BqsResponse;
+import idr.extend.core.mvc.context.WebContext;
+
+/**
+ * <pre>
+ * ---------------------------------------------------------------
+ * System Class :
+ * Program Name : PT1501Controller
+ *
+ * Description : 탈착품이력 조회를 위한 controller 클래스
+ * Author : sds1631.
+ * Created Date : 2022-02-16
+ * History
+ * ---------------------------------------------------------------
+ * Updated Date          Name    Reason
+ * ---------------------------------------------------------------
+ *
+ * ---------------------------------------------------------------
+ * </pre>
+ * @author jun
+ * @version 1.0
+ */
+@Controller
+@RequestMapping("/pw/pt/*")
+public class PT1501Controller {
+	/**
+	 * log 처리를 위한 변수 선언
+	 */
+	private static final Logger logger = LoggerFactory.getLogger(PT1501Controller.class);
+
+	@Autowired
+	private PT1501Service service;
+
+	/**
+	 * <pre>
+	 *  탈착품이력 조회
+	 * </pre>
+	 * @param request
+	 * @param response
+	 */
+	@RequestMapping("retrievePT1501.*")
+	public void retrievePT1501(BqsRequest request, BqsResponse response) {
+
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		List<Map<String, Object>> ds_PT1501List = service.retrievePT1501(map);
+		response.setList("ds_PT1501List", ds_PT1501List);
+	}
+
+}

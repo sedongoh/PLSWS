@@ -1,0 +1,207 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--************************************************************************************
+* Program Name : 연간휴일지정
+* Description : 연간휴일지정
+* Author : jit13
+* Created Date :
+* SQL 목록
+***************************************************************************************
+* SQLID                 설명
+***************************************************************************************
+* retrieveTI0901     : 연간휴일지정
+*************************************************************************************-->
+<mapper namespace="ti0901">
+    <!-- 연간휴일지정 조회 -->
+    <select id="retrieveTI0901" parameterType="map" resultType="map" >
+        <![CDATA[ /* ti0901.retrieveTI0901 */ ]]>
+        SELECT X.CAL_CD
+             , X.CAL_NM
+             , X.SUN
+             , X.MON
+             , X.TUE
+             , X.WED
+             , X.THU
+             , X.FRI
+             , X.SAT
+             , X.CMMNT
+          FROM TI0901M X
+        <if test="exportYmd != null &amp;&amp; exportYmd != ''">
+         WHERE X.CAL_CD = #{calCd}
+        </if>
+    </select>
+
+    <insert id="saveTI0901List" parameterType="map" >
+        <![CDATA[ /* ti0901.saveTI0901List */ ]]>
+        INSERT INTO TI0901M (
+               CAL_CD
+             , CAL_NM
+             , SUN
+             , MON
+             , TUE
+             , WED
+             , THU
+             , FRI
+             , SAT
+             , CMMNT
+             , FST_REG_DT
+             , FST_REG_USER_ID
+             , FNL_EDIT_DT
+             , FNL_EDIT_USER_ID
+        )
+        VALUES (
+               #{calCd}
+             , #{calNm}
+             , #{sun}
+             , #{mon}
+             , #{tue}
+             , #{wed}
+             , #{thu}
+             , #{fri}
+             , #{sat}
+             , #{cmmnt}
+             , GETDATE()
+             , #{fstRegUserId}
+             , GETDATE()
+             , #{fnlEditUserId}
+        )
+    </insert>
+
+    <update id="updateTI0901List" parameterType="map" >
+        <![CDATA[ /* ti0901.updateTI0901List */ ]]>
+        UPDATE TI0901M
+          SET
+              CAL_NM           = #{calNm}
+            , SUN              = #{sun}
+            , MON              = #{mon}
+            , TUE              = #{tue}
+            , WED              = #{wed}
+            , THU              = #{thu}
+            , FRI              = #{fri}
+            , SAT              = #{sat}
+            , CMMNT            = #{cmmnt}
+            , FNL_EDIT_DT      = GETDATE()
+            , FNL_EDIT_USER_ID = #{fnlEditUserId}
+        WHERE CAL_CD = #{calCd}
+    </update>
+
+    <delete id="deleteTI0901List" parameterType="map" >
+        <![CDATA[ /* ti0901.deleteTI0901List */ ]]>
+        DELETE
+          FROM TI0901M
+         WHERE CAL_CD = #{calCd}
+    </delete>
+
+    <select id="retrieveTI0901CalList" parameterType="map" resultType="map" >
+        <![CDATA[ /* ti0901.retrieveTI0901CalList */ ]]>
+        SELECT A.IN_DAYS inDays, A.IN_CALCD calCd
+          FROM (
+                 SELECT TO_CHAR(TRUNC (TO_DATE(REPLACE(#{exportYmd},'-','') + '01', 'YYYYMMDD'), 'MM') + LEV - 1,'YYYY-MM-DD') IN_DAYS
+                      , TO_CHAR(TRUNC (TO_DATE(REPLACE(#{exportYmd},'-','') + '01', 'YYYYMMDD'), 'MM') + LEV - 1,'d') IN_WEEKS
+                      , #{calCd} IN_CALCD
+                   FROM (SELECT LEVEL AS LEV
+                        CONNECT BY LEVEL <![CDATA[ <= ]]> TO_CHAR (LAST_DAY (TO_DATE(REPLACE(#{exportYmd},'-','') + '01','YYYYMMDD')), 'DD')) ) A
+                          WHERE A.IN_WEEKS IN (
+                                    SELECT COL_NAME
+                                      FROM (
+                                             SELECT '1' COL_NAME, SUN COL_VALUE  FROM TI0901M WHERE CAL_CD = #{calCd}
+                                              UNION
+                                             SELECT '2' COL_NAME, MON COL_VALUE  FROM TI0901M WHERE CAL_CD = #{calCd}
+                                              UNION
+                                             SELECT '3' COL_NAME, TUE COL_VALUE  FROM TI0901M WHERE CAL_CD = #{calCd}
+                                              UNION
+                                             SELECT '4' COL_NAME, WED COL_VALUE  FROM TI0901M WHERE CAL_CD = #{calCd}
+                                              UNION
+                                             SELECT '5' COL_NAME, THU COL_VALUE  FROM TI0901M WHERE CAL_CD = #{calCd}
+                                              UNION
+                                             SELECT '6' COL_NAME, FRI COL_VALUE  FROM TI0901M WHERE CAL_CD = #{calCd}
+                                              UNION
+                                             SELECT '7' COL_NAME, SAT COL_VALUE  FROM TI0901M WHERE CAL_CD = #{calCd}
+                                     ) B
+                                    WHERE B.COL_VALUE = 'Y'
+                               )
+    </select>
+
+    <insert id="insertCalDate" parameterType="map">
+        <![CDATA[ /* ti0901.insertCalDate */ ]]>
+        INSERT INTO TI0901D (
+               CAL_CD
+             , EXPORT_YMD
+             , WORK_YN
+             , FST_REG_DT
+             , FST_REG_USER_ID
+             , FNL_EDIT_DT
+             , FNL_EDIT_USER_ID
+        )
+        VALUES (
+               #{calCd}
+             , #{inDays}
+             , 'Y'
+             , GETDATE()
+             , #{fstRegUserId}
+             , GETDATE()
+             , #{fstRegUserId}
+        )
+    </insert>
+
+    <delete id="delCalDate" parameterType="map">
+        <![CDATA[ /* ti0901."delCalDate" */ ]]>
+        DELETE
+          FROM TI0901D
+         WHERE CAL_CD = #{calCd}
+           AND SUBSTRING(EXPORT_YMD,0,5) = #{exportYmd}
+    </delete>
+
+    <select id="retrieveTI0901Sub" parameterType="map" resultType="map" >
+        <![CDATA[ /* ti0901.retrieveTI0901Sub */ ]]>
+        SELECT X.CAL_CD
+             , X.EXPORT_YMD
+             , X.WORK_YN
+          FROM TI0901D X
+         WHERE X.CAL_CD = #{calCd}
+           AND SUBSTRING(X.EXPORT_YMD,0,5) = #{exportYmd}
+         ORDER BY X.EXPORT_YMD
+    </select>
+
+    <insert id="saveTI0901ListSub" parameterType="map">
+        <![CDATA[ /* ti0901.saveTI0901ListSub */ ]]>
+        INSERT INTO TI0901D (
+               CAL_CD
+             , EXPORT_YMD
+             , WORK_YN
+             , FST_REG_DT
+             , FST_REG_USER_ID
+             , FNL_EDIT_DT
+             , FNL_EDIT_USER_ID
+        )
+        VALUES (
+               #{calCd}
+             , #{exportYmd}
+             , #{workYn}
+             , GETDATE()
+             , #{fstRegUserId}
+             , GETDATE()
+             , #{fstRegUserId}
+        )
+    </insert>
+
+    <update id="updateTI0901ListSub" parameterType="map" >
+        <![CDATA[ /* ti0901.updateTI0901ListSub */ ]]>
+         UPDATE TI0901D
+           SET
+               WORK_YN          = #{workYn}
+             , FNL_EDIT_DT      = GETDATE()
+             , FNL_EDIT_USER_ID = #{fnlEditUserId}
+         WHERE CAL_CD           = #{calCd}
+           AND EXPORT_YMD       = #{exportYmd}
+    </update>
+
+    <delete id="deleteTI0901ListSub" parameterType="map">
+        <![CDATA[ /* ti0901."deleteTI0901ListSub" */ ]]>
+        DELETE
+          FROM TI0901D
+         WHERE CAL_CD = #{calCd}
+           AND EXPORT_YMD = #{exportYmd}
+    </delete>
+
+</mapper>

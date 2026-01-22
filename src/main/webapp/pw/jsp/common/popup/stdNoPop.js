@@ -63,7 +63,7 @@ function cf_SetComponents() {
         fixedWidth: true,
         columns: [
                   {key: "seqNo", label: "순번", width: "10%", align: "center"},
-                  {key: "partCd", label: "자재번호", width: "15%", align: "center"},
+                  {key: "partCd", label: "자재코드", width: "15%", align: "center"},
                   {key: "partNm", label: "자재", width: "35%", align: "left"},
                   {key: "unitCd", label: "단위", width: "10%", align: "center"},
                   {key: "useQty", label: "수량", width: "10%", align: "right"},
@@ -130,7 +130,8 @@ function cf_SetEventListener() {
 		event.preventDefault();
 		var datas = {
 				eqNo : ds_WO0101List.get(position,"eqNo")
-			  , revNo : gv_revNo
+			  , revNo : datas.revNo
+			  , companyCd : datas.companyCd
 		};
 		var newWin = gf_PostOpen("/pw/jsp/common/popup/equipNoPop.jsp", "equipNoPop", "toolbar=no,scrollbars=no,width=500,height=450", datas, false, true, function(data){
 			$("#feqNo").val(data["itemNo"]);
@@ -144,6 +145,7 @@ function cf_SetEventListener() {
 			event.preventDefault();
 	    	var params = {
 	    			fEqTpNm : $("#fEqTpNm").val()
+				  , companyCd : datas.companyCd
 			};
 
 			var newWin = gf_PostOpen("/pw/jsp/common/popup/equipTpPop.jsp", "equipTpPop", "toolbar=no,scrollbars=no,width=500,height=450", datas, false, true, function(data){
@@ -173,6 +175,7 @@ function cf_InitForm() {
 function cf_FindData(){
 	var params = {
 	   fstdNo : $("#fstdNo").val(),
+	   companyCd : datas.companyCd,
 	   fitemNo : $("#feqNo").val(),
 	   fstdNm : $("#fstdNm").val(),
 	   fEqTp : $("#fEqTp").val()
@@ -183,21 +186,24 @@ function cf_FindData(){
 
 function cf_RetrieveStNo2(stdNo){
 	var params = {
-			stdNo : stdNo
+		companyCd : datas.companyCd,
+		stdNo : stdNo
 	};
 	gf_Transaction("SELECT_DATA2", "/pw/mt/retrieveStNo2.xpl", params, {}, f_Callback, true);
 }
 
 function cf_RetrieveStNo3(stdNo){
 	var params = {
-			stdNo : stdNo
+		companyCd : datas.companyCd,
+		stdNo : stdNo
 	};
 	gf_Transaction("SELECT_DATA3", "/pw/mt/retrieveStNo3.xpl", params, {}, f_Callback, true);
 }
 
 function cf_RetrieveStNo4(stdNo){
 	var params = {
-			stdNo : stdNo
+		companyCd : datas.companyCd,
+		stdNo : stdNo
 	};
 	gf_Transaction("SELECT_DATA4", "/pw/mt/retrieveStNo4.xpl", params, {}, f_Callback, true);
 }

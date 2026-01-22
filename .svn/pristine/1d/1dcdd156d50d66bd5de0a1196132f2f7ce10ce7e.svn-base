@@ -1,0 +1,24 @@
+bqs.mail.default.testMode=false
+bqs.mail.default.testReceivers=chocopka@idr.co.kr
+bqs.mail.default.host=192.168.10.117
+bqs.mail.default.domain=idr.co.kr
+bqs.mail.default.config=C:/MoreOEM/config
+bqs.mail.default.port=25
+bqs.mail.default.auth=false
+bqs.mail.default.authId=
+bqs.mail.default.authPwd=
+bqs.mail.default.bodyTemplateDirectory=#appRoot/contents/mail
+bqs.mail.default.sessionDebugMessageUseYN=true
+bqs.mail.default.defaultSenderMailAddress=admin@idr.co.kr
+bqs.mail.default.defaultSenderName=\uB300\uC6B0\uAC74\uC124
+bqs.mail.default.contentType=7bit
+bqs.mail.default.charsetType=utf-8
+bqs.mail.default.plainContentType=text/plain;charset=utf-8
+bqs.mail.default.htmlContentType=text/html;charset=utf-8
+bqs.mail.default.encodingType=Q
+
+#UC Messenger
+bqs.messenger.url=http://192.168.10.121:8084
+
+#DEC SGNS
+bqs.sgns.url=http://localsgns.idr.com:7001

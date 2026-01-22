@@ -1,0 +1,189 @@
+<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
+<%@include file="/jsp/comm/include/baseSetting.jsp" %>
+<html>
+<head>
+	<!-- Common Library  -->
+	<jsp:include page="/jsp/comm/include/clientLib.jsp">
+		<jsp:param value="창고코드" name="title"/>
+		<jsp:param value="popup" name="type"/>
+	</jsp:include>
+
+	<!-- Bootstrap -->
+    <ut:link href="${contextPath}/js/framework/bootstrap/public/assets/lib/bootstrap/css/bootstrap.css" rel="stylesheet"></ut:link>
+
+	<!-- Font Awesome -->
+	<ut:link href="${contextPath}/js/framework/bootstrap/public/assets/lib/font-awesome/css/font-awesome.css" rel="stylesheet"></ut:link>
+
+    <!-- Metis core stylesheet -->
+    <ut:link href="${contextPath}/js/framework/bootstrap/public/assets/css/main.css" rel="stylesheet"></ut:link>
+
+    <!-- jquery barcode -->
+    <ut:script src="${contextPath}/js/framework/jquery-barcode.js"/>
+    <ut:script src="${contextPath}/js/framework/jquery.qrcode.min.js"/>
+
+<%--     <ut:script src="${contextPath}/js/framework/html2canvas.js"/> --%>
+
+    <!-- Common : Session Info -->
+	<ut:script src="${contextPath}/pw/jsp/common/utils/common.js"/>
+	<%@include file="/jsp/comm/include/sessionInfo.jsp" %>
+	<!-- JavaScript Logic 처리 -->
+	<ut:script src="${contextPath}/pw/jsp/pt/PT0902.js"></ut:script>
+
+	<!-- HTTP Request Parameter  -->
+	<script type="text/javascript">
+	</script>
+
+	<style>
+		.col-form-label { padding: 0px; font-size: 13px;}
+		.padding-side-0 { padding-right: 0px; padding-left: 0px; margin-top: 5px; }
+		.form-control { font-weight: bold; font-size: 12px;}
+	</style>
+
+
+</head>
+<body class="  ">
+<!--
+	Class Name 	: PT0901.jsp
+	Description : Warehouse Management - Add / Delete / Cancel
+ -->
+	<div class="bg-dark dk" id="wrap">
+		<div id="contents">
+			<div class="inner bg-light lter">
+				<div class="row">
+					<div class="col-lg-12">
+						<div class="box">
+							<header>
+								<div class="icons" id="menuFavorites">
+									<img id=menuFavoritesImg src="${contextPath}/images/common/favorOff.png"">
+								</div>
+								<div class="icons" id="menuHelp">
+									<img id=menuHelpImg src="${contextPath}/images/common/help.png">
+								</div>
+								<h5 id="menuPath">자재관리 > 창고코드</h5>
+
+								<div class="toolbar">
+									<nav style="padding: 6px;">
+										<button type="button" class="btn btn-primary" id="formSave">save</button>
+										<button type="button" class="btn btn-primary" id="formRetrieve">retrieve</button>
+									</nav>
+								</div>
+							</header>
+						</div>
+
+						<div class="box">
+							<div class="row">
+								<form id="searchForm" action="" >
+									<div class="col-lg-12">
+										<div class="col-lg-4">
+											<label class="col-lg-3 col-form-label" style="text-align:right;line-height: 250%;">plantCode</label>
+										    <div class="col-lg-9">
+										      <select class="form-control" id="plantCodeS" name="plantCodeS"></select>
+										    </div>
+										</div>
+										<div class="col-lg-4">
+										    <label class="col-lg-3 col-form-label" style="text-align:right;line-height: 250%;">factoryCode</label>
+										    <div class="col-lg-9">
+										      <select class="sel_st1" name="factoryCodeS" id="factoryCodeS" multiple="multiple"></select>
+										    </div>
+										</div>
+										<div class="col-lg-4">
+										    <label class="col-lg-3 col-form-label" style="text-align:right;line-height: 250%;">wrhs</label>
+										    <div class="col-lg-9">
+										      <input class="form-control" name="wrhsNmS" id="wrhsNmS" type="text" placeholder="codeOrName"/>
+										    </div>
+										</div>
+									</div>
+								</form>
+							</div>
+						</div>
+
+						<div class="row">
+							<div class="col-lg-12">
+								<div class="box ui-sortable-handle">
+									<header>
+										<h5>창고 리스트</h5>
+										<div class="" style="text-align:right;">
+											<button type="button" class="btn btn-light btn-sm" id="addRowSave">add</button>
+											<button type="button" class="btn btn-light btn-sm" id="delRowSave">delete</button>
+											<button type="button" class="btn btn-light btn-sm" id="cancelBtnSave">cancel</button>
+										</div>
+									</header>
+								</div>
+								<div class="panel-body" style="position:grid; height:250px;   padding-top: 5px; padding-right: 0px; padding-left: 0px;">
+								    <div id="wrhsList" data-ax5grid="wrhsList" data-ax5grid-config="{ showLineNumber: true, showRowSelector: true, autowidth:true, sortable: false, header: {align:'center',columnHeight: 35}, body: {align:'center',columnHeight: 30}, dsNm:'ds_PT0901MList', grdNm:'창고코드리스트'  }" style="height: 100%;"></div>
+								</div>
+							</div>
+							<div class="col-lg-12">
+								<form id="wrhsForm" action="">
+									<div class="box ui-sortable-handle">
+										<header>
+											<h5>basicInfo</h5>
+										</header>
+									</div>
+									<div class="col-lg-12" style="margin-top:10px;">
+										<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">plantCode</label>
+										<div class="col-lg-3">
+											<select class="form-control" name="plantCode" id="plantCode"></select>
+										</div>
+										<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">factoryCode</label>
+										<div class="col-lg-3">
+											<select class="form-control" name="factoryCode" id="factoryCode"></select>
+										</div>
+										<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">useYn</label>
+										<div class="col-lg-3">
+											<select class="form-control" name="useYn" id="useYn"></select>
+										</div>
+									</div>
+
+									<div class="col-lg-12" style="margin-top:10px;">
+										<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">wrhsCd</label>
+										<div class="col-lg-3">
+											<input class="form-control" name="wrhsCd" id="wrhsCd" type="text"/>
+										</div>
+										<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">wrhsNm</label>
+										<div class="col-lg-3">
+											<input class="form-control" name="wrhsNm" id="wrhsNm" type="text"/>
+										</div>
+<!-- 										<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">locDesc</label> -->
+<!-- 										<div class="col-lg-3"> -->
+<!-- 											<input class="form-control" name="locDesc" type="text"/> -->
+<!-- 										</div> -->
+									</div>
+
+									<div class="col-lg-12" style="margin:10px 0px 10px 0px;">
+										<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">cmmnt</label>
+										<div class="col-lg-11">
+											<textarea class="form-control editInput" rows="3" name="cmmnt"></textarea>
+										</div>
+									</div>
+								</form>
+							</div>
+
+							<div class="col-lg-12" style="margin:10px 0px 10px 0px;">
+								<div class="box ui-sortable-handle">
+									<header>
+										<h5>Rack</h5>
+										<div class="toolbar">
+											<div class="btn-group">
+												<button type="button" class="btn btn-light btn-sm" id="rackAddRowSave" style="margin-right: 5px;">add</button>
+												<button type="button" class="btn btn-light btn-sm" id="rackDelRowSave" style="margin-right: 5px;">delete</button>
+												<button type="button" class="btn btn-light btn-sm" id="rackCancelBtnSave" style="margin-right: 5px;">cancel</button>
+											</div>
+										</div>
+									</header>
+								</div>
+								<div class="body collapse in">
+									<div style="position: grid;height:400px;">
+									    <div id="pt0901RList" data-ax5grid="pt0901RList" data-ax5grid-config="{ showLineNumber: true, showRowSelector: true, sortable: true, header: {align:'center'}, dsNm:'ds_PT0901RList', grdNm:'Rack List' }" style="height: 100%;"></div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div><!-- // contents -->
+				</div><!-- // contents -->
+			</div><!-- // contents -->
+		</div><!-- // contents -->
+	</div><!-- // body -->
+	<ut:script src="${contextPath}/js/framework/bootstrap/public/assets/lib/bootstrap/js/bootstrap.js"></ut:script>
+</body>
+</html>

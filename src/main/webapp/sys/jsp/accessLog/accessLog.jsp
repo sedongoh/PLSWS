@@ -39,7 +39,7 @@
 			<div id="sorter"><!-- sorter -->
 				<div class="buttons">
 					<button class="button-a" id="formSave">Log Cache Save</button>
-					<button class="button-a" id="formRetrieve">Retrieve</button>
+					<button class="button-a" id="formRetrieve">retrieve</button>
 				</div>
 
 

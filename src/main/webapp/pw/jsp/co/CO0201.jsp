@@ -57,8 +57,8 @@
 
 								<div class="toolbar">
 									<nav style="padding: 6px;">
-										<button type="button" class="btn btn-primary btn-sm" id="commonSave">Save</button>
-										<button type="button" class="btn btn-primary btn-sm" id="commonRetrieve">Retrieve</button>
+										<button type="button" class="btn btn-primary btn-sm" id="commonSave">save</button>
+										<button type="button" class="btn btn-primary btn-sm" id="commonRetrieve">retrieve</button>
 									</nav>
 								</div>
 							</header>
@@ -93,9 +93,9 @@
 										<h5>단위</h5>
 										<div class="toolbar">
 											<div class="" style="text-align:right;">
-												<button type="button" class="btn btn-light btn-sm" id="grpAddRowSave" style="margin-right: 10px;">Add</button>
-												<button type="button" class="btn btn-light btn-sm" id="grpDelRowSave" style="margin-right: 10px;">Delete</button>
-												<button type="button" class="btn btn-light btn-sm" id="grpCancelBtnSave">Cancel</button>
+												<button type="button" class="btn btn-light btn-sm" id="grpAddRowSave" style="margin-right: 10px;">add</button>
+												<button type="button" class="btn btn-light btn-sm" id="grpDelRowSave" style="margin-right: 10px;">delete</button>
+												<button type="button" class="btn btn-light btn-sm" id="grpCancelBtnSave">cancel</button>
 											</div>
 										</div>
 									</header>
@@ -110,9 +110,9 @@
 										<h5>단위상세</h5>
 										<div class="toolbar">
 											<div class="" style="text-align:right;">
-												<button type="button" class="btn btn-light btn-sm" id="cdAddRowSave" style="margin-right: 10px;">Add</button>
-												<button type="button" class="btn btn-light btn-sm" id="cdDelRowSave" style="margin-right: 10px;">Delete</button>
-												<button type="button" class="btn btn-light btn-sm" id="cdCancelBtnSave">Cancel</button>
+												<button type="button" class="btn btn-light btn-sm" id="cdAddRowSave" style="margin-right: 10px;">add</button>
+												<button type="button" class="btn btn-light btn-sm" id="cdDelRowSave" style="margin-right: 10px;">delete</button>
+												<button type="button" class="btn btn-light btn-sm" id="cdCancelBtnSave">cancel</button>
 											</div>
 										</div>
 									</header>

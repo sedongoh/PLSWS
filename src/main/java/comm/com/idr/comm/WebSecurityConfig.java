@@ -51,6 +51,9 @@ public class WebSecurityConfig extends WebSecurityConfigurerAdapter {
 	    "/login/loginRSAKey.xpl",
 	    "/login/proxyLoginCheck.xpl",
 	    "/login/proxyOn.xpl",
+	    "/login/ssoRequestLogin.xpl",
+	    "/login/ssoEmsLogin.xpl",
+	    "/login/ssoTmsLogin.xpl",
 	    "/jsp/comm/login/proxyLoginXpl.jsp",
 	    "/login/login*",							// Login  화면
 	    "/message/get*",							// Message get 서비스
@@ -60,13 +63,13 @@ public class WebSecurityConfig extends WebSecurityConfigurerAdapter {
 	private final static String[] ROLE_USER_PATTERN = {
 		"/**"
 	};
-	
+
 	/*@Autowired
-	@Qualifier("authCrypt") 
+	@Qualifier("authCrypt")
 	private AuthCrypt authCrypt;*/
 
 	@Autowired
-	@Qualifier("authService") 
+	@Qualifier("authService")
 	private UserDetailsService userDetailsService;
 
     @Autowired
@@ -75,7 +78,7 @@ public class WebSecurityConfig extends WebSecurityConfigurerAdapter {
         .userDetailsService(userDetailsService)
         .passwordEncoder((PasswordEncoder) createBqsPasswordEncoder());
     }
-	
+
     @Override
     protected void configure(HttpSecurity http) throws Exception {
         http
@@ -101,12 +104,12 @@ public class WebSecurityConfig extends WebSecurityConfigurerAdapter {
             .csrf()
             	.disable();
     }
-    
+
     @Bean(name="addUserInfoService")
     public AddUserInfoService createAddUserInfoService(){
     	return new AddUserInfoServiceImpl();
     }
-    
+
     @Bean
     public AuthenticationSuccessHandler createSuccessHandler() throws Exception{
     	AuthenSuccessHandler successHandler = new AuthenSuccessHandler();
@@ -115,31 +118,31 @@ public class WebSecurityConfig extends WebSecurityConfigurerAdapter {
     	successHandler.afterPropertiesSet();
     	return successHandler;
     }
-    
+
     private AuthenticationFailureHandler createFailureHandler(){
     	AuthenticationFailureHandler failureHandler = new AuthenticationFailureHandler();
     	failureHandler.setDefaultFailureUrl("/login/loginPageSvc.xpl?error=1");
     	return failureHandler;
     }
-    
+
     private LogoutSuccessHandler createLogoutSuccessHandler(){
     	SimpleUrlLogoutSuccessHandler logoutSuccessHandler = new SimpleUrlLogoutSuccessHandler();
     	logoutSuccessHandler.setAlwaysUseDefaultTargetUrl(true);
     	return logoutSuccessHandler;
     }
-    
+
     @Bean(name="authService")
     public UserDetailsService createUserDetailsService(){
     	UserDefinedAuthentication userDetailsService = new UserDefinedAuthentication();
     	return userDetailsService;
     }
-    
+
     @Bean(name="authCrypt")
     public AuthCrypt createAuthCrypt(){
     	AuthCrypt authCrypt = new AuthCryptImpl();
     	return authCrypt;
     }
-    
+
     @Bean(name="bqsPasswordEncoder")
     public BqsPasswordEncoder createBqsPasswordEncoder(){
     	BqsPasswordEncoder passwordEncoder = new BqsPasswordEncoder();

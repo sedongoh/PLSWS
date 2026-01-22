@@ -1,0 +1,283 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--************************************************************************************
+* Program Name :
+* Description :
+* Author :
+* Created Date :
+* SQL 목록
+***************************************************************************************
+* SQLID                 설명
+***************************************************************************************
+*************************************************************************************-->
+<mapper namespace="env">
+    <select id="retrieveEnvGridInfo" parameterType="map" resultType="map" >
+        <![CDATA[ /* env.retrieveEnvGridInfo */ ]]>
+        SELECT * FROM (
+            SELECT
+                   D.MENU_CD MENU_CD
+                 , D.GRID_ID GRID_ID
+                 , ISNULL(P.COL_KEY, D.COL_KEY) COL_KEY
+                 , ISNULL(P.COL_LABEL, D.COL_LABEL) COL_LABEL
+                 , ISNULL(P.COL_WIDTH, D.COL_WIDTH) COL_WIDTH
+                 , ISNULL(P.COL_ALIGN, D.COL_ALIGN) COL_ALIGN
+                 , ISNULL(P.COL_FORMATTER, D.COL_FORMATTER) COL_FORMATTER
+                 , ISNULL(P.COL_OPTION, D.COL_OPTION) COL_OPTION
+                 , ISNULL(P.COL_DISABLE, D.COL_DISABLE) COL_DISABLE
+                 , ISNULL(P.COL_SORTABLE,
+                     CASE WHEN ISNULL(P.USER_ID, '') = '' THEN D.COL_SORTABLE
+                          ELSE P.COL_SORTABLE END) AS COL_SORTABLE
+                 , ISNULL(P.SORT_SEQ,
+                     CASE WHEN ISNULL(P.USER_ID, '') = '' THEN D.SORT_SEQ
+                          ELSE P.SORT_SEQ END) AS SORT_SEQ
+                 , ISNULL(P.COL_FROZEN, D.COL_FROZEN) COL_FROZEN
+                 , ISNULL(P.COL_COLSPAN, D.COL_COLSPAN) COL_COLSPAN
+                 , ISNULL(P.COL_GROUP, D.COL_GROUP) COL_GROUP
+                 , ISNULL(P.COL_SUMMARY, D.COL_SUMMARY) COL_SUMMARY
+                 , ISNULL(P.MERGE_CELLS, D.MERGE_CELLS) MERGE_CELLS
+                 , ISNULL(P.COL_SEQ, D.COL_SEQ) COL_SEQ
+                 , ISNULL(P.COL_HIDDEN, D.COL_HIDDEN) COL_HIDDEN
+                 , ISNULL(P.COL_MAX, D.COL_MAX) COL_MAX
+                 , ISNULL(P.KEY_YN, D.KEY_YN) KEY_YN
+                 , ISNULL(P.COL_REQ_YN, D.COL_REQ_YN) COL_REQ_YN
+                 , ISNULL(P.COL_FILTER, D.COL_FILTER) COL_FILTER
+                 , ISNULL(P.COL_COLOR, D.COL_COLOR) COL_COLOR
+                 , ISNULL(P.COL_ICON, D.COL_ICON) COL_ICON
+              FROM SC_ENV_D D
+              LEFT OUTER JOIN SC_ENV_P P ON (D.MENU_CD = P.MENU_CD AND D.GRID_ID = P.GRID_ID AND D.COL_KEY = P.COL_KEY AND P.USER_ID = #{userId})
+			  WHERE D.MENU_CD IN (SELECT MENU_CD FROM SC_MENU
+			                       WHERE MENU_ID IN (SELECT MENU_ID FROM SC_PRIV_CTG_MENU
+			                                          WHERE PRIV_CD IN (SELECT PRIV_CD FROM SC_USER_CTG_PRIV
+			                                                             WHERE USER_ID = #{userId}))
+                                     <if test="menuSysDiv != null &amp;&amp; menuSysDiv != ''">
+                                     AND MENU_SYS_DIV IN ( 'ALL', #{menuSysDiv} )
+                                     </if>
+			                      )
+        ) A
+        ORDER BY ISNULL(A.COL_SEQ, A.COL_SEQ)
+    </select>
+
+    <!-- 조회조건 자료 조회 -->
+    <select id="retrieveEnvSearchInfo" parameterType="map" resultType="map" >
+        <![CDATA[ /* env.retrieveEnvSearchInfo */ ]]>
+        SELECT
+               R.MENU_CD MENU_CD
+             , ISNULL(S.RPT_OBJ, R.RPT_OBJ) RPT_OBJ
+             , ISNULL(S.OBJ_TITLE, R.OBJ_TITLE) OBJ_TITLE
+             , ISNULL(S.RPT_CONDITION, R.RPT_CONDITION) RPT_CONDITION
+             , ISNULL(S.RPT_CONDITION_TP, R.RPT_CONDITION_TP) RPT_CONDITION_TP
+             , ISNULL(S.RPT_CONDITION_CONT, R.RPT_CONDITION_CONT) RPT_CONDITION_CONT
+             , ISNULL(S.USE_YN, R.USE_YN) USE_YN
+             , ISNULL(S.ARRAY_ORD, R.ARRAY_ORD) ARRAY_ORD
+          FROM SC_ENV_R R
+          LEFT OUTER JOIN SC_ENV_S S ON (R.MENU_CD = S.MENU_CD AND R.RPT_OBJ = S.RPT_OBJ AND S.USER_ID = #{userId})
+         WHERE ISNULL(S.USE_YN, R.USE_YN) = 'Y'
+         ORDER BY ISNULL(S.ARRAY_ORD, R.ARRAY_ORD)
+    </select>
+
+    <!-- 입력 자료 조회  -->
+    <select id="retrieveEnvInputInfo" parameterType="map" resultType="map" >
+        <![CDATA[ /* env.retrieveEnvInputInfo */ ]]>
+        SELECT
+               R.MENU_CD
+             , R.RPT_OBJ
+             , R.RPT_CONDITION
+             , R.RPT_CONDITION_TP
+             , R.OBJ_TITLE
+             , RPT_CONDITION_CONT
+          FROM SC_ENV_I R
+         WHERE R.USE_YN = 'Y'
+         ORDER BY R.ARRAY_ORD
+    </select>
+
+    <!-- My설비 자료 조회  -->
+    <select id="retrieveMyPrcs" parameterType="map" resultType="map" >
+        <![CDATA[ /* env.retrieveMyPrcs */ ]]>
+        SELECT
+               '!' CODE
+             , 'MY 설비' AS VALUE
+             , 'EQ_MY' COMM_GRP_CD
+             , 'MY 설비' REF_CD_1
+             , 'N' REF_CD_2
+             , 'EQ_MY' REF_CD_3
+             , '' ICON
+             , '' HGR_COMM_GRP_CD
+             , '' HGR_COMM_CD
+             , 0 ARRAY_ORD
+        UNION ALL
+        SELECT
+               P.EQ_NO CODE
+             , P.EQ_NO + ' [' + M.EQ_NM + ']' AS VALUE
+             , 'EQ_MY' COMM_GRP_CD
+             , M.EQ_NM REF_CD_1
+             , 'Y' REF_CD_2
+             , 'EQ' REF_CD_3
+             , '/images/ztree/eq.png' ICON
+             , '' HGR_COMM_GRP_CD
+             , '!' HGR_COMM_CD
+             , 0 ARRAY_ORD
+          FROM EQ0101P P
+         INNER JOIN EQ0101M M ON (P.EQ_NO = M.EQ_NO AND M.REV_NO = (SELECT REV_NO FROM EQ0201R WHERE REV_START_YMD = (SELECT MAX(REV_START_YMD) FROM EQ0201R WHERE  + CONVERT(VARCHAR,GETDATE(), 23) <![CDATA[ >= ]]> REV_START_YMD)))
+         WHERE USER_ID = #{userId}
+    </select>
+
+    <!-- 설비Tree 자료 조회  -->
+    <select id="retrieveEqClsTree" parameterType="map" resultType="map" >
+        <![CDATA[ /* env.retrieveEqClsTree */ ]]>
+        SELECT
+                   EQ_NO AS CODE
+                 , EQ_NM AS VALUE
+                 , 'EQ_PRCS_M' AS COMM_GRP_CD
+                 , EQ_NM AS REF_CD_1
+                 , (SELECT 'Y' FROM EQ0101P WHERE A.EQ_NO = EQ_NO) AS REF_CD_2
+                 , EQ_CLS AS REF_CD_3
+                 , UPPER(EQ_NO + ' [' + EQ_NM + ']') AS REF_CD_4
+                 , '' AS REF_CD_5
+                 , CASE EQ_CLS WHEN 'EQ' THEN '/images/ztree/eq.png'
+                               ELSE ''
+                   END ICON
+                 , '' AS HGR_COMM_GRP_CD
+                 , PRNT_EQ_NO HGR_COMM_CD
+                 , 1 AS ARRAY_ORD
+                 , EQ_DIV
+           FROM EQ0101M_P A
+             WHERE ( EQ_DIV = 'L' OR ISNULL(A.EQ_PRCS, '') != '')
+             AND A.FACTORY_CODE = #{factoryCd}
+         UNION ALL
+        SELECT
+                   EQ_NO AS CODE
+                 , EQ_NM AS VALUE
+                 , 'EQ_TP_M' AS COMM_GRP_CD
+                 , EQ_NM AS REF_CD_1
+                 , (SELECT 'Y' FROM EQ0101P WHERE A.EQ_NO = EQ_NO) AS REF_CD_2
+                 , EQ_CLS AS REF_CD_3
+                 , UPPER(EQ_NO + ' [' + EQ_NM + ']') AS REF_CD_4
+                 , '' AS REF_CD_5
+                 , CASE EQ_CLS WHEN 'EQ' THEN '/images/ztree/eq.png'
+                               ELSE ''
+                   END ICON
+                 , '' AS HGR_COMM_GRP_CD
+                 , PRNT_EQ_NO AS HGR_COMM_CD
+                 , 1 AS ARRAY_ORD
+                 , EQ_DIV
+              FROM EQ0101M_T A
+             WHERE ( EQ_DIV = 'L' OR ISNULL(A.EQ_TP, '') != '')
+              AND A.FACTORY_CODE = #{factoryCd}
+         UNION ALL
+        SELECT
+                   EQ_NO AS CODE
+                 , EQ_NM AS VALUE
+                 , 'EQ_LOC_M' AS COMM_GRP_CD
+                 , EQ_NM AS REF_CD_1
+                 , (SELECT 'Y' FROM EQ0101P WHERE A.EQ_NO = EQ_NO) AS REF_CD_2
+                 , EQ_CLS AS REF_CD_3
+                 , UPPER(EQ_NO + ' [' + EQ_NM + ']') AS REF_CD_4
+                 , '' AS REF_CD_5
+                 , CASE EQ_CLS WHEN 'EQ' THEN '/images/ztree/eq.png'
+                               ELSE ''
+                   END ICON
+                 , '' AS HGR_COMM_GRP_CD
+                 , PRNT_EQ_NO AS HGR_COMM_CD
+              , 1 AS ARRAY_ORD
+              , EQ_DIV
+           FROM EQ0101M_L A
+             WHERE ( EQ_DIV = 'L' OR ISNULL(A.EQ_LOC, '') != '')
+               AND A.FACTORY_CODE = #{factoryCd}
+         UNION ALL
+        SELECT '!' AS CODE
+             , 'MY 설비' AS VALUE
+             , 'EQ_MY' AS COMM_GRP_CD
+             , 'MY 설비' AS REF_CD_1
+             , 'N' AS REF_CD_2
+             , 'EQ_MY' AS REF_CD_3
+             , '' AS REF_CD_4
+             , '' AS REF_CD_5
+             , '' AS ICON
+             , '' AS HGR_COMM_GRP_CD
+             , '' AS HGR_COMM_CD
+             , 1 AS ARRAY_ORD
+             , '' EQ_DIV
+         UNION ALL
+        SELECT
+               P.EQ_NO AS CODE
+             , M.EQ_NM AS VALUE
+             , 'EQ_MY' AS COMM_GRP_CD
+             , M.EQ_NM AS REF_CD_1
+             , 'Y' AS REF_CD_2
+             , 'EQ' AS REF_CD_3
+             , UPPER(P.EQ_NO + ' [' + M.EQ_NM + ']') AS REF_CD_4
+             , '' AS REF_CD_5
+             , '/images/ztree/eq.png' AS ICON
+             , '' AS HGR_COMM_GRP_CD
+             , '!' AS HGR_COMM_CD
+             , 1 AS ARRAY_ORD
+             , '' EQ_DIV
+          FROM EQ0101P P
+         INNER JOIN EQ0101M M ON (P.EQ_NO = M.EQ_NO)
+         WHERE USER_ID = #{userId}
+         UNION ALL
+        SELECT
+               EQ_NO AS CODE
+             , EQ_NM AS VALUE
+             , 'JT_TP_M' AS COMM_GRP_CD
+             , EQ_NM AS REF_CD_1
+             , (SELECT 'Y' FROM EQ0101P WHERE A.EQ_NO = EQ_NO) AS REF_CD_2
+             , EQ_CLS AS REF_CD_3
+             , UPPER(EQ_NO + ' [' + EQ_NM + ']') AS REF_CD_4
+             , '' AS REF_CD_5
+             , CASE EQ_CLS WHEN 'EQ' THEN '/images/ztree/eq.png'
+                           ELSE ''
+               END AS ICON
+             , '' AS HGR_COMM_GRP_CD
+             , PRNT_EQ_NO AS HGR_COMM_CD
+             , 1 AS ARRAY_ORD
+             , EQ_DIV
+          FROM JT0101M_T A
+<!--          UNION ALL -->
+<!--         SELECT -->
+<!--                EQ_NO AS CODE -->
+<!--              , EQ_NM AS VALUE -->
+<!--              , 'MD_TP_M' AS COMM_GRP_CD -->
+<!--              , EQ_NM AS REF_CD_1 -->
+<!--              , (SELECT 'Y' FROM EQ0101P WHERE A.EQ_NO = EQ_NO) AS REF_CD_2 -->
+<!--              , EQ_CLS AS REF_CD_3 -->
+<!--              , UPPER(EQ_NO + ' [' + EQ_NM + ']') AS REF_CD_4 -->
+<!--              , '' AS REF_CD_5 -->
+<!--              , CASE EQ_CLS WHEN 'EQ' THEN '/images/ztree/eq.png' -->
+<!--                            ELSE '' -->
+<!--                END ICON -->
+<!--              , '' AS HGR_COMM_GRP_CD -->
+<!--              , PRNT_EQ_NO AS HGR_COMM_CD -->
+<!--              , 1 AS ARRAY_ORD -->
+<!--              , EQ_DIV -->
+<!--           FROM MD0101M_T A -->
+    </select>
+
+    <!-- 사업부 자료 조회  -->
+    <select id="retrieveEnvUserBizPlant" parameterType="map" resultType="map" >
+        <![CDATA[ /* env.retrieveEnvUserBizPlant */ ]]>
+        SELECT MAX(R.MAIN_YN) AS REF_CD_2
+             , R.PLANT_CODE AS CODE
+             , (SELECT COMM_CD_NM FROM SC_COMM_CD WHERE COMM_CD = R.PLANT_CODE AND COMM_GRP_CD = 'PLANT_CODE') AS VALUE
+          FROM SC_USER_BIZ R
+         WHERE USER_ID = #{userId}
+           AND USE_YN = 'Y'
+	 GROUP BY R.PLANT_CODE
+	 ORDER BY MAX(R.MAIN_YN) DESC, R.PLANT_CODE
+    </select>
+
+    <!-- 사업장 자료 조회  -->
+    <select id="retrieveEnvUserBizFactory" parameterType="map" resultType="map" >
+        <![CDATA[ /* env.retrieveEnvUserBizFactory */ ]]>
+	    SELECT MAX(R.MAIN_YN) AS REF_CD_2
+             , R.PLANT_CODE AS REF_CD_1
+             , R.FACTORY_CODE AS CODE
+             , (SELECT COMM_CD_NM FROM SC_COMM_CD WHERE COMM_CD = R.FACTORY_CODE AND COMM_GRP_CD = 'FACTORY_CODE') AS VALUE
+          FROM SC_USER_BIZ R
+         WHERE USER_ID = #{userId}
+           AND USE_YN = 'Y'
+	 GROUP BY R.PLANT_CODE, R.FACTORY_CODE
+	 ORDER BY MAX(R.MAIN_YN) DESC, R.PLANT_CODE, R.FACTORY_CODE
+    </select>
+
+</mapper>

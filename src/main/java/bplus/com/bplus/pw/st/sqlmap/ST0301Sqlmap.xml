@@ -17,21 +17,21 @@
         <![CDATA[ /* st0301.retrieveST0301Chart */ ]]>
         <if test='fcon == "A"'>
         SELECT
-               '"'||FN_NAME(REQ_ORG_CD,'DEPT')||'"'  CHART_NM
+               '"' + dbo.FN_NAME(REQ_ORG_CD,'DEPT') + '"'  CHART_NM
              , ETC_WO_COUNT
              , OH_COUNT
              , ETC_COUNT
          FROM (
                SELECT
                       Z.REQ_ORG_CD
-                    , SUM (DECODE(X.PJT_CD,NULL,1,0)) ETC_WO_COUNT
-                    , SUM (DECODE(Y.OH_PJT_YN,'Y','1','0')) OH_COUNT
-                    , SUM (DECODE(X.OUTSRC_YN,'Y','1','0')) ETC_COUNT
-                    , SUM (DECODE(X.PJT_CD,NULL,1,0)) + SUM(DECODE(Y.OH_PJT_YN,'Y','1','0')) + SUM(DECODE(X.OUTSRC_YN,'Y','1','0')) TOTAL_COUNT
-                 FROM WO0201M X, PT0902M Y, WO0101M Z
-                WHERE X.PJT_CD = Y.PJT_CD(+)
-                  AND X.REQ_NO = Z.REQ_NO(+)
-                  AND Z.REQ_ORG_CD IS NOT NULL
+                    , SUM(CASE WHEN X.PJT_CD = NULL THEN 1 ELSE 0 END) ETC_WO_COUNT
+					, SUM(CASE WHEN Y.OH_PJT_YN = 'Y' THEN 1 ELSE 0 END) OH_COUNT
+					, SUM(CASE WHEN X.OUTSRC_YN = 'Y' THEN 1 ELSE 0 END) ETC_COUNT
+                    , SUM(CASE WHEN X.PJT_CD = NULL THEN 1 ELSE 0 END) + SUM(CASE WHEN Y.OH_PJT_YN = 'Y' THEN 1 ELSE 0 END) + SUM(CASE WHEN X.OUTSRC_YN = 'Y' THEN 1 ELSE 0 END) TOTAL_COUNT
+                 FROM WO0201M X
+				 LEFT OUTER JOIN PT0902M Y ON (Y.PJT_CD = X.PJT_CD)
+				 LEFT OUTER JOIN WO0101M Z ON (Z.REQ_NO = X.REQ_NO)
+                WHERE Z.REQ_ORG_CD IS NOT NULL
                 <if test="fStartDate != null &amp;&amp; fStartDate != ''">
                   AND X.PLAN_START_YMD <![CDATA[ >= ]]> #{fStartDate}
                 </if>
@@ -40,23 +40,23 @@
                 </if>
                   AND X.WO_STS = 'YZ'
                 GROUP BY Z.REQ_ORG_CD
-              )
+              ) A
         </if>
         <if test='fcon == "B"'>
         SELECT
-               '"'||FN_NAME(PLAN_ORG_CD,'DEPT')||'"' CHART_NM
+               '"' + dbo.FN_NAME(PLAN_ORG_CD,'DEPT') + '"' CHART_NM
              , ETC_WO_COUNT
              , ETC_COUNT
           FROM (
                 SELECT
                        X.PLAN_ORG_CD
-                     , SUM (DECODE(X.PJT_CD,NULL,1,0)) ETC_WO_COUNT
-                     , SUM (DECODE(Y.OH_PJT_YN,'Y','1','0')) OH_COUNT
-                     , SUM (DECODE(X.OUTSRC_YN,'Y','1','0')) ETC_COUNT
-                     , SUM (DECODE(X.PJT_CD,NULL,1,0)) + SUM(DECODE(Y.OH_PJT_YN,'Y','1','0')) + SUM(DECODE(X.OUTSRC_YN,'Y','1','0')) TOTAL_COUNT
-                  FROM WO0201M  X, PT0902M Y
-                 WHERE X.PJT_CD = Y.PJT_CD(+)
-                   AND X.PLAN_ORG_CD IS NOT NULL
+                     , SUM(CASE WHEN X.PJT_CD = NULL THEN 1 ELSE 0 END) ETC_WO_COUNT
+					 , SUM(CASE WHEN Y.OH_PJT_YN = 'Y' THEN 1 ELSE 0 END) OH_COUNT
+					 , SUM(CASE WHEN X.OUTSRC_YN = 'Y' THEN 1 ELSE 0 END) ETC_COUNT
+                     , SUM(CASE WHEN X.PJT_CD = NULL THEN 1 ELSE 0 END) + SUM(CASE WHEN Y.OH_PJT_YN = 'Y' THEN 1 ELSE 0 END) + SUM(CASE WHEN X.OUTSRC_YN = 'Y' THEN 1 ELSE 0 END) TOTAL_COUNT
+                  FROM WO0201M  X
+                  LEFT OUTER JOIN PT0902M Y ON (Y.PJT_CD = X.PJT_CD)
+                 WHERE X.PLAN_ORG_CD IS NOT NULL
                 <if test="fStartDate != null &amp;&amp; fStartDate != ''">
                    AND X.PLAN_START_YMD <![CDATA[ >= ]]> #{fStartDate}
                 </if>
@@ -65,33 +65,38 @@
                 </if>
                    AND X.WO_STS = 'YZ'
                  GROUP BY X.PLAN_ORG_CD
-               )
+               ) A
         </if>
         <if test='fcon == "C"'>
+        <if test="finputNo != null &amp;&amp; finputNo != ''">
+        WITH T AS (
+            SELECT EQ_NO, EQ_PRCS, REV_NO
+        	  FROM EQ0101M
+        	 WHERE EQ_NO = #{finputNo}
+        	UNION ALL
+           SELECT M.EQ_NO, M.EQ_PRCS, M.REV_NO
+        	  FROM EQ0101M M JOIN T N ON M.EQ_PRCS = N.EQ_NO
+        )
+        </if>
         SELECT
-               '"'||FN_NAME(EQ_NO,'EQUIP')||'"'  CHART_NM
+               '"' + dbo.FN_NAME(EQ_NO,'EQUIP') + '"'  CHART_NM
              , ETC_WO_COUNT
              , ETC_COUNT
           FROM (
                 SELECT
                        X.EQ_NO EQ_NO
-                     , SUM (DECODE(X.PJT_CD,NULL,1,0)) ETC_WO_COUNT
-                     , SUM (DECODE(Y.OH_PJT_YN,'Y','1','0')) OH_COUNT
-                     , SUM (DECODE(X.OUTSRC_YN,'Y','1','0')) ETC_COUNT
-                     , SUM (DECODE(X.PJT_CD,NULL,1,0)) + SUM(DECODE(Y.OH_PJT_YN,'Y','1','0')) + SUM(DECODE(X.OUTSRC_YN,'Y','1','0')) TOTAL_COUNT
-                  FROM WO0201M X, PT0902M Y
-                 WHERE X.PJT_CD = Y.PJT_CD(+)
-                   AND X.EQ_NO IS NOT NULL
+                     , SUM(CASE WHEN X.PJT_CD = NULL THEN 1 ELSE 0 END) ETC_WO_COUNT
+					 , SUM(CASE WHEN Y.OH_PJT_YN = 'Y' THEN 1 ELSE 0 END) OH_COUNT
+					 , SUM(CASE WHEN X.OUTSRC_YN = 'Y' THEN 1 ELSE 0 END) ETC_COUNT
+                     , SUM(CASE WHEN X.PJT_CD = NULL THEN 1 ELSE 0 END) + SUM(CASE WHEN Y.OH_PJT_YN = 'Y' THEN 1 ELSE 0 END) + SUM(CASE WHEN X.OUTSRC_YN = 'Y' THEN 1 ELSE 0 END) TOTAL_COUNT
+                  FROM WO0201M X
+                  LEFT OUTER JOIN PT0902M Y ON (Y.PJT_CD = X.PJT_CD)
+                 WHERE X.EQ_NO IS NOT NULL
+                  <if test="finputNo != null &amp;&amp; finputNo != ''">
                    AND X.EQ_NO IN (
-                        SELECT Z1.EQ_NO
-                          FROM EQ0101M Z1
-                         WHERE Z1.REV_NO = #{revNo}
-                        <if test="finputNo != null &amp;&amp; finputNo != ''">
-                         START WITH EQ_NO = #{finputNo}
-                        </if>
-                       CONNECT BY PRIOR Z1.EQ_NO = Z1.EQ_PRCS
-                              AND PRIOR Z1.REV_NO = #{revNo}
-                       )
+                        SELECT EQ_NO FROM T WHERE REV_NO = #{revNo}
+                   )
+                  </if>
                <if test="fStartDate != null &amp;&amp; fStartDate != ''">
                    AND X.PLAN_START_YMD <![CDATA[ >= ]]> #{fStartDate}
                </if>
@@ -104,21 +109,21 @@
         </if>
         <if test='fcon == "D"'>
         SELECT
-               '"'||FN_NAME(REQ_USER_ID,'USER')||'"'  CHART_NM
+               '"' + dbo.FN_NAME(REQ_USER_ID,'USER') + '"'  CHART_NM
              , ETC_WO_COUNT
              , ETC_COUNT
           FROM (
                 SELECT
                        W.REQ_USER_ID
-                     , SUM (DECODE(X.PJT_CD,NULL,1,0)) ETC_WO_COUNT
-                     , SUM (DECODE(Y.OH_PJT_YN,'Y','1','0')) OH_COUNT
-                     , SUM (DECODE(Y.OH_PJT_YN,'N','1','0')) ETC_COUNT
-                     , SUM (DECODE(X.PJT_CD,NULL,1,0)) + SUM(DECODE(Y.OH_PJT_YN,'Y','1','0')) + SUM(DECODE(Y.OH_PJT_YN,'N','1','0')) TOTAL_COUNT
-                  FROM WO0201M  X, PT0902M Y, SC_USER Z, WO0101M W
-                 WHERE X.REQ_NO = W.REQ_NO(+)
-                   AND X.PJT_CD = Y.PJT_CD(+)
-                   AND W.REQ_USER_ID = Z.USER_ID
-                   AND X.EQ_NO IS NOT NULL
+                     , SUM(CASE WHEN X.PJT_CD = NULL THEN 1 ELSE 0 END) ETC_WO_COUNT
+					 , SUM(CASE WHEN Y.OH_PJT_YN = 'Y' THEN 1 ELSE 0 END) OH_COUNT
+					 , SUM(CASE WHEN X.OUTSRC_YN = 'Y' THEN 1 ELSE 0 END) ETC_COUNT
+                     , SUM(CASE WHEN X.PJT_CD = NULL THEN 1 ELSE 0 END) + SUM(CASE WHEN Y.OH_PJT_YN = 'Y' THEN 1 ELSE 0 END) + SUM(CASE WHEN X.OUTSRC_YN = 'Y' THEN 1 ELSE 0 END) TOTAL_COUNT
+                  FROM WO0201M  X
+                  LEFT OUTER JOIN PT0902M Y ON (Y.PJT_CD = X.PJT_CD)
+                  LEFT OUTER JOIN WO0101M W ON (W.REQ_NO = X.REQ_NO)
+                 INNER JOIN  SC_USER Z ON (Z.USER_ID = W.REQ_USER_ID)
+                 WHERE X.EQ_NO IS NOT NULL
                 <if test="finputNo != null &amp;&amp; finputNo != ''">
                    AND W.REQ_USER_ID = #{finputNo}
                 </if>
@@ -139,23 +144,23 @@
         <if test='fcon == "A"'>
         SELECT
                REQ_ORG_CD CHART_CD
-             , FN_NAME(REQ_ORG_CD,'DEPT') CHART_NM
+             , dbo.FN_NAME(REQ_ORG_CD,'DEPT') CHART_NM
              , ETC_WO_COUNT
-             , ROUND(100*ETC_WO_COUNT / TOTAL_COUNT) ETC_WO_RATE
+             , ROUND(100*ETC_WO_COUNT / CASE WHEN TOTAL_COUNT = 0 THEN 1 ELSE TOTAL_COUNT END,1) ETC_WO_RATE
              , ETC_COUNT
-             , ROUND(100*ETC_COUNT / TOTAL_COUNT) ETC_RATE
+             , ROUND(100*ETC_COUNT / CASE WHEN TOTAL_COUNT = 0 THEN 1 ELSE TOTAL_COUNT END,1) ETC_RATE
              , TOTAL_COUNT
           FROM (
                 SELECT
                        Z.REQ_ORG_CD
-                     , SUM (DECODE(X.PJT_CD,NULL,1,0)) ETC_WO_COUNT
-                     , SUM (DECODE(Y.OH_PJT_YN,'Y','1','0')) OH_COUNT
-                     , SUM (DECODE(X.OUTSRC_YN,'Y','1','0')) ETC_COUNT
-                     , SUM (DECODE(X.PJT_CD,NULL,1,0)) + SUM(DECODE(Y.OH_PJT_YN,'Y','1','0')) + SUM(DECODE(X.OUTSRC_YN,'Y','1','0')) TOTAL_COUNT
-                  FROM WO0201M X, PT0902M Y, WO0101M Z
-                 WHERE X.PJT_CD = Y.PJT_CD(+)
-                   AND X.REQ_NO = Z.REQ_NO(+)
-                   AND Z.REQ_ORG_CD IS NOT NULL
+                     , SUM(CASE WHEN X.PJT_CD = NULL THEN 1 ELSE 0 END) ETC_WO_COUNT
+                     , SUM(CASE WHEN Y.OH_PJT_YN = 'Y' THEN 1 ELSE 0 END) OH_COUNT
+                     , SUM(CASE WHEN X.OUTSRC_YN = 'Y' THEN 1 ELSE 0 END) ETC_COUNT
+                     , SUM(CASE WHEN X.PJT_CD = NULL THEN 1 ELSE 0 END) + SUM(CASE WHEN Y.OH_PJT_YN = 'Y' THEN 1 ELSE 0 END) + SUM(CASE WHEN X.OUTSRC_YN = 'Y' THEN 1 ELSE 0 END) TOTAL_COUNT
+                  FROM WO0201M X
+                  LEFT OUTER JOIN PT0902M Y ON (Y.PJT_CD = X.PJT_CD)
+                  LEFT OUTER JOIN WO0101M Z ON (Z.REQ_NO = X.REQ_NO)
+                 WHERE Z.REQ_ORG_CD IS NOT NULL
                <if test="fStartDate != null &amp;&amp; fStartDate != ''">
                    AND X.PLAN_START_YMD <![CDATA[ >= ]]> #{fStartDate}
                </if>
@@ -164,27 +169,27 @@
                </if>
                    AND X.WO_STS = 'YZ'
                  GROUP BY  Z.REQ_ORG_CD
-               )
+               ) A
         </if>
         <if test='fcon == "B"'>
         SELECT
                PLAN_ORG_CD CHART_CD
-             , FN_NAME(PLAN_ORG_CD,'DEPT') CHART_NM
+             , dbo.FN_NAME(PLAN_ORG_CD,'DEPT') CHART_NM
              , ETC_WO_COUNT
-             , ROUND(100*ETC_WO_COUNT / TOTAL_COUNT) ETC_WO_RATE
+             , ROUND(100*ETC_WO_COUNT / CASE WHEN TOTAL_COUNT = 0 THEN 1 ELSE TOTAL_COUNT END,1) ETC_WO_RATE
              , ETC_COUNT
-             , ROUND(100*ETC_COUNT / TOTAL_COUNT) ETC_RATE
+             , ROUND(100*ETC_COUNT / CASE WHEN TOTAL_COUNT = 0 THEN 1 ELSE TOTAL_COUNT END,1) ETC_RATE
              , TOTAL_COUNT
           FROM (
                 SELECT
                        X.PLAN_ORG_CD
-                     , SUM (DECODE(X.PJT_CD,NULL,1,0)) ETC_WO_COUNT
-                     , SUM (DECODE(Y.OH_PJT_YN,'Y','1','0')) OH_COUNT
-                     , SUM (DECODE(X.OUTSRC_YN,'Y','1','0')) ETC_COUNT
-                     , SUM (DECODE(X.PJT_CD,NULL,1,0)) + SUM(DECODE(Y.OH_PJT_YN,'Y','1','0')) + SUM(DECODE(X.OUTSRC_YN,'Y','1','0')) TOTAL_COUNT
-                  FROM WO0201M  X, PT0902M Y
-                 WHERE X.PJT_CD = Y.PJT_CD(+)
-                   AND X.PLAN_ORG_CD IS NOT NULL
+                     , SUM(CASE WHEN X.PJT_CD = NULL THEN 1 ELSE 0 END) ETC_WO_COUNT
+                     , SUM(CASE WHEN Y.OH_PJT_YN = 'Y' THEN 1 ELSE 0 END) OH_COUNT
+                     , SUM(CASE WHEN X.OUTSRC_YN = 'Y' THEN 1 ELSE 0 END) ETC_COUNT
+                     , SUM(CASE WHEN X.PJT_CD = NULL THEN 1 ELSE 0 END) + SUM(CASE WHEN Y.OH_PJT_YN = 'Y' THEN 1 ELSE 0 END) + SUM(CASE WHEN X.OUTSRC_YN = 'Y' THEN 1 ELSE 0 END) TOTAL_COUNT
+                  FROM WO0201M  X
+                  LEFT OUTER JOIN PT0902M Y ON (Y.PJT_CD = X.PJT_CD)
+                 WHERE X.PLAN_ORG_CD IS NOT NULL
                <if test="fStartDate != null &amp;&amp; fStartDate != ''">
                    AND X.PLAN_START_YMD <![CDATA[ >= ]]> #{fStartDate}
                </if>
@@ -193,38 +198,44 @@
                </if>
                    AND X.WO_STS = 'YZ'
                  GROUP BY X.PLAN_ORG_CD
-               )
+               ) A
         </if>
         <if test='fcon == "C"'>
+        <if test="finputNo != null &amp;&amp; finputNo != ''">
+        WITH T AS (
+            SELECT EQ_NO, EQ_PRCS, REV_NO
+        	  FROM EQ0101M
+        	 WHERE EQ_NO = #{finputNo}
+        	UNION ALL
+           SELECT M.EQ_NO, M.EQ_PRCS, M.REV_NO
+        	  FROM EQ0101M M JOIN T N ON M.EQ_PRCS = N.EQ_NO
+        )
+        </if>
         SELECT (
                 SELECT
                        EQ_NO FROM EQ0101M WHERE EQ_NO=X.EQ_NO AND REV_NO = #{revNo}) CHART_CD
-                     , FN_NAME(X.EQ_NO,'EQUIP') CHART_NM
+                     , dbo.FN_NAME(X.EQ_NO,'EQUIP') CHART_NM
                      , ETC_WO_COUNT
-                     , ROUND(100*ETC_WO_COUNT / TOTAL_COUNT) ETC_WO_RATE
+                     , ROUND(100*ETC_WO_COUNT / CASE WHEN TOTAL_COUNT = 0 THEN 1 ELSE TOTAL_COUNT END, 1) ETC_WO_RATE
                      , ETC_COUNT
-                     , ROUND(100*ETC_COUNT / TOTAL_COUNT) ETC_RATE
+                     , ROUND(100*ETC_COUNT / CASE WHEN TOTAL_COUNT = 0 THEN 1 ELSE TOTAL_COUNT END, 1) ETC_RATE
                      , TOTAL_COUNT
                      , X.EQ_NO
                   FROM (
                         SELECT
                                X.EQ_NO EQ_NO
-                             , SUM (DECODE(X.PJT_CD,NULL,1,0)) ETC_WO_COUNT
-                             , SUM (DECODE(Y.OH_PJT_YN,'Y','1','0')) OH_COUNT
-                             , SUM (DECODE(X.OUTSRC_YN,'Y','1','0')) ETC_COUNT
-                             , SUM (DECODE(X.PJT_CD,NULL,1,0)) + SUM(DECODE(Y.OH_PJT_YN,'Y','1','0')) + SUM(DECODE(X.OUTSRC_YN,'Y','1','0')) TOTAL_COUNT
-                          FROM WO0201M  X, PT0902M Y
-                         WHERE X.PJT_CD = Y.PJT_CD(+)
-                           AND X.EQ_NO IS NOT NULL
+                             , SUM(CASE WHEN X.PJT_CD = NULL THEN 1 ELSE 0 END) ETC_WO_COUNT
+                             , SUM(CASE WHEN Y.OH_PJT_YN = 'Y' THEN 1 ELSE 0 END) OH_COUNT
+                             , SUM(CASE WHEN X.OUTSRC_YN = 'Y' THEN 1 ELSE 0 END) ETC_COUNT
+                             , SUM(CASE WHEN X.PJT_CD = NULL THEN 1 ELSE 0 END) + SUM(CASE WHEN Y.OH_PJT_YN = 'Y' THEN 1 ELSE 0 END) + SUM(CASE WHEN X.OUTSRC_YN = 'Y' THEN 1 ELSE 0 END) TOTAL_COUNT
+                          FROM WO0201M X
+                          LEFT OUTER JOIN PT0902M Y ON (Y.PJT_CD = X.PJT_CD)
+                         WHERE X.EQ_NO IS NOT NULL
+                        <if test="finputNo != null &amp;&amp; finputNo != ''">
                            AND X.EQ_NO IN (
-                                SELECT Z1.EQ_NO
-                                  FROM EQ0101M Z1
-                                 WHERE Z1.REV_NO = #{revNo}
-                                <if test="finputNo != null &amp;&amp; finputNo != ''">
-                                 START WITH EQ_NO = #{finputNo}
-                                </if>
-                               CONNECT BY PRIOR Z1.EQ_NO = Z1.EQ_PRCS
-                                      AND PRIOR Z1.REV_NO = #{revNo})
+                               SELECT EQ_NO FROM T WHERE REV_NO = #{revNo}
+                           )
+                        </if>
                         <if test="fStartDate != null &amp;&amp; fStartDate != ''">
                            AND X.PLAN_START_YMD <![CDATA[ >= ]]> #{fStartDate}
                         </if>
@@ -239,25 +250,25 @@
         <if test='fcon == "D"'>
         SELECT
                X.REQ_USER_ID CHART_CD
-             , FN_NAME(X.REQ_USER_ID,'USER') CHART_NM
+             , dbo.FN_NAME(X.REQ_USER_ID,'USER') CHART_NM
              , ETC_WO_COUNT
-             , ROUND(100*ETC_WO_COUNT / TOTAL_COUNT) ETC_WO_RATE
+             , ROUND(100*ETC_WO_COUNT / CASE WHEN TOTAL_COUNT = 0 THEN 1 ELSE TOTAL_COUNT END, 1) ETC_WO_RATE
              , ETC_COUNT
-             , ROUND(100*ETC_COUNT / TOTAL_COUNT)  ETC_RATE
+             , ROUND(100*ETC_COUNT / CASE WHEN TOTAL_COUNT = 0 THEN 1 ELSE TOTAL_COUNT END, 1)  ETC_RATE
              , TOTAL_COUNT
              , X.REQ_USER_ID
           FROM (
                 SELECT
                        W.REQ_USER_ID
-                     , SUM (DECODE(X.PJT_CD,NULL,1,0)) ETC_WO_COUNT
-                     , SUM (DECODE(Y.OH_PJT_YN,'Y','1','0')) OH_COUNT
-                     , SUM (DECODE(X.OUTSRC_YN,'N','1','0')) ETC_COUNT
-                     , SUM (DECODE(X.PJT_CD,NULL,1,0)) + SUM(DECODE(Y.OH_PJT_YN,'Y','1','0')) + SUM(DECODE(X.OUTSRC_YN,'Y','1','0')) TOTAL_COUNT
-                  FROM WO0201M  X, PT0902M Y, SC_USER Z, WO0101M W
-                 WHERE X.REQ_NO = W.REQ_NO(+)
-                   AND X.PJT_CD = Y.PJT_CD(+)
-                   AND W.REQ_USER_ID = Z.USER_ID
-                   AND X.EQ_NO IS NOT NULL
+                     , SUM(CASE WHEN X.PJT_CD = NULL THEN 1 ELSE 0 END) ETC_WO_COUNT
+                             , SUM(CASE WHEN Y.OH_PJT_YN = 'Y' THEN 1 ELSE 0 END) OH_COUNT
+                             , SUM(CASE WHEN X.OUTSRC_YN = 'Y' THEN 1 ELSE 0 END) ETC_COUNT
+                             , SUM(CASE WHEN X.PJT_CD = NULL THEN 1 ELSE 0 END) + SUM(CASE WHEN Y.OH_PJT_YN = 'Y' THEN 1 ELSE 0 END) + SUM(CASE WHEN X.OUTSRC_YN = 'Y' THEN 1 ELSE 0 END) TOTAL_COUNT
+                  FROM WO0201M  X
+                  LEFT OUTER JOIN PT0902M Y ON (Y.PJT_CD = X.PJT_CD)
+                  LEFT OUTER JOIN WO0101M W ON (W.REQ_NO = X.REQ_NO)
+                 INNER JOIN  SC_USER Z ON (Z.USER_ID = W.REQ_USER_ID)
+                 WHERE X.EQ_NO IS NOT NULL
                 <if test="finputNo != null &amp;&amp; finputNo != ''">
                    AND W.REQ_USER_ID = #{finputNo}
                 </if>
@@ -278,10 +289,10 @@
         SELECT
                X.WO_NO
              , X.WO_NM
-             , FN_NAME(X.WO_TP ,'WO_TP') WO_TP_NM
-             , FN_NAME(X.WO_STS, 'WO_STS') WO_STS_NM
-             , FN_NAME(X.PLAN_ORG_CD, 'DEPT') PLAN_ORG_CD_NM
-             , FN_NAME(X.PLAN_USER_ID, 'USER') PLAN_USER_NM
+             , dbo.FN_NAME(X.WO_TP ,'WO_TP') WO_TP_NM
+             , dbo.FN_NAME(X.WO_STS, 'WO_STS') WO_STS_NM
+             , dbo.FN_NAME(X.PLAN_ORG_CD, 'DEPT') PLAN_ORG_CD_NM
+             , dbo.FN_NAME(X.PLAN_USER_ID, 'USER') PLAN_USER_NM
              , Y.EQ_NO
              , Y.EQ_NM
              , X.PLAN_START_YMD
@@ -290,11 +301,11 @@
              , X.END_YMD
              , X.REQ_NO
              , X.EQ_NO
-          FROM WO0201M X, EQ0101M Y, PT0902M Z, WO0101M S
-         WHERE X.EQ_NO = Y.EQ_NO
-           AND X.REQ_NO = S.REQ_NO(+)
-           AND X.PJT_CD = Z.PJT_CD(+)
-           AND Y.REV_NO = #{revNo}
+          FROM WO0201M X
+         INNER JOIN EQ0101M Y ON (Y.EQ_NO = X.EQ_NO)
+          LEFT OUTER JOIN PT0902M Z ON (Z.PJT_CD = X.PJT_CD)
+          LEFT OUTER JOIN WO0101M S ON (S.REQ_NO = X.REQ_NO)
+         WHERE Y.REV_NO = #{revNo}
            AND X.PJT_CD IS NULL
         <if test="chartCd != null &amp;&amp; chartCd != ''">
            AND UPPER(${whereCon}) = UPPER(#{chartCd})

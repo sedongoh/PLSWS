@@ -1,0 +1,856 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--************************************************************************************
+* 프로그램 : LovSqlmap
+* 설    명 : 공통 팝업 조회를 위한 SQL
+* 작 성 자 : BEQUS
+* 작성일자 : 2013-02-01
+* SQL 목록
+***************************************************************************************
+* SQLID                 설명
+***************************************************************************************
+* selectLovInputParameterList LOV 인자 목록 조회
+* selectLovColumnList LOV 컬럼 목록 조회
+* selectLovFilterList
+* selectLovFilterParmList 다건 조회(LOV 입력인자  데이타셋)
+* selectLovFilterRelList LOV 파라메타 관계 목록 조회
+* selectLov LOV 단건 조회
+* selectLovList LOV 목록 조회
+* updateLov
+* deleteLov
+* deleteLovInputParameterCasCade
+* deleteLovColumnCasCade
+* deleteLovFilterCasCade
+* deleteLovFilterParmCasCade
+* deleteLovFilterRelCasCade
+* copyLovColumn
+* copyLovFilter
+* copyLovFilterParm
+* copyLovFilterRel
+* copyLovInputParameter
+* selectLovKey LOV Key 조회
+* selectLovInputParameterList LOV 인자 목록 조회
+* createLovInputParameter
+* updateLovInputParameter
+* deleteLovInputParameter
+* selectLovColumnList LOV 컬럼 목록 조회
+* createLovColumn
+* updateLovColumn
+* deleteLovColumn
+* selectLovFilterList
+* insertLovFilter MODEL로 추가
+* updateLovFilter MODEL로 수정
+* deleteLovFilter MODEL로 삭제
+* selectLovFilterParmList 다건 조회(LOV 입력인자  데이타셋)
+* insertLovFilterParm MODEL로 추가
+* updateLovFilterParm MODEL로 수정
+* deleteLovFilterParm MODEL로 삭제
+* selectLovFilterParmCodeNameList 다건 조회(LOV 입력인자 콤보용 데이타셋)
+* selectLovFilterRelList LOV 파라메타 관계 목록 조회
+* createLovFilterRel
+* updateLovFilterRel
+* deleteLovFilterRel
+*************************************************************************************-->
+<mapper namespace="Lov">
+    <!-- LOV 단건 조회 -->
+    <select id="selectLov" parameterType="map" resultType="map" >
+        <![CDATA[ /* Lov.selectLov */ ]]>
+        SELECT A.POPUP_SEQ
+             , A.POPUP_NM
+             , A.SYS_CD
+             , A.POPUP_TITLE
+             , A.POPUP_WIDTH
+             , A.POPUP_HEIGHT
+             , A.POPUP_HRZ_LOCA HRZ_LOCA
+             , A.POPUP_VTC_LOCA VTC_LOCA
+             , A.QURY_CONT
+             , A.URL_CONT
+             , DECODE(A.AUTO_READ_YN,'Y','true','false') AS AUTO_READ_YN
+             , A.REM
+             , A.FST_REG_DT
+             , A.FST_REG_USER_ID
+             , A.FNL_EDIT_DT
+             , A.FNL_EDIT_USER_ID
+          FROM SY_POPUP A
+         WHERE 1=1
+        <if test="popupSeq != null &amp;&amp; popupSeq != ''">
+            AND A.POPUP_SEQ = to_number(#{popupSeq})
+        </if>
+        <if test="popupNm != null &amp;&amp; popupNm != ''">
+            AND A.POPUP_NM = #{popupNm}
+        </if>
+    </select>
+
+    <!-- LOV 목록 조회 -->
+    <select id="selectLovList" parameterType="map" resultType="map" >
+        <![CDATA[ /* Lov.selectLovList */ ]]>
+        SELECT A.POPUP_SEQ
+             , A.POPUP_NM
+             , A.SYS_CD
+             , A.POPUP_TITLE
+             , A.POPUP_WIDTH
+             , A.POPUP_HEIGHT
+             , A.POPUP_HRZ_LOCA HRZ_LOCA
+             , A.POPUP_VTC_LOCA VTC_LOCA
+             , A.QURY_CONT
+             , A.URL_CONT
+             , DECODE(A.AUTO_READ_YN,'Y','true','false') AS AUTO_READ_YN
+             , A.REM
+             , A.FST_REG_DT
+             , A.FST_REG_USER_ID
+             , A.FNL_EDIT_DT
+             , A.FNL_EDIT_USER_ID
+          FROM SY_POPUP A
+         WHERE A.SYS_CD = #{sysCd}
+        <if test="popupNm != null &amp;&amp; popupNm != ''">
+           AND POPUP_NM LIKE '%'  + REPLACE( #{popupNm} ,' ','%')  +  '%'
+        </if>
+        <if test="popupTitle != null &amp;&amp; popupTitle != ''">
+           AND POPUP_TITLE LIKE '%'  + REPLACE( #{popupTitle} ,' ','%')  +  '%'
+        </if>
+         ORDER BY A.POPUP_NM ASC
+    </select>
+
+    <insert id="createLov" parameterType="map">
+        <![CDATA[ /* Lov.createLov */ ]]>
+        INSERT INTO SY_POPUP (
+               POPUP_SEQ
+             , POPUP_NM
+             , SYS_CD
+             , POPUP_TITLE
+             , POPUP_WIDTH
+             , POPUP_HEIGHT
+             , POPUP_HRZ_LOCA
+             , POPUP_VTC_LOCA
+             , QURY_CONT
+             , URL_CONT
+             , AUTO_READ_YN
+             , REM
+             , FST_REG_DT
+             , FST_REG_USER_ID
+             , FNL_EDIT_DT
+             , FNL_EDIT_USER_ID
+             , OGG_CD
+             , OGG_TIME
+        )
+        VALUES (
+               TO_NUMBER(#{popupSeq})
+             , #{popupNm}
+             , #{sysCd}
+             , #{popupTitle}
+             , TO_NUMBER(#{popupWidth})
+             , TO_NUMBER(#{popupHeight})
+             , TO_NUMBER(#{hrzLoca})
+             , TO_NUMBER(#{vtcLoca})
+             , #{quryCont}
+             , #{urlCont}
+             , DECODE(UPPER(#{autoReadYn}),'TRUE','Y','1','Y','N')
+             , #{rem}
+             , TO_DATE(#{sysDt}, 'YYYYMMDDHH24MISS')
+             , #{fstRegUserId}
+             , TO_DATE(#{sysDt}, 'YYYYMMDDHH24MISS')
+             , #{fstRegUserId}
+             , #{oggCd}
+             , TO_TIMESTAMP(#{oggTime}, 'YYYYMMDDHH24MISSFF')
+        )
+    </insert>
+
+    <update id="updateLov" parameterType="map">
+        <![CDATA[ /* Lov.updateLov */ ]]>
+        UPDATE SY_POPUP
+           SET POPUP_NM         = #{popupNm}
+             , SYS_CD           = #{sysCd}
+             , POPUP_TITLE      = #{popupTitle}
+             , POPUP_WIDTH      = TO_NUMBER(#{popupWidth})
+             , POPUP_HEIGHT     = TO_NUMBER(#{popupHeight})
+             , POPUP_HRZ_LOCA   = TO_NUMBER(#{hrzLoca})
+             , POPUP_VTC_LOCA   = TO_NUMBER(#{vtcLoca})
+             , QURY_CONT        = #{quryCont}
+             , URL_CONT         = #{urlCont}
+             , AUTO_READ_YN     = DECODE(UPPER(#{autoReadYn}),'TRUE','Y','1','Y','N')
+             , REM              = #{rem}
+             , FNL_EDIT_DT      = TO_DATE(#{sysDt}, 'YYYYMMDDHH24MISS')
+             , FNL_EDIT_USER_ID = #{fnlEditUserId}
+          , OGG_TIME  = TO_TIMESTAMP(#{oggTime}, 'YYYYMMDDHH24MISSFF')
+         WHERE POPUP_SEQ = TO_NUMBER(#{popupSeq})
+    </update>
+
+    <delete id="deleteLov" parameterType="map" >
+        <![CDATA[ /* Lov.deleteLov */ ]]>
+        DELETE SY_POPUP
+         WHERE POPUP_SEQ = TO_NUMBER(#{popupSeq})
+    </delete>
+
+    <delete id="deleteLovInputParameterCasCade" parameterType="map" >
+        <![CDATA[ /* Lov.deleteLovInputParameterCasCade */ ]]>
+        DELETE SY_POPUP_INPUT_PARM
+         WHERE POPUP_SEQ = TO_NUMBER(#{popupSeq})
+    </delete>
+
+    <delete id="deleteLovColumnCasCade" parameterType="map" >
+        <![CDATA[ /* Lov.deleteLovColumnCasCade */ ]]>
+        DELETE SY_POPUP_CLMN
+         WHERE POPUP_SEQ = TO_NUMBER(#{popupSeq})
+    </delete>
+
+    <delete id="deleteLovFilterCasCade" parameterType="map">
+        <![CDATA[ /* Lov.deleteLovFilterCasCade */ ]]>
+        DELETE SY_POPUP_FILTR A
+         WHERE A.POPUP_SEQ = TO_NUMBER(#{popupSeq})
+    </delete>
+
+    <delete id="deleteLovFilterParmCasCade" parameterType="map">
+        <![CDATA[ /* Lov.deleteLovFilterParmCasCade */ ]]>
+        DELETE SY_POPUP_FILTR_PARM A
+         WHERE A.POPUP_SEQ = TO_NUMBER(#{popupSeq})
+    </delete>
+
+    <delete id="deleteLovFilterRelCasCade" parameterType="map" >
+        <![CDATA[ /* Lov.deleteLovFilterRelCasCade */ ]]>
+        DELETE SY_POPUP_FILTR_RLT
+         WHERE POPUP_SEQ = TO_NUMBER(#{popupSeq})
+    </delete>
+
+    <insert id="copyLovColumn" parameterType="map" >
+        <![CDATA[ /* Lov.copyLovColumn */ ]]>
+        INSERT INTO SY_POPUP_CLMN (
+               POPUP_SEQ
+             , CLMN_SEQ
+             , OUT_ORD
+             , CLMN_NM
+             , CLMN_TITLE
+             , CLMN_WIDTH
+             , ARRAY_CD
+             , OUT_FORM
+             , SCRN_OUT_YN
+             , FST_REG_DT
+             , FST_REG_USER_ID
+             , FNL_EDIT_DT
+             , FNL_EDIT_USER_ID
+             , OGG_CD
+             , OGG_TIME
+        )
+        SELECT
+               TO_NUMBER(#{popupSeq})
+             , A.CLMN_SEQ
+             , A.OUT_ORD OUT_SEQ
+             , A.CLMN_NM
+             , A.CLMN_TITLE
+             , A.CLMN_WIDTH
+             , A.ARRAY_CD
+             , A.OUT_FORM
+             , A.SCRN_OUT_YN
+             , TO_DATE(#{sysDt}, 'YYYYMMDDHH24MISS')
+             , #{fstRegUserId}
+             , TO_DATE(#{sysDt}, 'YYYYMMDDHH24MISS')
+             , #{fstRegUserId}
+             , #{oggCd}
+             , TO_TIMESTAMP(#{oggTime}, 'YYYYMMDDHH24MISSFF')
+          FROM SY_POPUP_CLMN A
+         WHERE A.POPUP_SEQ = TO_NUMBER(#{oldPopupSeq})
+    </insert>
+
+    <insert id="copyLovFilter" parameterType="map">
+       <![CDATA[ /* Lov.copyLovFilter */ ]]>
+       INSERT INTO SY_POPUP_FILTR (
+              POPUP_SEQ
+            , FILTR_SEQ
+            , OUT_ORD
+            , FILTR_NM
+            , FILTR_TP
+            , YMD_OUT_TP
+            , BAS_VAL_INPUT_PARM_NM
+            , OUTCOM_VAL_INPUT_PARM_NM
+            , LABEL_NM
+            , LABEL_WIDTH
+            , BOX_WIDTH
+            , QURY_CONT
+            , OUT_CLMN_NM
+            , VAL_CLMN_NM
+            , FST_REG_DT
+            , FST_REG_USER_ID
+            , FNL_EDIT_DT
+            , FNL_EDIT_USER_ID
+            , OGG_CD
+            , OGG_TIME
+       )
+       SELECT
+              TO_NUMBER(#{popupSeq})
+            , A.FILTR_SEQ
+            , A.OUT_ORD OUT_SEQ
+            , A.FILTR_NM
+            , A.FILTR_TP
+            , A.YMD_OUT_TP YMD_TP
+            , A.BAS_VAL_INPUT_PARM_NM
+            , A.OUTCOM_VAL_INPUT_PARM_NM
+            , A.LABEL_NM
+            , A.LABEL_WIDTH
+            , A.BOX_WIDTH
+            , A.QURY_CONT
+            , A.OUT_CLMN_NM
+            , A.VAL_CLMN_NM
+            , TO_DATE(#{sysDt}, 'YYYYMMDDHH24MISS')
+            , #{fstRegUserId}
+            , TO_DATE(#{sysDt}, 'YYYYMMDDHH24MISS')
+            , #{fstRegUserId}
+            , #{oggCd}
+            , TO_TIMESTAMP(#{oggTime}, 'YYYYMMDDHH24MISSFF')
+         FROM SY_POPUP_FILTR A
+        WHERE A.POPUP_SEQ = TO_NUMBER(#{oldPopupSeq})
+    </insert>
+
+    <insert id="copyLovFilterParm" parameterType="map">
+        <![CDATA[ /* Lov.copyLovFilterParm */ ]]>
+        INSERT INTO SY_POPUP_FILTR_PARM (
+               POPUP_SEQ
+             , FILTR_SEQ
+             , FILTR_PARM_SEQ
+             , OUT_ORD
+             , PARM_TP
+             , FILTR_PARM_NM
+             , BAS_VAL
+             , FST_REG_DT
+             , FST_REG_USER_ID
+             , FNL_EDIT_DT
+             , FNL_EDIT_USER_ID
+             , OGG_CD
+             , OGG_TIME
+        )
+        SELECT
+               TO_NUMBER(#{popupSeq})
+             , A.FILTR_SEQ
+             , A.FILTR_PARM_SEQ
+             , A.OUT_ORD OUT_SEQ
+             , A.PARM_TP PARM_TP_CD
+             , A.FILTR_PARM_NM
+             , A.BAS_VAL
+             , TO_DATE(#{sysDt}, 'YYYYMMDDHH24MISS')
+             , #{fstRegUserId}
+             , TO_DATE(#{sysDt}, 'YYYYMMDDHH24MISS')
+             , #{fstRegUserId}
+             , #{oggCd}
+             , TO_TIMESTAMP(#{oggTime}, 'YYYYMMDDHH24MISSFF')
+          FROM SY_POPUP_FILTR_PARM A
+         WHERE A.POPUP_SEQ = TO_NUMBER(#{oldPopupSeq})
+    </insert>
+
+    <insert id="copyLovFilterRel" parameterType="map" >
+       <![CDATA[ /* Lov.copyLovFilterRel */ ]]>
+       INSERT INTO SY_POPUP_FILTR_RLT (
+              POPUP_SEQ
+            , FILTR_RLT_SEQ
+            , OUT_ORD
+            , PRNT_FILTR_SEQ
+            , CHILD_FILTR_SEQ
+            , FST_REG_DT
+            , FST_REG_USER_ID
+            , FNL_EDIT_DT
+            , FNL_EDIT_USER_ID
+            , OGG_CD
+            , OGG_TIME
+       )
+       SELECT
+              TO_NUMBER(#{popupSeq})
+            , A.FILTR_RLT_SEQ
+            , A.OUT_ORD OUT_SEQ
+            , A.PRNT_FILTR_SEQ
+            , A.CHILD_FILTR_SEQ
+            , TO_DATE(#{sysDt}, 'YYYYMMDDHH24MISS')
+            , #{fstRegUserId}
+            , TO_DATE(#{sysDt}, 'YYYYMMDDHH24MISS')
+            , #{fstRegUserId}
+            , #{oggCd}
+            , TO_TIMESTAMP(#{oggTime}, 'YYYYMMDDHH24MISSFF')
+         FROM SY_POPUP_FILTR_RLT A
+        WHERE A.POPUP_SEQ = to_number(#{oldPopupSeq})
+    </insert>
+
+    <insert id="copyLovInputParameter" parameterType="map" >
+       <![CDATA[ /* Lov.copyLovInputParameter */ ]]>
+       INSERT INTO SY_POPUP_INPUT_PARM (
+              POPUP_SEQ
+            , INPUT_PARM_SEQ
+            , OUT_ORD
+            , PARM_TP_CD
+            , PARM_NM
+            , BAS_VAL
+            , SESS_VAR_USE_YN
+            , SESS_VAR_NM
+            , FST_REG_DT
+            , FST_REG_USER_ID
+            , FNL_EDIT_DT
+            , FNL_EDIT_USER_ID
+            , OGG_CD
+            , OGG_TIME
+       )
+       SELECT
+              TO_NUMBER(#{popupSeq})
+            , A.INPUT_PARM_SEQ
+            , A.OUT_ORD OUT_SEQ
+            , A.PARM_TP_CD PARM_TP_CD
+            , A.PARM_NM
+            , A.BAS_VAL
+            , A.SESS_VAR_USE_YN
+            , A.SESS_VAR_NM
+            , TO_DATE(#{sysDt}, 'YYYYMMDDHH24MISS')
+            , #{fstRegUserId}
+            , TO_DATE(#{sysDt}, 'YYYYMMDDHH24MISS')
+            , #{fstRegUserId}
+            , #{oggCd}
+            , TO_TIMESTAMP(#{oggTime}, 'YYYYMMDDHH24MISSFF')
+         FROM SY_POPUP_INPUT_PARM A
+        WHERE A.POPUP_SEQ = to_number(#{oldPopupSeq})
+    </insert>
+
+    <!-- LOV Key 조회 -->
+    <select id="selectLovKey" parameterType="map" resultType="map" >
+        <![CDATA[ /* Lov.selectLovKey */ ]]>
+        SELECT NEXT VALUE FOR DBO.SY_POPUP_SQ_01 AS result
+    </select>
+
+    <!-- LOV 인자 목록 조회 -->
+    <select id="selectLovInputParameterList" parameterType="map" resultType="map" >
+       <![CDATA[ /* Lov.selectLovInputParameterList */ ]]>
+       SELECT
+              A.POPUP_SEQ
+            , A.INPUT_PARM_SEQ
+            , A.OUT_ORD OUT_SEQ
+            , A.PARM_TP_CD
+            , A.PARM_NM
+            , A.BAS_VAL
+            , DECODE(A.SESS_VAR_USE_YN,'Y','true','false') AS SESS_VAR_USE_YN
+            , A.SESS_VAR_NM
+            , A.FST_REG_DT
+            , A.FST_REG_USER_ID
+            , A.FNL_EDIT_DT
+            , A.FNL_EDIT_USER_ID
+         FROM SY_POPUP_INPUT_PARM A
+        WHERE A.POPUP_SEQ = TO_NUMBER(#{popupSeq})
+        ORDER BY A.POPUP_SEQ
+               , A.OUT_ORD
+    </select>
+
+    <insert id="createLovInputParameter" parameterType="map">
+        <![CDATA[ /* Lov.createLovInputParameter */ ]]>
+        INSERT INTO SY_POPUP_INPUT_PARM (
+               POPUP_SEQ
+             , INPUT_PARM_SEQ
+             , OUT_ORD
+             , PARM_TP_CD
+             , PARM_NM
+             , BAS_VAL
+             , SESS_VAR_USE_YN
+             , SESS_VAR_NM
+             , FST_REG_DT
+             , FST_REG_USER_ID
+             , FNL_EDIT_DT
+             , FNL_EDIT_USER_ID
+             , OGG_CD
+             , OGG_TIME
+        )
+        VALUES (
+               TO_NUMBER(#{popupSeq})
+             , TO_NUMBER(#{inputParmSeq})
+             , TO_NUMBER(#{outSeq})
+             , #{parmTpCd}
+             , #{parmNm}
+             , #{basVal}
+             , DECODE(UPPER(#{sessVarUseYn}),'TRUE','Y','1','Y','N')
+             , #{sessVarNm}
+             , TO_DATE(#{sysDt}, 'YYYYMMDDHH24MISS')
+             , #{fstRegUserId}
+             , TO_DATE(#{sysDt}, 'YYYYMMDDHH24MISS')
+             , #{fstRegUserId}
+             , #{oggCd}
+             , TO_TIMESTAMP(#{oggTime}, 'YYYYMMDDHH24MISSFF')
+        )
+    </insert>
+
+    <update id="updateLovInputParameter" parameterType="map">
+        <![CDATA[ /* Lov.updateLovInputParameter */ ]]>
+        UPDATE  SY_POPUP_INPUT_PARM
+           SET
+                OUT_ORD          = TO_NUMBER(#{outSeq})
+              , PARM_TP_CD       = #{parmTpCd}
+              , PARM_NM          = #{parmNm}
+              , BAS_VAL          = #{basVal}
+              , SESS_VAR_USE_YN  = DECODE(UPPER(#{sessVarUseYn}),'TRUE','Y','1','Y','N')
+              , SESS_VAR_NM      = #{sessVarNm}
+              , FNL_EDIT_DT      = TO_DATE(#{sysDt}, 'YYYYMMDDHH24MISS')
+              , FNL_EDIT_USER_ID = #{fnlEditUserId}
+              , OGG_TIME         = TO_TIMESTAMP(#{oggTime}, 'YYYYMMDDHH24MISSFF')
+         WHERE  POPUP_SEQ        = TO_NUMBER(#{popupSeq})
+           AND  INPUT_PARM_SEQ   = TO_NUMBER(#{inputParmSeq})
+    </update>
+
+    <delete id="deleteLovInputParameter" parameterType="map" >
+        <![CDATA[ /* Lov.deleteLovInputParameter */ ]]>
+        DELETE FROM SY_POPUP_INPUT_PARM
+         WHERE POPUP_SEQ = TO_NUMBER(#{popupSeq})
+           AND INPUT_PARM_SEQ = TO_NUMBER(#{inputParmSeq})
+    </delete>
+
+    <insert id="createLovColumn" parameterType="map">
+        <![CDATA[ /* Lov.createLovColumn */ ]]>
+        INSERT INTO SY_POPUP_CLMN (
+               POPUP_SEQ
+             , CLMN_SEQ
+             , OUT_ORD
+             , CLMN_NM
+             , CLMN_TITLE
+             , CLMN_WIDTH
+             , ARRAY_CD
+             , OUT_FORM
+             , SCRN_OUT_YN
+             , FST_REG_DT
+             , FST_REG_USER_ID
+             , FNL_EDIT_DT
+             , FNL_EDIT_USER_ID
+             , OGG_CD
+             , OGG_TIME
+        )
+        VALUES
+        (
+               TO_NUMBER(#{popupSeq})
+             , TO_NUMBER(#{clmnSeq})
+             , TO_NUMBER(#{outSeq})
+             , #{clmnNm}
+             , #{clmnTitle}
+             , TO_NUMBER(#{clmnWidth})
+             , #{arrayCd}
+             , #{outForm}
+             , DECODE(UPPER(#{scrnOutYn}),'TRUE','Y','1','Y','N')
+             , TO_DATE(#{sysDt}, 'YYYYMMDDHH24MISS')
+             , #{fstRegUserId}
+             , TO_DATE(#{sysDt}, 'YYYYMMDDHH24MISS')
+             , #{fstRegUserId}
+             , #{oggCd}
+             , TO_TIMESTAMP(#{oggTime}, 'YYYYMMDDHH24MISSFF')
+        )
+    </insert>
+    <update id="updateLovColumn" parameterType="map">
+        <![CDATA[ /* Lov.updateLovColumn */ ]]>
+        UPDATE SY_POPUP_CLMN
+           SET
+               OUT_ORD          = TO_NUMBER(#{outSeq})
+             , CLMN_NM          = #{clmnNm}
+             , CLMN_TITLE       = #{clmnTitle}
+             , CLMN_WIDTH       = TO_NUMBER(#{clmnWidth})
+             , ARRAY_CD         = #{arrayCd}
+             , OUT_FORM         = #{outForm}
+             , SCRN_OUT_YN      = DECODE(UPPER(#{scrnOutYn}),'TRUE','Y','1','Y','N')
+             , FNL_EDIT_DT      = TO_DATE(#{sysDt}, 'YYYYMMDDHH24MISS')
+             , FNL_EDIT_USER_ID = #{fnlEditUserId}
+             , OGG_TIME        = TO_TIMESTAMP(#{oggTime}, 'YYYYMMDDHH24MISSFF')
+         WHERE POPUP_SEQ = TO_NUMBER(#{popupSeq})
+           AND CLMN_SEQ  = TO_NUMBER(#{clmnSeq})
+    </update>
+
+    <delete id="deleteLovColumn" parameterType="map" >
+        <![CDATA[ /* Lov.deleteLovColumn */ ]]>
+        DELETE SY_POPUP_CLMN
+         WHERE POPUP_SEQ = TO_NUMBER(#{popupSeq})
+           AND CLMN_SEQ = TO_NUMBER(#{clmnSeq})
+    </delete>
+
+    <select id="selectLovFilterList" parameterType="map" resultType="map">
+        <![CDATA[ /* Lov.selectLovFilterList */ ]]>
+        SELECT A.POPUP_SEQ
+             , A.FILTR_SEQ
+             , A.OUT_ORD OUT_SEQ
+             , A.FILTR_NM
+             , A.FILTR_TP
+             , A.YMD_OUT_TP YMD_TP
+             , A.BAS_VAL_INPUT_PARM_NM
+             , A.OUTCOM_VAL_INPUT_PARM_NM
+             , A.LABEL_NM
+             , A.LABEL_WIDTH
+             , A.BOX_WIDTH
+             , A.QURY_CONT
+             , A.OUT_CLMN_NM
+             , A.VAL_CLMN_NM
+             , A.FST_REG_DT FST_REG_DT
+             , A.FST_REG_USER_ID FST_REG_USER_ID
+             , A.FNL_EDIT_DT FNL_EDIT_DT
+             , A.FNL_EDIT_USER_ID FNL_EDIT_USER_ID
+          FROM SY_POPUP_FILTR A
+         WHERE A.POPUP_SEQ = #{popupSeq}
+         ORDER BY A.OUT_ORD
+    </select>
+
+    <!-- MODEL로 추가-->
+    <insert id="insertLovFilter" parameterType="map">
+        <![CDATA[ /* Lov.insertLovFilter */ ]]>
+        INSERT INTO SY_POPUP_FILTR (
+               POPUP_SEQ
+             , FILTR_SEQ
+             , OUT_ORD
+             , FILTR_NM
+             , FILTR_TP
+             , YMD_OUT_TP
+             , BAS_VAL_INPUT_PARM_NM
+             , OUTCOM_VAL_INPUT_PARM_NM
+             , LABEL_NM
+             , LABEL_WIDTH
+             , BOX_WIDTH
+             , QURY_CONT
+             , OUT_CLMN_NM
+             , VAL_CLMN_NM
+             , FST_REG_DT
+             , FST_REG_USER_ID
+             , FNL_EDIT_DT
+             , FNL_EDIT_USER_ID
+             , OGG_CD
+             , OGG_TIME
+        )
+        VALUES (
+               #{popupSeq}
+             , #{filtrSeq}
+             , #{outSeq}
+             , #{filtrNm}
+             , #{filtrTp}
+             , #{ymdTp}
+             , #{basValInputParmNm}
+             , #{outcomValInputParmNm}
+             , #{labelNm}
+             , #{labelWidth}
+             , #{boxWidth}
+             , #{quryCont}
+             , #{outClmnNm}
+             , #{valClmnNm}
+             , TO_DATE(#{sysDt}, 'YYYYMMDDHH24MISS')
+             , #{fstRegUserId}
+             , TO_DATE(#{sysDt}, 'YYYYMMDDHH24MISS')
+             , #{fstRegUserId}
+             , #{oggCd}
+             , TO_TIMESTAMP(#{oggTime}, 'YYYYMMDDHH24MISSFF')
+        )
+    </insert>
+
+    <!-- MODEL로 수정 -->
+    <update id="updateLovFilter" parameterType="map">
+        <![CDATA[ /* Lov.updateLovFilter */ ]]>
+        UPDATE SY_POPUP_FILTR A
+           SET
+               A.OUT_ORD                  = #{outSeq}
+             , A.FILTR_NM                 = #{filtrNm}
+             , A.FILTR_TP                 = #{filtrTp}
+             , A.YMD_OUT_TP               = #{ymdTp}
+             , A.BAS_VAL_INPUT_PARM_NM    = #{basValInputParmNm}
+             , A.OUTCOM_VAL_INPUT_PARM_NM = #{outcomValInputParmNm}
+             , A.LABEL_NM                 = #{labelNm}
+             , A.LABEL_WIDTH              = #{labelWidth}
+             , A.BOX_WIDTH                = #{boxWidth}
+             , A.QURY_CONT                = #{quryCont}
+             , A.OUT_CLMN_NM              = #{outClmnNm}
+             , A.VAL_CLMN_NM              = #{valClmnNm}
+             , A.FNL_EDIT_DT              = TO_DATE(#{sysDt}, 'YYYYMMDDHH24MISS')
+             , A.FNL_EDIT_USER_ID         = #{fnlEditUserId}
+             , OGG_TIME                   = TO_TIMESTAMP(#{oggTime}, 'YYYYMMDDHH24MISSFF')
+         WHERE A.POPUP_SEQ = #{popupSeq}
+           AND A.FILTR_SEQ = #{filtrSeq}
+    </update>
+
+    <!-- MODEL로 삭제 -->
+    <delete id="deleteLovFilter" parameterType="map">
+        <![CDATA[ /* Lov.deleteLovFilter */ ]]>
+        DELETE SY_POPUP_FILTR A
+         WHERE A.POPUP_SEQ = #{popupSeq}
+           AND A.FILTR_SEQ = #{filtrSeq}
+    </delete>
+
+    <!-- MODEL로 추가-->
+    <insert id="insertLovFilterParm" parameterType="map">
+        <![CDATA[ /* Lov.insertLovFilterParm */ ]]>
+        INSERT INTO SY_POPUP_FILTR_PARM (
+               POPUP_SEQ
+             , FILTR_SEQ
+             , FILTR_PARM_SEQ
+             , OUT_ORD
+             , PARM_TP
+             , FILTR_PARM_NM
+             , BAS_VAL
+             , FST_REG_DT
+             , FST_REG_USER_ID
+             , FNL_EDIT_DT
+             , FNL_EDIT_USER_ID
+             , OGG_CD
+             , OGG_TIME
+        )
+        VALUES (
+               #{popupSeq}
+             , #{filtrSeq}
+             , #{filtrParmSeq}
+             , #{outSeq}
+             , #{parmTpCd}
+             , #{filtrParmNm}
+             , #{basVal}
+             , TO_DATE(#{sysDt}, 'YYYYMMDDHH24MISS')
+             , #{fstRegUserId}
+             , TO_DATE(#{sysDt}, 'YYYYMMDDHH24MISS')
+             , #{fstRegUserId}
+             , #{oggCd}
+             , TO_TIMESTAMP(#{oggTime}, 'YYYYMMDDHH24MISSFF')
+        )
+    </insert>
+
+    <!-- MODEL로 수정 -->
+    <update id="updateLovFilterParm" parameterType="map">
+        <![CDATA[ /* Lov.updateLovFilterParm */ ]]>
+        UPDATE SY_POPUP_FILTR_PARM A
+           SET
+               A.OUT_ORD          = #{outSeq}
+             , A.PARM_TP          = #{parmTpCd}
+             , A.FILTR_PARM_NM    = #{filtrParmNm}
+             , A.BAS_VAL          = #{basVal}
+             , A.FNL_EDIT_DT      = TO_DATE(#{sysDt}, 'YYYYMMDDHH24MISS')
+             , A.FNL_EDIT_USER_ID = #{fnlEditUserId}
+             , OGG_TIME           = TO_TIMESTAMP(#{oggTime}, 'YYYYMMDDHH24MISSFF')
+         WHERE A.POPUP_SEQ      = #{popupSeq}
+           AND A.FILTR_SEQ      = #{filtrSeq}
+           AND A.FILTR_PARM_SEQ = #{filtrParmSeq}
+    </update>
+
+    <!-- MODEL로 삭제 -->
+    <delete id="deleteLovFilterParm" parameterType="map">
+        <![CDATA[ /* Lov.deleteLovFilterParm */ ]]>
+        DELETE SY_POPUP_FILTR_PARM A
+         WHERE A.POPUP_SEQ = #{popupSeq}
+           AND A.FILTR_SEQ = #{filtrSeq}
+        <if test="filtrParmSeq != null &amp;&amp; filtrParmSeq != ''">
+           AND A.FILTR_PARM_SEQ = #{filtrParmSeq}
+        </if>
+    </delete>
+
+    <!-- 다건 조회(LOV 입력인자 콤보용 데이타셋) -->
+    <select id="selectLovFilterParmCodeNameList" parameterType="map" resultType="map">
+        <![CDATA[ /* Lov.selectLovFilterParmCodeNameList */ ]]>
+         SELECT
+                NULL AS CODE
+              , '' AS NAME
+              , 0 OUT_SEQ
+          UNION ALL
+         SELECT
+                A.PARM_NM AS CODE
+              , A.PARM_NM AS NAME
+              , A.OUT_ORD OUT_SEQ
+           FROM SY_POPUP_INPUT_PARM A
+          WHERE A.POPUP_SEQ = #{popupSeq}
+          ORDER BY OUT_SEQ
+    </select>
+
+    <!-- LOV 파라메타 관계 목록 조회 -->
+    <select id="selectLovFilterRelList" parameterType="map" resultType="map" >
+        <![CDATA[ /* Lov.selectLovFilterRelList */ ]]>
+        SELECT A.POPUP_SEQ
+             , A.FILTR_RLT_SEQ
+             , A.OUT_ORD OUT_SEQ
+             , A.PRNT_FILTR_SEQ
+             , A.CHILD_FILTR_SEQ
+             , A.FST_REG_DT
+             , A.FST_REG_USER_ID
+             , A.FNL_EDIT_DT
+             , A.FNL_EDIT_USER_ID
+          FROM SY_POPUP_FILTR_RLT A
+         WHERE A.POPUP_SEQ = TO_NUMBER(#{popupSeq})
+         ORDER BY A.POPUP_SEQ
+             , A.OUT_ORD
+    </select>
+
+    <insert id="createLovFilterRel" parameterType="map">
+        <![CDATA[ /* Lov.createLovFilterRel */ ]]>
+        INSERT INTO SY_POPUP_FILTR_RLT (
+               POPUP_SEQ
+             , FILTR_RLT_SEQ
+             , OUT_ORD
+             , PRNT_FILTR_SEQ
+             , CHILD_FILTR_SEQ
+             , FST_REG_DT
+             , FST_REG_USER_ID
+             , FNL_EDIT_DT
+             , FNL_EDIT_USER_ID
+             , OGG_CD
+             , OGG_TIME
+        )
+        VALUES (
+               TO_NUMBER(#{popupSeq})
+             , TO_NUMBER(#{filtrRltSeq})
+             , TO_NUMBER(#{outSeq})
+             , TO_NUMBER(#{prntFiltrSeq})
+             , TO_NUMBER(#{childFiltrSeq})
+             , TO_DATE(#{sysDt}, 'YYYYMMDDHH24MISS')
+             , #{fstRegUserId}
+             , TO_DATE(#{sysDt}, 'YYYYMMDDHH24MISS')
+             , #{fstRegUserId}
+             , #{oggCd}
+             , TO_TIMESTAMP(#{oggTime}, 'YYYYMMDDHH24MISSFF')
+        )
+    </insert>
+
+    <update id="updateLovFilterRel" parameterType="map">
+        <![CDATA[ /* Lov.updateLovFilterRel */ ]]>
+        UPDATE SY_POPUP_FILTR_RLT
+           SET
+               OUT_ORD          = TO_NUMBER(#{outSeq})
+             , PRNT_FILTR_SEQ   = TO_NUMBER(#{prntFiltrSeq})
+             , CHILD_FILTR_SEQ  = TO_NUMBER(#{childFiltrSeq})
+             , FNL_EDIT_DT      = TO_DATE(#{sysDt}, 'YYYYMMDDHH24MISS')
+             , FNL_EDIT_USER_ID = #{fnlEditUserId}
+             , OGG_TIME         = TO_TIMESTAMP(#{oggTime}, 'YYYYMMDDHH24MISSFF')
+         WHERE POPUP_SEQ        = TO_NUMBER(#{popupSeq})
+           AND FILTR_RLT_SEQ    = TO_NUMBER(#{filtrRltSeq})
+    </update>
+
+    <delete id="deleteLovFilterRel" parameterType="map" >
+        <![CDATA[ /* Lov.deleteLovFilterRel */ ]]>
+        DELETE FROM SY_POPUP_FILTR_RLT
+         WHERE POPUP_SEQ     = TO_NUMBER(#{popupSeq})
+           AND FILTR_RLT_SEQ = TO_NUMBER(#{filtrRltSeq})
+    </delete>
+
+    <!-- LOV 컬럼 목록 조회 -->
+    <select id="selectLovColumnList" parameterType="map" resultType="map" >
+        <![CDATA[ /* Lov.selectLovColumnList */ ]]>
+        SELECT A.POPUP_SEQ
+             , A.CLMN_SEQ
+             , A.OUT_ORD OUT_SEQ
+             , A.CLMN_NM
+             , A.CLMN_TITLE
+             , A.CLMN_WIDTH
+             , A.ARRAY_CD
+             , A.OUT_FORM
+             , DECODE(A.SCRN_OUT_YN,'Y','true','false') AS SCRN_OUT_YN
+             , A.FST_REG_DT
+             , A.FST_REG_USER_ID
+             , A.FNL_EDIT_DT
+             , A.FNL_EDIT_USER_ID
+          FROM SY_POPUP_CLMN A
+         WHERE A.POPUP_SEQ = #{popupSeq}
+         ORDER BY A.POPUP_SEQ
+                , A.OUT_ORD
+    </select>
+
+    <!-- 다건 조회(LOV 입력인자  데이타셋) -->
+    <select id="selectLovFilterParmList" parameterType="map" resultType="map">
+        <![CDATA[ /* Lov.selectLovFilterParmList */ ]]>
+        SELECT A.POPUP_SEQ
+             , A.FILTR_SEQ
+             , A.FILTR_PARM_SEQ
+             , A.OUT_ORD OUT_SEQ
+             , A.PARM_TP PARM_TP_CD
+             , A.FILTR_PARM_NM
+             , A.BAS_VAL
+             , A.FST_REG_DT
+             , A.FST_REG_USER_ID
+             , A.FNL_EDIT_DT
+             , A.FNL_EDIT_USER_ID
+          FROM SY_POPUP_FILTR_PARM A
+         WHERE A.POPUP_SEQ = #{popupSeq}
+        <if test="filtrSeq != null &amp;&amp; filtrSeq != ''">
+           AND A.FILTR_SEQ = #{filtrSeq}
+        </if>
+         ORDER BY A.POPUP_SEQ
+                , A.FILTR_SEQ
+                , A.OUT_ORD
+    </select>
+</mapper>

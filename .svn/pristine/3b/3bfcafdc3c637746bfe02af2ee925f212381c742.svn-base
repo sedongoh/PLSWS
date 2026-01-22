@@ -1,0 +1,118 @@
+<%@ page language="java" contentType="text/html; charset=UTF-8"
+         pageEncoding="UTF-8" %>
+<%@include file="/jsp/comm/include/baseSetting.jsp" %>
+
+<html>
+	<head>
+	    <jsp:include page="/jsp/comm/include/clientLib.jsp">
+	        <jsp:param value="자재매각정보" name="title"/>
+	        <jsp:param value="popup" name="type"/>
+	    </jsp:include>
+
+	    <!-- Bootstrap -->
+	    <ut:link href="${contextPath}/js/framework/bootstrap/public/assets/lib/bootstrap/css/bootstrap.css" rel="stylesheet"></ut:link>
+
+		<!-- Font Awesome -->
+		<ut:link href="${contextPath}/js/framework/bootstrap/public/assets/lib/font-awesome/css/font-awesome.css" rel="stylesheet"></ut:link>
+
+	    <!-- Metis core stylesheet -->
+	    <ut:link href="${contextPath}/js/framework/bootstrap/public/assets/css/main.css" rel="stylesheet"></ut:link>
+
+	    <ut:script src="${contextPath}/pw/jsp/common/popup/pt1701DetailPop.js"/>
+
+		<script type="text/javascript">
+	       var gContextPath = "${contextPath}";
+	       var datas = ${param.datas};
+	    </script>
+
+	    <style>
+			.col-form-label { padding: 0px; font-size: 13px;}
+			.form-control { font-weight: bold; font-size: 12px;}
+			.form-row { margin-bottom: 3px;}
+		</style>
+
+	</head>
+
+	<body>
+		<div class="row">
+			<div class="col-md-12">
+				<div class="box">
+					<header>
+						<div class="icons">
+							<i class="fa fa-th-large"></i>
+						</div>
+						<h5>[결재정보]-자재매각</h5>
+
+						<div class="toolbar">
+							<nav style="padding: 6px;">
+								<a href="#" onclick="return false;" class="close" id="btnClose" >
+									<i class="fa fa-window-close" style="font-size:25px;"></i>
+								</a>
+							</nav>
+						</div>
+					</header>
+				</div>
+			</div>
+		</div>
+
+		<div id="content">
+			<div class="row">
+				<div class="box">
+					<form id="pt1701Form" action="" >
+						<div class="col-md-12 form-row">
+							<label class="col-md-1 col-form-label" style="text-align:right;line-height: 250%;">매각코드</label>
+							<div class="col-md-4">
+								<input class="form-control form-control-sm" name="saleCd" id="saleCd" type="text" readonly="readonly"/>
+							</div>
+							<label class="col-md-1 col-form-label" style="text-align:right;line-height: 250%;">매각명</label>
+							<div class="col-md-4">
+								<input class="form-control form-control-sm" name="saleNm" id="saleNm" type="text" readonly="readonly"/>
+							</div>
+						</div>
+
+						<div class="col-md-12 form-row">
+							<label class="col-md-1 col-form-label" style="text-align:right;line-height: 250%;">매각상태</label>
+							<div class="col-md-4">
+								<select class="form-control" name="saleSts" id="saleSts" disabled="disabled"></select>
+							</div>
+							<label class="col-md-1 col-form-label" style="text-align:right;line-height: 250%;">매각요청일자</label>
+							<div class="col-md-4">
+								<input class="form-control form-control-sm" name="saleReqYmd" id="saleReqYmd" type="text" readonly="readonly"/>
+							</div>
+						</div>
+
+						<div class="col-md-12 form-row">
+							<label class="col-md-1 col-form-label" style="text-align:right;line-height: 250%;">매각일자</label>
+							<div class="col-md-4">
+								<input class="form-control form-control-sm" name="saleYmd" id="saleYmd" type="text" readonly="readonly"/>
+							</div>
+							<label class="col-md-1 col-form-label" style="text-align:right;line-height: 250%;">매각업체</label>
+							<div class="col-md-4">
+								<input class="form-control form-control-sm" name="saleCompanyNm" id="saleCompanyNm" type="text" readonly="readonly"/>
+							</div>
+						</div>
+
+						<div class="col-md-12 form-row">
+							<label class="col-md-1 col-form-label" style="text-align:right;line-height: 250%;">세부내용</label>
+							<div class="col-md-9">
+								<input class="form-control form-control-sm" name="remark" id="remark" type="text" readonly="readonly" style="height: 200px"/>
+							</div>
+						</div>
+					</form>
+				</div>
+			</div>
+			<div class="col-md-12">
+				<div class="box ui-sortable-handle">
+					<header>
+						<h5>자재</h5>
+					</header>
+				</div>
+				<div id="defaultTable1" class="body collapse in">
+					<div style="position: grid;height:200px;">
+					    <div id="apprMaterialList" data-ax5grid="apprMaterialList" data-ax5grid-config="{ showLineNumber: true, showRowSelector: false, sortable: true, header: {align:'center'}, dsNm:'ds_MaterialList', grdNm:'자재' }" style="height: 100%;"></div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</body>
+</html>

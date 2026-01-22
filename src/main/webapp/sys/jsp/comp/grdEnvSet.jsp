@@ -81,7 +81,7 @@
 							<button type="button" class="btn btn-light btn-sm" id="btnSubMoveDown">▽</button>
 							<button type="button" class="btn btn-primary btn-sm" id="btnSubInit">초기화</button>
 							<button type="button" class="btn btn-primary btn-sm" id="btnSubSave">적용</button>
-							<button type="button" class="btn btn-primary btn-sm" id="btnSubRetrieve">조회</button>
+							<button type="button" class="btn btn-primary btn-sm" id="btnSubRetrieve">retrieve</button>
 						</span>
 					</p>
 				</div>
@@ -102,7 +102,7 @@
 							<button type="button" class="btn btn-light btn-sm" id="btnMoveDown">▽</button>
 							<button type="button" class="btn btn-primary btn-sm" id="btnInit">초기화</button>
 							<button type="button" class="btn btn-primary btn-sm" id="btnSave">적용</button>
-							<button type="button" class="btn btn-primary btn-sm" id="btnRetrieve">조회</button>
+							<button type="button" class="btn btn-primary btn-sm" id="btnRetrieve">retrieve</button>
 						</span>
 					</p>
 				</div>

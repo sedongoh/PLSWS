@@ -23,8 +23,9 @@
 <mapper namespace="co0201">
     <select id="retrieveCO0201MList" parameterType="map" resultType="map" >
         <![CDATA[ /* co0201.retrieveCO0201MList */ ]]>
-        SELECT 
+        SELECT
                A.PRNT_UNIT_CD
+             , A.COMPANY_CD
              , A.UNIT_CD
              , A.UNIT_NM
              , A.CMMNT
@@ -35,11 +36,12 @@
              , A.FNL_EDIT_USER_ID
           FROM CO0401M A
          WHERE A.PRNT_UNIT_CD = '!'
+           AND A.COMPANY_CD = #{companyCd}
         <if test="unitNmS != null &amp;&amp; unitNmS != ''">
-           AND UPPER(A.UNIT_NM) LIKE '%' || UPPER(#{unitNmS}) || '%'
+           AND UPPER(A.UNIT_NM) LIKE '%'  +  UPPER(#{unitNmS})  +  '%'
         </if>
         <if test="unitCdS != null &amp;&amp; unitCdS != ''">
-           AND UPPER(A.UNIT_CD) LIKE '%' || UPPER(#{unitCdS}) || '%'
+           AND UPPER(A.UNIT_CD) LIKE '%'  +  UPPER(#{unitCdS})  +  '%'
         </if>
          ORDER BY A.SEQ_NO, A.PRNT_UNIT_CD, A.UNIT_CD
     </select>
@@ -48,6 +50,7 @@
         <![CDATA[ /* co0201.insertCO0201M */ ]]>
         INSERT INTO CO0401M (
               PRNT_UNIT_CD
+            , COMPANY_CD
             , UNIT_CD
             , UNIT_NM
             , CMMNT
@@ -59,13 +62,14 @@
         )
         VALUES (
                #{prntUnitCd}
+             , #{companyCd}
              , #{unitCd}
              , #{unitNm}
              , #{cmmnt}
              , #{seqNo}
-             , SYSDATE
+             , GETDATE()
              , #{fstRegUserId}
-             , SYSDATE
+             , GETDATE()
              , #{fnlEditUserId}
        )
     </insert>
@@ -73,13 +77,14 @@
     <update id="updateCO0201M" parameterType="map" >
         <![CDATA[ /* co0201.updateCO0201M */ ]]>
         UPDATE CO0401M
-           SET 
+           SET
                UNIT_NM          = #{unitNm}
              , CMMNT            = #{cmmnt}
              , SEQ_NO           = #{seqNo}
-             , FNL_EDIT_DT      = SYSDATE
+             , FNL_EDIT_DT      = GETDATE()
              , FNL_EDIT_USER_ID = #{fnlEditUserId}
          WHERE UNIT_CD = #{unitCd}
+           AND COMPANY_CD = #{companyCd}
     </update>
 
     <delete id="deleteCO0201M" parameterType="map" >
@@ -87,12 +92,14 @@
         DELETE
           FROM CO0401M
          WHERE UNIT_CD = #{unitCd}
+           AND COMPANY_CD = #{companyCd}
     </delete>
 
     <select id="retrieveCO0201DList" parameterType="map" resultType="map" >
         <![CDATA[ /* co0201.retrieveCO0201DList */ ]]>
-        SELECT 
+        SELECT
                A.PRNT_UNIT_CD
+             , A.COMPANY_CD
              , A.UNIT_CD
              , A.UNIT_NM
              , A.CMMNT
@@ -102,13 +109,15 @@
              , A.FNL_EDIT_DT
              , A.FNL_EDIT_USER_ID
          FROM CO0401M A
-        WHERE PRNT_UNIT_CD = #{unitCd}
+        WHERE A.PRNT_UNIT_CD = #{unitCd}
+          AND A.COMPANY_CD = #{companyCd}
     </select>
 
     <insert id="insertCO0201D" parameterType="map" >
         <![CDATA[ /* co0201.insertCO0201D */ ]]>
         INSERT INTO CO0401M (
                PRNT_UNIT_CD
+             , COMPANY_CD
              , UNIT_CD
              , UNIT_NM
              , CMMNT
@@ -120,13 +129,14 @@
         )
         VALUES (
                #{prntUnitCd}
+             , #{companyCd}
              , #{unitCd}
              , #{unitNm}
              , #{cmmnt}
              , #{seqNo}
-             , SYSDATE
+             , GETDATE()
              , #{fstRegUserId}
-             , SYSDATE
+             , GETDATE()
              , #{fnlEditUserId}
         )
     </insert>
@@ -134,13 +144,14 @@
     <update id="updateCO0201D" parameterType="map" >
         <![CDATA[ /* co0201.updateCO0201D */ ]]>
         UPDATE CO0401M
-           SET 
+           SET
                UNIT_NM          = #{unitNm}
              , CMMNT            = #{cmmnt}
              , SEQ_NO           = #{seqNo}
-             , FNL_EDIT_DT      = SYSDATE
+             , FNL_EDIT_DT      = GETDATE()
              , FNL_EDIT_USER_ID = #{fnlEditUserId}
          WHERE UNIT_CD = #{unitCd}
+           AND COMPANY_CD = #{companyCd}
     </update>
 
     <delete id="deleteCO0201D" parameterType="map" >
@@ -148,6 +159,7 @@
         DELETE
           FROM CO0401M
          WHERE UNIT_CD = #{unitCd}
+           AND COMPANY_CD = #{companyCd}
     </delete>
 
     <delete id="deleteCO0201MByCO0201D" parameterType="map" >
@@ -155,5 +167,6 @@
         DELETE
           FROM CO0401M
          WHERE PRNT_UNIT_CD = #{unitCd}
+           AND COMPANY_CD = #{companyCd}
     </delete>
 </mapper>

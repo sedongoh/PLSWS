@@ -50,15 +50,17 @@ public class ST0201Service {
 	 */
 	public List<Map<String, Object>> retrieveST0201Chart(Map<String, Object> data) {
 		System.out.println("=========="+ data);
+		data.put("fEndDate", data.get("fEndDate")+"-01");
 		return dao.queryForMapList("st0201.retrieveST0201Chart", data);
 	}
 
 	public List<Map<String, Object>> retrieveST0201List(Map<String, Object> data) {
-
+		data.put("fEndDate", data.get("fEndDate")+"-01");
 		return dao.queryForMapList("st0201.retrieveST0201List", data);
 	}
 
 	public List<Map<String, Object>> retrieveST0201SubList(Map<String, Object> data) {
+		data.put("fEndDate", data.get("fEndDate")+"-01");
 		return dao.queryForMapList("st0201.retrieveST0201SubList", data);
 	}
 

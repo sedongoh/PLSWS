@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--************************************************************************************
+* Program Name : PT2601
+* Description : 자재마스터
+* Author :
+* Created Date :
+* SQL 목록
+***************************************************************************************
+* SQLID                 설명
+***************************************************************************************
+* retrievePT2601MList : 자동발주 현황 조회
+*************************************************************************************-->
+<mapper namespace="pt2601">
+     <select id="retrievePT2601MList" parameterType="map" resultType="map" >
+         <![CDATA[ /* pt2601.retrievePT2601MList */ ]]>
+         SELECT X.MATNR AS PART_CD
+              , Y.PART_NM
+              , Y.PLANT_CODE
+              , X.WERKS AS FACTORY_CD
+              , Y.SERVE_ONE_CD
+              , Y.SPEC
+              , ISNULL(SUM(W.STOCK_QTY), 0) AS STOCK_QTY
+              , Y.MAX_STOCK_QTY
+              , Y.MIN_STOCK_QTY
+              , Y.DELIVERY_PERIOD
+              , X.MENGE AS REQ_QTY
+              , X.NETPR AS UNIT_COST
+              , X.MENGE * X.NETPR AS REQ_TOTAL_COST
+              , X.AFNAM AS REQ_USER_ID
+              , X.BADAT AS REQ_YMD
+              , CASE WHEN X.LOCK_ = 'S' THEN '처리완료'
+					 WHEN X.LOCK_ = 'E' THEN '에러'
+					 WHEN X.LOCK_ = 'F' THEN '대기중'
+					 ELSE X.LOCK_ END AS LOCK
+              , X.IF_MSG AS IF_MESSAGE
+              , (SELECT WRHS_NM FROM PT0901M WHERE FACTORY_CODE = X.WERKS AND WRHS_CD = Z.WRHS_CD) AS WRHS_NM
+           FROM IF_EMS_K009 X
+          INNER JOIN PT0101M Y ON (X.MATNR = Y.PART_CD AND X.WERKS = Y.FACTORY_CODE)
+           LEFT OUTER JOIN PT0201M Z ON (Y.PART_CD = Z.PART_CD AND Y.PLANT_CODE = Z.PLANT_CODE AND Y.FACTORY_CODE = Z.FACTORY_CODE)
+           LEFT OUTER JOIN PT0201I W ON (Z.PLANT_CODE = W.PLANT_CODE AND Z.FACTORY_CODE = W.FACTORY_CODE AND Z.PART_CD = W.PART_CD AND Z.WRHS_CD = W.WRHS_CD)
+          WHERE 1= 1
+         <if test="plantCodeS != null &amp;&amp; plantCodeS != ''">
+            AND Y.PLANT_CODE = #{plantCodeS}
+         </if>
+         <if test="factoryCodeS != null &amp;&amp; factoryCodeS != ''">
+            AND Y.FACTORY_CODE IN (${factoryCodeS})
+         </if>
+         <if test="partStsS != null &amp;&amp; partStsS != ''">
+            AND Y.PART_STS IN (${partStsS})
+         </if>
+         <if test="materialTpS != null &amp;&amp; materialTpS != ''">
+            AND Y.MATERIAL_TP IN (${materialTpS})
+         </if>
+         <if test="partNmS != null &amp;&amp; partNmS != ''">
+            AND (UPPER(Y.PART_CD) LIKE '%'  +  UPPER(#{partNmS})  +  '%' OR UPPER(Y.PART_NM) LIKE '%'  +  UPPER(#{partNmS})  +  '%' )
+         </if>
+         <if test="specS != null &amp;&amp; specS != ''">
+            AND (UPPER(Y.SPEC) LIKE '%'  +  UPPER(#{specS}) + '%')
+         </if>
+         <if test="partTypeCdS != null &amp;&amp; partTypeCdS != ''">
+            AND Y.PART_TYPE_CD IN (${partTypeCdS})
+         </if>
+          GROUP BY X.MATNR, Y.PLANT_CODE, X.WERKS, Y.PART_NM, Y.SERVE_ONE_CD, Y.SPEC, Y.MAX_STOCK_QTY, Y.MIN_STOCK_QTY, Y.DELIVERY_PERIOD
+              , X.MENGE, X.NETPR, X.AFNAM, X.LOCK_, X.IF_MSG, X.BADAT, X.CREATE_SEQ_, Z.WRHS_CD
+          ORDER BY X.CREATE_SEQ_ DESC
+
+     </select>
+</mapper>
+

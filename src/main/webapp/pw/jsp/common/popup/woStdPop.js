@@ -92,6 +92,7 @@ function cf_SetEventListener() {
     		//Row 변경시 이벤트
     		onRowChanged: function(obj){
     			CdRowNum = obj.dindex ;
+				if (obj.dindex == -1) return ;
 
     			cf_RetrieveStdJob();
     			/*cf_RetrieveStdCraft();
@@ -122,7 +123,7 @@ function cf_SetEventListener() {
         };
         gf_Transaction("SELECT_EQSTD", "/pw/common/retrieveWoStd.xpl", params, {}, f_Callback, true);
     });
-    
+
     //상세정보 설비종류 버튼 이벤트
 	$("#eqTpBtn").on("click",function(event){
 
@@ -130,7 +131,7 @@ function cf_SetEventListener() {
 	    	var params = {
 	    			eqTp : $("#fEqTp").val()
 			};
-			
+
 			var newWin = gf_PostOpen("/pw/jsp/common/popup/equipTpPop.jsp", "equipTpPop", "toolbar=no,scrollbars=no,width=500,height=450", datas, false, true, function(data){
         			$("#fEqTp").val(data.clsCd);
         			$("#fEqTpNm").val(data.clsNm);
@@ -140,17 +141,17 @@ function cf_SetEventListener() {
 }
 
 function cf_InitForm() {
-	
+
 	if(datas.stdNo != '') {
 		$("#stdNo").val(datas.stdNo);
 	} else {
 		$("#fEqTp").val(datas.eqTp);
 		$("#fEqTpNm").val(datas.eqTpNm);
 	}
-	
+
 
     $("#btnRetrieve").trigger("click");
-    
+
     $('a[href="#tabs-1"]').tab('show');
 	$('#tabs-2').attr('class','tab-pane');
 	$('#tabs-3').attr('class','tab-pane');

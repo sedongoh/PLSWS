@@ -6,13 +6,17 @@
 */
 
 /*Menu Dataset */
-var ds_WO0501List = new DataSet(["woNo", "woNm","workUser", "reqDt","reqConfirm","planYmd", "planConfirm","startYmd","closeDt"]);
+var ds_WO0501List = new DataSet(["woNo", "woNm", "reqNo", "reqNm", "workUser", "reqDt", "receiptDt","planYmd", "planConfirm","startYmd","closeDt"]);
 
 /*Selector box to be used for grid system list, a list of Local */
 var v_SysSelect;
 var v_LoclSelect;
 var v_ExCol = 'P';
 var CdRowNum = 0 ;
+var newDate = new Date();
+var picker = new ax5.ui.picker();
+
+var ds_WoSts = new DataSet(["code", "value", "refCd1", "refCd2"]);
 
 /**
 * @class After completion of the loading screen, perform the initial work required.
@@ -26,7 +30,8 @@ var CdRowNum = 0 ;
 * @version 1.0
 */
 $(function() {
-	gds_ConditoinList = gf_ConditionAppend("searchForm");
+//  검색조건 사용자 생성 시 사용
+//	gds_ConditoinList = gf_ConditionAppend("searchForm");
 	cf_InitParam();
 	cf_SetComponents();
 	cf_SetEventListener();
@@ -63,7 +68,6 @@ function cf_SetComponents()
                   {key: "woNm", label: "작업명", width: 300, align: "left", sortable:true},
                   {key: "workUser", label: "작업담당자", width: 120, align: "center", sortable:true},
                   {key: "reqDt", label: "작업요청", width: 100, align: "center", sortable:true, formatter: "dateRender"},
-                  {key: "reqConfirm", label: "요청결재", width: 100, align: "center", sortable:true},
                   {key: "planYmd", label: "작업계획", width: 100, align: "center", sortable:true, formatter: "dateRender"},
                   {key: "planConfirm", label: "계획결재", width: 100, align: "center", sortable:true},
                   {key: "startYmd", label: "작업수행", width: 100, align: "center", sortable:true, formatter: "dateRender"},
@@ -76,6 +80,8 @@ function cf_SetComponents()
 	$("#tabs").tabs({
 		active : 0
 	});
+
+	picker.bind({target: $('[data-ax5picker="basic"]'), direction: "top", content: {type: 'date'}}); // Multi date
 
 }
 
@@ -102,6 +108,7 @@ function cf_SetBinding()
 	//ds_SysCd.bind($("#sysCd")[0], {val: "code", text: "value"});
 
 //	ds_woStsCdDs.bind($("#fWoSts")[0], {val: "code", text: "value"});
+	ds_WoSts.bind($("#fWoSts")[0], {val: "code", text: "value"});
 }
 
 /**
@@ -113,7 +120,7 @@ function cf_SetBinding()
 function cf_SetEventListener()
 {
 	// ContextMenu 생성 및 엑셀 제목
-	   gf_ContextMenu(wo0501List, "설비리스트") ;
+	   gf_ContextMenu(wo0501List, "작업진행상태") ;
 
 	/* The text inside the search box form and pressed the Enter key to execute the search. */
 	$("#searchForm").on("submit",function(){
@@ -127,12 +134,6 @@ function cf_SetEventListener()
 	/* Menu to be viewed. */
 	$("#formRetrieve").click(function(){
 		cf_RetrieveWO0501List();
-	});
-
-	$("#feqNo").on("keyup", function(){
-        if ($("#feqNo").val() === "") {
-            $("#feqNoDesc").val("");
-        }
 	});
 
 	//문서 그리드 이벤트
@@ -160,6 +161,21 @@ function cf_InitForm()
 {
 
 	gf_InitObj(wo0501List) ;
+
+	gf_GetCommCds("WO_STS",  ds_WoSts, function(){
+		ds_WoSts.filter("refCd2=='A'") ;
+	});
+
+	$('#fWoSts').multipleSelect({width: 350});
+
+	var fdate = new Date();
+	var fyear = fdate.getFullYear();
+	var fmonth = fdate.getMonth();
+
+	$("#fStartYmd").val(ax5.util.date((new Date()),{ return:'yyyy-MM-dd'}));
+	$("#fEndYmd").val(ax5.util.date((new Date()),{ return:'yyyy-MM-dd'}));
+
+	cf_RetrieveWO0501List();
 }
 
 
@@ -170,10 +186,16 @@ function cf_InitForm()
 * @version 1.0
 */
 function cf_RetrieveWO0501List(){
-	var sqlCondition = gf_SQLCondition(gds_ConditoinList);
+	var fWoSts = gf_MultiSelectParam($("#fWoSts").val());
 	var params = {
-			       sqlCondition : sqlCondition
-			     , revNo : gv_revNo };
+		  fWoNo : $("#fWoNo").val()
+		, fReqNo : $("#fReqNo").val()
+		, fWoSts : fWoSts
+		, fStartYmd : $("#fStartYmd").val()
+		, fEndYmd : $("#fEndYmd").val()
+
+
+	};
 
 	gf_Transaction("RETRIEVE_REQ_LIST", "/pw/wo/retrieveWO0501List.xpl", params, {}, "f_Callback", true);
 }
@@ -207,9 +229,8 @@ function f_Callback(strSvcId, resultData){
 
 
 //Grid환경설정후 Call Back
-function cf_GridReSet(obj) {
-//	parent.location.reload();		// 프레임 전체 새로고침
-	location.reload();				// 자기 자신만 새로고침
+function cf_GridReSet() {
+	location.reload();		// 적용후 프레임 새로고침
 }
 
 

@@ -6,8 +6,8 @@
 */
 
 /*Menu Dataset */
-var ds_AF0301List = new DataSet(["flowTranYn", "apprNo", "title", "apprSts", "apprStsNm", "apprTp", "apprTpNm", "dutyNo", "apprFlowNo","apprYmd", "apprSumitYmd", "flowTran", "apprSeqNo"]);
-var ds_AF0301SubList = new DataSet(["apprSeqNo", "flowSts", "apprYmd", "apprDiv", "flowUserInfo", "userId", "apprDesc", "apprFlowNo", "flowTran" ]);
+var ds_AF0301List = new DataSet(["companyCd", "flowTranYn", "apprNo", "title", "apprSts", "apprStsNm", "apprTp", "apprTpNm", "dutyNo", "apprFlowNo","apprYmd", "apprSumitYmd", "flowTran", "apprSeqNo"]);
+var ds_AF0301SubList = new DataSet(["companyCd", "apprSeqNo", "flowSts", "apprYmd", "apprDiv", "flowUserInfo", "userId", "apprDesc", "apprFlowNo", "flowTran" ]);
 
 /*System Dataset, Dataset Local */
 var ds_ApprStsCd = new DataSet(["code", "value"]);
@@ -130,7 +130,7 @@ function cf_SetBinding()
 
 	ds_fApprStsCd.bind($("#fApprSts")[0], {val: "code", text: "value"});
 	ds_fApprTpCd.bind($("#fApprTp")[0], {val: "code", text: "value"});
-	
+
 //	ds_fApprDiv.bind($("#fApprDiv")[0], {val: "code", text: "value"});
 //	ds_fFlowSts.bind($("#fFlowSts")[0], {val: "code", text: "value"});
 //	ds_fFlowTran.bind($("#fFlowTran")[0], {val: "code", text: "value"});
@@ -204,7 +204,7 @@ function cf_InitForm()
 
 	gf_GetCommCds("APPR_STS",  ds_fApprStsCd);
 	gf_GetCommCds("APPR_TP",  ds_fApprTpCd);
-	
+
 //	gf_GetCommCds("APPR_DIV",  ds_fApprDiv);
 //	gf_GetCommCds("FLOW_STS",  ds_fFlowSts);
 //	gf_GetCommCds("FLOW_TRAN",  ds_fFlowTran);
@@ -215,8 +215,8 @@ function cf_InitForm()
 //	$('#fApprDiv').multipleSelect({width: 200});
 //	$('#fFlowSts').multipleSelect({width: 200});
 //	$('#fFlowTran').multipleSelect({width: 200});
-	
-	
+
+
 	if(v_flowSts != '' && v_apprDiv != '' &&  v_flowTran != '') {
 //		$("#fApprDiv").val(v_apprDiv);
 //		$("#fFlowSts").val(v_flowSts);
@@ -224,12 +224,12 @@ function cf_InitForm()
 //		$('#fApprDiv').multipleSelect({width: 200});
 //		$('#fFlowSts').multipleSelect({width: 200});
 //		$('#fFlowTran').multipleSelect({width: 200});
-		
+
 		$("#af0301Retrieve").trigger("click");
-	
+
 	}
-	
-	
+
+
 
 }
 
@@ -250,7 +250,8 @@ function cf_RetrieveAF0301List(){
 			{fApprSts  : fApprSts},
 			{fApprTp   : fApprTp},
 			{fCheckR : $("input:radio[name=fCheckR]:checked").val()},
-			{userId    : gv_userId }
+			{userId    : gv_userId },
+			{companyCd    : gv_companyCd }
 	);
 
 	var dataSets ={
@@ -261,6 +262,7 @@ function cf_RetrieveAF0301List(){
 function cf_RetrieveAf0301SubList(apprNo){
 
 	var params = {
+			companyCd : gv_companyCd,
 			apprNo : apprNo
 	};
 
@@ -345,8 +347,8 @@ function cf_dataCheck(){
 	return msg ;
 }
 //Grid환경설정후 Call Back
-function cf_GridReSet(obj) {
-	obj = eval(gf_EnvGrid(obj)) ;
+function cf_GridReSet() {
+	location.reload();		// 적용후 프레임 새로고침
 }
 
 /**

@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--************************************************************************************
+* Program Name : component
+* Description : Common Component Management
+* Author : Jason PARK
+* Created Date : 2013.12.11
+* SQL 목록
+***************************************************************************************
+* SQLID                 Description
+***************************************************************************************
+* retrieveCommOrg : Organization PopUp List Retrieve
+* retrieveCommUser : User PopUp List Retrieve
+*************************************************************************************-->
+<mapper namespace="comp">
+    <select id="retrieveCommOrg" parameterType="map" resultType="map">
+        <![CDATA[ /* Comp.retrieveCommOrg */ ]]>
+        SELECT
+               A.ORG_CD
+             , A.HGR_ORG_CD
+             , SUBSTRING(REPLACE(SYS_CONNECT_BY_PATH (ORG_NM, '>'), '', ''),2) ORG_PATH
+             , A.ORG_NM
+             , CONNECT_BY_ISLEAF leaf
+          FROM SC_ORG A, SC_ORG_ATTR B
+         WHERE A.ORG_CD = B.ORG_CD
+           AND A.USE_YN = 'Y'
+        <if test='decYn == "N"'>
+           AND B.ORG_TP != 'Z'
+        </if>
+        <if test="orgNm != null &amp;&amp; orgNm != ''">
+           AND UPPER(A.ORG_NM) LIKE '%' + UPPER(#{orgNm}) + '%'
+        </if>
+         START WITH A.ORG_CD = 'HQ100'
+       CONNECT BY PRIOR A.ORG_CD = A.HGR_ORG_CD
+         ORDER SIBLINGS BY B.ARRAY_ORD
+    </select>
+
+    <select id="retrieveCommOrgTree" parameterType="map" resultType="map">
+        <![CDATA[ /* Comp.retrieveCommOrgTree */ ]]>
+        SELECT DISTINCT
+               A.ORG_CD
+             , A.ORG_NM
+             , A.ORG_CD + ' [' + ORG_NM + ']' AS ORG_CD_NM
+             , UPPER(A.ORG_CD) + ' [' + UPPER(ORG_NM) + ']' AS ORG_FIND
+             , A.HGR_ORG_CD
+          FROM SC_ORG A
+         WHERE 1=1
+        <if test="orgNm != null &amp;&amp; orgNm != ''">
+           AND UPPER(ORG_NM) LIKE '%' + UPPER(#{orgNm}) + '%'
+        </if>
+    </select>
+
+    <select id="retrieveCommUser" parameterType="map" resultType="map">
+        <![CDATA[ /* Comp.retrieveCommUser */ ]]>
+        SELECT
+               A.USER_ID
+             , A.ORG_CD
+             , B.ORG_NM
+             , A.USER_TP_CD
+             , A.USER_NM
+             , A.PWD
+             , A.PWD_CHG_DT
+             , A.EMAIL EMAIL
+                , A.TELNO TELNO
+             , A.MPHONE_NO MPHONE_NO
+             , A.ADDR
+             , A.NAT_CD
+             , A.USER_POSIT_CD
+             , (SELECT COMM_CD_NM FROM SC_COMM_CD Z WHERE COMM_GRP_CD = 'HR005' AND Z.COMM_CD = A.USER_POSIT_CD) USER_POSIT_NM
+             , A.USER_RPSWRK_CD
+             , (SELECT COMM_CD_NM FROM SC_COMM_CD Z WHERE COMM_GRP_CD = 'HR025' AND Z.COMM_CD = A.USER_RPSWRK_CD) USER_RPSWRK_NM
+             , A.USER_JOBSP_CD
+             , (SELECT COMM_CD_NM FROM SC_COMM_CD Z WHERE COMM_GRP_CD = 'HR003' AND Z.COMM_CD = A.USER_JOBSP_CD) USER_JOBSP_NM
+             , A.USER_DUTY_CD
+             , A.LOCL_CD
+             , A.USE_YN
+          FROM SC_USER A
+         INNER JOIN SC_ORG B ON (A.ORG_CD = B.ORG_CD)
+         WHERE 1=1
+        <if test="orgCd != null &amp;&amp; orgCd != ''">
+           AND A.ORG_CD IN (
+                 SELECT ORG_CD
+                   FROM SC_ORG
+                  START WITH ORG_CD = #{orgCd}
+                CONNECT BY PRIOR ORG_CD = HGR_ORG_CD
+               )
+        </if>
+        <if test="userNm != null &amp;&amp; userNm != ''">
+           AND UPPER(A.USER_NM) LIKE '%' + UPPER(#{userNm}) + '%'
+        </if>
+        <if test="userPositCd != null &amp;&amp; userPositCd != ''">
+           AND A.USER_POSIT_CD = #{userPositCd}
+        </if>
+        <if test="userRpswrkCd != null &amp;&amp; userRpswrkCd != ''">
+           AND A.USER_RPSWRK_CD = #{userRpswrkCd}
+        </if>
+        <if test="useYn != null &amp;&amp; useYn != ''">
+           AND A.USE_YN = #{useYn}
+        </if>
+        <if test="useEmail != null &amp;&amp; useEmail != ''">
+           AND A.EMAIL IS NOT NULL
+        </if>
+         ORDER BY A.ORG_CD, A.USER_ID
+    </select>
+
+    <!-- User Dataset Retrieve  -->
+    <select id="retrieveUserDs" parameterType="map" resultType="map">
+    <![CDATA[ /* Comp.retrieveUserDs */ ]]>
+        ${sSql}
+    </select>
+</mapper>

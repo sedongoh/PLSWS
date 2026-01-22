@@ -15,10 +15,10 @@
     <!-- 인스턴스 목록 조회 -->
     <select id="retrieveInstcList" parameterType="map" resultType="map" >
         <![CDATA[ /* instc.retrieveInstcList */ ]]>
-        SELECT 
+        SELECT
                A.INSTC_ID
              , A.INSTC_NM
-             , NVL(A.SITE_CD, '100') AS SITE_CD
+             , ISNULL(A.SITE_CD, '100') AS SITE_CD
              , A.LOCL_CD
              , A.IP
              , A.ECM_IP
@@ -34,12 +34,12 @@
              , A.OGG_OK_YN
              , A.WAS_OK_YN
              , A.ECM_OK_YN
-             , TO_CHAR(A.FST_REG_DT,'YYYY-MM-DD') AS FST_REG_DT
+             , CONVERT(VARCHAR, FST_REG_DT, 23) AS FST_REG_DT
              , A.FST_REG_USER_ID
-             , TO_CHAR(A.FNL_EDIT_DT, 'YYYY-MM-DD') AS FNL_EDIT_DT
+             , CONVERT(VARCHAR, FNL_EDIT_DT, 23) AS FNL_EDIT_DT
              , A.FNL_EDIT_USER_ID
              , B.SITE_CD AS REAL_SITE_CD
-             , NVL( ( SELECT SITE_CD FROM  MWARE.CO_INSTC_CTG_SITE WHERE INSTC_ID = A.INSTC_ID AND REP_SITE_YN = 'Y'), '100')  AS REP_SITE_CD
+             , ISNULL( ( SELECT SITE_CD FROM  MWARE.CO_INSTC_CTG_SITE WHERE INSTC_ID = A.INSTC_ID AND REP_SITE_YN = 'Y'), '100')  AS REP_SITE_CD
           FROM MWARE.CO_INSTC A
           LEFT OUTER JOIN MWARE.CO_INSTC_CTG_SITE B
             ON ( A.INSTC_ID = B.INSTC_ID )
@@ -60,7 +60,7 @@
     <!-- 와스 목록 조회 -->
     <select id="retrieveInstcWas" parameterType="map" resultType="map" >
         <![CDATA[ /* instc.retrieveInstcWas */ ]]>
-        SELECT 
+        SELECT
                A.INSTC_ID
              , A.INSTC_NM
              , A.SITE_CD
@@ -80,9 +80,9 @@
              , A.OGG_OK_YN
              , A.WAS_OK_YN
              , A.ECM_OK_YN
-             , TO_CHAR(A.FST_REG_DT,'YYYY-MM-DD') AS FST_REG_DT
+             , CONVERT(VARCHAR, FST_REG_DT, 23) AS FST_REG_DT
              , A.FST_REG_USER_ID
-             , TO_CHAR(A.FNL_EDIT_DT, 'YYYY-MM-DD') AS FNL_EDIT_DT
+             , CONVERT(VARCHAR, FNL_EDIT_DT, 23) AS FNL_EDIT_DT
              , A.FNL_EDIT_USER_ID
           FROM MWARE.CO_INSTC A
           LEFT OUTER JOIN MWARE.CO_WAS B
@@ -118,7 +118,7 @@
     <!-- 인스턴스 WAS상태 UPDATE -->
     <update id="updateWasOkYn" parameterType="map">
         UPDATE CO_INSTC
-           SET 
+           SET
                WAS_OK_YN = #{bChk}
              , OGG_TIME  = TO_TIMESTAMP(#{oggTime}, 'YYYYMMDDHH24MISSFF')
          WHERE INSTC_ID  = #{instcId}
@@ -127,7 +127,7 @@
     <!-- 인스턴스 OGG 상태 UPDATE -->
     <update id="updateOggOkYn" parameterType="map">
         UPDATE MWARE.CO_INSTC
-           SET 
+           SET
                OGG_OK_YN = #{bChk}
              , OGG_TIME  = TO_TIMESTAMP(#{oggTime}, 'YYYYMMDDHH24MISSFF')
          WHERE INSTC_ID = #{instcId}
@@ -152,14 +152,14 @@
 
     <!-- WAS와 DB간의 연결 상태를 check하기 위한 dummy -->
     <select id="retriveSysdate" resultType="map">
-        SELECT SYSDATE AS CURR_DATE FROM DUAL
+        SELECT GETDATE() AS CURR_DATE
     </select>
 
     <select id="retrieveInstcSiteLst"  parameterType="map" resultType="map">
-        SELECT 
+        SELECT
                INSTC_ID
              , SITE_CD
-             , REP_SITE_YN 
+             , REP_SITE_YN
           FROM CO_INSTC_CTG_SITE
     </select>
 </mapper>

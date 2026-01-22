@@ -33,14 +33,14 @@
              , FNL_EDIT_USER_ID <!-- 최종 수정자 -->
         )
         VALUES (
-               SC_LOG_SQ_01.NEXTVAL
+               NEXT VALUE FOR DBO.SC_LOG_SQ_01
              , #{menuCd}
              , #{userId}
              , #{accessIp}
              , #{accessDt}
-             , SYSDATE
+             , GETDATE()
              , #{fstRegUserId}
-             , SYSDATE
+             , GETDATE()
              , #{fnlEditUserId}
         )
     </insert>

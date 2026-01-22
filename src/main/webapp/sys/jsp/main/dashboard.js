@@ -14,18 +14,16 @@
 //                                    "dtlCnt", "cmplCnt", "smatCnt", "mmatCnt", "ematCnt", "manCnt", "fileAtchId", "completeRate"]);
 var ds_MainNotiList = new DataSet([ "notiNo", "notiNm"]);
 var ds_chart1 = new DataSet([]);
-var ds_chart2 = new DataSet([]);
-var ds_weather = new DataSet([]);
 
-var ds_WorkInfoCntList = new DataSet(["woReq", "woPlan", "wo", "pmi"]);
+var ds_WorkInfoCntList = new DataSet(["woReq", "woPlan", "wo", "pmi", "woCmpl"]);
 var ds_ApprInfoCntList = new DataSet([]);
 var ds_NoticeList = new DataSet(["notiNo", "notiNm", "fstRegUser", "fstRegDt"]);
-var ds_SafetyList = new DataSet(["notiNo", "notiNm", "fstRegUser", "fstRegDt"]);
+var ds_EmergencyCnt = new DataSet(["emergencyCnt"]);
+var ds_ChangeCnt = new DataSet(["ChangeCnt"]);
 
 var jsonData ;
 var CdRowNum = 0 ;
 var notiNo ;
-var weatherChkSts = "PRCS" ;
 
 var v_eqClsDiv ;
 
@@ -39,7 +37,6 @@ var v_eqClsDiv ;
  * @version 1.0
  */
 $(function() {
-
 	cf_InitParam();
 	cf_SetComponents();
 	cf_SetEventListener();
@@ -167,23 +164,8 @@ function cf_SetBinding() {
  */
 function cf_SetEventListener() {
 
-	$("#toggleBtn0").click(function(){
-		if($("#collapseBtn").attr('class') == "svg-inline--fa fa-angle-down fa-w-10"  ) {
-			for(var i=4; i < ds_weather.size(); i++ ) {
-				$("#col_" + ds_weather.get(i, "eqNo")).show();
-			}
-			$("#collapseBtn").attr("class","fa fa-angle-up") ;
-		}
 
-		if($("#collapseBtn").attr('class') == "svg-inline--fa fa-angle-up fa-w-10"  ) {
-			for(var i=4; i < ds_weather.size(); i++ ) {
-				$("#col_" + ds_weather.get(i, "eqNo")).hide();
-			}
-			$("#collapseBtn").attr("class","fa fa-angle-down") ;
-		}
-	});
-
-	$("#toggleBtn1,#toggleBtn2,#toggleBtn3,#toggleBtn4,#toggleBtn5,#toggleBtn6,#toggleBtn7").click(function(){
+	$("#toggleBtn1,#toggleBtn2,#toggleBtn3,#toggleBtn5").click(function(){
 		if( $(this).attr("aria-expanded") == "true" ) {
 			 $(this).find('svg').attr('class','svg-inline--fa fa-angle-down fa-w-10');
 		}
@@ -199,35 +181,16 @@ function cf_SetEventListener() {
 		f_moveNoti("", "SM0601");
 	});
 
-	// 안전속보 더보기 버튼
-	$("#safetyGoAdd").click(function() {
-		f_moveNoti("", "SM0801");
-	});
-
 	$("#notiList").on("click", "[id^='noti_']" , function(){
 		var notiId = $(this).attr("id");
 		notiNo = notiId.substring(5) ;
 
-		cf_RetrieveNoti(notiNo,"notice");
-
-	});
-
-	$("#safetyList").on("click", "[id^='safe_']" , function(){
-		var safeId = $(this).attr("id");
-		notiNo = safeId.substring(5) ;
-
-		cf_RetrieveNoti(notiNo,"safety");
+		cf_RetrieveNoti(notiNo);
 
 	});
 
 	$("#modalNotiGo").on("click", function(){
-		var menuCd = "";
-		if($("#notiDivVal").val() == "notice") {
-			menuCd = "SM0601"
-		}
-		if($("#notiDivVal").val() == "safety") {
-			menuCd = "SM0801"
-		}
+		var menuCd = "SM0601";
 		f_moveNoti(notiNo,menuCd);
 
 	});
@@ -250,11 +213,15 @@ function cf_SetEventListener() {
 	});
 
 	$('#wo').on('click',function() {
-		f_moveWorkOrder("", "WO0301","CA");
+		f_moveWorkOrder("", "WO0301","CA,YR");
 	});
 
 	$('#pmi').on('click',function() {
 		f_moveCheckResult("", "IN0401");
+	});
+
+	$('#woCmpl').on('click',function() {
+		f_moveWorkOrder("", "WO0301","YZ");
 	});
 
 	$('#appCount').on('click',function() {
@@ -297,70 +264,6 @@ function cf_SetEventListener() {
 
 	});
 
-	$("#weather").on("click", ".fair_bottom [id^='weather_']" , function(){
-		var weatherId = $(this).attr('id').substring(8);
-		if($("#woCnt_"+weatherId).val() == 0 && $("#totCnt_"+weatherId).val() == 0) {
-			gf_ToastMsg('조회 데이터가 없습니다', 'danger', 'N') ;
-		} else {
-			f_moveWorkOrder(weatherId, "WO0201","");
-		}
-	});
-
-	$("#prcsWeather").on('click',function() {
-		$("#prcsWeather").css('background-color','#000');
-		$("#prcsWeather").css('color','#fff');
-		$("#prcsWeather").css('font-weight','bold');
-		$("#tpWeather").css('background-color','');
-		$("#tpWeather").css('color','');
-		$("#tpWeather").css('font-weight','');
-		$("#locWeather").css('background-color','');
-		$("#locWeather").css('color','');
-		$("#locWeather").css('font-weight','');
-		weatherChkSts = "PRCS" ;
-
-		retrieveWeatherPrcsMT() ;
-	});
-	$("#tpWeather").on('click',function() {
-		$("#tpWeather").css('background-color','#000');
-		$("#tpWeather").css('color','#fff');
-		$("#tpWeather").css('font-weight','bold');
-		$("#prcsWeather").css('background-color','');
-		$("#prcsWeather").css('color','');
-		$("#prcsWeather").css('font-weight','');
-		$("#locWeather").css('background-color','');
-		$("#locWeather").css('color','');
-		$("#locWeather").css('font-weight','');
-		weatherChkSts = "TP" ;
-
-		retrieveWeatherTpMT() ;
-	});
-	$("#locWeather").on('click',function() {
-		$("#locWeather").css('background-color','#000');
-		$("#locWeather").css('color','#fff');
-		$("#locWeather").css('font-weight','bold');
-		$("#prcsWeather").css('background-color','');
-		$("#prcsWeather").css('color','');
-		$("#prcsWeather").css('font-weight','');
-		$("#tpWeather").css('background-color','');
-		$("#tpWeather").css('color','');
-		$("#tpWeather").css('font-weight','');
-		weatherChkSts = "LOC" ;
-
-		retrieveWeatherLocMT() ;
-	});
-
-	$("#btnSync").on('click',function() {
-		if(weatherChkSts == "PRCS") {
-			retrieveWeatherPrcsMT() ;
-		} else if(weatherChkSts == "TP") {
-			retrieveWeatherTpMT() ;
-		} else if(weatherChkSts == "LOC") {
-			retrieveWeatherLocMT() ;
-		}
-
-	});
-
-
 
 }
 
@@ -371,14 +274,12 @@ function cf_SetEventListener() {
  * @version 1.0
  */
 function cf_InitForm() {
-	retrieveWeatherPrcsMT();
-	retrieveWorkInfoCntList();
 	retrieveApprInfoCntList();
 	retrieveNotiList();
-	retrieveSafetyList();
-	retrieveWeekInspectionChart();
-	retrieveWorkOrderAnalysisChart();
-	//f_makeChart2();
+	if(gv_menuSysDiv == "EMS") {
+		retrieveWorkInfoCntList();			//작업정보
+		retrieveWeekInspectionChart();		//주간점검현황
+	}
 }
 
 /**
@@ -387,7 +288,7 @@ function cf_InitForm() {
  * @since 2017-03-15
  * @version 1.0
  */
-function f_Callback(strSvcId,  resultData) {
+function lf_Callback(strSvcId,  resultData) {
 
 	if (!gf_ChkTransaction(strSvcId, resultData, true)) {
 		return;
@@ -399,6 +300,7 @@ function f_Callback(strSvcId,  resultData) {
 	  		$("#woPlan").empty();
 	  		$("#wo").empty();
 	  		$("#pmi").empty();
+	  		$("#woCmpl").empty();
 
 	  		ds_WorkInfoCntList.setAllData(resultData.ds_WorkInfoCntList);
 
@@ -406,6 +308,7 @@ function f_Callback(strSvcId,  resultData) {
 	  		$('#woPlan').append('<a style="cursor: pointer;">' + resultData.ds_WorkInfoCntList[0].woPlan + '건</a>');
 	  		$('#wo').append('<a style="cursor: pointer;">' + resultData.ds_WorkInfoCntList[0].wo + '건</a>');
 	  		$('#pmi').append('<a style="cursor: pointer;">' + resultData.ds_WorkInfoCntList[0].pmi + '건</a>');
+	  		$('#woCmpl').append('<a style="cursor: pointer;">' + resultData.ds_WorkInfoCntList[0].woCmpl + '건</a>');
 
 			break;
 	  	case "RETRIEVE_APPRINFOCNTLIST" :
@@ -425,38 +328,21 @@ function f_Callback(strSvcId,  resultData) {
 	  		$("#notiList").empty();
 	  		ds_NoticeList.setAllData(resultData.ds_NoticeList);
 
-	  		for(var i = 0; i < resultData.ds_NoticeList.length; i++ ) {
-	  			var j = i+1;
-	  			$('#notiList').append('<tr><td style="text-align:center;">' + j + '</td><td style="text-align:left;"><a style="cursor: pointer;" id="noti_' + resultData.ds_NoticeList[i].notiNo +'">' + resultData.ds_NoticeList[i].notiNm + '</a></td><td style="text-align:center;">' + resultData.ds_NoticeList[i].fstRegDt + ' / ' + resultData.ds_NoticeList[i].fstRegUser + '</td></tr>');
+			if( ds_NoticeList.size() > 0 ){
+	  			for(var i = 0; i < resultData.ds_NoticeList.length; i++ ) {
+	  				var j = i+1;
+	  				$('#notiList').append('<tr><td style="text-align:center;">' + j + '</td><td style="text-align:left;"><a style="cursor: pointer;" id="noti_' + resultData.ds_NoticeList[i].notiNo +'">' + resultData.ds_NoticeList[i].notiNm + '</a></td><td style="text-align:center;">' + resultData.ds_NoticeList[i].fstRegDt + ' / ' + resultData.ds_NoticeList[i].fstRegUser + '</td></tr>');
+	  			}
 	  		}
 
 			break;
-	  	case "RETRIEVE_SAFETYLIST" :
-	  		$("#safetyList").empty();
-	  		ds_SafetyList.setAllData(resultData.ds_SafetyList);
-	  		for(var i = 0; i < resultData.ds_SafetyList.length; i++ ) {
-	  			var j = i+1;
-	  			$('#safetyList').append('<tr><td style="text-align:center;">' + j + '</td><td style="text-align:left;"><a style="cursor: pointer;" id="safe_' + resultData.ds_SafetyList[i].notiNo +'">' + resultData.ds_SafetyList[i].notiNm + '</a></td><td style="text-align:center;">' + resultData.ds_SafetyList[i].fstRegDt + ' / ' + resultData.ds_SafetyList[i].fstRegUser + '</td></tr>');
-	  		}
-
-			break;
-
 		case "RETRIEVE_NOTI" :
 	  		if(resultData.ds_NotiFormList.length == 0) return;
-	  		if($(window)[0].innerWidth < 1000) {
-	  			$('#notiModal').css('top',Math.max(0,(($('#notiDiv').offset().top)*0.9))+'px');
-	  		} else {
+	  		if($(window)[0].innerWidth >= 1000) {
 	  			$('#notiModal').css('top','0px');
 	  		}
-	 		 $("#notiModal").modal('show');
-	 		 if(resultData.ds_NotiFormList[0].notiDiv == 'notice') {
-	 		 	$("#modalNotiGo").html("공지사항이동");
-	 		 	$("#notiDivVal").val("notice");
-	 		 }
-	 		 if(resultData.ds_NotiFormList[0].notiDiv == 'safety') {
-	 		 	$("#modalNotiGo").html("안전속보이동");
-	 		 	$("#notiDivVal").val("safety");
-	 		 }
+	 		$("#notiModal").modal('show');
+ 		 	$("#modalNotiGo").html("공지사항이동");
 
 	 		 if(resultData.ds_NotiFormList[0].fileAtchId != null) {
 	 			 $('#fileAtchId').val(resultData.ds_NotiFormList[0].fileAtchId);
@@ -471,93 +357,6 @@ function f_Callback(strSvcId,  resultData) {
 	  		ds_chart1.setAllData(resultData.ds_chart1);
 	  		f_makeChart1();
 			break;
-
-		case "RETRIEVE_WORKORDERANALYSISCHART" :
-			var currentDay = new Date();
-			var theYear = currentDay.getFullYear();
-			var theMonth = currentDay.getMonth()+1;
-			theMonth = String(theMonth).length === 1 ? '0' + theMonth : theMonth;
-
-			var currentDate = theYear + "-" + theMonth;
-
-	  		var _dataResult = resultData["ds_chart2"];
-			var categoryList = [];
-			var seriesVal = [];
-
-			var chartNm = [];
-			var count1  = [];
-			var count2  = [];
-			var count3  = [];
-			var count4  = [];
-			var count5  = [];
-			var count6  = [];
-			var count7  = [];
-			var count8  = [];
-			var count9  = [];
-			var count10 = [];
-			var count11 = [];
-			var count12 = [];
-
-			var countArr = [];
-
-			//시작달
-			var startMonth = parseInt(currentDate.substr(5,2),10);
-			//챠트달에 넣을 배열
-			var month = [];
-
-			var j = 0;
-
-			for(i= startMonth; i<13; i++)
-			{
-				month.push(startMonth + j+"월");
-				j++;
-			}
-
-			for(i= 1; i<startMonth; i++)
-			{
-				month.push(i+"월");
-			}
-
-			if (_dataResult) {
-			   _dataResult.forEach(function(obj) {
-
-
-				   chartNm.push(obj.chartNm);
-
-				   count1.push(parseInt(obj.count1));
-				   count2.push(parseInt(obj.count2));
-				   count3.push(parseInt(obj.count3));
-				   count4.push(parseInt(obj.count4));
-				   count5.push(parseInt(obj.count5));
-				   count6.push(parseInt(obj.count6));
-				   count7.push(parseInt(obj.count7));
-				   count8.push(parseInt(obj.count8));
-				   count9.push(parseInt(obj.count9));
-				   count10.push(parseInt(obj.count10));
-				   count11.push(parseInt(obj.count11));
-				   count12.push(parseInt(obj.count12));
-
-			   });
-			}
-			//else {
-			//	gf_ToastMsg('선택된 데이터가 없습니다', 'danger', 'N') ;
-			//}
-
-			if(_dataResult != null ) {
-				for(var i=0;i < _dataResult.length; i++) {
-					var datas = [count1[i],count2[i],count3[i],count4[i],count5[i],count6[i],count7[i],count8[i],count9[i],count10[i],count11[i],count12[i]];
-					seriesVal.push({ name:chartNm[i], data:datas });
-
-				}
-			}
-
-			f_makeChart2(categoryList, seriesVal, month);
-
-		break;
-	case "RETRIEVE_WEATHER" :
-  		ds_weather.setAllData(resultData.ds_weather);
-  		makeWeaterMT() ;
-		break;
 	default:
 		break;
 	}
@@ -581,13 +380,20 @@ function cf_IsClosed() {
 }
 
 function retrieveWorkInfoCntList(){
+	var forgCd = "";
+	if(gv_orgCd == "000455" || gv_orgCd == "000261" || gv_orgCd == "000396" || gv_orgCd == "000397") {
+		forgCd = "000328";
+	} else {
+		forgCd = gv_orgCd;
+	}
+
 	var params = {
-		orgCd : gv_orgCd
+		orgCd : forgCd
 	};
 
 	var dataSets ={
 	};
-	gf_Transaction("RETRIEVE_WORKORDERCNTLIST", "/sys/sysMgmt/main/retrieveWorkInfoCntList.xpl", params, dataSets, "f_Callback", true);
+	gf_Transaction("RETRIEVE_WORKORDERCNTLIST", "/sys/sysMgmt/main/retrieveWorkInfoCntList.xpl", params, dataSets, "lf_Callback", true);
 }
 
 function retrieveApprInfoCntList(){
@@ -619,17 +425,12 @@ function retrieveApprInfoCntList(){
 
 	var dataSets ={
 	};
-	gf_Transaction("RETRIEVE_APPRINFOCNTLIST", "/sys/sysMgmt/main/retrieveApprInfoCntList.xpl", params, dataSets, "f_Callback", true);
+	gf_Transaction("RETRIEVE_APPRINFOCNTLIST", "/sys/sysMgmt/main/retrieveApprInfoCntList.xpl", params, dataSets, "lf_Callback", true);
 }
 
 function retrieveNotiList(){
-	gf_Transaction("RETRIEVE_NOTICELIST", "/sys/sysMgmt/main/retrieveNotiList.xpl", {}, {}, "f_Callback", true);
+	gf_Transaction("RETRIEVE_NOTICELIST", "/sys/sysMgmt/main/retrieveNotiList.xpl", {}, {}, "lf_Callback", true);
 }
-
-function retrieveSafetyList(){
-	gf_Transaction("RETRIEVE_SAFETYLIST", "/sys/sysMgmt/main/retrieveSafetyList.xpl", {}, {}, "f_Callback", true);
-}
-
 
 function retrieveWeekInspectionChart(){
 
@@ -666,7 +467,7 @@ function retrieveWeekInspectionChart(){
 
 	var dataSets ={
 	};
-	 gf_Transaction("RETRIEVE_WEEKINSPECTIONCHART", "/sys/sysMgmt/main/retrieveWeekInspectionChart.xpl", params, dataSets, "f_Callback", true);
+	 gf_Transaction("RETRIEVE_WEEKINSPECTIONCHART", "/sys/sysMgmt/main/retrieveWeekInspectionChart.xpl", params, dataSets, "lf_Callback", true);
 }
 
 function f_moveAppr(param, menuCd) {
@@ -702,18 +503,17 @@ function f_moveWorkOrder(param, menuCd,woSts) {
 		});
 	});
 
-	if(weatherChkSts == 'PRCS') {
-		v_eqClsDiv = 'EQ_PRCS' ;
-	} else if(weatherChkSts == 'TP') {
-		v_eqClsDiv = 'EQ_TP' ;
-	} else if(weatherChkSts == 'LOC') {
-		v_eqClsDiv = 'EQ_LOC' ;
+	var forgCd = "";
+	if(gv_orgCd == "000455" || gv_orgCd == "000261" || gv_orgCd == "000396" || gv_orgCd == "000397") {
+		forgCd = "000328";
+	} else {
+		forgCd = gv_orgCd;
 	}
 
 	var params = {
 		woSts : woSts,
 		orgCdDesc : gv_orgNm,
-		orgCd : gv_orgCd,
+		orgCd : forgCd,
 		clsCdOne : param,
 		eqClsDiv : v_eqClsDiv
 	};
@@ -766,33 +566,14 @@ function f_moveNoti(param, menuCd) {
 	parent.f_AddTab(menuCd, params) ;	//공지사항 화면 오픈
 }
 
-function cf_RetrieveNoti(notiNo, notiDiv){
+function cf_RetrieveNoti(notiNo){
 	var params = {
 		notiNo : notiNo,
-		notiDiv : notiDiv
 	};
 	var dataSets ={
 	};
 
-	gf_Transaction("RETRIEVE_NOTI", "/sys/sysMgmt/notiForm/retrieveNotiFirst.xpl", params, dataSets, "f_Callback", true);
-}
-
-function retrieveWorkOrderAnalysisChart(){
-
-	var currentDay = new Date();
-	var theYear = currentDay.getFullYear();
-	var theMonth = currentDay.getMonth()+1;
-	theMonth = String(theMonth).length === 1 ? '0' + theMonth : theMonth;
-
-	var currentDate = theYear + "-" + theMonth;
-
-	var params = {
-		currentDate : currentDate
-	};
-	var dataSets ={
-	};
-
-	gf_Transaction("RETRIEVE_WORKORDERANALYSISCHART", "/sys/sysMgmt/main/retrieveWorkOrderAnalysisChart.xpl", params, dataSets, "f_Callback", true);
+	gf_Transaction("RETRIEVE_NOTI", "/sys/sysMgmt/notiForm/retrieveNotiFirst.xpl", params, dataSets, "lf_Callback", true);
 }
 
 function f_makeChart1() {
@@ -804,7 +585,7 @@ function f_makeChart1() {
 	    chart: {
 	        type: 'column',
 	        height : 300,
-	        width : 480
+	        width : 600
 	    },
 	    title: {
 	        text: ''
@@ -880,170 +661,9 @@ function f_makeChart1() {
 	    }],
 	    credits : {
 			enabled : false
-		}
+		},
+		exporting: {
+	        enabled: false
+	    },
 	});
-}
-
-function f_makeChart2(categoryList, seriesVal, month){
-	chartGrid = new Highcharts.Chart({
-		chart: {
-			renderTo: 'container2',
-			type: 'line',
-			height : 300,
-			width : 480
-		},
-		title: {
-			text: ''
-		},
-		credits: {
-            enabled: false
-        },
-		xAxis: {
-			categories: month,
-			width:400
-		},
-		yAxis: {
-			title: {
-				text: ''
-			},
-			plotLines: [{
-				value: 0,
-				width: 1,
-				color: '#808080'
-			}]
-		},
-		tooltip: {
-			formatter: function() {
-					return '<b>'+ this.series.name +'</b><br/>'+
-					this.x +': '+ this.y;
-			}
-		},
-		legend: {
-			align: 'right',
-			verticalAlign: 'bottom',
-		},
-		plotOptions : {
-			column : {
-				stacking : 'normal',
-				dataLabels : {
-					enabled : true,
-					color : (Highcharts.theme && Highcharts.theme.dataLabelsColor)
-							|| 'white'
-				}
-			},
-			series : {
-				point: {
-					events: {
-						click: function () {
-							var params = {
-								moveDiv : 'MAIN'
-							}
-							f_moveMT0201(params, "ST0201","");
-						}
-					}
-				},
-				pointWidth : 40
-			}
-		},
-		series: seriesVal
-	});
-}
-
-function retrieveWeatherPrcsMT(){
-	var params = {
-
-	};
-	var dataSets ={
-	};
-
-	gf_Transaction("RETRIEVE_WEATHER", "/sys/sysMgmt/main/retrieveWeatherPrcsMT.xpl", params, dataSets, "f_Callback", true);
-}
-
-function retrieveWeatherTpMT(){
-	var params = {
-
-	};
-	var dataSets ={
-	};
-
-	gf_Transaction("RETRIEVE_WEATHER", "/sys/sysMgmt/main/retrieveWeatherTpMT.xpl", params, dataSets, "f_Callback", true);
-}
-
-
-function retrieveWeatherLocMT(){
-	var params = {
-
-	};
-	var dataSets ={
-	};
-
-	gf_Transaction("RETRIEVE_WEATHER", "/sys/sysMgmt/main/retrieveWeatherLocMT.xpl", params, dataSets, "f_Callback", true);
-}
-
-
-function makeWeaterMT() {
-
-	var ds_weatherSize = ds_weather.size() ;
-	var weather = $("#weather");
-	var weatherImg ;
-
-
-	var template = [];
-
-	template.push('    <div class="col-lg-3" id="col_#{eqNo}">  		                                                      ');
-	template.push('        <div class="row_fair">                                                                             ');
-	template.push('            <div class="fair_top">                                                                         ');
-	template.push('                <img id="weatherImg_#{eqNo}" src="/images/btn/sun.png"          >                          ');
-	template.push('            </div>                                                                                         ');
-	template.push('            <div class="fair_bottom">                                                                      ');
-	template.push('                <div style="text-align:center; padding: 15px 0px;">                   ');
-	template.push('                    <a class="hoverclass" id="weather_#{eqNo}" href="#"><input type="hidden" id="woCnt_#{eqNo}" value="#{woCnt}"><input type="hidden" id="totCnt_#{eqNo}" value="#{totCnt}"><label style="cursor:pointer;">#{eqNm}</label><br><label style="cursor:pointer;">(긴급고장 #{totCnt}회 / 조치 #{woCnt}회)</label></a>              ');
-	template.push('                </div>                                                                                      ');
-	template.push('            </div>                                                                                          ');
-	template.push('        </div>                                                                                              ');
-	template.push('    </div>                                                                                                  ');
-
-
-	weather = weather.find("ul");
-	$("#weatherUl *").remove();
-	for(var i = 0 ; i < ds_weather.size(); i++){
-		var eqNo = ds_weather.get(i, "eqNo");
-		var eqNm = ds_weather.get(i, "eqNm");
-		var totCnt = ds_weather.get(i, "totCnt");
-		var woCnt = ds_weather.get(i, "woCnt");
-		var woPer = ds_weather.get(i, "woPer");
-
-		var templated = template.join("");
-		templated = templated.replace( /#\{eqNo\}/g, eqNo ).replace( /#\{eqNm\}/g, eqNm ).replace( /#\{totCnt\}/g, totCnt ).replace( /#\{woCnt\}/g, woCnt );
-
-		weather.append(templated);
-
-		if(ds_weather.getAllData()[i].totCnt == 0) {
-			$('#weatherImg_' +eqNo).attr('src','/images/btn/sun.png');
-		} else if(ds_weather.getAllData()[i].totCnt > 0 && ds_weather.getAllData()[i].totCnt < 3 ) {
-			if(ds_weather.getAllData()[i].woPer >= 50) {
-				$('#weatherImg_' +eqNo).attr('src','/images/btn/cloud-sun.png');
-			} else {
-				$('#weatherImg_' +eqNo).attr('src','/images/btn/cloud.png');
-			}
-		} else if(ds_weather.getAllData()[i].totCnt > 2) {
-			if(ds_weather.getAllData()[i].woPer >= 50) {
-				$('#weatherImg_' +eqNo).attr('src','/images/btn/cloud-sun.png');
-			} else {
-				$('#weatherImg_' +eqNo).attr('src','/images/btn/rain.png');
-			}
-		}
-	}
-
-	$(window).trigger("resize");
-
-	if(ds_weatherSize > 4 ) {
-		for(var i=4; i < ds_weatherSize; i++ ) {
-			$("#col_"+ds_weather.get(i, "eqNo")).hide();
-		}
-		$("#toggleBtn0").show();
-	} else {
-		$("#toggleBtn0").hide();
-	}
-
 }

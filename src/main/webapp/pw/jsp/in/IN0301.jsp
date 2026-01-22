@@ -62,7 +62,7 @@
 
 								<div class="toolbar">
 									<nav style="padding: 6px;">
-										<button type="button" class="btn btn-primary" id="formRetrieve">조회</button>
+										<button type="button" class="btn btn-primary" id="formRetrieve">retrieve</button>
 									</nav>
 								</div>
 							</header>
@@ -84,43 +84,15 @@
 											</div>
 										</div>
 										<div class="col-lg-4">
-											<label class="col-lg-3 col-form-label" style="text-align:right;line-height: 250%;">점검구분</label>
+											<label class="col-lg-3 col-form-label" style="text-align:right;line-height: 250%;">설비등급</label>
 											<div class="col-lg-9">
-												<!-- <select class="form-control" name="fchkTp" id="fchkTp"></select> -->
-												<select class="sel_st1" name="fchkTp" id="fchkTp" multiple="multiple"></select>
+												<select class="sel_st1" name="feqGrd" id="feqGrd" multiple="multiple"></select>
 											</div>
 										</div>
 										<div class="col-lg-4">
 											<label class="col-lg-3 col-form-label" style="text-align:right;line-height: 250%;">점검번호</label>
 											<div class="col-lg-9">
 												<input class="form-control form-control-sm" name="fchkNo" id="fchkNo" type="text"/>
-											</div>
-										</div>
-									</div>
-									<div class="col-lg-12">
-										<div class="col-lg-4">
-											<label class="col-lg-3 col-form-label" style="text-align:right;line-height: 250%;">설비번호</label>   
-											<div class="col-lg-9">
-												<input class="form-control form-control-sm" name="feqNo" id="feqNo" type="text" style="display:inline-block;width:40%;"/>
-												<a id="feqNoBtn" href="javascript:" style="cursor:pointer;"><i class="fab fa-sistrix"></i></a>
-												<input class="form-control form-control-sm" name="feqNoDesc" id="feqNoDesc" type="text" readonly="readonly" style="display:inline-block;width:52%;"/>
-												<input name="fchildYn"  id="fchildYn" type="checkbox" value="Y"><label for="fchildYn" style="font-weight: normal;">하위폴더포함</label>
-											</div>
-										</div>
-										<div class="col-lg-4">
-											<label class="col-lg-3 col-form-label" style="text-align:right;line-height: 250%;">점검부서</label>
-											<div class="col-lg-9">
-												<input class="form-control form-control-sm" name="forgCd" id="forgCd" type="text" style="display:inline-block;width:40%;"/>
-												<a id="forgCdBtn" href="javascript:" style="cursor:pointer;"><i class="fab fa-sistrix"></i></a>
-												<input class="form-control form-control-sm" name="forgCdDesc" id="forgCdDesc" type="text" readonly="readonly" style="display:inline-block;width:52%;"/>
-											</div>
-										</div>
-
-										<div class="col-lg-4">
-											<label class="col-lg-3 col-form-label" style="text-align:right;line-height: 250%;">주기</label>
-											<div class="col-lg-9">
-												<input class="form-control form-control-sm" name="fcycleCd" id="fcycleCd" type="text" style="display:inline-block;width:40%;"/>
-												<select class="form-control" name="fcycleTp" id="fcycleTp" style="display:inline-block;width:58%;"></select>  
 											</div>
 										</div>
 									</div>
@@ -134,16 +106,31 @@
 									<header>
 										<h5>예방점검일정</h5>
 										<div class="toolbar">
-											<div class="" style="text-align:right;">
-												<button type="button" class="btn btn-light btn-sm" id="moveDayMinus">게획일(-1일)변경</button>
-												<button type="button" class="btn btn-light btn-sm" id="moveDayPlus">게획일(+1일)변경</button>											
-												<button type="button" class="btn btn-light btn-sm" id="createRowSave">일정생성</button>
+											<div class="" style="text-align:right;width: 550px;">
+												<label class="col-lg-3 col-form-label" style="text-align:right;line-height: 100%;margin-top: 8px;border-left-width: 30px;padding-left: 0px;margin-left: 60px;">변경일수</label>
+												<input class="form-control form-control-sm" name="moveDays" id="moveDays" type="text" style="text-align:center;display:inline-block;width:20%;font-weight: bold;">
+												<button type="button" class="btn btn-light btn-sm" id="moveDayPlus" style="font-weight: bold;">( + ) 변경</button>
+												<button type="button" class="btn btn-light btn-sm" id="moveDayMinus" style="font-weight: bold;">( - ) 변경</button>
+												<button type="button" class="btn btn-light btn-sm" id="createRowSave" style="font-weight: bold;">일정생성</button>
 											</div>
 										</div>
 									</header>
 								</div>
-								<div class="panel-body" style="position:grid; height:585px; padding-top: 5px; padding-right: 0px; padding-left: 0px;">
-								    <div id="in0301List" data-ax5grid="in0301List" data-ax5grid-config="{ showLineNumber: true, showRowSelector: true, autowidth:true, sortable: false, header: {align:'center'}, dsNm:'ds_IN0301List', grdNm:'점검일정 생성'}" style="height: 100%;"></div>
+								<div class="panel-body" style="position:grid; height:300px; padding-top: 5px; padding-right: 0px; padding-left: 0px;">
+								    <div id="in0301List" data-ax5grid="in0301List" data-ax5grid-config="{ showLineNumber: true, showRowSelector: true, autowidth:true, sortable: true, header: {align:'center'}, dsNm:'ds_IN0301List', grdNm:'점검일정 생성'}" style="height: 100%;"></div>
+								</div>
+								<div class="panel-body" style="position:grid; height:150px; padding-top: 5px; padding-right: 0px; padding-left: 0px;">
+								    <div id="in0301TotalList" data-ax5grid="in0301TotalList" data-ax5grid-config="{ showLineNumber: false, showRowSelector: false, autowidth:true, sortable: true, header: {align:'center'}, dsNm:'ds_IN0301SubList', grdNm:'일정합계'}" style="height: 100%;"></div>
+								</div>
+
+
+								<div class="box ui-sortable-handle">
+									<header>
+										<h5>점검별 담당자</h5>
+									</header>
+								</div>
+								<div class="panel-body" style="position:grid; height:250px; padding-top: 5px; padding-right: 0px; padding-left: 0px;">
+								    <div id="in0301SubList" data-ax5grid="in0301SubList" data-ax5grid-config="{ showLineNumber: false, showRowSelector: false, autowidth:true, sortable: true, header: {align:'center'}, dsNm:'ds_IN0301SubList', grdNm:'담당자별일정'}" style="height: 100%;"></div>
 								</div>
 							</div>
 						</div>

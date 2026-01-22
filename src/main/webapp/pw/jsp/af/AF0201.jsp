@@ -64,7 +64,7 @@
 									<nav style="padding: 6px;">
 										<button type="button" class="btn btn-primary" id="af0201ApprY">결재 승인</button>
 										<button type="button" class="btn btn-primary" id="af0201ApprN">결재 반려</button>
-										<button type="button" class="btn btn-primary" id="af0201Retrieve">조회</button>
+										<button type="button" class="btn btn-primary" id="af0201Retrieve">retrieve</button>
 									</nav>
 								</div>
 							</header>

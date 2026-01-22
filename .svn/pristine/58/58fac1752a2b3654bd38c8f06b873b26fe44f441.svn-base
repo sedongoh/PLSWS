@@ -1,0 +1,219 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--************************************************************************************
+* Program Name : 연간휴일지정
+* Description : 연간휴일지정
+* Author : jit13
+* Created Date :
+* SQL 목록
+***************************************************************************************
+* SQLID                 설명
+***************************************************************************************
+* retrieveMT0301     : 연간휴일지정
+*************************************************************************************-->
+<mapper namespace="mt0301">
+    <!-- 연간휴일지정 조회 -->
+    <select id="retrieveMT0301" parameterType="map" resultType="map" >
+        <![CDATA[ /* mt0301.retrieveMT0301 */ ]]>
+        SELECT X.CAL_CD
+             , X.CAL_NM
+             , X.SUN
+             , X.MON
+             , X.TUE
+             , X.WED
+             , X.THU
+             , X.FRI
+             , X.SAT
+             , X.CMMNT
+             , X.COMPANY_CD
+          FROM MT0301M X
+         WHERE X.USE_YN = 'Y'
+           AND X.COMPANY_CD = #{companyCd}
+    </select>
+
+    <insert id="saveMT0301List" parameterType="map" >
+        <![CDATA[ /* mt0301.saveMT0301List */ ]]>
+        INSERT INTO MT0301M (
+               CAL_CD
+             , CAL_NM
+             , SUN
+             , MON
+             , TUE
+             , WED
+             , THU
+             , FRI
+             , SAT
+             , CMMNT
+             , FST_REG_DT
+             , FST_REG_USER_ID
+             , FNL_EDIT_DT
+             , FNL_EDIT_USER_ID
+             , USE_YN
+             , COMPANY_CD
+        )
+        VALUES (
+               #{calCd}
+             , #{calNm}
+             , #{sun}
+             , #{mon}
+             , #{tue}
+             , #{wed}
+             , #{thu}
+             , #{fri}
+             , #{sat}
+             , #{cmmnt}
+             , GETDATE()
+             , #{fstRegUserId}
+             , GETDATE()
+             , #{fnlEditUserId}
+             , 'Y'
+             , #{companyCd}
+        )
+    </insert>
+
+    <update id="updateMT0301List" parameterType="map" >
+        <![CDATA[ /* mt0301.updateMT0301List */ ]]>
+        UPDATE MT0301M
+          SET
+              CAL_NM           = #{calNm}
+            , SUN              = #{sun}
+            , MON              = #{mon}
+            , TUE              = #{tue}
+            , WED              = #{wed}
+            , THU              = #{thu}
+            , FRI              = #{fri}
+            , SAT              = #{sat}
+            , CMMNT            = #{cmmnt}
+            , FNL_EDIT_DT      = GETDATE()
+            , FNL_EDIT_USER_ID = #{fnlEditUserId}
+        WHERE CAL_CD = #{calCd}
+          AND COMPANY_CD = #{companyCd}
+    </update>
+
+    <delete id="deleteMT0301List" parameterType="map" >
+        <![CDATA[ /* mt0301.deleteMT0301List */ ]]>
+        UPDATE MT0301M SET USE_YN = 'N' WHERE CAL_CD = #{calCd} AND COMPANY_CD = #{companyCd}
+    </delete>
+
+    <select id="retrieveMT0301CalList" parameterType="map" resultType="map" >
+        <![CDATA[ /* mt0301.retrieveMT0301CalList */ ]]>
+        SELECT A.IN_DAYS inDays, A.IN_CALCD calCd
+          FROM (
+                 SELECT TO_CHAR(TRUNC (TO_DATE(REPLACE(#{exportYmd},'-','') + '01', 'YYYYMMDD'), 'MM') + LEV - 1,'YYYY-MM-DD') IN_DAYS
+                      , TO_CHAR(TRUNC (TO_DATE(REPLACE(#{exportYmd},'-','') + '01', 'YYYYMMDD'), 'MM') + LEV - 1,'d') IN_WEEKS
+                      , #{calCd} IN_CALCD
+                   FROM (SELECT LEVEL AS LEV
+                        CONNECT BY LEVEL <![CDATA[ <= ]]> TO_CHAR (LAST_DAY (TO_DATE(REPLACE(#{exportYmd},'-','') + '01','YYYYMMDD')), 'DD')) ) A
+                          WHERE A.IN_WEEKS IN (
+                                    SELECT COL_NAME
+                                      FROM (
+                                             SELECT '1' COL_NAME, SUN COL_VALUE  FROM MT0301M WHERE CAL_CD = #{calCd} AND COMPANY_CD = #{companyCd}
+                                              UNION
+                                             SELECT '2' COL_NAME, MON COL_VALUE  FROM MT0301M WHERE CAL_CD = #{calCd} AND COMPANY_CD = #{companyCd}
+                                              UNION
+                                             SELECT '3' COL_NAME, TUE COL_VALUE  FROM MT0301M WHERE CAL_CD = #{calCd} AND COMPANY_CD = #{companyCd}
+                                              UNION
+                                             SELECT '4' COL_NAME, WED COL_VALUE  FROM MT0301M WHERE CAL_CD = #{calCd} AND COMPANY_CD = #{companyCd}
+                                              UNION
+                                             SELECT '5' COL_NAME, THU COL_VALUE  FROM MT0301M WHERE CAL_CD = #{calCd} AND COMPANY_CD = #{companyCd}
+                                              UNION
+                                             SELECT '6' COL_NAME, FRI COL_VALUE  FROM MT0301M WHERE CAL_CD = #{calCd} AND COMPANY_CD = #{companyCd}
+                                              UNION
+                                             SELECT '7' COL_NAME, SAT COL_VALUE  FROM MT0301M WHERE CAL_CD = #{calCd} AND COMPANY_CD = #{companyCd}
+                                     ) B
+                                    WHERE B.COL_VALUE = 'Y'
+                               )
+    </select>
+
+    <insert id="insertCalDate" parameterType="map">
+        <![CDATA[ /* mt0301.insertCalDate */ ]]>
+        INSERT INTO MT0301D (
+               CAL_CD
+             , COMPANY_CD
+             , EXPORT_YMD
+             , WORK_YN
+             , FST_REG_DT
+             , FST_REG_USER_ID
+             , FNL_EDIT_DT
+             , FNL_EDIT_USER_ID
+        )
+        VALUES (
+               #{calCd}
+             , #{companyCd}
+             , #{inDays}
+             , 'Y'
+             , GETDATE()
+             , #{fstRegUserId}
+             , GETDATE()
+             , #{fstRegUserId}
+        )
+    </insert>
+
+    <delete id="delCalDate" parameterType="map">
+        <![CDATA[ /* mt0301."delCalDate" */ ]]>
+        DELETE
+          FROM MT0301D
+         WHERE CAL_CD = #{calCd}
+           AND COMPANY_CD = #{companyCd}
+           AND SUBSTRING(EXPORT_YMD,0,5) = #{exportYmd}
+    </delete>
+
+    <select id="retrieveMT0301Sub" parameterType="map" resultType="map" >
+        <![CDATA[ /* mt0301.retrieveMT0301Sub */ ]]>
+        SELECT X.CAL_CD
+             , X.EXPORT_YMD
+             , X.WORK_YN
+             , X.COMPANY_CD
+          FROM MT0301D X
+         WHERE X.CAL_CD = #{calCd}
+           AND X.COMPANY_CD = #{companyCd}
+           AND SUBSTRING(X.EXPORT_YMD,0,5) = #{exportYmd}
+    </select>
+
+    <insert id="saveMT0301ListSub" parameterType="map">
+        <![CDATA[ /* mt0301.saveMT0301ListSub */ ]]>
+        INSERT INTO MT0301D (
+               CAL_CD
+             , COMPANY_CD
+             , EXPORT_YMD
+             , WORK_YN
+             , FST_REG_DT
+             , FST_REG_USER_ID
+             , FNL_EDIT_DT
+             , FNL_EDIT_USER_ID
+        )
+        VALUES (
+               #{calCd}
+             , #{companyCd}
+             , #{exportYmd}
+             , #{workYn}
+             , GETDATE()
+             , #{fstRegUserId}
+             , GETDATE()
+             , #{fstRegUserId}
+        )
+    </insert>
+
+    <update id="updateMT0301ListSub" parameterType="map" >
+        <![CDATA[ /* mt0301.updateMT0301ListSub */ ]]>
+         UPDATE MT0301D
+           SET
+               WORK_YN          = #{workYn}
+             , FNL_EDIT_DT      = GETDATE()
+             , FNL_EDIT_USER_ID = #{fnlEditUserId}
+         WHERE CAL_CD           = #{calCd}
+           AND EXPORT_YMD       = #{exportYmd}
+           AND COMPANY_CD       = #{companyCd}
+
+    </update>
+
+    <delete id="deleteMT0301ListSub" parameterType="map">
+        <![CDATA[ /* mt0301."deleteMT0301ListSub" */ ]]>
+        DELETE
+          FROM MT0301D
+         WHERE CAL_CD = #{calCd}
+           AND COMPANY_CD = #{companyCd}
+           AND EXPORT_YMD = #{exportYmd}
+    </delete>
+
+</mapper>

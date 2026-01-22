@@ -4,7 +4,7 @@
 <html>
 <head>
     <jsp:include page="/jsp/comm/include/clientLib.jsp">
-        <jsp:param value="설비종류" name="title"/>
+        <jsp:param value="작업결과서정보" name="title"/>
         <jsp:param value="popup" name="type"/>
     </jsp:include>
 
@@ -24,6 +24,12 @@
        var datas = ${param.datas};
     </script>
 
+    <style>
+		.col-form-label { padding: 0px; font-size: 12px;}
+		.form-control { font-weight: bold; font-size: 12px;}
+		.form-row { margin-bottom: 3px;}
+	</style>
+
 </head>
 <body>
 	<div class="row">
@@ -33,7 +39,7 @@
 					<div class="icons">
 						<i class="fa fa-th-large"></i>
 					</div>
-					<h5>작업결과서 POPUP</h5>
+					<h5>[결재정보]-W/O 결과서</h5>
 
 					<div class="toolbar">
 						<nav style="padding: 6px;">
@@ -48,149 +54,170 @@
 	</div>
 	<div id="content">
 		<div class="row">
-			<div class="box">
-				<form id="wo0301Form" action="" >
-					<div class="col-md-12">
-						<div class="col-md-6">
-							<label class="col-md-3 col-form-label" style="text-align:right;line-height: 250%;">W/O No</label>
-							<div class="col-md-9">
-								<input class="form-control form-control-sm" name="woNo" id="woNo" type="text" style="width:100%" readonly="readonly" disabled="disabled"/>
+			<div class="col-md-7">
+				<div class="box">
+					<form id="wo0301Form" action="" >
+						<div class="col-md-12 form-row">
+							<label class="col-md-1 col-form-label" style="text-align:right;line-height: 250%;">설비라인</label>
+							<div class="col-md-5">
+								<input class="form-control form-control-sm" name="eqLine" id="eqLine" type="text" readonly="readonly"/>
+							</div>
+							<label class="col-md-1 col-form-label" style="text-align:right;line-height: 250%;">W/O No</label>
+							<div class="col-md-5">
+								<input class="form-control form-control-sm" name="woNo" id="woNo" type="text" readonly="readonly"/>
 							</div>
 						</div>
-						<div class="col-md-6">
-							<label class="col-md-3 col-form-label" style="text-align:right;line-height: 250%;">작업명</label>
-							<div class="col-md-9">
-								<input class="form-control form-control-sm" name="woNm" id="woNm" type="text" style="width:100%" readonly="readonly" disabled="disabled"/>
+
+						<div class="col-md-12 form-row">
+							<label class="col-md-1 col-form-label" style="text-align:right;line-height: 250%;">설비번호</label>
+							<div class="col-md-5">
+								<input class="form-control form-control-sm" name="eqNo" id="eqNo" type="text" readonly="readonly"/>
+							</div>
+							<label class="col-md-1 col-form-label" style="text-align:right;line-height: 250%;">작업구분</label>
+							<div class="col-md-5">
+								<select class="form-control form-control-sm" name="woTp" id="woTp" disabled="disabled"></select>
 							</div>
 						</div>
+
+						<div class="col-md-12 form-row">
+							<label class="col-md-1 col-form-label" style="text-align:right;line-height: 250%;">작업상태</label>
+							<div class="col-md-5">
+								<select class="form-control form-control-sm" name="woSts" id="woSts" disabled="disabled"></select>
+							</div>
+							<label class="col-md-1 col-form-label" style="text-align:right;line-height: 250%;">수리구분</label>
+							<div class="col-md-5">
+								<select class="form-control form-control-sm" name="repairTp" id="repairTp" disabled="disabled"></select>
+							</div>
+						</div>
+
+						<div class="col-md-12 form-row">
+							<label class="col-md-1 col-form-label" style="text-align:right;line-height: 250%;">요청번호</label>
+							<div class="col-md-5">
+								<input class="form-control form-control-sm" name="reqNo" id="reqNo" type="text" readonly="readonly"/>
+							</div>
+							<label class="col-md-1 col-form-label" style="text-align:right;line-height: 250%;">요청자</label>
+							<div class="col-md-5">
+								<input class="form-control form-control-sm" name="reqUserId" id="reqUserId" type="text" readonly="readonly"/>
+							</div>
+						</div>
+
+						<div class="col-md-12 form-row">
+							<label class="col-md-1 col-form-label" style="text-align:right;line-height: 250%;">계획자</label>
+							<div class="col-md-5">
+								<input class="form-control form-control-sm" name="planUserId" id="planUserId" type="text" readonly="readonly"/>
+							</div>
+							<label class="col-md-1 col-form-label" style="text-align:right;line-height: 250%;">계획부서</label>
+							<div class="col-md-5">
+								<input class="form-control form-control-sm" name="planOrgCd" id="planOrgCd" type="text" readonly="readonly"/>
+							</div>
+						</div>
+
+						<div class="col-md-12 form-row">
+							<label class="col-md-1 col-form-label" style="text-align:right;line-height: 250%;">요청경로</label>
+							<div class="col-md-5">
+								<select class="form-control form-control-sm" name="reqTp" id="reqTp" disabled="disabled"></select>
+							</div>
+							<label class="col-md-1 col-form-label" style="text-align:right;line-height: 250%;">W/O생성구분</label>
+							<div class="col-md-5">
+								<select class="form-control form-control-sm" name="woDiv" id="woDiv" disabled="disabled"></select>
+							</div>
+						</div>
+
+						<div class="col-md-12 form-row">
+							<label class="col-md-1 col-form-label" style="text-align:right;line-height: 250%;">요청일시</label>
+							<div class="col-md-5">
+								<input class="form-control form-control-sm" name="reqDt" id="reqDt" type="text" readonly="readonly"/>
+							</div>
+							<label class="col-md-1 col-form-label" style="text-align:right;line-height: 250%;">접수일시</label>
+							<div class="col-md-5">
+								<input class="form-control form-control-sm" name="receiptDt" id="receiptDt" type="text" readonly="readonly"/>
+							</div>
+						</div>
+
+						<div class="col-md-12 form-row">
+							<label class="col-md-1 col-form-label" style="text-align:right;line-height: 250%;">계획작업기간</label>
+							<div class="col-md-5">
+								<input class="form-control form-control-sm" name="planTerm" id="planTerm" type="text" readonly="readonly"/>
+							</div>
+						</div>
+
+						<div class="col-md-12 form-row">
+							<label class="col-md-1 col-form-label" style="text-align:right;line-height: 250%;">작업자</label>
+							<div class="col-md-5">
+								<input class="form-control form-control-sm" name="workUserId" id="workUserId" type="text" readonly="readonly"/>
+							</div>
+							<label class="col-md-1 col-form-label" style="text-align:right;line-height: 250%;">작업부서</label>
+							<div class="col-md-5">
+								<input class="form-control form-control-sm" name="orgCd" id="orgCd" type="text" readonly="readonly"/>
+							</div>
+						</div>
+
+						<div class="col-md-12 form-row">
+							<label class="col-md-1 col-form-label" style="text-align:right;line-height: 250%;">고장기간</label>
+							<div class="col-md-5">
+								<input class="form-control form-control-sm" name="brokenTerm" id="brokenTerm" type="text" readonly="readonly"/>
+							</div>
+							<label class="col-md-1 col-form-label" style="text-align:right;line-height: 250%;">작업기간</label>
+							<div class="col-md-5">
+								<input class="form-control form-control-sm" name="workTerm" id="workTerm" type="text" readonly="readonly"/>
+							</div>
+						</div>
+
+						<div class="col-md-12" style="margin-bottom: 5px;">
+							<label class="col-md-1 col-form-label" style="text-align:right;line-height: 250%;">작업내용</label>
+							<div class="col-md-11">
+								<textarea class="form-control col-sm-5" rows="4" name="workDesc" id="workDesc" readonly="readonly"></textarea>
+							</div>
+						</div>
+
+						<div class="col-md-12" style="margin-bottom: 5px;">
+							<label class="col-md-1 col-form-label" style="text-align:right;line-height: 250%;">주요지시사항</label>
+							<div class="col-md-11">
+								<textarea class="form-control col-sm-5" rows="1" name="cmmnt" id="cmmnt" readonly="readonly"></textarea>
+							</div>
+						</div>
+
+						<div class="col-md-12 form-row">
+							<label class="col-md-1 col-form-label" style="text-align:right;line-height: 250%;">첫생산확인자</label>
+							<div class="col-md-5">
+								<input class="form-control form-control-sm" name="fstProdChkUserId" id="fstProdChkUserId" type="text" readonly="readonly"/>
+							</div>
+							<label class="col-md-1 col-form-label" style="text-align:right;line-height: 250%;">첫생산품확인</label>
+							<div class="col-md-5">
+								<select class="form-control form-control-sm" name="fstPprodChk" id="fstPprodChk" disabled="disabled"></select>
+							</div>
+						</div>
+
+						<div class="col-md-12 form-row">
+							<label class="col-md-1 col-form-label" style="text-align:right;line-height: 250%;">수리지연사유</label>
+							<div class="col-md-5">
+								<input class="form-control form-control-sm" name="workDelayCmmnt" id="workDelayCmmnt" type="text" readonly="readonly"/>
+							</div>
+						</div>
+					</form>
+				</div>
+			</div>
+			<div class="col-md-5">
+				<div class="box ui-sortable-handle">
+					<header>
+						<h5>인건비</h5>
+					</header>
+				</div>
+				<div id="defaultTable1" class="body collapse in">
+					<div style="position: grid;height:200px;">
+					    <div id="apprCraftList" data-ax5grid="apprCraftList" data-ax5grid-config="{ showLineNumber: true, showRowSelector: false, sortable: true, header: {align:'center'}, dsNm:'ds_CraftList', grdNm:'인건비' }" style="height: 100%;"></div>
 					</div>
-					
-					<div class="col-md-12">
-						<div class="col-md-6">
-							<label class="col-md-3 col-form-label" style="text-align:right;line-height: 250%;">작업상태</label>
-							<div class="col-md-9">
-								<input class="form-control form-control-sm" name="woSts" id="woSts" type="text" style="width:100%" readonly="readonly"/>
-							</div>
-						</div>
-						<div class="col-md-6">
-							<label class="col-md-3 col-form-label" style="text-align:right;line-height: 250%;">설비번호</label>
-							<div class="col-md-9">
-								<input class="form-control form-control-sm" name="itemNo" id="itemNo" type="text" style="display:inline-block;width:49%;" readonly="readonly" disabled="disabled"/>
-								<input class="form-control form-control-sm" name="eqNm" id="eqNm" type="text" readonly="readonly" style="display:inline-block;width:49%;"/>
-							</div>
-						</div>
+				</div>
+				<div class="box ui-sortable-handle">
+					<header>
+						<h5>자재</h5>
+					</header>
+				</div>
+				<div id="defaultTable1" class="body collapse in">
+					<div style="position: grid;height:200px;">
+					    <div id="apprMaterialList" data-ax5grid="apprMaterialList" data-ax5grid-config="{ showLineNumber: true, showRowSelector: false, sortable: true, header: {align:'center'}, dsNm:'ds_MaterialList', grdNm:'자재' }" style="height: 100%;"></div>
 					</div>
-					
-					<div class="col-md-12">
-						<div class="col-md-6">
-							<label class="col-md-3 col-form-label" style="text-align:right;line-height: 250%;">작업구분</label>
-							<div class="col-md-9">
-								<input class="form-control form-control-sm" name="woTp" id="woTp" type="hidden"/>
-								<input class="form-control form-control-sm" name="woTpNm" id="woTpNm" type="text" readonly="readonly" disabled="disabled"/>
-							</div>
-						</div>
-						<div class="col-md-6">   
-							<label class="col-md-3 col-form-label" style="text-align:right;line-height: 250%;">작업중요도</label>
-							<div class="col-md-9">
-								<input class="form-control form-control-sm" name="woGrd" id="woGrd" type="hidden"/>
-								<input class="form-control form-control-sm" name="woGrdNm" id="woGrdNm" type="text" readonly="readonly" disabled="disabled"/>
-							</div>
-						</div>
-					</div>
-					
-					<div class="col-md-12">
-						<div class="col-md-6">
-							<label class="col-md-3 col-form-label" style="text-align:right;line-height: 250%;">작업조건</label>
-							<div class="col-md-9">
-								<input class="form-control form-control-sm" name="workCndtCd" id="workCndtCd" type="hidden"/>
-								<input class="form-control form-control-sm" name="workCndtNm" id="workCndtNm" type="text" style="display:inline-block;width:40%;" readonly="readonly" disabled="disabled"/>
-								<input class="form-control form-control-sm" name="workCndtHour" id="workCndtHour" type="text" style="display:inline-block;width:40%;" readonly="readonly" disabled="disabled"/>
-								(HR)
-							</div>
-						</div>     
-						<div class="col-md-6">      
-							<label class="col-md-3 col-form-label" style="text-align:right;line-height: 250%;">작업종류</label>
-							<div class="col-md-9">
-								<input class="form-control form-control-sm" name="woKind" id="woKind" type="hidden"/>
-								<input class="form-control form-control-sm" name="woKindNm" id="woKindNm" type="text" readonly="readonly" disabled="disabled"/>
-							</div>
-						</div>
-					</div>
-					
-					<div class="col-md-12">
-						<div class="col-md-6">
-							<label class="col-md-3 col-form-label" style="text-align:right;line-height: 250%;">우선순위</label>
-							<div class="col-md-9">
-								<input class="form-control form-control-sm" name="priorCd" id="priorCd" type="hidden"/>
-								<input class="form-control form-control-sm" name="priorNm" id="priorNm" type="text" readonly="readonly" disabled="disabled"/>
-							</div>
-						</div>     
-						<div class="col-md-6">      
-							<label class="col-md-3 col-form-label" style="text-align:right;line-height: 250%;">계획자</label>
-							<div class="col-md-9">
-								<input class="form-control form-control-sm" name="planUserId" id="planUserId" type="text" style="display:inline-block;width:49%;" readonly="readonly" disabled="disabled"/>
-								<input class="form-control form-control-sm" name="planUserDesc" id="planUserDesc" type="text" readonly="readonly" style="display:inline-block;width:49%;"/>
-							</div>
-						</div>
-					</div>
-					
-					<div class="col-md-12">
-						<div class="col-md-6">
-							<label class="col-md-3 col-form-label" style="text-align:right;line-height: 250%;">계획부서</label>
-							<div class="col-md-9">
-								<input class="form-control form-control-sm" name="planOrgCd" id="planOrgCd" type="hidden"/>
-								<input class="form-control form-control-sm" name="planOrgCdDesc" id="planOrgCdDesc" type="text" readonly="readonly" disabled="disabled"/>
-							</div>
-						</div>     
-						<div class="col-md-6">      
-							<label class="col-md-3 col-form-label" style="text-align:right;line-height: 250%;">계획작업기간</label>
-							<div class="col-md-9" style="display: inline-flex;">
-								<input type="text" class="form-control" name="planStartYmd" id="planStartYmd"  placeholder="yyyy-mm-dd" style="display: inline-block;" disabled="disabled">
-								<input type='text' class="form-control" id="planStartTime" name="planStartTime" value="00:00" disabled="disabled" />
-								<i class="fas fa-ellipsis-h" style="margin-top: 10px;"></i>
-								<input type="text" class="form-control" name="planEndYmd" id="planEndYmd"  placeholder="yyyy-mm-dd" style="display: inline-block;" disabled="disabled">
-								<input type='text' class="form-control" id="planEndTime" name="planEndTime" value="00:00" disabled="disabled"/>
-							</div>
-						</div>
-					</div>
-					
-					<div class="col-md-12">
-						<div class="col-md-6">
-							<label class="col-md-3 col-form-label" style="text-align:right;line-height: 250%;">작업자</label>
-							<div class="col-md-9">
-								<input class="form-control form-control-sm" name="workUserId" id="workUserId" type="text" style="display:inline-block;width:49%;" readonly="readonly" disabled="disabled"/>
-								<input class="form-control form-control-sm" name="workUserNm" id="workUserNm" type="text" style="display:inline-block;width:49%;" readonly="readonly" disabled="disabled"/>
-							</div>
-						</div>     
-						<div class="col-md-6">      
-							<label class="col-md-3 col-form-label" style="text-align:right;line-height: 250%;">작업부서</label>
-							<div class="col-md-9">
-								<input class="form-control form-control-sm" name="orgCd" id="orgCd" type="hidden"/>
-								<input class="form-control form-control-sm" name="orgDesc" id="orgDesc" type="text" readonly="readonly"/>
-							</div>
-						</div>
-					</div>
-					
-					<div class="col-md-12">
-						<div class="col-md-6">   
-							<label class="col-md-3 col-form-label" style="text-align:right;line-height: 250%;">작업기간</label>
-							<div class="col-md-9" style="display: inline-flex;">
-								<input type="text" class="form-control" name="startYmd" id="startYmd"  placeholder="yyyy-mm-dd" style="display: inline-block;" readonly="readonly" disabled="disabled">
-								<input type='text' class="form-control" id="startTime" name="startTime" value="00:00" readonly="readonly" disabled="disabled" />
-								<i class="fas fa-ellipsis-h" style="margin-top: 10px;"></i>
-								<input type="text" class="form-control" name="endYmd" id="endYmd"  placeholder="yyyy-mm-dd" style="display: inline-block;" readonly="readonly" disabled="disabled">
-								<input type='text' class="form-control" id="endTime" name="endTime" value="00:00" readonly="readonly" disabled="disabled"/>
-							</div>
-						</div>
-						<div class="col-md-6">
-							<label class="col-md-3 col-form-label" style="text-align:right;line-height: 250%;">작업내용</label>
-							<div class="col-md-9">
-								<input class="form-control form-control-sm" name="cmmnt" id="cmmnt" type="text" style="width:100%" readonly="readonly" disabled="disabled"/>
-							</div>
-						</div>
-					</div>
-					
-				</form>
+				</div>
 			</div>
 		</div>
 	</div>

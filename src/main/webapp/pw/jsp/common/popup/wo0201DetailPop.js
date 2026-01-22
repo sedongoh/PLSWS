@@ -4,7 +4,13 @@ var v_IsModal = false; 	//Modal Popup
 var v_Name;
 
 
-var ds_WO0201Detail = new DataSet();
+var ds_WO0201Detail = new DataSet(["eqLine", "woNo", "eqNo", "woTp", "woSts", "reqNo", "reqUserId","planUserId", "planOrgCd", "reqTp", "reqDt", "receiptDt", "woDiv"
+, "planTerm", "workUserId", "orgCd", "brokenDt", "workDesc", "cmmnt"]);
+
+var ds_reqTp     = new DataSet(["code", "value"]);
+var ds_WoDiv     = new DataSet(["code", "value"]);
+var ds_woSts     = new DataSet(["code", "value"]);
+var ds_WoTp      = new DataSet(["code", "value"]);
 
 
 var v_SelectedEqTp;
@@ -32,6 +38,11 @@ function cf_SetComponents() {
 
 function cf_SetBinding() {
 	ds_WO0201Detail.bind(wo0201Form);
+
+	ds_reqTp.bind($("#reqTp")[0], {val: "code", text: "value"});
+	ds_WoDiv.bind($("#woDiv")[0], {val: "code", text: "value"});
+	ds_woSts.bind($("#woSts")[0], {val: "code", text: "value"});
+	ds_WoTp.bind($("#woTp")[0], {val: "code", text: "value"});
 }
 
 function cf_SetEventListener() {
@@ -42,6 +53,11 @@ function cf_SetEventListener() {
 
 function cf_InitForm() {
    cf_RetrieveWO0201Detail();
+
+   gf_GetCommCds("REQ_TP",  ds_reqTp);
+   gf_GetCommCds("WO_DIV",  ds_WoDiv);
+   gf_GetCommCds("WO_STS",  ds_woSts);
+   gf_GetCommCds("WO_TP",  ds_WoTp);
 }
 
 function f_Callback(strSvcId, resultData) {
@@ -53,7 +69,7 @@ function f_Callback(strSvcId, resultData) {
     switch (strSvcId) {
     	case "RETRIEVE_WO0201DETAIL":
     		ds_WO0201Detail.setAllData(resultData.ds_WO0201Detail);
-    		
+
     		break;
         default :
             break;

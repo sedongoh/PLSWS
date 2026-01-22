@@ -282,9 +282,9 @@
                  , #{endActYyyymmdd}
                  , #{fileAtchId}
                  , #{rem}
-                 , SYSDATE
+                 , GETDATE()
                  , #{fstRegUserId}
-                 , SYSDATE
+                 , GETDATE()
                  , #{fnlEditUserId}
 				)
     </insert>
@@ -304,7 +304,7 @@
                , END_ACT_YYYYMMDD     = #{endActYyyymmdd}
                , FILE_ATCH_ID         = #{fileAtchId}
                , REM                  = #{rem}
-		       , FNL_EDIT_DT 	      = SYSDATE
+		       , FNL_EDIT_DT 	      = GETDATE()
 		       , FNL_EDIT_USER_ID     = #{fnlEditUserId}
 	       WHERE BIZ_CD = #{bizCd}
 	         AND ORDER_VER = #{orderVer}
@@ -399,9 +399,9 @@
                  , #{planQty}
                  , #{actQty}
                  , #{rem}
-                 , SYSDATE
+                 , GETDATE()
                  , #{fstRegUserId}
-                 , SYSDATE
+                 , GETDATE()
                  , #{fnlEditUserId}
 				)
     </insert>
@@ -413,7 +413,7 @@
 		     SET PLAN_QTY = #{planQty}
                , ACT_QTY  = #{actQty}
                , REM                  = #{rem}
-		       , FNL_EDIT_DT 	      = SYSDATE
+		       , FNL_EDIT_DT 	      = GETDATE()
 		       , FNL_EDIT_USER_ID     = #{fnlEditUserId}
 	       WHERE BIZ_CD = #{bizCd}
 	         AND ORDER_VER = #{orderVer}
@@ -518,9 +518,9 @@
                  , #{startActYyyymmdd}
                  , #{endActYyyymmdd}
                  , #{rem}
-                 , SYSDATE
+                 , GETDATE()
                  , #{fstRegUserId}
-                 , SYSDATE
+                 , GETDATE()
                  , #{fnlEditUserId}
 				)
     </insert>
@@ -539,7 +539,7 @@
                , START_ACT_YYYYMMDD   = #{startActYyyymmdd}
                , END_ACT_YYYYMMDD     = #{endActYyyymmdd}
                , REM                  = #{rem}
-		       , FNL_EDIT_DT 	      = SYSDATE
+		       , FNL_EDIT_DT 	      = GETDATE()
 		       , FNL_EDIT_USER_ID     = #{fnlEditUserId}
 	       WHERE BIZ_CD = #{bizCd}
 	         AND ORDER_VER = #{orderVer}
@@ -623,9 +623,9 @@
                  , #{processCd}
                  , #{referenceSeq}
                  , #{referenceCont}
-                 , SYSDATE
+                 , GETDATE()
                  , #{fstRegUserId}
-                 , SYSDATE
+                 , GETDATE()
                  , #{fnlEditUserId}
 				)
     </insert>
@@ -635,7 +635,7 @@
     	<![CDATA[ /* wkPrcssDtl.updateReference */ ]]>
     	  UPDATE WP_REFERENCE
 		     SET REFERENCE_CONT         = #{referenceCont}
-		       , FNL_EDIT_DT 	      = SYSDATE
+		       , FNL_EDIT_DT 	      = GETDATE()
 		       , FNL_EDIT_USER_ID     = #{fnlEditUserId}
 	       WHERE BIZ_CD = #{bizCd}
 	         AND ORDER_VER = #{orderVer}
@@ -722,9 +722,9 @@
                  , #{worksheetSeq}
                  , #{worksheetCont}
                  , #{checkYn}
-                 , SYSDATE
+                 , GETDATE()
                  , #{fstRegUserId}
-                 , SYSDATE
+                 , GETDATE()
                  , #{fnlEditUserId}
 				)
     </insert>
@@ -735,7 +735,7 @@
     	  UPDATE WP_WORKSHEET
 		     SET WORKSHEET_CONT       = #{worksheetCont}
 		       , CHECK_YN             = #{checkYn}
-		       , FNL_EDIT_DT 	      = SYSDATE
+		       , FNL_EDIT_DT 	      = GETDATE()
 		       , FNL_EDIT_USER_ID     = #{fnlEditUserId}
 	       WHERE BIZ_CD = #{bizCd}
 	         AND ORDER_VER = #{orderVer}
@@ -822,9 +822,9 @@
                  , #{safeSeq}
                  , #{safeCont}
                  , #{checkYn}
-                 , SYSDATE
+                 , GETDATE()
                  , #{fstRegUserId}
-                 , SYSDATE
+                 , GETDATE()
                  , #{fnlEditUserId}
 				)
     </insert>
@@ -835,7 +835,7 @@
     	  UPDATE WP_SAFE
 		     SET SAFE_CONT            = #{safeCont}
 		       , CHECK_YN             = #{checkYn}
-		       , FNL_EDIT_DT 	      = SYSDATE
+		       , FNL_EDIT_DT 	      = GETDATE()
 		       , FNL_EDIT_USER_ID     = #{fnlEditUserId}
 	       WHERE BIZ_CD = #{bizCd}
 	         AND ORDER_VER = #{orderVer}
@@ -919,9 +919,9 @@
                  , #{processCd}
                  , 1
                  , #{noticeCont}
-                 , SYSDATE
+                 , GETDATE()
                  , #{fstRegUserId}
-                 , SYSDATE
+                 , GETDATE()
                  , #{fnlEditUserId}
 				)
     </insert>
@@ -931,7 +931,7 @@
     	<![CDATA[ /* wkPrcssDtl.updateNotice */ ]]>
     	  UPDATE WP_NOTICE
 		     SET NOTICE_CONT          = #{noticeCont}
-		       , FNL_EDIT_DT 	      = SYSDATE
+		       , FNL_EDIT_DT 	      = GETDATE()
 		       , FNL_EDIT_USER_ID     = #{fnlEditUserId}
 	       WHERE BIZ_CD = #{bizCd}
 	         AND ORDER_VER = #{orderVer}
@@ -1018,9 +1018,9 @@
                  , #{performCd}
                  , #{performName}
                  , #{performYyyymmdd}
-                 , SYSDATE
+                 , GETDATE()
                  , #{fstRegUserId}
-                 , SYSDATE
+                 , GETDATE()
                  , #{fnlEditUserId}
 				)
     </insert>
@@ -1031,7 +1031,7 @@
     	  UPDATE WP_PERFORMER
 		     SET PERFORM_NAME         = #{performName}
 		       , PERFORM_YYYYMMDD     = #{performYyyymmdd}
-		       , FNL_EDIT_DT 	      = SYSDATE
+		       , FNL_EDIT_DT 	      = GETDATE()
 		       , FNL_EDIT_USER_ID     = #{fnlEditUserId}
 	       WHERE BIZ_CD = #{bizCd}
 	         AND ORDER_VER = #{orderVer}
@@ -1118,9 +1118,9 @@
                  , #{parallelOrderCd}
                  , #{parallelProcessCd}
                  , #{rem}
-                 , SYSDATE
+                 , GETDATE()
                  , #{fstRegUserId}
-                 , SYSDATE
+                 , GETDATE()
                  , #{fnlEditUserId}
 				)
     </insert>
@@ -1133,7 +1133,7 @@
 		       , PARALLEL_ORDER_CD    = #{parallelOrderCd}
 		       , PARALLEL_PROCESS_CD  = #{parallelProcessCd}
 		       , REM                  = #{rem}
-		       , FNL_EDIT_DT 	      = SYSDATE
+		       , FNL_EDIT_DT 	      = GETDATE()
 		       , FNL_EDIT_USER_ID     = #{fnlEditUserId}
 	        WHERE BIZ_CD = #{bizCd}
 	         AND ORDER_VER = #{orderVer}
@@ -1181,7 +1181,7 @@
              , A.PROCESS_NAME
              , A.WORK_CONDITION
              , (SELECT P.COMM_CD_NM FROM SC_COMM_CD P WHERE P.COMM_GRP_CD = 'WP003' AND P.COMM_CD = A.WORK_CONDITION) WORK_CONDITION_NAME
-             , NVL((SELECT ROUND(SUM(DECODE(WORK_CONDITION, 'WC',1))  / COUNT(*) * 100,2) FROM WP_WORK_PROCESS B
+             , ISNULL((SELECT ROUND(SUM(DECODE(WORK_CONDITION, 'WC',1))  / COUNT(*) * 100,2) FROM WP_WORK_PROCESS B
                  WHERE B.BIZ_CD = #{bizCd}
 	               AND B.ORDER_VER = #{orderVer}
 	               AND B.ORDER_CD = #{orderCd}

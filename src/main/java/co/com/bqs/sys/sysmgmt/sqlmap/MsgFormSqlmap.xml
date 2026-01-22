@@ -17,7 +17,7 @@
 <mapper namespace="msgForm">
     <select id="retrieveMsgFormList" parameterType="map" resultType="map" >
         <![CDATA[ /* msgForm.retrieveMsgFormList */ ]]>
-        SELECT 
+        SELECT
                SYS_CD
              , MSG_ID
              , LOCL_CD
@@ -34,10 +34,10 @@
            AND LOCL_CD IN (#{loclCdS})
          </if>
          <if test="msgIdS != null &amp;&amp; msgIdS != ''">
-           AND UPPER(MSG_ID) LIKE '%'||UPPER(#{msgIdS})||'%'
+           AND UPPER(MSG_ID) LIKE '%' + UPPER(#{msgIdS}) + '%'
          </if>
          <if test="msgNmS != null &amp;&amp; msgNmS != ''">
-           AND UPPER(MSG_NM) LIKE '%'||UPPER(#{msgNmS})||'%'
+           AND UPPER(MSG_NM) LIKE '%' + UPPER(#{msgNmS}) + '%'
          </if>
     </select>
 
@@ -62,9 +62,9 @@
              , #{msgNm}
              , #{msgExpl}
              , #{useYn}
-             , SYSDATE
+             , GETDATE()
              , #{fstRegUserId}
-             , SYSDATE
+             , GETDATE()
              , #{fnlEditUserId}
         )
     </insert>
@@ -75,7 +75,7 @@
            SET MSG_NM            = #{msgNm}
              , MSG_EXPL          = #{msgExpl}
              , USE_YN            = #{useYn}
-             , FNL_EDIT_DT       = SYSDATE
+             , FNL_EDIT_DT       = GETDATE()
              , FNL_EDIT_USER_ID  = #{fnlEditUserId}
          WHERE SYS_CD = #{sysCd}
            AND MSG_ID = #{msgId}

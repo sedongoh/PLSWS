@@ -1,0 +1,893 @@
+﻿/**
+* @class 화면에서 사용될 전역변수를 아래에 기술함.
+* @author SDS
+* @since 2021-01-11
+* @version 1.0
+*/
+
+/*Menu Dataset */
+var ds_IM0301MList = new DataSet(["invstNo", "invstNm", "invstTp", "invstYyyy", "budgetDiv", "draftUserId", "draftUserNm", "prcsSts", "reqBudget", "invstStrYm", "invstEndYm", "fileAtchId", "invstTpNm", "budgetDivNm", "prcsStsNm", "draftUserNm", "fstRegDt", "confirmDt"]);
+var ds_IM0301DList = new DataSet(["invstNo", "eqNo", "cmmnt", "reqAmt", "prNo", "poNo", "inputDiv", "prcsSts", "invstTp"]);
+var ds_IM0301SList = new DataSet(["invstNo", "invstYm", "invstAmt", "year", "01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "total", "prcsSts"]);
+var ds_IM0301SSave = new DataSet(["invstNo", "invstYm", "invstAmt", "year"]);
+
+
+/*System Dataset, Dataset Local */
+var ds_PrcsSts = new DataSet(["code", "value"]);
+var ds_fPrcsSts = new DataSet(["code", "value"]);
+var ds_BudgetDiv = new DataSet(["code", "value"]);
+var ds_InvstTp = new DataSet(["code", "value"]);
+var ds_fInvstTp = new DataSet(["code", "value"]);
+
+/*Selector box to be used for grid system list, a list of Local */
+var CdRowNum = 0 ;
+var fileAuth = "N";
+var delYear = [];
+
+var v_GetPisition = 0; ;
+var v_saveDiv = "U";
+
+var date = new Date();
+var picker = new ax5.ui.picker();
+// http://www.htmldrive.net/items/demo/1785/Useful-jQuery-Tree-Plugin-zTree
+// IM0301.js
+
+/**
+* @class After completion of the loading screen, perform the initial work required.
+*        1. Parameter Init
+*        2. Component Init
+*        3. Event Listener Init
+*        4. Program Inside Form Object Init
+*        5. MultiLanguage
+* @author pochul2423
+* @since 2019-07-18
+* @version 1.0
+*/
+$(function() {
+
+	cf_InitParam();
+	cf_SetComponents();
+	cf_SetEventListener();
+	cf_SetBinding();
+	cf_InitForm();
+	fn_MlangSet();
+	gf_PostSetInit();
+});
+
+/**
+* @class Parameter Init
+* @author pochul2423
+* @since 2019-07-18
+* @version 1.0
+*/
+function cf_InitParam()
+{
+}
+
+/**
+* @class When Form Onload - Component Init
+* @author pochul2423
+* @since 2017-03-08
+* @version 1.0
+*/
+function cf_SetComponents()
+{
+	//Eq list Grid
+	im0301MList = new ax5.ui.grid({
+        target: $('#im0301MList'),
+        fixedWidth: false,
+        columns : [{}]
+	});
+
+	im0301MList = eval(gf_EnvGrid(im0301MList)) ;
+
+	im0301DList = new ax5.ui.grid({
+		target : $('#im0301DList'),
+		fixedWidth: true,
+		columns : [{}]
+	});
+
+	im0301DList = eval(gf_EnvGrid(im0301DList)) ;
+
+	im0301SList = new ax5.ui.grid({
+		target : $('#im0301SList'),
+		fixedWidth: true,
+		columns : [{}]
+	});
+
+	im0301SList = eval(gf_EnvGrid(im0301SList)) ;
+
+	$("#tabs").tabs({
+		active : 0
+	});
+
+    picker.bind({
+    	target: $('[data-ax5picker="basic"]'),
+    	direction: "bottom",
+    	content: {
+    		type: 'date',
+    		config: {
+				mode: "month",
+				selectMode: "month"
+			},
+			formatter : { pattern : 'date(month)'}
+		}
+    });
+
+}
+
+
+
+/**
+* @class When Form Onload - DataSet Binding
+* @author pochul2423
+* @since 2017-03-08
+*
+*
+*
+* @version 1.0
+*/
+function cf_SetBinding()
+{
+	/*Grid (the Menu) in the data set (Menu) to bind to.*/
+	ds_IM0301MList.bind(im0301MList);
+	ds_IM0301DList.bind(im0301DList);
+	ds_IM0301SList.bind(im0301SList);
+
+	ds_IM0301MList.bind(im0301MForm);
+
+	/*Selector box (System) to the data set (the system) and to bind. Selector box (Local) in the data set (Local) to bind to.*/
+	ds_fPrcsSts.bind($("#fPrcsSts")[0], {val: "code", text: "value"});
+	ds_PrcsSts.bind($("#prcsSts")[0], {val: "code", text: "value"});
+	ds_BudgetDiv.bind($("#budgetDiv")[0], {val: "code", text: "value"});
+	ds_fInvstTp.bind($("#fInvstTp")[0], {val: "code", text: "value"});
+	ds_InvstTp.bind($("#invstTp")[0], {val: "code", text: "value"});
+
+}
+
+/**
+* @class When Form Onload - Element/Component Event Init.
+* @author pochul2423
+* @since 2017-03-08
+* @version 1.0
+*/
+function cf_SetEventListener()
+{
+	// ContextMenu 생성 및 엑셀 제목
+	gf_ContextMenu(im0301MList, "투자계획목록") ;
+
+	// ContextMenu 생성 및 엑셀 제목
+	gf_ContextMenu(im0301DList, "투자세부내역") ;
+
+
+	/* The text inside the search box form and pressed the Enter key to execute the search. */
+	$("#searchForm").on("submit",function(){
+		return false;
+	}).delegate("input", "keypress", function(e){
+        code = e.keyCode ? e.keyCode : e.which;
+        if(code.toString() == 13)
+    		$("#im0301Retrieve").trigger("click");
+	});
+
+	/* Menu to be viewed. */
+	$("#im0301Retrieve").click(function(){
+		cf_RetrieveIM0301MList();
+	});
+
+	$("#im0301Save").click(function(){
+		ds_IM0301MList.saveRow();
+		cf_validationChk();
+	});
+
+	/* Add a row to the Menu. */
+	$("#addRowSave").click(function(){
+		fv_GvSingleData = gf_GetDBSequence("IM0301M_SEQ_01");
+		var row = gf_DataSetAddRow(ds_IM0301MList) ;
+		ds_IM0301MList.set(row, "invstNo", fv_GvSingleData);
+		ds_IM0301MList.set(row, "draftUserId", gv_userId);
+		ds_IM0301MList.set(row, "draftUserNm", gv_userNm);
+		ds_IM0301MList.set(row, "reqBudget", "0");
+		ds_IM0301MList.set(row, "invstTp", ds_InvstTp.getAllData()[0].code);
+		ds_IM0301MList.set(row, "invstTpNm", ds_InvstTp.getAllData()[0].value);
+		ds_IM0301MList.set(row, "budgetDiv", ds_BudgetDiv.getAllData()[0].code);
+		ds_IM0301MList.set(row, "budgetDivNm", ds_BudgetDiv.getAllData()[0].value);
+		ds_IM0301MList.set(row, "prcsSts", ds_PrcsSts.getAllData()[0].code);
+		ds_IM0301MList.set(row, "prcsStsNm", ds_PrcsSts.getAllData()[0].value);
+		ds_IM0301MList.set(row, "invstStrYm", ax5.util.date(new Date(), {return:'yyyy-MM'}));
+		ds_IM0301MList.set(row, "invstEndYm", ax5.util.date(new Date(), {return:'yyyy-MM'}));
+		ds_IM0301MList.set(row, "invstYyyy", ax5.util.date(new Date(), {return:'yyyy'}));
+
+		$("#im0301MForm .inputEdit").attr('disabled', false) ;
+		$(".buttomEdit").attr('disabled', false) ;
+		fileAuth = "Y" ;
+		v_saveDiv = "I" ;
+	});
+
+	/* To undo the work of the Menu. */
+	$("#cancelBtnSave").click(function(){
+		gf_DataSetCancRow(ds_IM0301MList) ;
+	});
+
+	/* Delete Row Item. */
+	$("#deleteRowSave").click(function(){
+		if (ds_IM0301MList.size() === 0) {
+			gf_ToastMsg('bqs.err.noSelectedData', 'danger', 'N');
+			return false;
+		}else{
+			var selectRows = ds_IM0301MList.getSelectedRows();
+			var row = 0 ;
+			var msg = "" ;
+			for (var i = 0; i < selectRows.length; i++) {
+				row = i + 1 ;
+	       		if ( ds_IM0301MList.get(selectRows[i],"prcsSts") == "20" ){
+					msg = msg + '[실행중인 투자계획 입니다.] [' + ds_IM0301MList.get(selectRows[i],"invstNo") + '] [행 : ' + row + '] \n' ;
+				}
+
+				if ( ds_IM0301MList.get(selectRows[i],"prcsSts") == "90" ){
+					msg = msg + '[완료된 투자계획 입니다.] [' + ds_IM0301MList.get(selectRows[i],"invstNo") + '] [행 : ' + row + '] \n' ;
+				}
+	    	}
+
+	    	if (msg != "") {
+	    		gf_AlertMsg(msg);
+	    		return false ;
+	    	}
+
+			ds_IM0301MList.removeAtSelectedRows();
+			if (ds_IM0301MList.size() > 0) {
+	  			ds_IM0301MList.setPosition(0);
+	        }
+		}
+	});
+
+
+	/* 세부내역 행추가  */
+	$("#im0301DAddRowSave").click(function(){
+		if (ds_IM0301MList.size() === 0) {
+			gf_ToastMsg('bqs.err.noSelectedData', 'danger', 'N');
+			return false;
+		}else{
+			var row = gf_DataSetAddRow(ds_IM0301DList) ;
+			ds_IM0301DList.set(row, "invstNo", ds_IM0301MList.get(CdRowNum, "invstNo"));
+			ds_IM0301DList.set(row, "reqAmt", 0);
+			ds_IM0301DList.set(row, "prcsSts", ds_IM0301MList.get(CdRowNum, "prcsSts"));
+			ds_IM0301DList.set(row, "invstTp", ds_IM0301MList.get(CdRowNum, "invstTp"));
+		}
+	});
+
+	/* Delete Row Item. */
+	$("#im0301DDelRowSave").click(function(){
+		if (ds_IM0301MList.size() === 0) {
+			gf_ToastMsg('bqs.err.noSelectedData', 'danger', 'N');
+			return false;
+		}else{
+			ds_IM0301DList.removeAtSelectedRows();
+		}
+	});
+	/* Cancel Item. */
+	$("#im0301DCancelBtnSave").click(function(){
+		gf_DataSetCancRow(ds_IM0301DList) ;
+	});
+
+	/* 투자일정 행추가  */
+	$("#im0301SAddRowSave").click(function(){
+		if (ds_IM0301MList.size() === 0) {
+			gf_ToastMsg('bqs.err.noSelectedData', 'danger', 'N');
+			return false;
+		}else{
+			var row = gf_DataSetAddRow(ds_IM0301SList) ;
+			ds_IM0301SList.set(row, "invstNo", ds_IM0301MList.get(CdRowNum, "invstNo"));
+			ds_IM0301SList.set(row, "01", '0');
+			ds_IM0301SList.set(row, "02", '0');
+			ds_IM0301SList.set(row, "03", '0');
+			ds_IM0301SList.set(row, "04", '0');
+			ds_IM0301SList.set(row, "05", '0');
+			ds_IM0301SList.set(row, "06", '0');
+			ds_IM0301SList.set(row, "07", '0');
+			ds_IM0301SList.set(row, "08", '0');
+			ds_IM0301SList.set(row, "09", '0');
+			ds_IM0301SList.set(row, "10", '0');
+			ds_IM0301SList.set(row, "11", '0');
+			ds_IM0301SList.set(row, "12", '0');
+			ds_IM0301SList.set(row, "prcsSts", "10");
+		}
+	});
+
+	/* 투자일정 행삭제 */
+	$("#im0301SDelRowSave").click(function(){
+		if (ds_IM0301MList.size() === 0) {
+			gf_ToastMsg('bqs.err.noSelectedData', 'danger', 'N');
+			return false;
+		}else{
+			for(var i = 0; i < ds_IM0301SList.getSelectedRows().length; i++) {
+			    delYear.push(ds_IM0301SList.get(ds_IM0301SList.getSelectedRows()[i],"year"));
+			}
+			ds_IM0301SList.removeAtSelectedRows();
+		}
+	});
+	/* 투자일정 취소 */
+	$("#im0301SCancelBtnSave").click(function(){
+		delYear = [];
+		gf_DataSetCancRow(ds_IM0301SList) ;
+	});
+
+	$("#btnfileAtchPop").click(function(){
+		if (ds_IM0301MList.size() === 0) {
+			gf_ToastMsg('bqs.err.noSelectedData', 'danger', 'N');
+			return false;
+		}
+		if(ds_IM0301MList.getAllData().length != 0) {
+			var pos = ds_IM0301MList.getPosition();
+			var param = {
+				fileAttach : ds_IM0301MList.get(pos, "fileAtchId")
+				, saveYn : fileAuth	//권한에 따라 저장과 다운로드를 못하도록 설정함
+			};
+			gf_OpenFileAttachPop(true, true, param, "f_gridFilePopCallback");
+
+		}
+
+	});
+
+	//투자계획 그리드 이벤트
+	im0301MList.setEvents({
+		body: {
+			onExtendClick : function(obj){
+				if(obj.key == "fileAtchId") {	//첨부파일
+					var param = {
+						fileAttach : obj.item.fileAtchId
+					  , saveYn : fileAuth	//권한에 따라 저장과 다운로드를 못하도록 설정함
+					};
+					gf_OpenFileAttachPop(true, true, param, "f_gridFilePopCallback");
+				}
+			},
+			//Row 변경시 이벤트
+			onRowChanged: function(rowId, status, e){
+				ds_IM0301DList.clear() ;
+				ds_IM0301SList.clear() ;
+				ds_IM0301SSave.clear() ;
+
+				CdRowNum = rowId.dindex ;
+				v_invstNo = rowId.list[rowId.dindex].invstNo
+
+				// 첨부파일이 있는 경우 디스크 이미지 표시, 미첨부시 돋보기 이미지 표시
+				if(ds_IM0301MList.get(CdRowNum,"fileAtchId") != "" && ds_IM0301MList.get(CdRowNum,"fileAtchId") != null && ds_IM0301MList.get(CdRowNum,"fileAtchId") != 0) {
+					$("#atchIcon").attr('class', 'fas fa-save') ;
+				} else {
+					$("#atchIcon").attr('class', 'fab fa-sistrix') ;
+				}
+
+				// 확정상태(PRCS_STS = 90)인 경우 수정 불가
+
+			    // 계획,실행 상태인 경우 기안자만 수정 가능
+				if(gv_userId == ds_IM0301MList.get(CdRowNum,"draftUserId")) {
+					if(ds_IM0301MList.get(CdRowNum,"prcsSts") == "10") {
+						$("#im0301MForm .inputEdit").attr('disabled', false) ;
+						$(".buttomEdit").attr('disabled', false) ;
+						fileAuth = "Y" ;
+					} else {
+						$("#im0301MForm .inputEdit").attr('disabled', true) ;
+						$(".buttomEdit").attr('disabled', true) ;
+						fileAuth = "N" ;
+					}
+				} else {
+						$("#im0301MForm .inputEdit").attr('disabled', true) ;
+						$(".buttomEdit").attr('disabled', true) ;
+						fileAuth = "N" ;
+				}
+
+				if (rowId.dindex == -1) return ;
+				cf_RetrieveIM0301DList();
+				cf_RetrieveIM0301SList();
+	    	}
+		}
+	});
+
+	//설비상세내역 그리드 이벤트
+	im0301DList.setEvents({
+		body: {
+			onExtendClick : function(obj){
+				if(obj.key == "eqNo") {
+					if(obj.item.prcsSts == "" || obj.item.prcsSts == "10") {
+						var pos = ds_IM0301DList.getPosition();
+						var datas = {
+							eqNo : ds_IM0301DList.get(pos,"eqNo")
+		                  , plantCode     : gv_plantCd
+		                  , factoryCode   : gv_factoryCd
+						};
+						var newWin = gf_PostOpen("/pw/jsp/common/popup/jtMaterialPop.jsp", "jtMaterialPop", "toolbar=no,scrollbars=no,width=1200,height=660", datas, false, true, function(data){
+							var sindex = obj.dindex ;
+							var rowLength = data.length ;
+
+							for( var i = 0 ; i < rowLength; i++ ) {
+								ds_IM0301DList.set(sindex, "eqNo", data[i].partCd);
+							}
+
+						});
+					} else {
+						gf_AlertMsg("bqs.err.cantUpdateKey");
+						return;
+					}
+            	}
+            },
+			//Row 변경시 이벤트
+			onRowChanged: function(rowId, status, e){
+	    	}
+		}
+	});
+
+	//투자일정 그리드 이벤트
+	im0301SList.setEvents({
+		body: {
+			//Row 변경시 이벤트
+			onColumnChanged: function(rowId, status, e){
+	    	}
+		}
+	});
+
+	$("#invstTp").on("change", function() {
+		var s_invstTpNm = $("#invstTp option:selected").text() ;
+		var s_invstTp = $("#invstTp option:selected").val() ;
+		ds_IM0301MList.set(CdRowNum, "invstTpNm", s_invstTpNm) ;
+
+		if($("#invstTp option:selected").val() == '10') {
+			if(ds_IM0301DList.size() > 0 ) {
+				for(var i = 0; i < ds_IM0301DList.size(); i++ ){
+					ds_IM0301DList.set(i, "reqAmt", 0) ;
+					ds_IM0301DList.set(i, "invstTp", s_invstTp) ;
+				}
+			}
+			$("#im0301DAddRowSave, #im0301DDelRowSave, #im0301DCancelBtnSave").hide();
+		} else {
+			$("#im0301DAddRowSave, #im0301DDelRowSave, #im0301DCancelBtnSave").show();
+		}
+
+	});
+
+	$("#budgetDiv").on("change", function() {
+		var s_budgetDivNm = $("#budgetDiv option:selected").text() ;
+		ds_IM0301MList.set(CdRowNum, "budgetDivNm", s_budgetDivNm) ;
+	});
+
+	$("#prcsSts").on("change", function() {
+		var s_prcsStsNm = $("#prcsSts option:selected").text() ;
+		ds_IM0301MList.set(CdRowNum, "prcsStsNm", s_prcsStsNm) ;
+	});
+
+	$('#invstYyyy').focusout(function() {
+		if(ds_IM0301MList.get(CdRowNum, "invstYyyy").length != 4) {
+			msg = msg + '[기본정보] 대상년도가 잘못되었습니다.';
+			gf_AlertMsg(msg);
+			ds_IM0301MList.set(row, "invstYyyy", ax5.util.date(new Date(), {return:'yyyy'}));
+		}
+	});
+
+	/* Menu for storing. */
+	$("#im0301Confirm").click(function(){
+		cf_ConfrimIM0301() ;
+	});
+
+	/* 투자완료 버튼 클릭 이벤트 */
+	$("#im0301InvstComp").click(function(){
+		cf_InvestCompCancIM0301("COMPLETE") ;
+	});
+	/* 투자취소 버튼 클릭 이벤트 */
+	$("#im0301InvstCanc").click(function(){
+		cf_InvestCompCancIM0301("CANCEL") ;
+	});
+}
+
+/**
+* @class Grid Attach File Popup Callback
+* @author pochul2423
+* @since 2017-03-08
+* @version 1.0
+*/
+function f_gridFilePopCallback(ds_FileAttach){
+	var rowPos = ds_IM0301MList.getPosition() ;
+	if(ds_FileAttach.get(0,"fileCount") == 0) {		//파일수가 없을경우 fileAtchId 초기화
+		$("#atchIcon").attr('class', 'fab fa-sistrix') ;
+		ds_IM0301MList.set(rowPos, "fileAtchId", "");
+	} else {
+		$("#atchIcon").attr('class', 'fas fa-save') ;
+		ds_IM0301MList.set(rowPos, "fileAtchId", ds_FileAttach.get(0,"fileAtchId"));
+	}
+	if(ds_FileAttach.get(0,"fileModify") == "Y") {		//파일을 수정했을 경우
+		if(ds_IM0301MList._rows[rowPos]._rowStatus == "NORMAL") {
+			ds_IM0301MList._rows[rowPos]._rowStatus = "UPDATE" ;
+		}
+	}
+}
+
+/**
+* @class When Form Onload - Form Init
+* @author pochul2423
+* @since 2017-03-08
+* @version 1.0
+*/
+function cf_InitForm()
+{
+	//System Code
+	gf_GetCommCds("PRCS_STS", ds_fPrcsSts);
+	gf_GetCommCds("INVST_JI_TP", ds_fInvstTp);
+	gf_GetCommCds("PRCS_STS", ds_PrcsSts);
+	gf_GetCommCds("BUDGET_DIV", ds_BudgetDiv);
+	gf_GetCommCds("INVST_JI_TP", ds_InvstTp);
+
+	$("#fPrcsSts").multipleSelect({width: 350});
+	$("#fInvstTp").multipleSelect({width: 350});
+	$('.ms-parent').width('100%');
+
+	$('#fPrcsSts').val(['10', '20']);
+	$("#fPrcsSts").multipleSelect({width: 350});
+
+	$('a[href="#tabs-1"]').tab('show');
+	$('#tabs-2').attr('class','tab-pane');
+	$('#tabs-3').attr('class','tab-pane');
+
+	$("#im0301MForm .inputEdit").attr('disabled', true) ;
+	$(".buttomEdit").attr('disabled', true) ;
+
+}
+
+/**
+* @Description : 투자계획 목록 조회
+*/
+function cf_RetrieveIM0301MList(){
+
+	var fPrcsSts = gf_MultiSelectParam($("#fPrcsSts").val());
+	var fInvstTp = gf_MultiSelectParam($("#fInvstTp").val());
+
+	var params = {
+			fInvstTp : fInvstTp,
+			fInvstNm : $("#fInvstNm").val(),
+			fPrcsSts : fPrcsSts,
+			draftUserId : gv_userId
+	};
+	var dataSets ={
+	};
+
+	gf_Transaction("RETRIEVE_IM0301M_LIST", "/pw/im/retrieveIM0301MList.xpl", params, dataSets, "f_Callback", true);
+}
+
+/**
+* @Description : 투자상세내역 조회
+*/
+function cf_RetrieveIM0301DList(){
+
+	var invstNo = "";
+	invstNo = v_invstNo ;
+
+	var params = {
+		  invstNo : invstNo
+	};
+	var dataSets ={
+	};
+
+	gf_Transaction("RETRIEVE_IM0301D_LIST", "/pw/im/retrieveIM0301DList.xpl", params, dataSets, "f_Callback", true);
+}
+
+/**
+* @Description : 투자일정 조회
+*/
+function cf_RetrieveIM0301SList(){
+
+	var invstNo = "";
+	invstNo = v_invstNo ;
+
+	var params = {
+		  invstNo : invstNo
+	};
+	var dataSets ={
+	};
+
+	gf_Transaction("RETRIEVE_IM0301S_LIST", "/pw/im/retrieveIM0301SList.xpl", params, dataSets, "f_Callback", true);
+}
+
+/**
+* @class Menu for storing.
+* @author pochul2423
+* @since 2017-03-08
+* @version 1.0
+*/
+function cf_SaveIM0301(){
+	if(!ds_IM0301MList.isUpdate() && !ds_IM0301DList.isUpdate() && !ds_IM0301SList.isUpdate()){
+		gf_AlertMsg("bqs.err.noSaveData");
+		return;
+	}
+
+	//필수 항목 및 자릿수 체크 + cf_dataCheck() Validation을 Check함
+	if (!gf_ValChk('im0301MList, im0301DList, im0301SList')) {
+		return false ;
+	}
+
+	var im0301SDel = "N";
+	if(delYear.length > 0) {
+		im0301SDel = "Y";
+		delYear = gf_MultiSelectParam(delYear)
+	}
+
+	var params = {
+		invstNo : v_invstNo,
+		delYear : delYear,
+		im0301SDel : im0301SDel
+
+	};
+	var dataSets = {
+			ds_IM0301MList : ds_IM0301MList.getAllData("U")
+			,ds_IM0301DList : ds_IM0301DList.getAllData("U")
+			,ds_IM0301SSave : ds_IM0301SSave.getAllData("U")
+	};
+
+	if(v_saveDiv == "I") {
+		v_GetPisition = 0;
+		v_saveDiv = "U";
+	} else {
+		v_GetPisition = ds_IM0301MList.getPosition() ;
+	}
+
+	gf_Transaction("SAVE_IM0301M_FORM", "/pw/im/saveIM0301.xpl", params, dataSets, "f_Callback", true);
+}
+
+function cf_ConfrimIM0301(){
+    var yearSum = 0;	// 투자일정 년도 합계
+	var totalSum = 0;	// 투자일정 총 합계
+	var reqAmtSum = 0;
+
+	var selectRows = ds_IM0301MList.getSelectedRows();
+	if( ds_IM0301MList.getSelectedRows().length === 0  ){
+    		gf_ToastMsg('bqs.err.noSelectedData', 'danger', 'N') ;
+	} else {
+		var msg = "";
+		var row = 0 ;
+		for (var i = 0; i < selectRows.length; i++) {
+			row = i + 1 ;
+       		if ( ds_IM0301MList.get(selectRows[i],"prcsSts") == "20" ){
+				msg = msg + '[이미 투자확정된 투자계획 입니다.] [' + ds_IM0301MList.get(selectRows[i],"invstNo") + '] [행 : ' + row + '] \n' ;
+			}
+
+			if ( ds_IM0301MList.get(selectRows[i],"prcsSts") == "90" ){
+				msg = msg + '[투자완료가 끝난 투자계획입니다.] [' + ds_IM0301MList.get(selectRows[i],"invstNo") + '] [행 : ' + row + '] \n' ;
+			}
+
+			//if(ds_IM0301MList.get(selectRows[i], "fileAtchId") == '0' || ds_IM0301MList.get(selectRows[i], "fileAtchId") == "" || ds_IM0301MList.get(selectRows[i], "fileAtchId") == null) {
+			//	msg = msg + '[첨부파일 미첨부 투자계획 입니다.] [' + ds_IM0301MList.get(selectRows[i],"invstNo") + '] [행 : ' + row + '] \n' ;
+			//}
+
+			if(ds_IM0301MList.get(selectRows[i], "draftUserId") != gv_userId ) {
+				msg = msg + '[확정권한이 없는 투자계획 입니다.] [' + ds_IM0301MList.get(selectRows[i],"invstNo") + '] [행 : ' + row + '] \n' ;
+			}
+
+			if($("#invstTp option:selected").val() != "10") {
+				if(ds_IM0301DList.size() == 0) {
+					msg = msg + '[세부내역] 설비 세부내역이 작성되지 않았습니다. \n' ;
+				}
+			}
+    	}
+
+    	if (msg != "") {
+    		gf_AlertMsg(msg);
+    		return false ;
+    	}
+
+    	var invstNoS = [];
+    	for(var j = 0; j < selectRows.length; j++) {
+			invstNoS.push(ds_IM0301MList.get(selectRows[j], "invstNo"));
+    	}
+
+    	invstNoS = gf_MultiSelectParam(invstNoS);
+    	var params = {
+    		invstNoS : invstNoS,
+    		prcsSts  : '20'
+		};
+
+		gf_Transaction("SAVE_IM0301M_COMFIRM", "/pw/im/confirmIM0301.xpl", params, {}, "f_Callback", true);
+
+
+	}
+}
+
+/**
+* @class Transaction Callback Function
+* @author pochul2423
+* @since 2017-03-08
+* @version 1.0
+*/
+function f_Callback(strSvcId, resultData){
+
+	  // transaction determines whether the normal processing.
+	  if (!gf_ChkTransaction(strSvcId, resultData, true )) {
+		  return;
+	  }
+
+	  switch(strSvcId) {
+	  	case "RETRIEVE_IM0301M_LIST" :
+	  		ds_IM0301MList.setAllData(resultData.ds_IM0301MList);
+	  		ds_IM0301DList.clear() ;
+	  		ds_IM0301SList.clear() ;
+	  		ds_IM0301SSave.clear() ;
+
+	  		if (ds_IM0301MList.size() > 0) {
+	  			ds_IM0301MList.setPosition(v_GetPisition);
+	        }
+
+			break;
+	  	case "RETRIEVE_IM0301D_LIST" :
+	  		ds_IM0301DList.setAllData(resultData.ds_IM0301DList) ;
+
+	  		if (ds_IM0301DList.size() > 0) {
+	  			ds_IM0301DList.setPosition(0);
+	        }
+
+			break;
+		case "RETRIEVE_IM0301S_LIST" :
+	  		ds_IM0301SList.setAllData(resultData.ds_IM0301SList) ;
+
+	  		if (ds_IM0301SList.size() > 0) {
+	  			ds_IM0301SList.setPosition(0);
+	        }
+
+			break;
+	  	case "SAVE_IM0301M_FORM" :
+			delYear = [] ;
+	  		ds_IM0301MList.apply();
+			ds_IM0301DList.apply();
+			ds_IM0301SList.apply();
+			ds_IM0301SSave.apply();
+			cf_RetrieveIM0301MList() ;
+		    gf_ToastMsg('bqs.suc.work', 'primary', 'N') ;
+			break;
+		case "SAVE_IM0301M_COMFIRM" :
+			gf_ToastMsg('bqs.suc.work', 'primary', 'N') ;
+			cf_RetrieveIM0301MList() ;
+	  	default :
+	  		break;
+	  }
+}
+
+//Grid환경설정후 Call Back
+function cf_filter() {
+	alert(cf_filter) ;
+}
+
+//Grid환경설정후 Call Back
+function cf_GridReSet() {
+	location.reload();		// 적용후 프레임 새로고침
+}
+
+/**
+* @class Close Check
+* @author sj.lee
+* @since 2013-12-26
+* @version 1.0
+*/
+function cf_IsClosed(){
+    if(ds_IM0301MList.isUpdate()){
+    	return gf_ConfirmMsg("bqs.cfm.tabClosed");
+    }
+}
+
+function cf_validationChk() {
+	var yearSum = 0;	// 투자일정 년도 합계
+	var totalSum = 0;	// 투자일정 총 합계
+	var reqAmtSum = 0;
+	var msg = "";
+	var row = parseInt(CdRowNum)+ 1;
+
+	if(ds_IM0301DList.size() > 0 ) {
+		// 투자유형코드가 신규가 아닌 경우
+		if($("#invstTp option:selected").val() != "10") {
+			for(var i = 0; i < ds_IM0301DList.size(); i++) {
+				reqAmtSum += parseInt(ds_IM0301DList.get(i,"reqAmt"))
+			}
+
+			if(reqAmtSum > parseInt(ds_IM0301MList.get(CdRowNum, "reqBudget").replace(",",""))) {
+				msg = msg + '[세부내역] 설비별 소요비용이 소요예산 초과 금액입니다.\n';
+			}
+		}
+	}
+
+	if(ds_IM0301SList.size() > 0 ) {
+		for(var i = 0; i < ds_IM0301SList.size(); i++) {
+		    var mm = ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12'];
+			var amt = [];
+			amt.push(parseInt(ds_IM0301SList.get(i,"01")));
+			amt.push(parseInt(ds_IM0301SList.get(i,"02")));
+			amt.push(parseInt(ds_IM0301SList.get(i,"03")));
+			amt.push(parseInt(ds_IM0301SList.get(i,"04")));
+			amt.push(parseInt(ds_IM0301SList.get(i,"05")));
+			amt.push(parseInt(ds_IM0301SList.get(i,"06")));
+			amt.push(parseInt(ds_IM0301SList.get(i,"07")));
+			amt.push(parseInt(ds_IM0301SList.get(i,"08")));
+			amt.push(parseInt(ds_IM0301SList.get(i,"09")));
+			amt.push(parseInt(ds_IM0301SList.get(i,"10")));
+			amt.push(parseInt(ds_IM0301SList.get(i,"11")));
+			amt.push(parseInt(ds_IM0301SList.get(i,"12")));
+
+			for(var k = 0; k < amt.length; k++) {
+				if(isNaN(amt[k])) {
+					amt[k] = 0;
+				}
+				yearSum += amt[k];
+			}
+
+			totalSum = totalSum + yearSum;
+			yearSum = 0;
+
+			if(totalSum > parseInt(ds_IM0301MList.get(CdRowNum, "reqBudget").replace(",",""))) {
+				msg = msg + '[투자일정] 월별 투자금액이 소요예산 초과 금액입니다.\n';
+				break;
+			}
+
+			var subCnt = 0;
+			for(var j = 0; j < 12; j++) {
+				var row = gf_DataSetAddRow(ds_IM0301SSave) ;
+				ds_IM0301SSave.set(row,"invstNo", ds_IM0301SList.get(i,"invstNo"));
+				if(String(ds_IM0301SList.get(0).year).length != 4) {
+					msg = msg + '[투자일정] 투자년도가 잘못되었습니다.\n';
+					break;
+				}
+				ds_IM0301SSave.set(row,"invstYm", ds_IM0301SList.get(i,"year") + "-" + mm[subCnt]);
+				ds_IM0301SSave.set(row,"invstAmt", amt[subCnt]);
+				subCnt = subCnt + 1;
+			}
+		}
+	}
+
+	if (msg != "") {
+		gf_AlertMsg(msg);
+		return false ;
+	}
+
+	cf_SaveIM0301();
+}
+
+
+function cf_InvestCompCancIM0301(type){
+
+	var selectRows = ds_IM0301MList.getSelectedRows();
+	if( ds_IM0301MList.getSelectedRows().length === 0  ){
+    		gf_ToastMsg('bqs.err.noSelectedData', 'danger', 'N') ;
+	} else {
+    	var invstNoS = [];
+    	var msg = "";
+		var row = 0 ;
+		for (var i = 0; i < selectRows.length; i++) {
+			row = i + 1 ;
+       		if ( ds_IM0301MList.get(selectRows[i],"prcsSts") != "20" ){
+       			if(type == "CANCEL" ) {
+       				msg = msg + '[실행중인 투자계획만 투자취소 할 수 있습니다.] [' + ds_IM0301MList.get(selectRows[i],"invstNo") + '] [행 : ' + row + '] \n' ;
+       			} else if(type == "COMPLETE" ) {
+       				msg = msg + '[실행중인 투자계획만 투자완료 할 수 있습니다.] [' + ds_IM0301MList.get(selectRows[i],"invstNo") + '] [행 : ' + row + '] \n' ;
+       			}
+
+			}
+		}
+    	if (msg != "") {
+    		gf_AlertMsg(msg);
+    		return false ;
+    	}
+
+    	for(var j = 0; j < selectRows.length; j++) {
+			invstNoS.push(ds_IM0301MList.get(selectRows[j], "invstNo"));
+    	}
+
+    	var v_prcsSts = '' ;
+		if(type == "CANCEL") {
+	    	v_prcsSts = '50';
+		}
+		if(type == "COMPLETE") {
+	    	v_prcsSts = '90';
+		}
+
+
+    	invstNoS = gf_MultiSelectParam(invstNoS);
+    	var params = {
+    		invstNoS : invstNoS,
+    		prcsSts  : v_prcsSts
+		};
+
+		gf_Transaction("SAVE_IM0301M_COMFIRM", "/pw/im/confirmIM0301.xpl", params, {}, "f_Callback", true);
+
+
+	}
+}

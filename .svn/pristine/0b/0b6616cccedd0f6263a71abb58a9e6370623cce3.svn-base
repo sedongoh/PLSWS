@@ -1,0 +1,230 @@
+package com.bplus.pw.pt.controller;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.RequestMapping;
+
+import com.bplus.pw.pt.service.PT0201Service;
+
+import idr.basis.data.GridData;
+import idr.common.utils.RequestUtil;
+import idr.extend.core.mvc.BqsRequest;
+import idr.extend.core.mvc.BqsResponse;
+import idr.extend.core.mvc.context.WebContext;
+
+/**2019-07-30
+ * <pre>
+ * ---------------------------------------------------------------
+ * System Class :
+ * Program Name : PT0201Controller
+ * Description : 스펙코드 등록/수정/삭제를 위한 controller 클래스
+ * Author : Jun.
+ * Created Date : 2019-07-30
+ * History
+ * ---------------------------------------------------------------
+ * Updated Date          Name    Reason
+ * ---------------------------------------------------------------
+ *
+ * ---------------------------------------------------------------
+ * </pre>
+ * @author jun
+ * @version 1.0
+ */
+@Controller
+@RequestMapping("/pw/pt/*")
+public class PT0201Controller {
+	/**
+	 * log 처리를 위한 변수 선언
+	 */
+	private static final Logger logger = LoggerFactory.getLogger(PT0201Controller.class);
+
+	@Autowired
+	private PT0201Service service;
+
+	/**
+	 * <pre>
+	 *  창고별자재 목록 조회
+	 * </pre>
+	 * @param request
+	 * @param response
+	 */
+	@RequestMapping("retrievePT0201MList.*")
+	public void retrievePT0201MList(BqsRequest request, BqsResponse response) {
+
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		List<Map<String, Object>> pt0201MList = service.retrievePT0201MList(map);
+		response.setList("ds_PT0201MList", pt0201MList);
+
+	}
+
+	/**
+	 * <pre>
+	 *  RACK별 자재 목록 조회
+	 * </pre>
+	 * @param request
+	 * @param response
+	 */
+	@RequestMapping("retrievePT0201MSubList.*")
+	public void retrievePT0201MSubList(BqsRequest request, BqsResponse response) {
+
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		List<Map<String, Object>> pt0201MSubList = service.retrievePT0201MSubList(map);
+		response.setList("ds_PT0201MSubList", pt0201MSubList);
+
+	}
+
+	/**
+	 * <pre>
+	 *  Serial 목록 조회
+	 * </pre>
+	 * @param request
+	 * @param response
+	 */
+	@RequestMapping("retrievePT0102SList.*")
+	public void retrievePT0102SList(BqsRequest request, BqsResponse response) {
+
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		List<Map<String, Object>> pt0102SList = service.retrievePT0102SList(map);
+		response.setList("ds_PT0102SList", pt0102SList);
+
+	}
+
+	/**
+	 * <pre>
+	 *  공통코드 그룹/Code 목록 추가/수정/삭제
+	 * </pre>
+	 * @param request
+	 * @param response
+	 */
+	@RequestMapping("savePT0201M.*")
+	public void savePT0201M(BqsRequest request, BqsResponse response) {
+		GridData<HashMap> pt0201MList= request.getGridData("ds_PT0201MList", HashMap.class); //양식 정보;
+		service.savePT0201M(pt0201MList);
+	}
+
+	@RequestMapping("retrievePT0901MCodeList.*")
+	public void retrievePT0901MCodeList(BqsRequest request, BqsResponse response) {
+
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		List<Map<String, Object>> pt0901MList = service.retrievePT0901MCodeList(map);
+		response.setList("ds_PT0901MList", pt0901MList);
+
+	}
+
+	/**
+	 * <pre>
+	 *  자재팝업 : 목록 조회
+	 * </pre>
+	 * @param request
+	 * @param response
+	 */
+	@RequestMapping("retrieveWrhsListPopup.*")
+	public void retrieveWrhsListPopup(BqsRequest request, BqsResponse response) {
+
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		List<Map<String, Object>> pt0901MList = service.retrieveWrhsListPopup(map);
+		response.setList("ds_WrhsPoupList", pt0901MList);
+
+	}
+
+
+	/**
+	 * <pre>
+	 *  공구팝업 : 목록 조회
+	 * </pre>
+	 * @param request
+	 * @param response
+	 */
+	@RequestMapping("retrieveWrhsListPopup2.*")
+	public void retrieveWrhsListPopup2(BqsRequest request, BqsResponse response) {
+
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		List<Map<String, Object>> pt0901MList = service.retrieveWrhsListPopup2(map);
+		response.setList("ds_WrhsPoupList", pt0901MList);
+
+	}
+
+	/**
+	 * <pre>
+	 *  자재팝업 : 목록 조회
+	 * </pre>
+	 * @param request
+	 * @param response
+	 */
+	@RequestMapping("retrieveRackListPopup.*")
+	public void retrieveRackListPopup(BqsRequest request, BqsResponse response) {
+
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		List<Map<String, Object>> pt0901RList = service.retrieveRackListPopup(map);
+		response.setList("ds_RackPoupList", pt0901RList);
+	}
+
+	/**
+	 * <pre>
+	 *  자재팝업 : 이동할 RACK, 입고할 Rack 조회
+	 * </pre>
+	 * @param request
+	 * @param response
+	 */
+	@RequestMapping("retrieveRackLocListPopup.*")
+	public void retrieveRackLocListPopup(BqsRequest request, BqsResponse response) {
+
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		List<Map<String, Object>> pt0901RList = service.retrieveRackLocListPopup(map);
+		response.setList("ds_RackPoupList", pt0901RList);
+	}
+
+	/**
+	 * <pre>
+	 *  공구팝업 : 목록 조회
+	 * </pre>
+	 * @param request
+	 * @param response
+	 */
+	@RequestMapping("retrieveRackListPopup2.*")
+	public void retrieveRackListPopup2(BqsRequest request, BqsResponse response) {
+
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		List<Map<String, Object>> pt0901RList = service.retrieveRackListPopup2(map);
+		response.setList("ds_RackPoupList", pt0901RList);
+
+	}
+
+	/**
+	 * <pre>
+	 *  창고팝업 : 목록 조회 치공구마스터
+	 * </pre>
+	 * @param request
+	 * @param response
+	 */
+	@RequestMapping("retrieveWrhsJiListPopup.*")
+	public void retrieveWrhsJiListPopup(BqsRequest request, BqsResponse response) {
+
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		List<Map<String, Object>> wrhsPoupList = service.retrieveWrhsJiListPopup(map);
+		response.setList("ds_WrhsPoupList", wrhsPoupList);
+
+	}
+
+	/**
+	 * <pre>
+	 *  창고 RACK팝업 : 목록 조회 치공구마스터
+	 * </pre>
+	 * @param request
+	 * @param response
+	 */
+	@RequestMapping("retrieveRackJiListPopup.*")
+	public void retrieveRackJiListPopup(BqsRequest request, BqsResponse response) {
+
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		List<Map<String, Object>> rackPoupList = service.retrieveRackJiListPopup(map);
+		response.setList("ds_RackPoupList", rackPoupList);
+
+	}
+}

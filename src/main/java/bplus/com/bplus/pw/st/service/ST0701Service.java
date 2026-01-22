@@ -44,7 +44,7 @@ public class ST0701Service {
 	private CommonDao dao;
 
 	/**
-	 * 점검작성 목록 조회
+	 * 작업요청현상별집계 목록 조회
 	 *
 	 * @return List<Map<String, Object>>
 	 */

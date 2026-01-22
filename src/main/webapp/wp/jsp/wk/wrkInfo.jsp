@@ -37,8 +37,8 @@
 			<div id="sorter"><!-- sorter -->
 				<div class="buttons">
 					<button class="button-a" id="formMove">작업절차서 상세</button>
-					<button class="button-a" id="formSave">Save</button>
-					<button class="button-a" id="formRetrieve">Retrieve</button>
+					<button class="button-a" id="formSave">save</button>
+					<button class="button-a" id="formRetrieve">retrieve</button>
 				</div>
 
 				<form id="searchForm" action="" >
@@ -64,9 +64,9 @@
 							<strong id="listCnt1"></strong>
 							<span class="pull-right">
 								<a href="javascript:;" class="button-light" id="verRowSave">작업버전추가</a>
-								<a href="javascript:;" class="button-light" id="addRowSave">Add</a>
-								<a href="javascript:;" class="button-light" id="delRowSave">Delete</a>
-								<a href="javascript:;" class="button-light" id="cancelBtnSave">Cancel</a>
+								<a href="javascript:;" class="button-light" id="addRowSave">add</a>
+								<a href="javascript:;" class="button-light" id="delRowSave">delete</a>
+								<a href="javascript:;" class="button-light" id="cancelBtnSave">cancel</a>
 							</span>
 						</p>
 

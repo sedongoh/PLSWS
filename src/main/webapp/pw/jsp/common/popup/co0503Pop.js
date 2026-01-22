@@ -25,8 +25,8 @@ function cf_SetComponents() {
         target: $('#resultList'),
         fixedWidth: true,
         columns: [
-                  {key: "actCd", label: "조치코드", width: 100, align: "center"},
-                  {key: "actNm", label: "조치명", width: 300, align: "left"}
+                  {key: "actCd", label: "조치코드", width: 100, align: "center", sortable: true , sortSeq: "" },
+                  {key: "actNm", label: "조치명", width: 300, align: "left", sortable: true , sortSeq: "" }
         ]
 	});
 }

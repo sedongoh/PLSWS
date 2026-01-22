@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+   xmlns:aop="http://www.springframework.org/schema/aop"
+   xmlns:context="http://www.springframework.org/schema/context"
+   xmlns:jee="http://www.springframework.org/schema/jee"
+   xmlns:tx="http://www.springframework.org/schema/tx"
+   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+   xmlns:p="http://www.springframework.org/schema/p"
+   xmlns:task="http://www.springframework.org/schema/task"
+   xsi:schemaLocation="http://www.springframework.org/schema/jee http://www.springframework.org/schema/jee/spring-jee-4.2.xsd
+      http://www.springframework.org/schema/aop http://www.springframework.org/schema/aop/spring-aop-4.2.xsd
+      http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans-4.2.xsd
+      http://www.springframework.org/schema/tx http://www.springframework.org/schema/tx/spring-tx-4.2.xsd
+      http://www.springframework.org/schema/context http://www.springframework.org/schema/context/spring-context-4.2.xsd
+      http://www.springframework.org/schema/task http://www.springframework.org/schema/task/spring-task.xsd">
+
+    <!-- ============================================================= -->
+    <!--  시스템 설정 관련                                             -->
+    <!-- ============================================================= -->
+
+    <context:property-placeholder properties-ref="appProperties"/>
+
+    <bean name="appProperties" class="org.springframework.beans.factory.config.PropertiesFactoryBean">
+        <property name="locations">
+            <list>
+                <value>classpath:/properties/environment-database.properties</value>        <!-- DB 설정값 -->
+                <value>classpath:/properties/environment-spy-database.properties</value>    <!-- 쿼리 로깅용 DB 설정값(로컬만지원) -->
+                <value>classpath:/properties/environment-config.properties</value>          <!-- 서버환경별 공통 설정 -->
+            </list>
+        </property>
+        <property name="ignoreResourceNotFound" value="true"/>
+        <property name="localOverride" value="true"/>
+    </bean>
+
+    <!-- Notice Target User Define Task Executor bean -->
+    <bean id="noticeTargetTaskExecutor" class="org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor"/>
+
+    <bean id="multipartResolver" class="org.springframework.web.multipart.commons.CommonsMultipartResolver">
+	    <property name="maxUploadSize" value="99999999999"/>
+	</bean>
+
+    <!-- Task Scheduler -->
+    <task:annotation-driven executor="taskExecutor" scheduler="taskScheduler" />
+	<task:executor id="taskExecutor" pool-size="40" />
+	<task:scheduler id="taskScheduler" />
+
+	<!-- Common Service scan -->
+    <context:component-scan base-package="idr.common" use-default-filters="false">
+        <context:include-filter type="annotation" expression="org.springframework.stereotype.Service" />
+        <context:include-filter type="annotation" expression="org.springframework.stereotype.Repository" />
+    </context:component-scan>
+
+	<!-- Login Service scan -->
+    <!-- <context:component-scan base-package="com.bqs.login" use-default-filters="false">
+        <context:include-filter type="annotation" expression="org.springframework.stereotype.Service" />
+        <context:include-filter type="annotation" expression="org.springframework.stereotype.Repository" />
+    </context:component-scan> -->
+
+ 	<bean id="filePersistenceManager" class="idr.extend.core.persistence.file.CommonPersistenceManager">
+		<property name="baseDirectory" value="${bqs.serverInfo.upload.default}" />
+	</bean>
+
+	<!-- 시스템 공통  -->
+	<bean id="constants" class="idr.extend.config.Constants" depends-on="appProperties"/>
+<!--    <bean id="groupFactory" class="idr.common.group.service.support.GroupFactory" depends-on="constants"/>-->
+    <bean id="mlangFactory" class="idr.common.mlang.service.support.MlangFactory" depends-on="constants"/>
+    <bean id="menuFactory" class="idr.common.menu.service.support.MenuFactoryImpl" depends-on="constants"/>
+    <bean id="messageFactory" class="idr.common.message.service.support.MessageFactory" depends-on="constants"/>
+    <bean id="codeCache" class="idr.common.code.CodeCache" depends-on="constants"/>
+<!--     <bean id="mail" class="idr.basis.integration.mail.Mail" depends-on="constants"/> -->
+<!--     <bean id="ftp" class="idr.basis.integration.ftp.Ftp" depends-on="constants"/> -->
+    <!-- <bean id="jcoConnector" class="idr.basis.integration.sap.JcoConnector" depends-on="constants"/> -->
+    <bean id="applicationContextProvider" class="idr.extend.core.mvc.context.ApplicationContextProvider" depends-on="constants"/>
+<!--     <bean id="taxUtil" class="idr.common.utils.TaxUtil" depends-on="constants"/> -->
+
+    <!-- SAP 연동 START -->
+	<!-- bean id="destination.provider.manager" class="jcf.integration.sap.destination.DestinationDataProviderManager">
+		<property name="destinationList">
+			<list>
+				<bean class="jcf.integration.sap.destination.Destination">
+					<property name="asHost" value="${bqs.sap.asHost}" />
+					<property name="sysnr" value="${bqs.sap.sysnr}" />
+					<property name="client" value="${bqs.sap.client}" />
+					<property name="user" value="${bqs.sap.user}" />
+					<property name="password" value="${bqs.sap.password}" />
+					<property name="lang" value="KO" />
+					<property name="gwHost" value="${bqs.sap.gwHost}" />
+					<property name="poolCapacity" value="3" />
+					<property name="peakLimit" value="10" />
+					<property name="destinationName" value="DEFAULT_DEST" />
+				</bean>
+				<bean class="jcf.integration.sap.destination.Destination">
+					<property name="asHost" value="${dwemdm.sap.asHost}" />
+					<property name="sysnr" value="${dwemdm.sap.sysnr}" />
+					<property name="client" value="${dwemdm.sap.client}" />
+					<property name="user" value="${dwemdm.sap.user}" />
+					<property name="password" value="${dwemdm.sap.password}" />
+					<property name="lang" value="EN" />
+					<property name="gwHost" value="${dwemdm.sap.gwHost}" />
+					<property name="poolCapacity" value="3" />
+					<property name="peakLimit" value="10" />
+					<property name="destinationName" value="MDM_DEST" />
+				</bean>
+			</list>
+		</property>
+		<property name="defaultDestName" value="DEFAULT_DEST" />
+	</bean -->
+
+	<!-- bean id="destination.manager" class="jcf.integration.sap.destination.DestinationManager">
+		<property name="provider" ref="destination.provider.manager" />
+	</bean -->
+
+	<!-- bean id="jcoExecutor" class="jcf.integration.sap.JcoExecutor">
+		<property name="destinationManager" ref="destination.manager" />
+	</bean -->
+	<!-- SAP 연동 END -->
+
+
+
+</beans>

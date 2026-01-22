@@ -58,6 +58,15 @@ public class IN0701Service {
 	}
 
 	/**
+	 * 트리에서 미점검 리스트 검색
+	 *
+	 * @return List<Map<String, Object>>
+	 */
+	public List<Map<String, Object>> retrieveIN0701ToTree(Map<String, Object> data) {
+		return dao.queryForMapList("in0701.retrieveIN0701ToTree", data);
+	}
+
+	/**
 	 * 점검계획일자 재지정
 	 *
 	 * @return List<Map<String, Object>>

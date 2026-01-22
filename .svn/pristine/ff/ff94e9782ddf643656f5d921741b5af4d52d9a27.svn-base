@@ -1,0 +1,207 @@
+package com.bplus.pw.pt.service;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.stereotype.Service;
+
+import idr.basis.data.GridData;
+import idr.common.code.CodeCache;
+import idr.extend.core.exception.BizException;
+import idr.extend.core.mvc.context.WebContext;
+import idr.extend.iam.UserInfo;
+import idr.extend.query.CommonDao;
+import idr.extend.query.callback.AbstractRowStatusCallback;
+import idr.extend.util.SpringUtil;
+
+/**
+ * <pre>
+ * ---------------------------------------------------------------
+ * System Class : 공통모듈
+ * Program Name : PT0901DService
+ * Description : 공통코드 등록/수정/삭제를 위한 @Service 클래스
+ * Author : Jun.
+ * Created Date : 2013-12-10
+ * History
+ * ---------------------------------------------------------------
+ * Updated Date          Name    Reason
+ * ---------------------------------------------------------------
+ *
+ * ---------------------------------------------------------------
+ * </pre>
+ *
+ * @version 1.0
+ */
+@Service
+public class PT2301Service {
+	/**
+	 * log 처리를 위한 변수 선언
+	 */
+	private static final Logger logger = LoggerFactory.getLogger(PT2301Service.class);
+
+	/**
+	 * DB처리를 위한 공통 dao
+	 */
+	@Autowired
+	@Qualifier("mainDB")
+	private CommonDao dao;
+
+	public List<Map<String, Object>> retrievePT2301List(Map<String, Object> data) {
+		return dao.queryForMapList("pt2301.retrievePT2301List", data);
+	}
+
+	public List<Map<String, Object>> retrievePT2301Sub01List(Map<String, Object> data) {
+		return dao.queryForMapList("pt2301.retrievePT2301Sub01List", data);
+	}
+//반출저장, 반입 버튼 모두 처리 함
+	public void updateExportPT2301(GridData<HashMap> gridData, GridData<HashMap> gridData2, Map<String, Object> map) {
+		map.put("fnlEditUserId", UserInfo.getUserId());
+		if ( map.get("inOutSts").equals("") ) { // 최초일경우  반출저장 상태로
+			map.put("inOutSts", "10");
+			dao.update("pt2301.updatePT2301M", map);
+			map.put("repairSts", "10");
+			updateExportPT2301Sub01(gridData, map);
+		} else if ( map.get("inOutSts").equals("10")) { // 반출저장 상태 변경
+			map.put("inOutSts", "10");
+			dao.update("pt2301.updatePT2301M", map);
+			map.put("repairSts", "10");
+			updateExportPT2301Sub01(gridData, map);
+		} else if ( map.get("inOutSts").equals("20") ||  map.get("inOutSts").equals("30") ||  map.get("inOutSts").equals("40")) { // 반출 또는 반입중 상태시
+			updateExportPT2301Sub01(gridData, map);
+			List<Map<String, Object>> pt2301Sub01List = dao.queryForMapList("pt2301.retrievePT2301Sub01CheckList", map);
+
+			dao.update("pt2301.updatePT2301M", map);
+			// 모든 자재의 반입이 완료가 되면 pt2301M 테이블의 상태를 반입완료 처리
+		    dao.update("pt2301.updatePT2301MSts", map);
+		    String tmpMakePT2201MYn = "";
+		    String tpmDisposalCd = "";
+		    for(int i=0; i < pt2301Sub01List.size(); i++ ) {
+		    	//수리수량
+		    	int repairQty = 0;
+		    	//폐기수량
+		    	int disposalQty = 0;
+		    	int stockQtyMinus = 0;
+
+		    	//수리수량 폐기수량 탈착품 현황에 update 처리
+		    	Map<String, Object> data = new HashMap<String, Object>();
+		    	data.put("plantCode", pt2301Sub01List.get(i).get("plantCode").toString());
+		    	data.put("factoryCode", pt2301Sub01List.get(i).get("factoryCode").toString());
+		    	data.put("partCd", pt2301Sub01List.get(i).get("partCd").toString());
+		    	data.put("lineNo", pt2301Sub01List.get(i).get("lineNo").toString());
+		    	data.put("serialNo", pt2301Sub01List.get(i).get("serialNo").toString());
+		    	repairQty = Integer.parseInt(pt2301Sub01List.get(i).get("repairQty").toString());
+		    	data.put("repairQty", repairQty);
+		    	disposalQty = Integer.parseInt(pt2301Sub01List.get(i).get("disposalQty").toString());
+		    	stockQtyMinus = repairQty - disposalQty;
+		    	data.put("stockQtyMinus", stockQtyMinus );
+		    	data.put("fnlEditUserId", UserInfo.getUserId());
+		    	if(map.get("inOutSts").equals("40") && repairQty > 0 && map.get("inOutDiv").equals("2")) {
+		    		dao.update("pt2301.updatePT0102SDiv", data);
+		    		data.put("serialSts", "10");		//10. 창고보관
+					dao.update("eq0701.updatePT0102SSts", data);
+		    	} else if (map.get("inOutSts").equals("40") && repairQty > 0 && map.get("inOutDiv").equals("1") ){
+		    		dao.update("pt2301.updatePT0102S", data);
+		    		data.put("serialSts", "10");		//10. 창고보관
+					dao.update("eq0701.updatePT0102SSts", data);
+		    	}
+
+		    	if ( disposalQty > 0) {
+		    		if ( "".equals(tmpMakePT2201MYn) ) {
+		    			tmpMakePT2201MYn = "Y";
+		    		}
+		    	}
+
+		    	//폐기수량이 존재한다면
+		    	if ( disposalQty > 0) {
+
+		    		Map<String, Object> inputData = new HashMap<String, Object>();
+		    		inputData.put("plantCode", pt2301Sub01List.get(i).get("plantCode").toString());
+		    		inputData.put("factoryCode", pt2301Sub01List.get(i).get("factoryCode").toString());
+		    		inputData.put("fstRegUserId", UserInfo.getUserId());
+
+		    		inputData.put("partCd", pt2301Sub01List.get(i).get("partCd").toString());
+		    		inputData.put("serialNo", pt2301Sub01List.get(i).get("serialNo").toString());
+		    		inputData.put("disposalQty", disposalQty);
+
+		    		inputData.put("menuId", "PT1101");
+
+		    		//마스터 데이터등록
+		    		if ("Y".equals(tmpMakePT2201MYn)){
+			    		List<Map<String, Object>> disposalCdSeqList = dao.queryForMapList("util.retrieveScSeq", inputData);
+			    		inputData.put("disposalCd", disposalCdSeqList.get(0).get("seq"));
+			    		tpmDisposalCd = disposalCdSeqList.get(0).get("seq").toString();
+
+		    			dao.update("pt2201.insertPT1401M", inputData);
+
+		    		}
+
+		    		inputData.put("disposalCd", tpmDisposalCd);
+		    		dao.update("pt2201.insertPT1401D", inputData);
+
+		    		data.put("serialSts", "110");		//110. 폐기요청
+					dao.update("eq0701.updatePT0102SSts", data);
+		    	}
+
+		    }
+		}
+		savePT2301Sub02List(gridData2) ;
+	}
+
+	public void updateExportPT2301Sub01(GridData<HashMap> gridData, Map<String, Object> map) {
+		gridData.forEachRow(new AbstractRowStatusCallback<HashMap>() {
+			public void update(HashMap newRecord, HashMap oldRecord, int arg2) {
+				newRecord.put("fnlEditUserId", UserInfo.getUserId());
+
+				dao.update("pt2301.updateExportPT2301Sub01", newRecord);
+				if(map.get("inOutDiv").equals("1")) {
+					newRecord.put("serialSts", "90");		//90. 사내수리중
+					dao.update("eq0701.updatePT0102SSts", newRecord);
+				} else if(map.get("inOutDiv").equals("2")) {
+					newRecord.put("serialSts", "100");		//100. 사외수리중
+				}
+				dao.update("eq0701.updatePT0102SSts", newRecord);
+
+			}
+		});
+	}
+
+	public List<Map<String, Object>> retrievePT2301Sub02List(Map<String, Object> data) {
+		return dao.queryForMapList("pt2301.retrievePT2301Sub02List", data);
+	}
+
+	public void savePT2301Sub02List(GridData<HashMap> gridData) {
+		gridData.forEachRow(new AbstractRowStatusCallback<HashMap>() {
+
+			public void normal(HashMap record, int index) {
+
+			}
+
+			public void insert(HashMap record, int index) {
+				record.put("fstRegUserId", UserInfo.getUserId());
+				record.put("fnlEditUserId", UserInfo.getUserId());
+
+				dao.update("pt2301.insertPT2301Sub02", record);
+
+			}
+
+			public void update(HashMap newRecord, HashMap oldRecord, int arg2) {
+				newRecord.put("fnlEditUserId", UserInfo.getUserId());
+
+				dao.update("pt2301.updatePT2301Sub02", newRecord);
+			}
+
+			public void delete(HashMap record, int index) {
+				dao.update("pt2301.deletePT2301Sub02", record);
+
+				record.put("serialSts", "10");		//10. 창고보관
+				dao.update("eq0701.updatePT0102SSts", record);
+			}
+		});
+	}
+}
+

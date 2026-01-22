@@ -1,0 +1,185 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--************************************************************************************
+* 프로그램 : MyPage
+* 설    명 : My Page 관리 데이타 처리 SQL
+* 작 성 자 : BEQUS
+* 작성일자 : 2013-12-01
+* SQL 목록
+***************************************************************************************
+* SQLID                 설명
+***************************************************************************************
+*************************************************************************************-->
+<mapper namespace="MyPage">
+    <!-- 조건에 의한 조회 -->
+    <select id="selectSyUser" parameterType="map" resultType="map">
+        <![CDATA[ /* MyPage.selectSyUser */ ]]>
+        SELECT
+               USER_ID
+             , ORG_CD
+             , USER_TP_CD
+             , USER_KNM AS USER_NAME
+             , USER_KNM
+             , USER_ENM
+             , PWD
+             , PWD_CHG_DT
+             , EMAIL
+             , TELNO
+             , MPHONE_NO
+             , FAXNO
+             , ZIPCD
+             , BAS_ADDR
+             , DTL_ADDR
+             , NAT_CD
+             , LOCL_CD
+             , USE_YN
+             , USER_POSIT_CD
+             , USER_RPSWRK_CD
+             , USER_JOBSP_CD
+             , FST_REG_DT
+             , FST_REG_USER_ID
+             , FNL_EDIT_DT
+             , FNL_EDIT_USER_ID
+             , (SELECT FN_SY_GET_ORG_NM(ORG_CD)) AS ORG_NM
+             , DATE_FORMAT
+           FROM SY_USER
+          WHERE USER_ID = #{userId}
+          ORDER BY ORG_CD, USER_KNM
+    </select>
+
+    <!-- MODEL로 수정 -->
+    <update id="updateSyUser" parameterType="map">
+        <![CDATA[ /* MyPage.updateSyUser */ ]]>
+        UPDATE SY_USER
+           SET
+               ORG_CD           = #{orgCd}
+             , USER_TP_CD       = #{userTpCd}
+             , USER_KNM         = #{userKnm}
+             , USER_ENM         = #{userEnm}
+             , PWD              = #{pwd}
+        <if test="pwdChgYn != null &amp;&amp; pwdChgYn != ''">
+             , PWD_CHG_DT       = TO_DATE(#{sysDt}, 'YYYYMMDDHH24MISS')
+        </if>
+             , EMAIL            = #{email}
+             , TELNO            = #{telno}
+             , MPHONE_NO        = #{mphoneNo}
+             , FAXNO            = #{faxno}
+             , ZIPCD            = #{zipcd}
+             , BAS_ADDR         = #{basAddr}
+             , DTL_ADDR         = #{dtlAddr}
+             , NAT_CD           = #{natCd}
+             , LOCL_CD          = #{loclCd}
+             , USER_POSIT_CD    = #{userPositCd}
+             , USER_RPSWRK_CD   = #{userRpswrkCd}
+             , USER_JOBSP_CD    = #{userJobspCd}
+             , USE_YN           = #{useYn}
+             , FNL_EDIT_DT      = TO_DATE(#{sysDt}, 'YYYYMMDDHH24MISS')
+             , FNL_EDIT_USER_ID = #{fnlEditUserId}
+             , OGG_TIME         = TO_TIMESTAMP(#{oggTime}, 'YYYYMMDDHH24MISSFF')
+         WHERE USER_ID = #{userId}
+    </update>
+
+    <!-- MODEL로 수정 -->
+    <update id="updateSyUser1" parameterType="map">
+        <![CDATA[ /* MyPage.updateSyUser1 */ ]]>
+            UPDATE SY_USER
+               SET DATE_FORMAT = #{dateFormat}
+             WHERE USER_ID = #{userId}
+    </update>
+
+    <!-- 사용자의 부재정보와 대결자 정보를 조회한다.   -->
+    <select id="retrieveProxySign" parameterType="map" resultType="map" >
+        <![CDATA[ /* MyPage.retrieveProxySign */ ]]>
+        SELECT
+               CPS.USER_ID
+             , CPS.PROXY_SIGN_USER_ID
+             , TO_CHAR(CPS.ST_DT,'YYYYMMDD') AS ST_DT
+             , TO_CHAR(CPS.ED_DT,'YYYYMMDD') AS ED_DT
+             , CU.USER_KNM PROXY_SIGN_USER_NM
+             , CPS.SIGN_EMAIL_SEND_YN AS SIGN_EMAIL_SEND_YN
+          FROM SY_PROXY_SIGN CPS
+          LEFT JOIN SY_USER CU ON (CPS.PROXY_SIGN_USER_ID = CU.USER_ID)
+         WHERE CPS.USER_ID = #{userId}
+    </select>
+
+
+    <!-- 사용자의 부재정보와 대결자 정보를  Insert 한다.  -->
+    <insert id="insertProxySign" parameterType="map" >
+        <![CDATA[ /* MyPage.insertProxySign */ ]]>
+        INSERT INTO SY_PROXY_SIGN (
+               USER_ID
+             , PROXY_SIGN_USER_ID
+             , ST_DT
+             , ED_DT
+             , FST_REG_DT
+             , FST_REG_USER_ID
+             , FNL_EDIT_DT
+             , FNL_EDIT_USER_ID
+             , OGG_CD
+             , OGG_TIME
+        )
+        VALUES (
+               #{userId}
+             , #{proxySignUserId}
+             , TO_DATE(#{stDt}, 'YYYYMMDD')
+             , TO_DATE(#{edDt}, 'YYYYMMDD')
+             , TO_DATE(#{sysDt}, 'YYYYMMDDHH24MISS')
+             , #{fstRegUserId}
+             , TO_DATE(#{sysDt}, 'YYYYMMDDHH24MISS')
+             , #{fnlEditUserId}
+             , #{oggCd}
+             , TO_TIMESTAMP(#{oggTime}, 'YYYYMMDDHH24MISSFF')
+        )
+    </insert>
+
+    <!-- 사용자의 부재정보와 대결자 정보를 Update 한다. -->
+    <update id="updateProxySign" parameterType="map" >
+        <![CDATA[ /* MyPage.updateProxySign */ ]]>
+        UPDATE SY_PROXY_SIGN
+           SET
+               PROXY_SIGN_USER_ID = #{proxySignUserId}
+             , ST_DT              = TO_DATE(#{stDt}, 'YYYYMMDD')
+             , ED_DT              = TO_DATE(#{edDt}, 'YYYYMMDD')
+             , FNL_EDIT_USER_ID   = #{fnlEditUserId}
+             , FNL_EDIT_DT        = TO_DATE(#{sysDt}, 'YYYYMMDDHH24MISS')
+             , OGG_TIME           = TO_TIMESTAMP(#{oggTime}, 'YYYYMMDDHH24MISSFF')
+         WHERE USER_ID = #{userId}
+    </update>
+
+    <!-- 사용자의 결재 메일 송신여부를  Insert 한다.  -->
+    <insert id="insertProxySignForSignEmail" parameterType="map" >
+        <![CDATA[ /* MyPage.insertProxySignForSignEmail */ ]]>
+        INSERT INTO SY_PROXY_SIGN (
+               USER_ID
+             , SIGN_EMAIL_SEND_YN
+             , FST_REG_DT
+             , FST_REG_USER_ID
+             , FNL_EDIT_DT
+             , FNL_EDIT_USER_ID
+             , OGG_CD
+             , OGG_TIME
+        )
+        VALUES (
+               #{userId}
+             , #{signEmailSendYn}
+             , TO_DATE(#{sysDt}, 'YYYYMMDDHH24MISS')
+             , #{fstRegUserId}
+             , TO_DATE(#{sysDt}, 'YYYYMMDDHH24MISS')
+             , #{fnlEditUserId}
+             , #{oggCd}
+             , TO_TIMESTAMP(#{oggTime}, 'YYYYMMDDHH24MISSFF')
+        )
+    </insert>
+
+    <!-- 사용자의 부재정보와 대결자 정보를 Update 한다. -->
+    <update id="updateProxySignForSignEmail" parameterType="map" >
+        <![CDATA[ /* MyPage.updateProxySignForSignEmail */ ]]>
+        UPDATE SY_PROXY_SIGN
+           SET
+               SIGN_EMAIL_SEND_YN = #{signEmailSendYn}
+             , FNL_EDIT_USER_ID   = #{fnlEditUserId}
+             , FNL_EDIT_DT        = TO_DATE(#{sysDt}, 'YYYYMMDDHH24MISS')
+             , OGG_TIME           = TO_TIMESTAMP(#{oggTime}, 'YYYYMMDDHH24MISSFF')
+         WHERE USER_ID = #{userId}
+    </update>
+</mapper>

@@ -13,7 +13,7 @@
 <mapper namespace="rptMngCd">
     <select id="retrieveRptMngHList" parameterType="map" resultType="map" >
         <![CDATA[ /* rptMngCd.retrieveRptMngHList */ ]]>
-        SELECT 
+        SELECT
                DUTY_CD
              , RPT_DIV
              , RPT_SQL_HEAD
@@ -27,7 +27,7 @@
           FROM SC_RPT_M
          WHERE 1=1
        <if test="cmmntNm != null &amp;&amp; cmmntNm != ''">
-           AND UPPER(CMMNT) LIKE '%'||UPPER(#{cmmntNm})||'%'
+           AND UPPER(CMMNT) LIKE '%' + UPPER(#{cmmntNm}) + '%'
        </if>
        <if test="rptDiv != null &amp;&amp; rptDiv != ''">
            AND RPT_DIV = #{rptDiv}
@@ -56,9 +56,9 @@
              , #{rptSqlTail}
              , #{cmmnt}
              , #{useYn}
-             , SYSDATE
+             , GETDATE()
              , #{fstRegUserId}
-             , SYSDATE
+             , GETDATE()
              , #{fnlEditUserId}
         )
     </insert>
@@ -70,7 +70,7 @@
              , RPT_SQL_TAIL     = #{rptSqlTail}
              , CMMNT            = #{cmmnt}
              , USE_YN           = #{useYn}
-             , FNL_EDIT_DT      = SYSDATE
+             , FNL_EDIT_DT      = GETDATE()
              , FNL_EDIT_USER_ID = #{fnlEditUserId}
          WHERE DUTY_CD = #{dutyCd}
            AND RPT_DIV = #{rptDiv}
@@ -156,9 +156,9 @@
              , #{colSeq}
              , #{colHidden}
              , #{useYn}
-             , SYSDATE
+             , GETDATE()
              , #{fstRegUserId}
-             , SYSDATE
+             , GETDATE()
              , #{fnlEditUserId}
         )
     </insert>
@@ -166,7 +166,7 @@
     <update id="updateRptMngD" parameterType="map" >
         <![CDATA[ /* rptMngCd.updateRptMngD */ ]]>
         UPDATE SC_RPT_D
-           SET 
+           SET
                COL_LABEL         = #{colLabel}
              , COL_WIDTH         = #{colWidth}
              , COL_ALIGN         = #{colAlign}
@@ -180,7 +180,7 @@
              , COL_SEQ           = #{colSeq}
              , COL_HIDDEN   = #{colHidden}
              , USE_YN    = #{useYn}
-             , FNL_EDIT_DT       = SYSDATE
+             , FNL_EDIT_DT       = GETDATE()
              , FNL_EDIT_USER_ID  = #{fnlEditUserId}
          WHERE DUTY_CD = #{dutyCd}
            AND RPT_DIV = #{rptDiv}

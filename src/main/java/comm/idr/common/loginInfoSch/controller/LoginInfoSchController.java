@@ -45,22 +45,22 @@ public class LoginInfoSchController {
         response.setList("output1", returnData);
     }
 
-    //공통코드 Schedule
-    @RequestMapping("retrieveCommSch.*")
-    public void retrieveCommSch(BqsRequest request, BqsResponse response){
-        Map<String, Object> requestMap = request.getParam();
-
-        List<Map<String, Object>> returnData = service.retrieveCommSch(requestMap);
-
-        response.setList("output1", returnData);
-    }
-    //공통코드 Schedule
-    @RequestMapping("retrieveMBOSch.*")
-    public void retrieveMBOSch(BqsRequest request, BqsResponse response){
-        Map<String, Object> requestMap = request.getParam();
-
-        List<Map<String, Object>> returnData = service.retrieveMBOSch(requestMap);
-
-        response.setList("output1", returnData);
-    }
+//    //공통코드 Schedule
+//    @RequestMapping("retrieveCommSch.*")
+//    public void retrieveCommSch(BqsRequest request, BqsResponse response){
+//        Map<String, Object> requestMap = request.getParam();
+//
+//        List<Map<String, Object>> returnData = service.retrieveCommSch(requestMap);
+//
+//        response.setList("output1", returnData);
+//    }
+//    //공통코드 Schedule
+//    @RequestMapping("retrieveMBOSch.*")
+//    public void retrieveMBOSch(BqsRequest request, BqsResponse response){
+//        Map<String, Object> requestMap = request.getParam();
+//
+//        List<Map<String, Object>> returnData = service.retrieveMBOSch(requestMap);
+//
+//        response.setList("output1", returnData);
+//    }
 }

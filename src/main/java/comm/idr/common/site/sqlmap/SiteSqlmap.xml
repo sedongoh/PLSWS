@@ -23,11 +23,11 @@
              , A.HDOFC_ORG_CD
              , A.HDOFC_ORG_CD AS CENTER_ORG_CD
              , A.HDOFC_CLS
-             , CASE #{loclCd} 
+             , CASE #{loclCd}
                    WHEN 'en_US' THEN ORG_NM
                    ELSE ORG_NM
                END AS ORG_NM
-             , CASE #{loclCd} 
+             , CASE #{loclCd}
                    WHEN 'en_US' THEN ORG_NM
                    ELSE ORG_NM
                END AS SITE_NM
@@ -87,14 +87,14 @@
            AND A.ORG_CD IN $qrylang$
         </if>
         <if test="siteCdC != null &amp;&amp; siteCdC != ''">
-           AND ( A.ORG_CD  LIKE '%'||#{siteCdC}||'%' or UPPER(ORG_NM) LIKE UPPER('%'||#{siteCdC}||'%'))
+           AND ( A.ORG_CD  LIKE '%' + #{siteCdC} + '%' or UPPER(ORG_NM) LIKE UPPER('%' + #{siteCdC} + '%'))
         </if>
          ORDER BY A.ORG_CD
     </select>
 
     <select id="retrieveMySite" parameterType="map" resultType="map" >
         <![CDATA[ /* site.retrieveMySite */ ]]>
-        SELECT 
+        SELECT
                ORG_CD     AS CODE
              , ORG_NM     AS VALUE
           FROM SY_ORG A

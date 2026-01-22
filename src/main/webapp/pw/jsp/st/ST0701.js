@@ -6,42 +6,22 @@
 */
 
 /*Menu Dataset */
-var ds_ST0701List = new DataSet(["eqNo","eqNm","total","modified","rupture","damaged","jam","decay","pollution","outleak",
-	"lowwater","iwan","noise","heated","inleak","lack","rooted","wear","vibration","notwork","overcurrent","overload",
-	"imbalance","disconnected","lcontact","forder","cut","malfunction","freeze","gconnection","losecontrol","etc","eqNo"]);
+var ds_ST0701List = new DataSet(["lineCd", "lineNm", "eqNo","eqNm","total","s001","s002","s003","s004","s005","s006","s007",
+	"s008","s009","s010","s011","s012","s013","s014","s015","s016","s017","s018","s019"
+	,"s020","s021","s022","s023","s024","s025","s026","s027","s028","s029"
+	,"s030","s031","s032","s033","s034","s035","s036","s037","s038","s039"
+	,"s040","s041","s042","s043","s044","s045","s046","s047","s048","s049"
+	,"s050","s051","s052","s053","s054","s055","s056","s057"]);
 
-var ds_ST0701PrcsList = new DataSet(["eqNo","eqNm","total","modified","rupture","damaged","jam","decay","pollution","outleak",
-	"lowwater","iwan","noise","heated","inleak","lack","rooted","wear","vibration","notwork","overcurrent","overload",
-	"imbalance","disconnected","lcontact","forder","cut","malfunction","freeze","gconnection","losecontrol","etc","eqNo"]);
-var ds_ST0701TpList = new DataSet(["eqNo","eqNm","total","modified","rupture","damaged","jam","decay","pollution","outleak",
-	"lowwater","iwan","noise","heated","inleak","lack","rooted","wear","vibration","notwork","overcurrent","overload",
-	"imbalance","disconnected","lcontact","forder","cut","malfunction","freeze","gconnection","losecontrol","etc","eqNo"]);
-var ds_ST0701LocList = new DataSet(["eqNo","eqNm","total","modified","rupture","damaged","jam","decay","pollution","outleak",
-	"lowwater","iwan","noise","heated","inleak","lack","rooted","wear","vibration","notwork","overcurrent","overload",
-	"imbalance","disconnected","lcontact","forder","cut","malfunction","freeze","gconnection","losecontrol","etc","eqNo"]);
-var ds_ST0701MyList = new DataSet(["eqNo","eqNm","total","modified","rupture","damaged","jam","decay","pollution","outleak",
-	"lowwater","iwan","noise","heated","inleak","lack","rooted","wear","vibration","notwork","overcurrent","overload",
-	"imbalance","disconnected","lcontact","forder","cut","malfunction","freeze","gconnection","losecontrol","etc","eqNo"]);
+var ds_ST0701SubList = new DataSet(["companyCd", "woNo", "woNm", "woSts", "eqNo", "eqNm","startYmd","endYmd","orgNm","workUserNm","symptmNm"]);
 
-var ds_ST0701SubList = new DataSet(["reqNo", "reqNm", "woReqSts", "eqNo", "eqNm","reqYmd","reqOrgNm","reqUserNm","planOrgNm","reqStartYmd","reqEndYmd","woNo","symptmNm","eqNo"]);
-
-var ds_PrcsTree = new DataSet(["code", "hgrCommCd", "value", "refCd1", "refCd2", "refCd3", "refCd4", "refCd5", "icon"]);		//new DataSet(["clsCd", "prntClsCd", "clsNm", "orgnClsNm", "eqCls"])
-var ds_TpTree = new DataSet(["code", "hgrCommCd", "value", "refCd1", "refCd2", "refCd3", "refCd4", "refCd5", "icon"]);		//new DataSet(["clsCd", "prntClsCd", "clsNm", "orgnClsNm", "eqCls"])
-var ds_LocTree = new DataSet(["code", "hgrCommCd", "value", "refCd1", "refCd2", "refCd3", "refCd4", "refCd5", "icon"]);		//new DataSet(["clsCd", "prntClsCd", "clsNm", "orgnClsNm", "eqCls"])
-var ds_MyTree = new DataSet(["code", "hgrCommCd", "value", "refCd1", "refCd2", "refCd3", "refCd4", "refCd5", "icon"]);		//new DataSet(["clsCd", "prntClsCd", "clsNm", "orgnClsNm", "eqCls"])
+var ds_LineCd = new DataSet(["code", "value"]);
 
 /*Selector box to be used for grid system list, a list of Local */
 var v_SysSelect;
 var v_LoclSelect;
 
 var CdRowNum = 0 ;
-var CdRowNumPrcs = -1 ;
-var CdRowNumTp = -1 ;
-var CdRowNumLoc = -1 ;
-var CdRowNumMy = -1 ;
-var eqClsDiv = "EQ_PRCS";	// 화면 시작 시 먼저 열리는 탭 종류
-var treeName = "prcsTree" ;
-var oldFindTreeName = "";		//트리서치 Text를 비교하기 위한 변수
 
 var symptmCd = "";
 
@@ -97,44 +77,24 @@ function cf_SetComponents()
         	{key: "eqNo", label: "설비번호", width: 100, align: "center"},
         	{key: "eqNm", label: "설비명", width: 150, align: "center"},
         	{key: "total", label: "계", width: 80, align: "center"},
-        	{key: "modified", label: "변형", width: 80, align: "center"},
-        	{key: "rupture", label: "파열", width: 80, align: "center"},
-        	{key: "damaged", label: "소손", width: 80, align: "center"},
-        	{key: "jam", label: "막힘", width: 80, align: "center"},
-        	{key: "decay", label: "부식", width: 80, align: "center"},
-        	{key: "pollution", label: "오염", width: 80, align: "center"},
-        	{key: "outleak", label: "외부누설", width: 80, align: "center"},
-        	{key: "lowwater", label: "저수위", width: 80, align: "center"},
-        	{key: "iwan", label: "이완", width: 80, align: "center"},
-        	{key: "noise", label: "소음", width: 80, align: "center"},
-        	{key: "heated", label: "과열", width: 80, align: "center"},
-        	{key: "inleak", label: "내부누설", width: 80, align: "center"},
-        	{key: "lack", label: "부족", width: 80, align: "center"},
-        	{key: "rooted", label: "고착", width: 80, align: "center"},
-        	{key: "wear", label: "마모", width: 80, align: "center"},
-        	{key: "vibration", label: "진동이상", width: 80, align: "center"},
-        	{key: "notwork", label: "부동작", width: 80, align: "center"},
-        	{key: "overcurrent", label: "과전류", width: 80, align: "center"},
-        	{key: "overload", label: "과부하", width: 80, align: "center"},
-        	{key: "imbalance", label: "상저항불평형", width: 80, align: "center"},
-        	{key: "disconnected", label: "단선", width: 80, align: "center"},
-        	{key: "lcontact", label: "접촉불량", width: 80, align: "center"},
-        	{key: "forder", label: "오지시", width: 80, align: "center"},
-        	{key: "cut", label: "끊어짐", width: 80, align: "center"},
-        	{key: "malfunction", label: "오동작", width: 80, align: "center"},
-        	{key: "freeze", label: "동결", width: 80, align: "center"},
-        	{key: "gconnection", label: "접지", width: 80, align: "center"},
-        	{key: "losecontrol", label: "난조", width: 80, align: "center"},
-        	{key: "etc", label: "기타", width: 80, align: "center"}
+        	{key: "s001", label: "균열", width: 80, align: "center"},
+        	{key: "s002", label: "누설", width: 80, align: "center"},
+        	{key: "s003", label: "단선", width: 80, align: "center"},
+        	{key: "s004", label: "마모", width: 80, align: "center"},
+        	{key: "s005", label: "막힘", width: 80, align: "center"},
+        	{key: "s006", label: "변형", width: 80, align: "center"},
+        	{key: "s007", label: "부식", width: 80, align: "center"},
+        	{key: "s008", label: "소음", width: 80, align: "center"},
+        	{key: "s009", label: "압력불량", width: 80, align: "center"},
+        	{key: "s010", label: "장력불량", width: 80, align: "center"},
+        	{key: "s011", label: "작동불량", width: 80, align: "center"},
+        	{key: "s012", label: "진동", width: 80, align: "center"},
+        	{key: "s013", label: "탈락", width: 80, align: "center"},
+        	{key: "s014", label: "파손", width: 80, align: "center"}
         ]
 	});
 
 	st0701List = eval(gf_EnvGrid(st0701List)) ;
-
-
-//	$("#tabs").tabs({
-//		active : 0
-//	});
 
 	st0701SubList = new ax5.ui.grid({
 		target : $('#st0701SubList'),
@@ -148,8 +108,6 @@ function cf_SetComponents()
                     {key : "reqOrgNm", label : "요청부서", width: 130, align : "center"},
                     {key : "reqUserNm", label : "요청자", width: 100, align : "center"},
                     {key : "planOrgNm", label : "계획부서", width: 130, align : "center"},
-                    {key : "reqStartYmd", label : "요청작업기간", width: 100, align : "center"},
-                    {key : "reqEndYmd", label : "요청작업기간", width: 100, align : "center"},
                     {key : "woNo", label : "W/O No", width: 100, align : "center"},
                     {key : "symptmNm", label : "증상", width: 100, align : "center"}
          ]});
@@ -157,10 +115,6 @@ function cf_SetComponents()
 	st0701SubList = eval(gf_EnvGrid(st0701SubList));
 
 	picker.bind({target: $('[data-ax5picker="basic"]'), direction: "top", content: {type: 'date'}}); // Multi date
-
-	$("#treeTabs").tabs({
-		active : 0
-	});
 
 }
 
@@ -180,6 +134,8 @@ function cf_SetBinding()
 	ds_ST0701List.bind(st0701List);
 	ds_ST0701SubList.bind(st0701SubList);
 
+	ds_LineCd.bind($("select[name=flineCd]")[0], {val: "code", text: "value"});
+
 }
 
 /**
@@ -191,115 +147,58 @@ function cf_SetBinding()
 function cf_SetEventListener()
 {
 	// ContextMenu 생성 및 엑셀 제목
-	gf_ContextMenu(st0701List, "설비리스트") ;
+	gf_ContextMenu(st0701List, "작업요청 현상별 집계") ;
 
 	// 점검항목작성 그리드 이벤트
 	st0701List.setEvents({
 	   body : {
 			// Row 변경시 이벤트
 			onRowChanged : function(obj) {
-				if(obj.dindex == -1) {
-					if(eqClsDiv == "EQ_PRCS") {
-						if(CdRowNumPrcs > -1) {
-							obj.dindex = CdRowNumPrcs ;
-						}
-					} else if(eqClsDiv == "EQ_TP") {
-						if(CdRowNumTp > -1) {
-							obj.dindex = CdRowNumTp ;
-						}
-					} else if(eqClsDiv == "EQ_LOC") {
-						if(CdRowNumLoc > -1) {
-							obj.dindex = CdRowNumLoc ;
-						}
-					} else if(eqClsDiv == "EQ_MY") {
-						if(CdRowNumMy > -1) {
-							obj.dindex = CdRowNumMy ;
-						}
-					}
-				}
 				CdRowNum = obj.dindex ;
 				parent.gv_eqNo = obj.list[obj.dindex].eqNo ;	//전역변수에 설비번호 넣기
-				if(eqClsDiv == "EQ_PRCS") {
-					CdRowNumPrcs = CdRowNum ;
-				} else if(eqClsDiv == "EQ_TP") {
-					CdRowNumTp = CdRowNum ;
-				} else if(eqClsDiv == "EQ_LOC") {
-					CdRowNumLoc = CdRowNum ;
-				} else if(eqClsDiv == "EQ_MY") {
-					CdRowNumMy = CdRowNum ;
-				}
 
 			},
-	    	onClick: function(obj){
+	    	onDblClick: function(obj){
                 colIndex = obj.colIndex ;
                 rowIndex = obj.dindex ;
              },
-             onDblClick : function(obj){
+             onClick : function(obj){
             	 symptmCd = '';
             	 if (obj.item.total !== 0) {
 
             		 if(obj.colIndex == 3) {
-            			 symptmCd = 'S010';
+            			 symptmCd = '001';
             		 } else if(obj.colIndex == 4) {
-            			 symptmCd = 'S020';
+            			 symptmCd = '002';
             		 } else if(obj.colIndex == 5) {
-            			 symptmCd = 'S030';
+            			 symptmCd = '003';
             		 } else if(obj.colIndex == 6) {
-            			 symptmCd = 'S040';
+            			 symptmCd = '004';
             		 } else if(obj.colIndex == 7) {
-            			 symptmCd = 'S050';
+            			 symptmCd = '005';
             		 } else if(obj.colIndex == 8) {
-            			 symptmCd = 'S060';
+            			 symptmCd = '006';
             		 } else if(obj.colIndex == 9) {
-            			 symptmCd = 'S070';
+            			 symptmCd = '007';
             		 } else if(obj.colIndex == 10) {
-            			 symptmCd = 'S080';
+            			 symptmCd = '008';
             		 } else if(obj.colIndex == 11) {
-            			 symptmCd = 'S090';
+            			 symptmCd = '009';
             		 } else if(obj.colIndex == 12) {
-            			 symptmCd = 'S100';
+            			 symptmCd = '010';
             		 } else if(obj.colIndex == 13) {
-            			 symptmCd = 'S110';
+            			 symptmCd = '011';
             		 } else if(obj.colIndex == 14) {
-            			 symptmCd = 'S120';
+            			 symptmCd = '012';
             		 } else if(obj.colIndex == 15) {
-            			 symptmCd = 'S130';
+            			 symptmCd = '013';
             		 } else if(obj.colIndex == 16) {
-            			 symptmCd = 'S140';
-            		 } else if(obj.colIndex == 17) {
-            			 symptmCd = 'S150';
-            		 } else if(obj.colIndex == 18) {
-            			 symptmCd = 'S160';
-            		 } else if(obj.colIndex == 19) {
-            			 symptmCd = 'S170';
-            		 } else if(obj.colIndex == 20) {
-            			 symptmCd = 'S180';
-            		 } else if(obj.colIndex == 21) {
-            			 symptmCd = 'S190';
-            		 } else if(obj.colIndex == 22) {
-            			 symptmCd = 'S200';
-            		 } else if(obj.colIndex == 23) {
-            			 symptmCd = 'S210';
-            		 } else if(obj.colIndex == 24) {
-            			 symptmCd = 'S220';
-            		 } else if(obj.colIndex == 25) {
-            			 symptmCd = 'S230';
-            		 } else if(obj.colIndex == 26) {
-            			 symptmCd = 'S240';
-            		 } else if(obj.colIndex == 27) {
-            			 symptmCd = 'S250';
-            		 } else if(obj.colIndex == 28) {
-            			 symptmCd = 'S260';
-            		 } else if(obj.colIndex == 29) {
-            			 symptmCd = 'S270';
-            		 } else if(obj.colIndex == 30) {
-            			 symptmCd = 'S280';
-            		 } else if(obj.colIndex == 31) {
-            			 symptmCd = 'S999';
+            			 symptmCd = '014';
             		 }
 
                      var params = {
                     		revNo      : gv_revNo,
+                    		companyCd  : gv_companyCd,
                      	    fStartDate : $("#fStartDate").val(),
                      	    fEndDate   : $("#fEndDate").val(),
                      	    fEqNo      : obj.item.eqNo,
@@ -318,6 +217,7 @@ function cf_SetEventListener()
 
 	$("#fReqOrgBtn").click(function(){
 		var datas = {
+			companyCd : gv_companyCd
 		};
 
 		var newWin = gf_PostOpen("/sys/jsp/comp/orgPop.jsp", "orgPop", "toolbar=no,scrollbars=no,width=500,height=450", datas, false, true, function(data){
@@ -328,6 +228,7 @@ function cf_SetEventListener()
 	});
 	$("#fPlanOrgBtn").click(function(){
 		var datas = {
+			companyCd : gv_companyCd
 		};
 
 		var newWin = gf_PostOpen("/sys/jsp/comp/orgPop.jsp", "orgPop", "toolbar=no,scrollbars=no,width=500,height=450", datas, false, true, function(data){
@@ -350,140 +251,6 @@ function cf_SetEventListener()
 		cf_RetrieveST0701List();
 	});
 
-	/*  Tree Expand */
-	$("#treeExpand").click(function(){
-		cf_treeExpand(treeName) ;
-	});
-
-	//트리리스트 collapse
-	$('#treeListId').on('show.bs.collapse', function () {
-		$('#toggleBtn').removeClass("fa fa-angle-right").addClass("fa fa-angle-left");
-		$('#toggleId').attr("class", "col-lg-9");
-
-		st0701List.repaint();
-		st0701SubList.repaint();
-	});
-
-
-	$('#treeListId').on('hidden.bs.collapse', function () {
-		$('#toggleBtn').removeClass("fa fa-angle-left").addClass("fa fa-angle-right");
-		$('#toggleId').attr("class", "col-lg-12");
-
-		st0701List.repaint();
-		st0701SubList.repaint();
-	});
-
-	//=================== Tree 찾기 기능 시작==============================//
-	// 관련변수선언 : var findTreeIndx = 0;
-	var findTreeIndx = 0;
-	//Tree Keyenter 찾기
-	$("#findTreeName").on("submit",function(){
-		return false;
-	}).delegate("input", "keypress", function(e){
-        code = e.keyCode ? e.keyCode : e.which;
-        if(code.toString() == 13) {
-        	if (oldFindTreeName != $("#findTreeName").val()) {
-	    		nodeList = null ;
-	    		$("#treeNext").trigger("click");
-				oldFindTreeName = $("#findTreeName").val();
-			} else {
-	    		$("#treeNext").trigger("click");
-				oldFindTreeName = $("#findTreeName").val();
-			}
-			$('#findTreeName').focus();
-    	}
-	});
-
-	$("#findTreeName").on("keypress",function(e){
-        code = e.keyCode ? e.keyCode : e.which;
-        if(code.toString() == 13){
-        	if (oldFindTreeName != $("#findTreeName").val()) {
-	    		nodeList = null ;
-	    		$("#treeNext").trigger("click");
-				oldFindTreeName = $("#findTreeName").val();
-			} else {
-	    		$("#treeNext").trigger("click");
-				oldFindTreeName = $("#findTreeName").val();
-			}
-			$('#findTreeName').focus();
-		}
-	});
-	
-	/*  Tree 초기화 */
-	$("#treeInit").click(function(){
-		$.fn.zTree.getZTreeObj(treeName).refresh();
-	});
-
-	//Tree다음찾기
-	$("#treeNext").on("click",function(event){
-		if(typeof(nodeList) == "undefined" || nodeList == null) {
-			findTreeName = $("#findTreeName").val() ;
-			var params = {
-					  treeName : treeName
-	                , findTreeName: findTreeName
-			}
-	
-			nodeList = findTreeNode(params) ;
-		} else {
-			if (findTreeIndx >= nodeList.length -1)  {
-				findTreeIndx = 0 ;
-			} else {
-				findTreeIndx = findTreeIndx + 1 ;
-			}
-			findTreeNodeNext(treeName, nodeList, findTreeIndx) ;
-		}
-	});
-
-	//Tree이전찾기
-	$("#treePrev").on("click",function(event){
-		if(typeof(nodeList) == "undefined" || nodeList == null) {
-			findTreeName = $("#findTreeName").val() ;
-			var params = {
-					  treeName : treeName
-	                , findTreeName: findTreeName
-			}
-	
-			nodeList = findTreeNode(params) ;
-		} else {
-			if (findTreeIndx == 0)  {
-				findTreeIndx = nodeList.length -1 ;
-			} else {
-				findTreeIndx = findTreeIndx - 1 ;
-			}
-			findTreeNodeNext(treeName, nodeList, findTreeIndx) ;
-		}
-	});
-	//=================== Tree 찾기 기능 끝==============================//
-
-	//Tab 이동시 클릭 이벤트
-	$(".nav-link").click(function(){
-		if($(this).attr("href") == "#treeTabs-Prcs") {		//공정 Tree
-			eqClsDiv = "EQ_PRCS";
-			ds_ST0701List.setAllData(ds_ST0701PrcsList.getAllData());
-			ds_ST0701List.setPosition(CdRowNumPrcs);
-			treeName = 'prcsTree' ;
-		} else if($(this).attr("href") == "#treeTabs-Tp") {
-			eqClsDiv = "EQ_TP";
-			ds_ST0701List.setAllData(ds_ST0701TpList.getAllData());
-			ds_ST0701List.setPosition(CdRowNumTp);
-			treeName = 'tpTree' ;
-		} else if($(this).attr("href") == "#treeTabs-Loc") {
-			eqClsDiv = "EQ_LOC";
-			ds_ST0701List.setAllData(ds_ST0701LocList.getAllData());
-			ds_ST0701List.setPosition(CdRowNumLoc);
-			treeName = 'locTree' ;
-		} else if($(this).attr("href") == "#treeTabs-My") {
-			eqClsDiv = "EQ_MY";
-			ds_ST0701List.setAllData(ds_ST0701MyList.getAllData());
-			ds_ST0701List.setPosition(CdRowNumMy);
-			treeName = 'myTree' ;
-		}
-		oldFindTreeName = "" ;
-	    nodeList = null ;
-
-	});
-
-
 }
 
 /**
@@ -500,58 +267,17 @@ function cf_InitForm()
 	$("#fStartDate").val(ax5.util.date(new Date(),{ add:{d:-30}, return:'yyyy-MM-dd'}));
 	$("#fEndDate").val(ax5.util.date(new Date(),{ return:'yyyy-MM-dd'}));
 
-	//설비공정 Tree값	gf_GetCommCds("EQ_PRCS",  ds_PrcsTree);
-	//설비종류 Tree값	gf_GetCommCds("EQ_TP",  ds_TpTree);
-	//설비위치 Tree값	gf_GetCommCds("EQ_LOC",  ds_LocTree);
-	ds_PrcsTree = parent.gds_PrcsTree ;
-	ds_TpTree = parent.gds_TpTree ;
-	ds_LocTree = parent.gds_LocTree ;
-	//My설비 Tree값
-	ds_MyTree = parent.gds_MyPrcs // gf_GetCommCds("EQ_MY",  ds_MyTree);
+	ajax(CONST.LINE, {}, function (_data) {
+        var _dataResult = _data["ds_LineCd"];
+        _dataResult.forEach(function (obj) {
+        	ds_LineCd.add(obj);
+        });
+		$("#flineCd").multipleSelect({width: 350});
+    });
+    $("#flineCd").val("");
+	$("#flineCd").multipleSelect({width: 350});
 
-	cf_RetrieveST0701Tree();
-
-	$('a[href="#treeTabs-Prcs"]').tab('show');
-	$('#treeTabs-Tp').attr('class','tab-pane');
-	$('#treeTabs-Loc').attr('class','tab-pane');
-	$('#treeTabs-My').attr('class','tab-pane');
 }
-
-/**
-* @class Viewed as a Menu to meet the criteria.
-* @author pochul2423
-* @since 2017-03-08
-* @version 1.0
-*/
-function cf_RetrieveST0701Tree(){
-	ds_ST0701List.clear();
-	var treeId = ['prcsTree', 'tpTree', 'locTree'];
-	var treeDataset = [ds_PrcsTree, ds_TpTree, ds_LocTree];
-
-	var treeParams = {treeIdArr : treeId
-	                , dataSetArr: treeDataset
-	                , oldNode : null
-	                , listDataSet : ds_ST0701List
-	                , funcName : cf_RetrieveST0701List
-	                , root : ""
-	                  }
-	cf_treeRender(treeParams);
-
-	// My설비 트리 : 체크버튼 미사용, 우클릭 사용
-	treeId = ['myTree'];
-	treeDataset = [ds_MyTree];
-	treeParams = {treeIdArr : treeId
-	                , dataSetArr: treeDataset
-	                , oldNode : null
-	                , listDataSet : ds_ST0701List
-	                , funcName : cf_RetrieveST0701List
-	                , root : ""
-	                , checkBtnBl : true
-	                , rClickYn : "Y"
-	                  }
-	cf_treeRender(treeParams);
-}
-
 
 /**
 * @class Viewed as a Menu to meet the criteria.
@@ -561,26 +287,18 @@ function cf_RetrieveST0701Tree(){
 */
 function cf_RetrieveST0701List(){
 
-	if (clsCd == 'N') return ;
-
-	if(clsCd == '' && clsCdOne == '') {
-		ds_ST0701List.clearData();
-		return false;
-	}
-
 	var filterEqSts = gf_MultiSelectParam($("#filterEqStsS").val());
+	var flineCd = gf_MultiSelectParam($("#flineCd").val());
 
 	var params = {
-			revNo: gv_revNo,
-			eqNo : clsCd,
-			eqClsDiv : eqClsDiv,
-			clsCdOne : clsCdOne,				//Tree 클릭했을떄의 설비번호
-			userId : gv_userId,
+			revNo : gv_revNo,
+			companyCd : gv_companyCd,
 			fReqOrgCd : $('#fReqOrgCd').val(),
 			fPlanOrgCd : $('#fPlanOrgCd').val(),
 			fStartDate : $('#fStartDate').val(),
 			fEndDate : $('#fEndDate').val(),
-			filterEqSts :filterEqSts
+			filterEqSts :filterEqSts,
+			flineCd :flineCd
 	};
 	var dataSets ={
 	};
@@ -605,15 +323,6 @@ function f_Callback(strSvcId, resultData){
 	  	case "RETRIEVE_ST0701_LIST" :
 	  		ds_ST0701SubList.clear();
 	  		ds_ST0701List.setAllData(resultData.ds_ST0701List);
-	  		if(eqClsDiv == "EQ_PRCS") {
-	  			ds_ST0701PrcsList.setAllData(resultData.ds_ST0701List);
-	  		} else if(eqClsDiv == "EQ_TP") {
-	  			ds_ST0701TpList.setAllData(resultData.ds_ST0701List);
-	  		} else if(eqClsDiv == "EQ_LOC") {
-	  			ds_ST0701LocList.setAllData(resultData.ds_ST0701List);
-	  		} else if(eqClsDiv == "EQ_MY") {
-	  			ds_ST0701MyList.setAllData(resultData.ds_ST0701List);
-	  		}
 	  		gf_SetSort(st0701List) ;
 	  		if (ds_ST0701List.size() > 0) {
 	  			ds_ST0701List.setPosition(0);

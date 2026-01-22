@@ -3,7 +3,7 @@ var v_FstLvlPop = true; //Popup Level
 var v_IsModal = false; 	//Modal Popup
 var v_Name;
 
-var ds_TradePoupList = new DataSet(["tradeCd", "tradeNm", "presidentNm", "businessNo"]);
+var ds_TradePoupList = new DataSet(["tradeDiv", "tradeDivNm", "tradeCd", "tradeNm", "presidentNm", "businessNo"]);
 
 $(function () {
     cf_InitParam();
@@ -25,8 +25,9 @@ function cf_SetComponents() {
         target: $('#tradePopupGrid'),
         fixedWidth: true,
         columns: [
-                  {key: "tradeCd", label: "거래처코드", width: 150, align: "center"},
-                  {key: "tradeNm", label: "거래처명", width: 300, align: "left"},
+                  {key: "tradeDivNm", label: "업체구분", width: 150, align: "center"},
+                  {key: "tradeCd", label: "업체코드", width: 150, align: "center"},
+                  {key: "tradeNm", label: "업체명", width: 300, align: "left"},
                   {key: "presidentNm", label: "대표자명", width: 200, align: "left"},
                   {key: "businessNo", label: "사업자번호", width: 300, align: "left"}
         ]
@@ -73,6 +74,7 @@ function cf_InitForm() {
 function cf_FindData(){
     var params = {
     		tradeNmS: $("#tradeNmS").val()
+    	  , tradeDivS : datas.tradeDivS
         };
         gf_Transaction("SELECT_DATA", "/pw/co/retrieveTradeListPopup.xpl", params, {}, f_Callback, true);
 }

@@ -58,15 +58,41 @@ public class IN0601Service {
 	}
 
 	/**
-	 * 작업설계 W/O 발행
+	 * 트리에서 미점검 리스트 검색
+	 *
+	 * @return List<Map<String, Object>>
+	 */
+	public List<Map<String, Object>> retrieveIN0601ToTree(Map<String, Object> data) {
+		return dao.queryForMapList("in0601.retrieveIN0601ToTree", data);
+	}
+
+	/**
+	 * 작업계획 W/O 발행
 	 *
 	 * @return List<Map<String, Object>>
 	 */
 	public void saveIN0601ListWo(Map<String, Object> data) {
 		data.put("fstRegUserId", UserInfo.getUserId());
 		data.put("fnlEditUserId", UserInfo.getUserId());
+		data.put("planOrgCd", UserInfo.getOrgCd());
+		data.put("planUserId", UserInfo.getUserId());
 
   	    dao.update("in0601.saveIN0601List", data);
+		dao.update("in0601.updateIN0601ListWo", data);
+	}
+
+	/**
+	 * 작업결과 W/O 발행
+	 *
+	 * @return List<Map<String, Object>>
+	 */
+	public void saveIN0601ListResult(Map<String, Object> data) {
+		data.put("fstRegUserId", UserInfo.getUserId());
+		data.put("fnlEditUserId", UserInfo.getUserId());
+		data.put("orgCd", UserInfo.getOrgCd());
+		data.put("workUserId", UserInfo.getUserId());
+
+		dao.update("in0601.saveIN0601Result", data);
 		dao.update("in0601.updateIN0601ListWo", data);
 	}
 

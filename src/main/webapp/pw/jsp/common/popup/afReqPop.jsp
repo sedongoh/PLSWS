@@ -25,6 +25,10 @@
        var datas = ${param.datas};
     </script>
 
+    <style>
+		.form-control { font-weight: bold; font-size: 12px;}
+	</style>
+
 </head>
 <body>
 <div class="row">
@@ -69,7 +73,7 @@
 	</div>
 
 	<div class="row">
-		<form id="reqForm" action="" >   
+		<form id="reqForm" action="" >
 			<div class="col-lg-12">
 				<div id="borderedTable" class="body collapse in">
 					<table class="table table-bordered responsive-table">
@@ -77,7 +81,7 @@
 							<tr>
 								<td><label class="col-form-label" >결재번호</label></td>
 								<td><input class="form-control form-control-sm" type="text" name="apprNo" id="apprNo" class="text" disabled="disabled"/></td>
-								<td><label class="col-form-label" >결재상태</label></td>  
+								<td><label class="col-form-label" >결재상태</label></td>
 								<td><select class="form-control form-control-sm" name="apprSts" id="apprSts" disabled="disabled"></select></td>
 							</tr>
 							<tr>
@@ -91,14 +95,14 @@
 								<td><input class="form-control form-control-sm" name="appUser" id="appUser" type="text" class="text" readonly="readonly"/></td>
 							</tr>
 							<tr>
-								<td><label class="col-form-label" >결제종류</label></td>
+								<td><label class="col-form-label" >결재종류</label></td>
 								<td><select class="form-control form-control-sm" name="apprTp" id="apprTp" disabled="disabled"></select></td>
 								<td><label class="col-form-label" >문서번호</label></td>
 								<td><input class="form-control form-control-sm" name="dutyNo" id="dutyNo" type="text" class="text" readonly="readonly"/></td>
 							</tr>
 							<tr>
 								<td><label class="col-form-label" >내용</label></td>
-								<td colspan="3">  
+								<td colspan="3">
 									<textarea class="form-control form-control-sm" name="cmmnt" id="cmmnt" maxlength="1024" style="width: 100%;" rows="3"></textarea>
 								</td>
 							</tr>
@@ -128,10 +132,10 @@
 		</div>
 		<div class="col-lg-12" id="titleDiv" style="display:none;">
 			<div class="box">
-				<label class="col-lg-3 col-form-label" style="text-align:right;line-height: 250%;">결재라인명</label>  
+				<label class="col-lg-3 col-form-label" style="text-align:right;line-height: 250%;">결재라인명</label>
 				<div class="col-lg-9" style="display: inline-flex;">
-					<input class="form-control" name="apprLinetitle" id=apprLinetitle type="text"/>  
-					<button type="button" class="btn btn-light btn-sm" id="lineBtnSave">Save</button>
+					<input class="form-control" name="apprLinetitle" id=apprLinetitle type="text"/>
+					<button type="button" class="btn btn-light btn-sm" id="lineBtnSave">save</button>
 				</div>
 			</div>
 		</div>

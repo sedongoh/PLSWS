@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--************************************************************************************
+* Program Name : Code
+* Description : 수명관리
+* Author :
+* Created Date :
+* SQL 목록
+***************************************************************************************
+* SQLID                 설명
+***************************************************************************************
+* retrieveCY0301MList : 수명관리 목록 조회
+* insertCY0301MList : 수명관리 목록 추가
+* updateCY0301MList : 수명관리 목록 수정
+* deleteCY0301MList : 수명관리 목록 삭제
+*************************************************************************************-->
+<mapper namespace="cy0301">
+    <select id="retrieveCY0301MList" parameterType="map" resultType="map" >
+       <![CDATA[ /* cy0301.retrieveCY0301MList */ ]]>
+       SELECT
+              A.LIFE_SEQ
+            , A.PLANT_CODE
+            , DBO.FN_NAME(A.PLANT_CODE, 'PLANT_CODE') AS PLANT_NM
+            , A.FACTORY_CODE
+            , DBO.FN_NAME(A.FACTORY_CODE, 'FACTORY_CODE') AS FACTORY_NM
+            , A.WORK_ORDER_YMD
+            , A.LINE_NO
+            , (SELECT LINECODE FROM EQ0201L WHERE A.FACTORY_CODE = FACTORYCODE AND LINEID = A.LINE_NO) LINE_CODE
+            , (SELECT LINENAME FROM EQ0201L WHERE A.FACTORY_CODE = FACTORYCODE AND LINEID = A.LINE_NO) LINE_NM
+            , A.ITEM_ID
+            , C.ITEM_NM
+            , A.EQ_NO
+            , dbo.FN_PARTSETNAME(A.EQ_NO, 'P' ) EQ_NM
+            , A.SERIAL_NO
+            , (SELECT SERIAL_NM
+                 FROM PT0102S S
+                INNER JOIN EQ0101M M ON S.FACTORY_CODE = M.FACTORY_CODE AND S.PLANT_CODE = M.PLANT_CODE AND S.PART_CD = M.PART_CD
+                WHERE S.PLANT_CODE = A.PLANT_CODE AND S.FACTORY_CODE = A.FACTORY_CODE AND M.EQ_NO = A.EQ_NO AND S.SERIAL_NO = A.SERIAL_NO
+               ) SERIAL_NM
+            , A.COUNT_TP
+            , DBO.FN_NAME(A.COUNT_TP, 'COUNT_TP') AS COUNT_TP_NM
+            , A.ERP_QTY
+            , A.APPLY_QTY
+            , A.MOUNT_TIME
+            , A.INPUT_ACT_YMD
+            , A.PERFORM_QTY
+            , A.CUL_TP
+            , DBO.FN_NAME(A.CUL_TP, 'CUL_TP') AS CUL_TP_NM
+            , A.PERFORM_LIFE
+            , A.CMMNT
+         FROM CY0301M A
+        INNER JOIN PT0101G C ON C.PLANT_CODE = A.PLANT_CODE AND C.FACTORY_CODE = C.FACTORY_CODE AND C.ITEM_ID = A.ITEM_ID
+        WHERE A.PLANT_CODE = #{plantCodeS}
+        <if test="factoryCodeS != null &amp;&amp; factoryCodeS != ''">
+          AND A.FACTORY_CODE IN (${factoryCodeS})
+        </if>
+        <if test="lineNoS != null &amp;&amp; lineNoS != ''">
+          AND A.LINE_NO IN (${lineNoS})
+        </if>
+        <if test="itemNmS != null &amp;&amp; itemNmS != ''">
+          AND (UPPER(C.ITEM_ID) LIKE '%'  +  UPPER(#{itemNmS})  +  '%' OR UPPER(C.ITEM_NM) LIKE '%'  +  UPPER(#{itemNmS})  +  '%' )
+        </if>
+        <if test="countTpS != null &amp;&amp; countTpS != ''">
+          AND A.COUNT_TP IN (${countTpS})
+        </if>
+        <if test="culTpS != null &amp;&amp; culTpS != ''">
+          AND A.CUL_TP IN (${culTpS})
+        </if>
+        <if test="fWorkOrderYmdS != null &amp;&amp; fWorkOrderYmdS != '' &amp;&amp; tWorkOrderYmdS != null &amp;&amp; tWorkOrderYmdS != ''">
+          AND CONVERT(VARCHAR, A.WORK_ORDER_YMD,23)   BETWEEN   #{fWorkOrderYmdS} AND  #{tWorkOrderYmdS}
+        </if>
+        ORDER BY A.WORK_ORDER_YMD, A.PLANT_CODE, A.FACTORY_CODE, A.LINE_NO, A.ITEM_ID, A.EQ_NO, A.SERIAL_NO
+    </select>
+
+    <insert id="insertCY0301M" parameterType="map" >
+        <![CDATA[ /* cy0301.insertCY0301M */ ]]>
+        INSERT INTO CY0301M (
+               LIFE_SEQ
+             , PLANT_CODE
+             , FACTORY_CODE
+             , WORK_ORDER_YMD
+             , LINE_NO
+             , ITEM_ID
+             , EQ_NO
+             , SERIAL_NO
+             , COUNT_TP
+             , ERP_QTY
+             , APPLY_QTY
+             , MOUNT_TIME
+             , MOUNT_TOT
+             , MOUNT_PER
+             , PERFORM_QTY
+             , CUL_TP
+             , PERFORM_LIFE
+             , CMMNT
+             , FST_REG_DT
+             , FST_REG_USER_ID
+             , FNL_EDIT_DT
+             , FNL_EDIT_USER_ID
+        VALUES (
+               (SELECT ISNULL(ISNULL(MAX(LIFE_SEQ),0) + 1,1) FROM CY0301M )
+             , #{plantCode}
+             , #{factoryCode}
+             , #{workOrderYmd}
+             , #{lineNo}
+             , #{itemId}
+             , #{eqNo}
+             , #{serialNo}
+             , #{countTp}
+             , #{erpQty}
+             , #{applyQty}
+             , #{mountTime}
+             , #{mountTot}
+             , #{mountPer}
+             , #{performQty}
+             , #{culTp}
+             , #{performLife}
+             , #{cmmnt}
+             , GETDATE()
+             , #{fstRegUserId}
+             , GETDATE()
+             , #{fnlEditUserId}
+        )
+    </insert>
+
+    <update id="updateCY0301M" parameterType="map" >
+        <![CDATA[ /* cy0301.updateCY0301M */ ]]>
+        UPDATE CY0301M
+           SET
+               PLANT_CODE         = #{plantCode}
+             , FACTORY_CODE       = #{factoryCode}
+             , WORK_ORDER_YMD     = #{workOrderYmd}
+             , LINE_NO            = #{lineNo}
+             , ITEM_ID            = #{itemId}
+             , EQ_NO              = #{eqNo}
+             , SERIAL_NO          = #{serialNo}
+             , COUNT_TP           = #{countTp}
+             , ERP_QTY            = #{erpQty}
+             , APPLY_QTY          = #{applyQty}
+             , MOUNT_TIME         = #{mountTime}
+             , MOUNT_TOT          = #{mountTot}
+             , MOUNT_PER          = #{mountPer}
+             , PERFORM_QTY        = #{performQty}
+             , CUL_TP             = #{culTp}
+             , PERFORM_LIFE       = #{performLife}
+             , CMMNT              = #{cmmnt}
+             , FNL_EDIT_DT        = GETDATE()
+             , FNL_EDIT_USER_ID   = #{fnlEditUserId}
+         WHERE LIFE_SEQ           = #{lifeSeq}
+
+        UPDATE CY0301M
+           SET
+               APPLY_QTY          = #{applyQty}
+         WHERE PLANT_CODE         = #{plantCode}
+           AND FACTORY_CODE       = #{factoryCode}
+           AND WORK_ORDER_YMD     = #{workOrderYmd}
+           AND LINE_NO            = #{lineNo}
+           AND ITEM_ID            = #{itemId}
+    </update>
+
+    <delete id="deleteCY0301M" parameterType="map" >
+        <![CDATA[ /* cy0301.deleteCY0301M */ ]]>
+        DELETE
+          FROM CY0301M
+         WHERE LIFE_SEQ = #{lifeSeq}
+    </delete>
+</mapper>

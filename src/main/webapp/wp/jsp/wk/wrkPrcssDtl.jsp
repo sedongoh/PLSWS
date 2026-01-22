@@ -63,8 +63,8 @@
  					<button class="button-a" onclick="f_SaveUsbData" id="wrkPrcssDtlUsbSave">USB 자료 생성</button>
  					<button class="button-a" id="wrkPrcssDtlUsbMSave">USB 자료 업로드</button>
 					<button class="button-a" id="wrkPrcssDtlMove">작업절차서 기본</button>
-					<button class="button-a" id="wrkPrcssDtlSave">Save</button>
-					<button class="button-a" id="wrkPrcssDtlRetrieve">Retrieve</button>
+					<button class="button-a" id="wrkPrcssDtlSave">save</button>
+					<button class="button-a" id="wrkPrcssDtlRetrieve">retrieve</button>
 				</div>
 
 				<form id="searchForm" action="" >
@@ -95,9 +95,9 @@
 					<div class="table"><!-- table wrapper -->
 						<p class="title">중공정<strong id="listCnt1"></strong>
 							<span class="pull-right">
-								<a href="javascript:;" class="button-light" id="mAddRowSave">Add</a>
-								<a href="javascript:;" class="button-light" id="mDelRowSave">Delete</a>
-								<a href="javascript:;" class="button-light" id="mCancelBtnSave">Cancel</a>
+								<a href="javascript:;" class="button-light" id="mAddRowSave">add</a>
+								<a href="javascript:;" class="button-light" id="mDelRowSave">delete</a>
+								<a href="javascript:;" class="button-light" id="mCancelBtnSave">cancel</a>
 							</span>
 						</p>
 							<div style="position: grid;height:390px;">
@@ -109,9 +109,9 @@
 					<div class="table"><!-- table wrapper -->
 						<p class="title">세부내역<strong id="listCnt2"></strong>
 							<span class="pull-right">
-								<a href="javascript:;" class="button-light" id="sAddRowSave">Add</a>
-								<a href="javascript:;" class="button-light" id="sDelRowSave">Delete</a>
-								<a href="javascript:;" class="button-light" id="sCancelBtnSave">Cancel</a>
+								<a href="javascript:;" class="button-light" id="sAddRowSave">add</a>
+								<a href="javascript:;" class="button-light" id="sDelRowSave">delete</a>
+								<a href="javascript:;" class="button-light" id="sCancelBtnSave">cancel</a>
 							</span>
 						</p>
 							<div style="position: grid;height:390px;">
@@ -134,9 +134,9 @@
 								<div class="table">
 									<p class="title">예비품 리스트 <strong id="listCnt1"></strong>
 									<span class="pull-right">
-										<a href="javascript:;" class="button-light" id="sMatAddRowSave">Add</a>
-										<a href="javascript:;" class="button-light" id="sMatDelRowSave">Delete</a>
-										<a href="javascript:;" class="button-light" id="sMatCancelBtnSave">Cancel</a>
+										<a href="javascript:;" class="button-light" id="sMatAddRowSave">add</a>
+										<a href="javascript:;" class="button-light" id="sMatDelRowSave">delete</a>
+										<a href="javascript:;" class="button-light" id="sMatCancelBtnSave">cancel</a>
 									</span>
 									</p>
 
@@ -149,9 +149,9 @@
 								<div class="table">
 									<p class="title">소요자재 리스트 <strong id="listCnt2"></strong>
 									<span class="pull-right">
-										<a href="javascript:;" class="button-light" id="mMatAddRowSave">Add</a>
-										<a href="javascript:;" class="button-light" id="mMatDelRowSave">Delete</a>
-										<a href="javascript:;" class="button-light" id="mMatCancelBtnSave">Cancel</a>
+										<a href="javascript:;" class="button-light" id="mMatAddRowSave">add</a>
+										<a href="javascript:;" class="button-light" id="mMatDelRowSave">delete</a>
+										<a href="javascript:;" class="button-light" id="mMatCancelBtnSave">cancel</a>
 									</span>
 									</p>
 									<div style="position: grid;height:200px;">
@@ -163,9 +163,9 @@
 								<div class="table">
 									<p class="title">소요공기구 리스트 <strong id="listCnt3"></strong>
 									<span class="pull-right">
-										<a href="javascript:;" class="button-light" id="eMatAddRowSave">Add</a>
-										<a href="javascript:;" class="button-light" id="eMatDelRowSave">Delete</a>
-										<a href="javascript:;" class="button-light" id="eMatCancelBtnSave">Cancel</a>
+										<a href="javascript:;" class="button-light" id="eMatAddRowSave">add</a>
+										<a href="javascript:;" class="button-light" id="eMatDelRowSave">delete</a>
+										<a href="javascript:;" class="button-light" id="eMatCancelBtnSave">cancel</a>
 									</span>
 									<div style="position: grid;height:200px;">
 									    <div id="eMatList" data-ax5grid="eMatList" data-ax5grid-config="{ showLineNumber: true, showRowSelector: true, sortable: false, header: {align:'center'} }" style="height: 100%;"></div>
@@ -176,9 +176,9 @@
 								<div class="table">
 									<p class="title">인력 리스트 <strong id="listCnt4"></strong>
 									<span class="pull-right">
-										<a href="javascript:;" class="button-light" id="manAddRowSave">Add</a>
-										<a href="javascript:;" class="button-light" id="manDelRowSave">Delete</a>
-										<a href="javascript:;" class="button-light" id="manCancelBtnSave">Cancel</a>
+										<a href="javascript:;" class="button-light" id="manAddRowSave">add</a>
+										<a href="javascript:;" class="button-light" id="manDelRowSave">delete</a>
+										<a href="javascript:;" class="button-light" id="manCancelBtnSave">cancel</a>
 									</span>
 									<div style="position: grid;height:200px;">
 									    <div id="manList" data-ax5grid="manList" data-ax5grid-config="{ showLineNumber: true, showRowSelector: true, sortable: false, header: {align:'center'} }" style="height: 100%;"></div>
@@ -204,9 +204,9 @@
 								<div class="table">
 									<p class="title">사고사례 <strong id="slistCnt1"></strong>
 									<span class="pull-right">
-										<a href="javascript:;" class="button-light" id="referenceAddRowSave">Add</a>
-										<a href="javascript:;" class="button-light" id="referenceDelRowSave">Delete</a>
-										<a href="javascript:;" class="button-light" id="referenceCancelBtnSave">Cancel</a>
+										<a href="javascript:;" class="button-light" id="referenceAddRowSave">add</a>
+										<a href="javascript:;" class="button-light" id="referenceDelRowSave">delete</a>
+										<a href="javascript:;" class="button-light" id="referenceCancelBtnSave">cancel</a>
 									</span>
 									</p>
 
@@ -219,9 +219,9 @@
 								<div class="table">
 									<p class="title">Work Sheet 리스트 <strong id="slistCnt2"></strong>
 									<span class="pull-right">
-										<a href="javascript:;" class="button-light" id="worksheetAddRowSave">Add</a>
-										<a href="javascript:;" class="button-light" id="worksheetDelRowSave">Delete</a>
-										<a href="javascript:;" class="button-light" id="worksheetCancelBtnSave">Cancel</a>
+										<a href="javascript:;" class="button-light" id="worksheetAddRowSave">add</a>
+										<a href="javascript:;" class="button-light" id="worksheetDelRowSave">delete</a>
+										<a href="javascript:;" class="button-light" id="worksheetCancelBtnSave">cancel</a>
 									</span>
 									</p>
 									<div style="position: grid;height:200px;">
@@ -233,9 +233,9 @@
 								<div class="table">
 									<p class="title">안전요소 리스트 <strong id="slistCnt3"></strong>
 									<span class="pull-right">
-										<a href="javascript:;" class="button-light" id="safeAddRowSave">Add</a>
-										<a href="javascript:;" class="button-light" id="safeDelRowSave">Delete</a>
-										<a href="javascript:;" class="button-light" id="safeCancelBtnSave">Cancel</a>
+										<a href="javascript:;" class="button-light" id="safeAddRowSave">add</a>
+										<a href="javascript:;" class="button-light" id="safeDelRowSave">delete</a>
+										<a href="javascript:;" class="button-light" id="safeCancelBtnSave">cancel</a>
 									</span>
 									<div style="position: grid;height:200px;">
 									    <div id="safeList" data-ax5grid="safeList" data-ax5grid-config="{ showLineNumber: true, showRowSelector: true, sortable: false, header: {align:'center'} }" style="height: 100%;"></div>
@@ -246,9 +246,9 @@
 								<div class="table">
 									<p class="title">주의사항 <strong id="slistCnt4"></strong>
 									<span class="pull-right">
-										<a href="javascript:;" class="button-light" id="noticeAddRowSave">Add</a>
-										<a href="javascript:;" class="button-light" id="noticeDelRowSave">Delete</a>
-										<a href="javascript:;" class="button-light" id="noticeCancelBtnSave">Cancel</a>
+										<a href="javascript:;" class="button-light" id="noticeAddRowSave">add</a>
+										<a href="javascript:;" class="button-light" id="noticeDelRowSave">delete</a>
+										<a href="javascript:;" class="button-light" id="noticeCancelBtnSave">cancel</a>
 									</span>
 									<form id="noticeForm" action="" >
 										<br><textarea id="noticeCont"  name="noticeCont" style="width:100%; height:195px" disabled="disabled"></textarea></br>
@@ -259,9 +259,9 @@
 								<div class="table">
 									<p class="title">수행자확인<strong id="slistCnt5"></strong>
 									<span class="pull-right">
-										<a href="javascript:;" class="button-light" id="performerAddRowSave">Add</a>
-										<a href="javascript:;" class="button-light" id="performerDelRowSave">Delete</a>
-										<a href="javascript:;" class="button-light" id="performerCancelBtnSave">Cancel</a>
+										<a href="javascript:;" class="button-light" id="performerAddRowSave">add</a>
+										<a href="javascript:;" class="button-light" id="performerDelRowSave">delete</a>
+										<a href="javascript:;" class="button-light" id="performerCancelBtnSave">cancel</a>
 									</span>
 									<div style="position: grid;height:200px;">
 									    <div id="performerList" data-ax5grid="performerList" data-ax5grid-config="{ showLineNumber: true, showRowSelector: true, sortable: false, header: {align:'center'} }" style="height: 100%;"></div>
@@ -272,9 +272,9 @@
 								<div class="table">
 									<p class="title">병렬수행<strong id="slistCnt6"></strong>
 									<span class="pull-right">
-										<a href="javascript:;" class="button-light" id="parallelAddRowSave">Add</a>
-										<a href="javascript:;" class="button-light" id="parallelDelRowSave">Delete</a>
-										<a href="javascript:;" class="button-light" id="parallelCancelBtnSave">Cancel</a>
+										<a href="javascript:;" class="button-light" id="parallelAddRowSave">add</a>
+										<a href="javascript:;" class="button-light" id="parallelDelRowSave">delete</a>
+										<a href="javascript:;" class="button-light" id="parallelCancelBtnSave">cancel</a>
 									</span>
 									<div style="position: grid;height:200px;">
 									    <div id="parallelList" data-ax5grid="parallelList" data-ax5grid-config="{ showLineNumber: true, showRowSelector: true, sortable: false, header: {align:'center'} }" style="height: 100%;"></div>

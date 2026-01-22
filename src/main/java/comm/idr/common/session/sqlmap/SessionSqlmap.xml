@@ -24,11 +24,11 @@
               , '' AS PREFIX
               , '1' AS TEST
            FROM SY_MENU  A
-           LEFT OUTER JOIN SY_MLANG  B ON (A.SYS_CD = B.SYS_CD AND A.MENU_NM = B.MLANG_ID AND A.SYS_CD = #{sysCd} 
-                                       AND B.USE_YN = 'Y' AND B.LOCL_CD = NVL(#{loclCd}, 'ko_KR'))
+           LEFT OUTER JOIN SY_MLANG  B ON (A.SYS_CD = B.SYS_CD AND A.MENU_NM = B.MLANG_ID AND A.SYS_CD = #{sysCd}
+                                       AND B.USE_YN = 'Y' AND B.LOCL_CD = ISNULL(#{loclCd}, 'ko_KR'))
           WHERE A.SYS_CD = #{sysCd}
             AND A.MENU_ID IN (
-                   SELECT DISTINCT 
+                   SELECT DISTINCT
                           MENU_ID
                      FROM SY_PRIV_CTG_MENU
                     WHERE SYS_CD = #{sysCd}
@@ -41,9 +41,9 @@
 
     <select id="retrieveAdminSysCd" parameterType="map" resultType="map" >
         <![CDATA[ /* Session.retrieveAdminSysCd */ ]]>
-         SELECT DISTINCT 
+         SELECT DISTINCT
                 B.SYS_CD
-              , C.SYS_NM || '(' || B.SYS_CD || ')' AS SYS_NM
+              , C.SYS_NM  +  '('  +  B.SYS_CD  +  ')' AS SYS_NM
            FROM SY_USER_CTG_PRIV A
            LEFT JOIN SY_PRIV B ON ( A.PRIV_CD = B.PRIV_CD )
            LEFT JOIN SY_SYS C  ON ( A.SYS_CD = C.SYS_CD)
@@ -67,7 +67,7 @@
              , A.FST_REG_USER_ID
              , TO_CHAR(A.FNL_EDIT_DT,'YYYYMMDDHH24MISS') AS FNL_EDIT_DT
              , A.FNL_EDIT_USER_ID
-             , NVL(C.MLANG_ABBRNM, B.MENU_NM) MENU_NM
+             , ISNULL(C.MLANG_ABBRNM, B.MENU_NM) MENU_NM
           FROM SY_MENU_BKMRK A
           JOIN SY_MENU B ON A.MENU_ID = B.MENU_ID
           LEFT OUTER JOIN SY_MLANG  C
@@ -75,7 +75,7 @@
                AND B.MENU_NM = C.MLANG_ID
                AND B.SYS_CD = #{sysCd}
                AND C.USE_YN = 'Y'
-               AND C.LOCL_CD = NVL(#{loclCd}, 'ko_KR')
+               AND C.LOCL_CD = ISNULL(#{loclCd}, 'ko_KR')
          WHERE B.SYS_CD = #{sysCd}
            AND A.USER_ID = #{userId}
          ORDER BY A.ARRAY_ORD
@@ -129,9 +129,9 @@
     <select id="retrievePrivTpList" parameterType="map" resultType="map" >
         <![CDATA[ /* Session.retrievePrivTpList */ ]]>
         SELECT A.SYS_CD, A.PRIV_TP_CD, B.PRIV_CD
-             , CASE A.PRIV_TP_CLS 
+             , CASE A.PRIV_TP_CLS
                     WHEN 'A' THEN A.QRYLANG
-                    ELSE TO_CLOB('( SELECT ORG_CD FROM SY_PRIV_CTG_SITE WHERE PRIV_TP_CD = ''' ||A.PRIV_TP_CD||''' AND PRIV_CD = '''||B.PRIV_CD||''' )'  )
+                    ELSE TO_CLOB('( SELECT ORG_CD FROM SY_PRIV_CTG_SITE WHERE PRIV_TP_CD = '''  + A.PRIV_TP_CD + ''' AND PRIV_CD = ''' + B.PRIV_CD + ''' )'  )
                END QRYLANG
              , PRIV_MNG_CLS
           FROM SY_PRIV_TP A
@@ -140,9 +140,9 @@
     </select>
     <select id="retrieveSyHolidayList" parameterType="map" resultType="map" >
         <![CDATA[ /* Session.retrieveSyHolidayList */ ]]>
-        SELECT 
+        SELECT
                SCH.DE HDATE
-             , (SELECT FN_SY_GET_MLANG_NM(#{sysCd}, SCH.SUB_KEY, 'ko_KR', 'N', '') FROM DUAL) AS HLDY_NM
+             , (SELECT FN_SY_GET_MLANG_NM(#{sysCd}, SCH.SUB_KEY, 'ko_KR', 'N', '')) AS HLDY_NM
              , 'red' COLOR
              , '' BKCOLOR
           FROM SY_CM_HLDY SCH

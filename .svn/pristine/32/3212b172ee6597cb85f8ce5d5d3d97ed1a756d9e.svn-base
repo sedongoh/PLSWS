@@ -1,0 +1,801 @@
+﻿﻿﻿/**
+* @class 화면에서 사용될 전역변수를 아래에 기술함.
+* @author pochul2423
+* @since 2019-07-18
+* @version 1.0
+*/
+
+/*Menu Dataset */
+var ds_EQ0801List = new DataSet(["clsRevNo", "prntClsCd", "prntClsNm", "clsCd", "clsNm", "oldClsCd", "eqCls", "clsLvl", "clsRevSts"]);
+
+var ds_EQ0801Move = new DataSet(["clsCd", "prntClsCd", "clsRevNo"]);
+
+var ds_EQ0802MList = new DataSet(["clsRevNo", "clsRevStartYmd", "clsRevSts", "clsRevStsNm", "fstRegUserId", "fstRegDt", "eqCls"]);
+var ds_EQ0802RList = new DataSet(["clsRevNo", "eqCls", "clsCd", "clsNm", "prntClsCd", "prntClsNm", "oldClsCd", "clsLvl", "clsRevSts"]);
+
+/*System Dataset, Dataset Local */
+var ds_SysCd = new DataSet(["code", "value"]);
+var ds_SubSysCd = new DataSet(["code", "value"]);
+
+var ds_EQ0801TpTree = new DataSet(["clsCd", "prntClsCd", "prntClsNm", "clsCdNm", "clsCapNm", "clsNm", "clsLvl"]);
+
+var eq0802mRow = 0 ;
+var v_clsRevNo = "";
+var CdRowNum = 0 ;
+var clsCd = "";
+var clsNm = "";
+var prntClsCd = "";
+var updateYn = "N";
+
+/*Selector box to be used for grid system list, a list of Local */
+var eqClsDiv = "EQ_TP";
+var zNodes = [];	//트리를 형성할 배열
+var selectNode = null;
+var treeName = "tpTree" ;
+var oldFindTreeName = "";		//트리서치 Text를 비교하기 위한 변수
+var TREECOLOR = "#FF0000" ;
+var TREECOLORORG = "#0000FF" ;
+
+var setting = {
+    view: {
+        dblClickExpand: false,
+        showLine: true,
+        selectedMulti: false
+    },
+    data: {
+		simpleData: {
+			enable:true,
+			idKey: "clsCd",
+			pIdKey: "prntClsCd",
+			rootPId: ""
+		},
+		key: {
+			name: "clsCdNm"
+		}
+    },
+    edit: {
+        enable: true,
+        showRemoveBtn: false,
+        showRenameBtn: false,
+        drag: {
+            isCopy: false,
+            isMove: true,
+            prev: true,
+            next: true,
+            inner: true
+        }
+    },
+    callback: {
+    	// tree click 이벤트
+		beforeClick: function(evt, treeId, treeNode, clickFlag) {
+			clsCd = treeId.clsCd;
+			clsNm = treeId.clsNm;
+
+			cf_RetrieveEQ0801List() ;
+		},
+		beforeDrop: function(treeId, treeNodes, targetNode, moveType) {
+			return false;			//이동되지 않도록 막음
+			if(ds_EQ0802MList.size() > 0) {
+				if(ds_EQ0802MList.get(0, "clsRevSts") != "30") {
+					gf_ToastMsg('공구 리비전 완료상태가 아닌경우 이동 불가 합니다.', 'danger', 'N') ;
+					return false;
+				}
+			}
+			if(!gf_ConfirmMsg("치공구분류를 이동 하시겠습니까 ?" + "  '예' 클릭시 이동이 됩니다.")){
+				return false;
+			}
+			var v_treeId ;
+			var treeObj = $.fn.zTree.getZTreeObj(treeId);
+			var findCode ;
+			var changeCode ;
+
+		//	if(!gf_ConfirmMsg("분류를 이동 하시겠습니까 ?" + "  '예' 클릭시 자동 저장 됩니다.")){
+		//		return false;
+		//	}
+
+			gf_DataSetInsRow(ds_EQ0801Move) ;
+			if(moveType == 'prev' || moveType == 'next') {
+				ds_EQ0801Move.set(0, "clsCd", treeNodes[0].clsCd);
+				ds_EQ0801Move.set(0, "prntClsCd", targetNode.prntClsCd);
+				ds_EQ0801Move.set(0, "clsRevNo", v_clsRevNo);
+			} else if(moveType == 'inner') {
+				ds_EQ0801Move.set(0, "clsCd", treeNodes[0].clsCd);
+				ds_EQ0801Move.set(0, "prntClsCd", targetNode.clsCd);
+				ds_EQ0801Move.set(0, "clsRevNo", v_clsRevNo);
+			}
+			var params = {
+
+			};
+			var dataSets = {
+					ds_EQ0801Move : ds_EQ0801Move.getAllData("U")
+			};
+
+			gf_Transaction("SAVE_EQ_TREE", "/pw/eq/savePRNTEQ0801.xpl", params, dataSets, function (strSvcId, resultData) {
+
+		       //transaction determines whether the normal processing.
+		        if (!gf_ChkTransaction(strSvcId, resultData, true)) {
+		            return;
+		        }
+		        switch (strSvcId) {
+		            case "SAVE_EQ_TREE" :
+
+		                break;
+		            default :
+		                break;
+		        }
+
+		    }, false);
+
+
+			return true;
+		}
+    }
+};
+
+
+/**
+* @class After completion of the loading screen, perform the initial work required.
+*        1. Parameter Init
+*        2. Component Init
+*        3. Event Listener Init
+*        4. Program Inside Form Object Init
+*        5. MultiLanguage
+* @author pochul2423
+* @since 2019-07-18
+* @version 1.0
+*/
+$(function() {
+
+	cf_InitParam();
+	cf_SetComponents();
+	cf_SetEventListener();
+	cf_SetBinding();
+	cf_InitForm();
+	fn_MlangSet();
+	gf_PostSetInit();
+});
+
+/**
+* @class Parameter Init
+* @author pochul2423
+* @since 2019-07-18
+* @version 1.0
+*/
+function cf_InitParam()
+{
+
+}
+
+/**
+* @class When Form Onload - Component Init
+* @author pochul2423
+* @since 2017-03-08
+* @version 1.0
+*/
+function cf_SetComponents()
+{
+	//Eq list Grid
+	eq0801List = new ax5.ui.grid({
+        target: $('#eq0801List'),
+        columns: [
+                  {key: "prntClsCd", label: "상위코드", width: 80, align: "center", editor: {type: "text"}, sortable:true}
+        ]
+	});
+
+	eq0801List = eval(gf_EnvGrid(eq0801List)) ;
+
+	//Eq list Grid
+	eq0802MList = new ax5.ui.grid({
+        target: $('#eq0802MList'),
+        columns: [{}]
+	});
+
+	eq0802MList = eval(gf_EnvGrid(eq0802MList)) ;
+
+	$("#treeTabs").tabs({
+		active : 0
+	});
+
+}
+
+
+
+/**
+* @class When Form Onload - DataSet Binding
+* @author pochul2423
+* @since 2017-03-08
+*
+*
+*
+* @version 1.0
+*/
+function cf_SetBinding()
+{
+	/*Grid (the Menu) in the data set (Menu) to bind to.*/
+	ds_EQ0801List.bind(eq0801List);
+	ds_EQ0801List.bind(eq0801Form);
+	ds_EQ0802MList.bind(eq0802MList);
+
+
+	/*Selector box (System) to the data set (the system) and to bind. Selector box (Local) in the data set (Local) to bind to.*/
+	//ds_SysCd.bind($("#sysCd")[0], {val: "code", text: "value"});
+
+}
+
+/**
+* @class When Form Onload - Element/Component Event Init.
+* @author pochul2423
+* @since 2017-03-08
+* @version 1.0
+*/
+function cf_SetEventListener()
+{
+	// ContextMenu 생성 및 엑셀 제목
+	   gf_ContextMenu(eq0801List, "분류리스트") ;
+
+	/* The text inside the search box form and pressed the Enter key to execute the search. */
+	$("#searchForm").on("submit",function(){
+		return false;
+	}).delegate("input", "keypress", function(e){
+        code = e.keyCode ? e.keyCode : e.which;
+        if(code.toString() == 13)
+    		$("#eq0801Retrieve").trigger("click");
+	});
+
+	/* Menu to be viewed. */
+	$("#eq0801Retrieve").click(function(){
+		cf_RetrieveEQ0801List();
+	});
+
+	/* Menu for storing. */
+	$("#eq0801Save").click(function(){
+//		if(updateYn == "N") {
+//			var msg = '[수정 할 수 없는 분류레벨입니다.]' ;
+//			gf_AlertMsg(msg) ;
+//			return false ;
+//		} else {
+			if(ds_EQ0802MList.get(eq0802mRow,'clsRevSts') == '10') {
+				ds_EQ0801List.saveRow();
+				cf_SaveEQ0801();
+			} else {
+				var msg = '[저장불가 - '  + ds_EQ0802MList.get(eq0802mRow,"clsRevStsNm") + '상태 입니다.]' ;
+				gf_AlertMsg(msg) ;
+			}
+//		}
+
+	});
+
+	/* Add a row to the Menu. */
+	$("#addRowSave").click(function(){
+		if( clsCd.split(",").length > 1 ) {
+			gf_ToastMsg('1개의 노드만 선택하세요.', 'danger', 'N') ;
+		} else {
+			if(clsCd != ""){
+				var row = gf_DataSetAddRow(ds_EQ0801List) ;
+				ds_EQ0801List.set(row, "prntClsCd", clsCd);
+				ds_EQ0801List.set(row, "prntClsNm", clsNm);
+			} else {
+				gf_AlertMsg("좌측 트리에서 분류를 선택하세요.");
+				return;
+			}
+
+			if(eqClsDiv == "EQ_PRCS") {
+				ds_EQ0801List.set(row, "eqCls", "EQ_PRCS");
+			} else if(eqClsDiv == "EQ_TP") {
+				ds_EQ0801List.set(row, "eqCls", "EQ_TP");
+			}
+
+			ds_EQ0801List.set(row, "clsRevNo", v_clsRevNo);
+		}
+
+	});
+
+	$("#eq0801Rev").click(function(){
+		var createYn = "Y";
+		for(var i = 0; i < ds_EQ0802MList.size(); i++ ) {
+			if(	ds_EQ0802MList.get(i, "clsRevSts") == "10") {
+				var createYn = "N";
+				gf_AlertMsg('bqs.cfm.alreadyCreateData',[gf_FindLang('Revision')]);
+				break;
+			}
+		}
+		if(createYn == "Y") {
+			cf_InsertEQ0802();
+		}
+
+	});
+	/* Revision 결재 버튼 */
+	$("#eq0801Appr").click(function(){
+		event.preventDefault();
+		var ds_ReqList = new DataSet(["apprNo", "apprSts", "title", "appYmd", "appUser", "apprTp", "dutyNo", "cmmnt", "userId", "orgCd", "eqCls"]);
+		ds_ReqList.clearData() ;
+		var row = ds_EQ0802MList.getPosition();
+
+    	if( ds_EQ0802MList.getAllData().length === 0  ){
+    		gf_ToastMsg('결재할 리비전이 없습니다.') ;
+    	} else {
+    		var msg = "";
+			if(ds_EQ0802MList.get(row,"clsRevSts") == "20" || ds_EQ0802MList.get(row,"clsRevSts") == "30") {
+				msg = msg + '[결재요청불가 - '  + ds_EQ0802MList.get(row,"clsRevStsNm") + ' 입니다.] \n' ;
+				gf_AlertMsg(msg);
+	    		return false ;
+			}
+
+			dutyNo = ds_EQ0802MList.get(row,"clsRevNo") ;
+			apprTp = "CLS" ;
+			title =  ds_EQ0802MList.get(row,"clsRevNo") + " 치공구분류 리비전 결재입니다."
+			cmmnt = ''
+
+			var apprRow = gf_DataSetAddRow(ds_ReqList) ;
+
+			ds_ReqList.set(apprRow, "apprNo", "");			//결재번호
+			ds_ReqList.set(apprRow, "apprSts", "APP01");	//결재상태
+			ds_ReqList.set(apprRow, "title", title);		//제목
+			ds_ReqList.set(apprRow, "appYmd", ax5.util.date((new Date()),{ return:'yyyy-MM-dd'}));		//결재일자
+			ds_ReqList.set(apprRow, "apprTp", apprTp);
+			ds_ReqList.set(apprRow, "appUser", gv_userNm);		//기안자
+			ds_ReqList.set(apprRow, "dutyNo", dutyNo);		//문서번호
+			ds_ReqList.set(apprRow, "userId", gv_userId);
+			ds_ReqList.set(apprRow, "orgCd", gv_orgCd);
+			ds_ReqList.set(apprRow, "cmmnt", cmmnt);
+			ds_ReqList.set(apprRow, "eqCls", ds_EQ0802MList.get(row,"eqCls"));
+
+
+	        datas = ds_ReqList.getAllData() ;
+			var newWin = gf_PostOpen("/pw/jsp/common/popup/afReqPop.jsp", "afReqPop", "toolbar=no,scrollbars=no,width=900,height=940", datas, false     , true  , function(data){
+     		      gf_ToastMsg("결재요청이 완료되었습니다.", 'primary', 'N') ;
+    		});
+		}
+	});
+
+
+
+	/* Menu row has been deleted. */
+	$("#delRowSave").click(function(){
+		ds_EQ0801List.removeAtSelectedRows();
+	});
+	/* To undo the work of the Menu. */
+	$("#cancelBtnSave").click(function(){
+		gf_DataSetCancRow(ds_EQ0801List) ;
+	});
+
+	/*  Tree Expand */
+	$("#treeExpand").click(function(){
+		f_treeExpand(treeName) ;
+	});
+
+
+	$(".nav-link").click(function(){
+		if($(this).attr("href") == "#treeTabs-Tp") {
+			eqClsDiv = "EQ_TP" ;
+			treeName = 'tpTree' ;
+		}
+
+		cf_RetrieveEQ0802MList() ;
+
+		oldFindTreeName = "" ;
+	    nodeList = null ;
+	});
+
+	//트리리스트 collapse
+	$('#treeListId').on('show.bs.collapse', function () {
+		$('#toggleBtn').removeClass("fa fa-angle-right").addClass("fa fa-angle-left");
+		$('#toggleId').attr("class", "col-lg-9");
+
+		eq0801List.repaint();
+	});
+
+
+	$('#treeListId').on('hidden.bs.collapse', function () {
+		$('#toggleBtn').removeClass("fa fa-angle-left").addClass("fa fa-angle-right");
+		$('#toggleId').attr("class", "col-lg-12");
+
+		eq0801List.repaint();
+	});
+
+	//종류 그리드 이벤트
+	eq0801List.setEvents({
+		body: {
+			onExtendClick : function(obj){
+            },
+            //Row 변경시 이벤트
+			onRowChanged: function(obj){
+				CdRowNum = obj.dindex ;
+				if(eqClsDiv == "EQ_PRCS") {
+					if(obj.item.clsLvl > 0) {
+						updateYn = "Y";
+					} else {
+						updateYn = "N";
+					}
+				} else if(eqClsDiv == "EQ_TP") {
+					if(obj.item.clsLvl > 0) {
+						updateYn = "Y";
+					} else {
+						updateYn = "N";
+					}
+				}
+	    	}
+		}
+
+	});
+
+	eq0802MList.setEvents({
+		body: {
+			onExtendClick : function(obj){
+            },
+            //Row 변경시 이벤트
+			onRowChanged: function(obj){
+				eq0802mRow = obj.dindex ;
+				v_clsRevNo = ds_EQ0802MList.get(eq0802mRow,"clsRevNo") ;
+
+				if(obj.item.clsRevSts == "10") {
+					$(".editInput").removeAttr("disabled");
+					$("#btnOrgPop, #addRowSave, #delRowSave, #cancelBtnSave").attr("disabled",false);
+				} else {
+					$(".editInput").attr("disabled",true);
+					$("#btnOrgPop, #addRowSave, #delRowSave, #cancelBtnSave").attr("disabled",true);
+				}
+
+				if (obj.dindex == -1) return ;
+				if(treeName == "tpTree") {
+					cf_RetrieveTpTree() ;
+				}
+
+	    	}
+		}
+	});
+
+	//=================== Tree 찾기 기능 시작==============================//
+	// 관련변수선언 : var findTreeIndx = 0;
+	var findTreeIndx = 0;
+	//Tree Keyenter 찾기
+	$("#findTreeName").on("submit",function(){
+		return false;
+	}).delegate("input", "keypress", function(e){
+        code = e.keyCode ? e.keyCode : e.which;
+        if(code.toString() == 13) {
+        	if (oldFindTreeName != $("#findTreeName").val()) {
+	    		nodeList = null ;
+	    		$("#treeNext").trigger("click");
+				oldFindTreeName = $("#findTreeName").val();
+			} else {
+	    		$("#treeNext").trigger("click");
+				oldFindTreeName = $("#findTreeName").val();
+			}
+			$('#findTreeName').focus();
+    	}
+	});
+
+	$("#findTreeName").on("keypress",function(e){
+        code = e.keyCode ? e.keyCode : e.which;
+        if(code.toString() == 13){
+        	if (oldFindTreeName != $("#findTreeName").val()) {
+	    		nodeList = null ;
+	    		$("#treeNext").trigger("click");
+				oldFindTreeName = $("#findTreeName").val();
+			} else {
+	    		$("#treeNext").trigger("click");
+				oldFindTreeName = $("#findTreeName").val();
+			}
+			$('#findTreeName').focus();
+		}
+	});
+
+	/*  Tree 초기화 */
+	$("#treeInit").click(function(){
+		$.fn.zTree.getZTreeObj(treeName).refresh();
+	});
+
+	//Tree다음찾기
+	$("#treeNext").on("click",function(event){
+		if(typeof(nodeList) == "undefined" || nodeList == null) {
+			findTreeName = $("#findTreeName").val() ;
+			var params = {
+					  treeName : treeName
+	                , findTreeName: findTreeName
+			}
+
+			nodeList = findTreeNode(params) ;
+		} else {
+			if (findTreeIndx >= nodeList.length -1)  {
+				findTreeIndx = 0 ;
+			} else {
+				findTreeIndx = findTreeIndx + 1 ;
+			}
+			findTreeNodeNext(treeName, nodeList, findTreeIndx) ;
+		}
+	});
+
+	//Tree이전찾기
+	$("#treePrev").on("click",function(event){
+		if(typeof(nodeList) == "undefined" || nodeList == null) {
+			findTreeName = $("#findTreeName").val() ;
+			var params = {
+					  treeName : treeName
+	                , findTreeName: findTreeName
+			}
+
+			nodeList = findTreeNode(params) ;
+		} else {
+			if (findTreeIndx == 0)  {
+				findTreeIndx = nodeList.length -1 ;
+			} else {
+				findTreeIndx = findTreeIndx - 1 ;
+			}
+			findTreeNodeNext(treeName, nodeList, findTreeIndx) ;
+		}
+	});
+	//=================== Tree 찾기 기능 끝==============================//
+
+
+}
+
+/**
+* @class When Form Onload - Form Init
+* @author pochul2423
+* @since 2017-03-08
+* @version 1.0
+*/
+function cf_InitForm()
+{
+	//System Code
+	gf_GetCommCds("SYSCD",  ds_SysCd);
+	//Sub System Code
+	gf_GetCommCds("bpls",  ds_SubSysCd);
+
+	$("#btnOrgPop, #addRowSave, #delRowSave, #cancelBtnSave").attr("disabled",true);
+
+	cf_RetrieveEQ0802MList() ;
+
+	$('a[href="#treeTabs-Tp"]').tab('show');
+
+}
+
+/**
+* @class Viewed as a Menu to meet the criteria.
+* @author pochul2423
+* @since 2017-03-08
+* @version 1.0
+*/
+function cf_RetrieveEQ0801List(){
+	if (clsCd == ''){
+		clsCd = '!';
+	}
+
+	if( $("#fclsCd").val() == '' && $("#fclsNm").val() == '' && clsCd == '') {
+		ds_EQ0801List.clear();
+		return false;
+	}
+
+	var params = {
+			clsCd : clsCd,						//Tree 체크했을떄의 설비번호들
+			filterClsCd : $("#fclsCd").val(),
+			clsNm : $("#fclsNm").val(),
+			eqClsDiv : eqClsDiv,
+			clsRevNo : v_clsRevNo
+	};
+	var dataSets ={
+	};
+
+	gf_Transaction("RETRIEVE_EQ_LIST", "/pw/eq/retrieveEQ0801List.xpl", params, dataSets, "f_Callback", true);
+}
+
+function cf_RetrieveEQ0802MList(){
+
+	var params = {
+		eqClsDiv : eqClsDiv
+	};
+	var dataSets ={
+	};
+
+	gf_Transaction("RETRIEVE_EQ0802M_LIST", "/pw/eq/retrieveEQ0802MList.xpl", params, dataSets, "f_Callback", true);
+}
+
+/**
+* @class Menu for storing.
+* @author pochul2423
+* @since 2017-03-08
+* @version 1.0
+*/
+function cf_SaveEQ0801(){
+	if(!ds_EQ0801List.isUpdate()){
+		gf_AlertMsg("bqs.err.noSaveData");
+		return;
+	}
+
+	if (!gf_ValChk('eq0801List')) {
+		return false ;
+	}
+
+	var params = {
+		clsRevNo : v_clsRevNo
+	};
+	var dataSets = {
+			ds_EQ0801List : ds_EQ0801List.getAllData("U")
+	};
+
+	gf_Transaction("SAVE_EQ_FORM", "/pw/eq/saveEQ0801.xpl", params, dataSets, "f_Callback", true);
+}
+
+
+function cf_InsertEQ0802(){
+	var params = {
+		  eqClsDiv : eqClsDiv
+		, clsRevNo : v_clsRevNo
+	};
+	var dataSets = {
+	};
+
+	gf_Transaction("SAVE_EQ0802_FORM", "/pw/eq/insertEQ0802.xpl", params, dataSets, "f_Callback", true);
+}
+
+/**
+* @class Transaction Callback Function
+* @author pochul2423
+* @since 2017-03-08
+* @version 1.0
+*/
+function f_Callback(strSvcId, resultData){
+
+	  // transaction determines whether the normal processing.
+	  if (!gf_ChkTransaction(strSvcId, resultData, true )) {
+		  return;
+	  }
+
+	  switch(strSvcId) {
+	  	case "RETRIEVE_TP_TREE":
+			ds_EQ0801TpTree.setAllData(resultData.ds_EQ0801TpTree);
+			f_TreeRender(null,treeName) ;
+			$('#findTreeName').focus();
+			break;
+	  	case "RETRIEVE_EQ_LIST" :
+	  		ds_EQ0801List.setAllData(resultData.ds_EQ0801List);
+	  		eq0801List.repaint();
+	  		//gf_SetSort(eq0801List) ;
+	  		if (ds_EQ0801List.size() > 0) {
+	  			ds_EQ0801List.setPosition(0);
+	        }
+			break;
+
+	  	case "RETRIEVE_EQ0802M_LIST" :
+	  		ds_EQ0802MList.setAllData(resultData.ds_EQ0802MList);
+	  		if (ds_EQ0802MList.size() > 0) {
+	  			ds_EQ0802MList.setPosition(0);
+	        }
+			break;
+	  	case "SAVE_EQ_FORM" :
+	  		ds_EQ0801List.apply();
+	  		cf_RetrieveEQ0802MList() ;
+		    gf_ToastMsg('bqs.suc.work', 'primary', 'N') ;
+			break;
+	  	case "SAVE_EQ0802_FORM" :
+	  		cf_RetrieveEQ0802MList() ;
+		    gf_ToastMsg('bqs.suc.work', 'primary', 'N') ;
+			break;
+	  	case "SAVE_EQ_TREE" :
+	  		cf_RetrieveEQ0801List() ;
+	  		gf_ToastMsg('bqs_suc_save', 'primary', 'N') ;
+			break;
+	  	default :
+	  		break;
+	  }
+}
+
+
+//Grid환경설정후 Call Back
+function cf_GridReSet() {
+	location.reload();		// 적용후 프레임 새로고침
+}
+
+/**
+* @class Close Check
+* @author sj.lee
+* @since 2013-12-26
+* @version 1.0
+*/
+function cf_IsClosed(){
+    if(ds_EQ0801List.isUpdate()){
+    	return gf_ConfirmMsg("bqs.cfm.tabClosed");
+    }
+}
+
+function cf_RetrieveTpTree(){
+	var params = {
+	                treeOrgCd : "10000002"
+	              , clsRevNo : v_clsRevNo
+	              , eqClsDiv : eqClsDiv
+	};
+	var dataSets ={
+	};
+
+	gf_Transaction("RETRIEVE_TP_TREE", "/pw/eq/retrieveEQ0801TpTree.xpl", params, dataSets, "f_Callback", true);
+}
+
+function f_TreeRender(oldNode,treeName){
+	selectNode = oldNode;
+	zNodes = [];
+	var treeView;
+	var treeDepth;
+	if(treeName == "tpTree") {
+		treeView = ds_EQ0801TpTree.view() ;
+		treeDepth = 0 ;
+	}
+
+	$.each(treeView, function(i, row){
+	   zNodes.push(row.get());
+    });
+
+	var $eqNoTree = $("#"+treeName+"") ;
+
+	$eqNoTree = $.fn.zTree.init($eqNoTree, setting, zNodes);
+
+	var treeObj = $.fn.zTree.getZTreeObj(treeName);
+	var rootNode = treeObj.getNodeByParam("level", treeDepth, null);
+	treeObj.expandNode(rootNode, true, false, true);
+
+	if(selectNode != null){
+		selectNode = treeObj.getNodeByParam("clsCd", selectNode.clsCd, null);
+		treeObj.selectNode(selectNode);
+	}
+
+	cf_RetrieveEQ0801List();
+}
+
+
+
+//Find Node
+function findTreeNode(params) {
+	treeObj = $.fn.zTree.getZTreeObj(treeName);
+	findTreeName = $("#findTreeName").val() ;
+	var nodeList = [] ;
+	nodeList = treeObj.getNodesByParamFuzzy("clsCapNm", findTreeName);
+	if(nodeList.length == 0) {
+		gf_ToastMsg('설비 찾기에 실패 하였습니다.', 'danger', 'N') ;
+		return ;
+	} else if(params.findTreeName == "") {
+		gf_ToastMsg('설비명 또는 설비코드를 입력하세요', 'danger', 'N') ;
+		return ;
+	} else {
+		treeObj.selectNode(nodeList[0]);
+  		treeObj.setting.view.fontCss["color"] = TREECOLORORG ;
+  		treeObj.updateNode(nodeList[0]);
+  		treeObj.setting.view.fontCss["color"] = "" ;
+	}
+
+	return nodeList ;
+}
+
+//Find Next Node
+function findTreeNodeNext(treeName, nodeList, indx) {
+
+	if(typeof(nodeList) == "undefined") {
+		gf_ToastMsg('설비를 찾으신후 작업 하십시요.', 'danger', 'N') ;
+		return ;
+	} else {
+		findIndx = indx ;
+		treeObj.selectNode(nodeList[findIndx]);
+  		treeObj.setting.view.fontCss["color"] = TREECOLORORG ;
+  		treeObj.updateNode(nodeList[findIndx]);
+  		treeObj.setting.view.fontCss["color"] = "" ;
+	}
+}
+
+function f_apprCallBack() {
+	cf_RetrieveEQ0802MList();
+	gf_ToastMsg("결재요청이 완료되었습니다.", 'primary', 'N');
+}
+
+function f_treeExpand(treeName) {
+	if ($("#treeExpand").find('svg').attr('class') == 'svg-inline--fa fa-plus-square fa-w-14') {
+		$("#treeExpand").find('svg').attr('class','far fa-minus-square') ;
+		treeObj = $.fn.zTree.getZTreeObj(treeName);
+		rootNode = treeObj.getNodeByParam("level", 0, null);
+		treeObj.expandAll(true);
+	} else {
+		$("#treeExpand").find('svg').attr('class','far fa-plus-square') ;
+		treeObj = $.fn.zTree.getZTreeObj(treeName);
+		rootNode = treeObj.getNodeByParam("level", 0, null);
+		treeObj.expandAll(false);
+		treeObj.expandNode(rootNode, true, false, true);
+	}
+}

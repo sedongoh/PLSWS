@@ -101,7 +101,7 @@
 			<div id="sorter">
 				<!-- Button -->
 				<div class="buttons">
-					<button class="button-a" id="wzdSaved">저장</button>
+					<button class="button-a" id="wzdSaved">save</button>
 				</div>
 				
 			</div>

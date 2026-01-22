@@ -1,0 +1,213 @@
+<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
+<%@include file="/jsp/comm/include/baseSetting.jsp" %>
+<html>
+<head>
+	<!-- Common Library  -->
+	<jsp:include page="/jsp/comm/include/clientLib.jsp">
+		<jsp:param value="창고코드" name="title"/>
+		<jsp:param value="popup" name="type"/>
+	</jsp:include>
+
+	<!-- Bootstrap -->
+    <ut:link href="${contextPath}/js/framework/bootstrap/public/assets/lib/bootstrap/css/bootstrap.css" rel="stylesheet"></ut:link>
+
+	<!-- Font Awesome -->
+	<ut:link href="${contextPath}/js/framework/bootstrap/public/assets/lib/font-awesome/css/font-awesome.css" rel="stylesheet"></ut:link>
+
+    <!-- Metis core stylesheet -->
+    <ut:link href="${contextPath}/js/framework/bootstrap/public/assets/css/main.css" rel="stylesheet"></ut:link>
+
+    <!-- Common : Session Info -->
+	<ut:script src="${contextPath}/pw/jsp/common/utils/common.js"/>
+	<%@include file="/jsp/comm/include/sessionInfo.jsp" %>
+	<!-- JavaScript Logic 처리 -->
+	<ut:script src="${contextPath}/pw/jsp/pt/PT0502.js"></ut:script>
+
+	<!-- HTTP Request Parameter  -->
+	<script type="text/javascript">
+	</script>
+
+	<style>
+		.col-form-label { padding: 0px; font-size: 13px;}
+		.padding-side-0 { padding-right: 0px; padding-left: 0px; margin-top: 5px; }
+		.form-control { font-weight: bold; font-size: 12px;}
+	</style>
+
+
+</head>
+<body class="  ">
+<!--
+	Class Name 	: PT0502.jsp
+	Description : Warehouse Management - Add / Delete / Cancel
+ -->
+	<div class="bg-dark dk" id="wrap">
+		<div id="contents">
+			<div class="inner bg-light lter">
+				<div class="row">
+					<div class="col-lg-12">
+						<div class="box">
+							<header>
+								<div class="icons" id="menuFavorites">
+									<img id=menuFavoritesImg src="${contextPath}/images/common/favorOff.png"">
+								</div>
+								<div class="icons" id="menuHelp">
+									<img id=menuHelpImg src="${contextPath}/images/common/help.png">
+								</div>
+								<h5 id="menuPath">공구관리 > 공구불출요청</h5>
+
+								<div class="toolbar">
+									<nav style="padding: 6px;">
+										<button type="button" class="btn btn-primary" id="formOutReq">요청확정</button>
+										<button type="button" class="btn btn-primary" id="formSave">임시저장</button>
+										<button type="button" class="btn btn-primary" id="formRetrieve">retrieve</button>
+									</nav>
+								</div>
+							</header>
+						</div>
+
+						<div class="box">
+							<div class="row">
+								<form id="searchForm" action="" >
+									<div class="col-lg-12">
+										<div class="col-lg-4">
+											<label class="col-lg-3 col-form-label" style="text-align:right;line-height: 250%;">plantCode</label>
+									    	<div class="col-lg-9">
+									      		<select class="form-control" id="plantCodeS" name="plantCodeS"></select>
+									    	</div>
+									    </div>
+										<div class="col-lg-4">
+									    	<label class="col-lg-3 col-form-label" style="text-align:right;line-height: 250%;">factoryCode</label>
+									    	<div class="col-lg-9">
+									      		<select class="sel_st1" name="factoryCodeS" id="factoryCodeS" multiple="multiple"></select>
+									    	</div>
+									    </div>
+										<div class="col-lg-4">
+										    <label class="col-lg-3 col-form-label" style="text-align:right;line-height: 250%;">불출상태</label>
+										    <div class="col-lg-9">
+										    	<select class="sel_st1" name="outStsS" id="outStsS" multiple="multiple"></select>
+										    </div>
+									    </div>
+									</div>
+									<div class="col-lg-12">
+										<div class="col-lg-4">
+										    <label class="col-lg-3 col-form-label" style="text-align:right;line-height: 250%;">불출정보</label>
+										    <div class="col-lg-9">
+										      <input class="form-control" name="foutNo" id="foutNo" type="text" placeholder="codeOrName"/>
+										    </div>
+									    </div>
+										<div class="col-lg-4">
+										    <label class="col-lg-3 col-form-label" style="text-align:right;line-height: 250%;">불출요청자</label>
+											<div class="col-lg-9">
+												<input class="form-control form-control-sm" name="freqUserId" id="freqUserId" type="text" style="display:inline-block;width:40%;"/>
+												<a id="reqUserIdBtn" href="javascript:" style="cursor:pointer;"><i class="fab fa-sistrix"></i></a>
+												<input class="form-control form-control-sm" name="freqUserNm" id="freqUserNm" type="text" readonly="readonly" style="display:inline-block;width:52%;"/>
+											</div>
+									    </div>
+										<div class="col-lg-4">
+											<label class="col-lg-3 col-form-label" style="text-align:right;line-height: 250%;">요청일자</label>
+											<div class="col-lg-9">
+												<div class="input-group" data-ax5picker="basic">
+										        	<input type="text" class="form-control" placeholder="yyyy-mm-dd" id="fStartDate" name="fStartDate">
+										        	<span class="input-group-addon">~</span>
+										        	<input type="text" class="form-control" placeholder="yyyy-mm-dd" id="fEndDate" name="fEndDate">
+										    		<span class="input-group-addon"><i class="far fa-calendar-alt"></i></span>
+										    	</div>
+										    </div>
+									    </div>
+									</div>
+									<div class="col-lg-12">
+										<div class="col-lg-4">
+										    <label class="col-lg-3 col-form-label" style="text-align:right;line-height: 250%;">작업반</label>
+											<div class="col-lg-9">
+										    	<select class="form-control" name="workTeamS" id="workTeamS"></select>
+											</div>
+									    </div>
+										<div class="col-lg-4">
+										    <label class="col-lg-3 col-form-label" style="text-align:right;line-height: 250%;">라인</label>
+										    <div class="col-lg-9">
+									      		<select class="sel_st1" name="lineNoS" id="lineNoS" multiple="multiple"></select>
+										    </div>
+									    </div>
+									</div>
+								</form>
+							</div>
+						</div>
+
+						<div class="row">
+							<div class="col-lg-12">
+								<div class="box ui-sortable-handle">
+									<header>
+										<h5>불출요청 리스트</h5>
+										<div class="" style="text-align:right;">
+											<button type="button" class="btn btn-light btn-sm" id="addRowSave">신규</button>
+											<button type="button" class="btn btn-light btn-sm" id="delRowSave">delete</button>
+											<button type="button" class="btn btn-light btn-sm" id="cancelBtnSave">cancel</button>
+										</div>
+									</header>
+								</div>
+								<div class="panel-body" style="position:grid; height:200px;   padding-top: 5px; padding-right: 0px; padding-left: 0px;">
+								    <div id="pt0502MList" data-ax5grid="pt0502MList" data-ax5grid-config="{ showLineNumber: true, showRowSelector: true, autowidth:true, sortable: false, header: {align:'center',columnHeight: 35}, body: {align:'center',columnHeight: 30}, dsNm:'ds_PT0502MList', grdNm:'출고요청리스트'  }" style="height: 100%;"></div>
+								</div>
+							</div>
+							<div class="col-lg-12">
+								<div class="box ui-sortable-handle">
+									<header>
+										<h5>불출요청 기본정보</h5>
+									</header>
+								</div>
+								<form id="pt0502MForm" action="">
+									<div class="col-lg-12" style="margin-top:10px;">
+										<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">불출요청코드</label>
+										<div class="col-lg-2">
+											<input class="form-control" name="outNo" id="outNo" type="text" disabled="disabled"/>
+										</div>
+										<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">불출요청명</label>
+										<div class="col-lg-2">
+											<input class="form-control editInput" name="outNm" id="outNm" type="text"/>
+										</div>
+									    <label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">작업반</label>
+										<div class="col-lg-2">
+									    	<select class="form-control" name="workTeam" id="workTeam"></select>
+										</div>
+										<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">라인</label>
+										<div class="col-lg-2">
+											<select class="form-control" name="lineNo" id="lineNo" ></select>
+										</div>
+									</div>
+									<div class="col-lg-12" style="margin:10px 0px 10px 0px;">
+										<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">특기사항</label>
+										<div class="col-lg-11">
+											<textarea class="form-control editInput" rows="2" name="cmmnt"></textarea>
+										</div>
+									</div>
+								</form>
+							</div>
+
+							<div class="col-lg-12">
+								<div class="box ui-sortable-handle">
+									<header>
+										<h5>불출요청 상세정보</h5>
+										<div class="toolbar">
+											<div class="btn-group">
+												<button type="button" class="btn btn-light btn-sm" id="partAddRowSave" style="margin-right: 5px;">add</button>
+												<button type="button" class="btn btn-light btn-sm" id="partDelRowSave" style="margin-right: 5px;">delete</button>
+												<button type="button" class="btn btn-light btn-sm" id="partCancelBtnSave" style="margin-right: 5px;">복원</button>
+											</div>
+										</div>
+									</header>
+								</div>
+								<div class="body collapse in">
+									<div style="position: grid;height:300px;">
+									    <div id="pt0502IList" data-ax5grid="pt0502IList" data-ax5grid-config="{ showLineNumber: true, showRowSelector: true, sortable: true, header: {align:'center'}, dsNm:'ds_PT0502IList', grdNm:'출고요청공구리스트' }" style="height: 100%;"></div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div><!-- // contents -->
+				</div><!-- // contents -->
+			</div><!-- // contents -->
+		</div><!-- // contents -->
+	</div><!-- // body -->
+	<ut:script src="${contextPath}/js/framework/bootstrap/public/assets/lib/bootstrap/js/bootstrap.js"></ut:script>
+</body>
+</html>

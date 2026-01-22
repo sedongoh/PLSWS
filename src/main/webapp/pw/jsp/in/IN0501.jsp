@@ -63,7 +63,7 @@
 
 								<div class="toolbar">
 									<nav style="padding: 6px;">
-										<button type="button" class="btn btn-primary" id="formRetrieve">조회</button>
+										<button type="button" class="btn btn-primary" id="formRetrieve">retrieve</button>
 									</nav>
 								</div>
 							</header>
@@ -87,7 +87,7 @@
 										<div class="col-lg-4">
 											<label class="col-lg-3 col-form-label" style="text-align:right;line-height: 250%;">설비번호</label>
 											<div class="col-lg-9">
-												<input class="form-control form-control-sm" name="feqNo" id="feqNo" type="text" style="display:inline-block;width:40%;"/>
+												<input class="form-control form-control-sm" name="feqNo" id="feqNo" type="text" style="display:inline-block;width:40%;" ondblclick="inputDbclick('feqNoDesc');"/>
 												<a id="feqNoBtn" href="javascript:" style="cursor:pointer;"><i class="fab fa-sistrix"></i></a>
 												<input class="form-control form-control-sm" name="feqNoDesc" id="feqNoDesc" type="text" readonly="readonly" style="display:inline-block;width:52%;"/>
 											</div>
@@ -95,7 +95,7 @@
 										<div class="col-lg-4">
 											<label class="col-lg-3 col-form-label" style="text-align:right;line-height: 250%;">점검자</label>
 											<div class="col-lg-9">
-												<input class="form-control form-control-sm" name="fchkUserId" id="fchkUserId" type="text" style="display:inline-block;width:40%;"/>
+												<input class="form-control form-control-sm" name="fchkUserId" id="fchkUserId" type="text" style="display:inline-block;width:40%;" ondblclick="inputDbclick('fchkUserNm');"/>
 												<a id="fchkUserIdBtn" href="javascript:" style="cursor:pointer;"><i class="fab fa-sistrix"></i></a>
 												<input class="form-control form-control-sm" name="fchkUserNm" id="fchkUserNm" type="text" readonly="readonly" style="display:inline-block;width:52%;"/>
 											</div>
@@ -111,7 +111,7 @@
 										<div class="col-lg-4">
 											<label class="col-lg-3 col-form-label" style="text-align:right;line-height: 250%;">점검부서</label>
 											<div class="col-lg-9">
-												<input class="form-control form-control-sm" name="forgCd" id="forgCd" type="text" style="display:inline-block;width:40%;"/>
+												<input class="form-control form-control-sm" name="forgCd" id="forgCd" type="text" style="display:inline-block;width:40%;" ondblclick="inputDbclick('forgCdDesc');"/>
 												<a id="forgCdBtn" href="javascript:" style="cursor:pointer;"><i class="fab fa-sistrix"></i></a>
 												<input class="form-control form-control-sm" name="forgCdDesc" id="forgCdDesc" type="text" readonly="readonly" style="display:inline-block;width:52%;"/>
 											</div>
@@ -140,22 +140,22 @@
 										</a>
 									</div>
 								</div>
-								
+
 								<ul class="nav nav-tabs" id="treeTabs">
 									<li class="nav-item">
-										<a class="nav-link active in" data-toggle="tab" href="#treeTabs-Prcs">공정</a>
+										<a class="nav-link active in" data-toggle="tab" href="#treeTabs-Prcs">eqPrcs</a>
 									</li>
 									<li class="nav-item">
-										<a class="nav-link" data-toggle="tab" href="#treeTabs-Tp">종류</a>
+										<a class="nav-link" data-toggle="tab" href="#treeTabs-Tp">eqTp</a>
 									</li>
 									<li class="nav-item">
-										<a class="nav-link" data-toggle="tab" href="#treeTabs-Loc">위치</a>
+										<a class="nav-link" data-toggle="tab" href="#treeTabs-Loc">eqLoc</a>
 									</li>
 									<li class="nav-item">
-										<a class="nav-link" data-toggle="tab" href="#treeTabs-My">My설비</a>
+										<a class="nav-link" data-toggle="tab" href="#treeTabs-My">myEq</a>
 									</li>
 								</ul>
-								
+
 								<div class="tab-content">
 									<div class="dropdown open" id="treeContextMenu" style="display: none;position: absolute">
 										<button type="button" class="btn btn-primary" id="myPrcsSave" onclick="myPrcsSave();">My설비</button>
@@ -194,7 +194,7 @@
 									</header>
 								</div>
 								<div class="panel-body" style="position:grid; height:300px; padding-top: 5px; padding-right: 0px; padding-left: 0px;">
-								    <div id="in0501List" data-ax5grid="in0501List" data-ax5grid-config="{ showLineNumber: true, showRowSelector: true, autowidth:true, sortable: false, header: {align:'center'}, dsNm:'ds_IN0501List', grdNm:'점검결과 검색'}" style="height: 100%;"></div>
+								    <div id="in0501List" data-ax5grid="in0501List" data-ax5grid-config="{ showLineNumber: true, showRowSelector: false, autowidth:true, sortable: false, header: {align:'center'}, dsNm:'ds_IN0501List', grdNm:'점검결과 검색'}" style="height: 100%;"></div>
 								</div>
 								<div class="box ui-sortable-handle">
 									<header>
@@ -202,7 +202,7 @@
 									</header>
 								</div>
 								<div class="panel-body" style="position:grid; height:254px; padding-top: 5px; padding-right: 0px; padding-left: 0px;">
-								    <div id="in0501Sub01List" data-ax5grid="in0501Sub01List" data-ax5grid-config="{ showLineNumber: true, showRowSelector: true, autowidth:true, sortable: false, header: {align:'center'}, dsNm:'ds_IN0501Sub01List', grdNm:'점검결과 항목'}" style="height: 100%;"></div>
+								    <div id="in0501Sub01List" data-ax5grid="in0501Sub01List" data-ax5grid-config="{ showLineNumber: true, showRowSelector: false, autowidth:true, sortable: false, header: {align:'center'}, dsNm:'ds_IN0501Sub01List', grdNm:'점검결과 항목'}" style="height: 100%;"></div>
 								</div>
 							</div>
 						</div>

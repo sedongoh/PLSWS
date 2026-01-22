@@ -2,6 +2,9 @@ var v_CallbackName; 	//callback Function
 var v_FstLvlPop = true; //Popup Level
 var v_IsModal = false; 	//Modal Popup
 var v_Name;
+var callbackData = [];
+var ds_PlantCode = new DataSet(["code", "value"]);	// 사업부 selectbox
+var ds_FactoryCode = new DataSet(["code", "value"]);	// 사업장 selectbox
 
 var ds_MaterialPoupList = new DataSet([]);
 
@@ -23,31 +26,55 @@ function cf_InitParam() {
 function cf_SetComponents() {
 	materialPopupList = new ax5.ui.grid({
         target: $('#materialPopupList'),
-        fixedWidth: true,
+        fixedWidth: false,
         columns: [
-                  {key: "partCd", label: "자재코드", width: 150, align: "center"},
-                  {key: "partNm", label: "자재명", width: 300, align: "left"},
-                  {key: "ptGroup", label: "자재그룹", width: 200, align: "left"},
-                  {key: "unitCost", label: "단가", width: 200, align: "left"},
-                  {key: "unitCd", label: "단위", width: 200, align: "left"},
-                  {key: "stockQty", label: "재고수량", width: 200, align: "left"},
-                  {key: "resvQty", label: "예약수량", width: 300, align: "left"}
+                  {key: "plantCodeNm", label: "사업부", width: 100, align: "center", sortable: true , sortSeq: "" },
+                  {key: "factoryCodeNm", label: "사업장", width: 100, align: "center", sortable: true , sortSeq: "" },
+                  {key: "partCd", label: "자재코드", width: 100, align: "center", sortable: true , sortSeq: "" },
+                  {key: "partNm", label: "자재명", width: 300, align: "left", sortable: true , sortSeq: "" },
+                  {key: "spec", label: "규격", width: 250, align: "left", sortable: true , sortSeq: "" },
+                  {key: "partTypeNm", label: "자재종류", width: 100, align: "left", sortable: true , sortSeq: "" },
+                  {key: "plantCode", label: "사업부", hidden : true},
+                  {key: "factoryCode", label: "사업장", hidden : true},
+                  {key: "unitCd", label: "수량단위코드", hidden : true},
+                  {key: "partTypeCd", label: "자재종류코드", hidden : true},
+                  {key: "materialTpNm", label: "자재유형명", width: 100, align: "center", sortable: true , sortSeq: "" },
+                  {key: "materialTp", label: "자재유형코드", hidden : true}
         ]
 	});
 }
 
 function cf_SetBinding() {
 	ds_MaterialPoupList.bind(materialPopupList);
+
+	ds_PlantCode.bind($("select[name=plantCodeS]")[0], {val: "code", text: "value"});
+	ds_FactoryCode.bind($("select[name=factoryCodeS]")[0], {val: "code", text: "value"});
 }
 
 function cf_SetEventListener() {
 	materialPopupList.setEvents({
         body: {
             onDblClick: function (obj) {
-                if (!gf_IsNull(v_CallbackFunc)) {
-                    opener.eval(v_CallbackFunc)(obj.item);
+            	var chkBl = true ;
+        		if (!gf_IsNull(v_CallbackFunc)) {
+                	callbackData.push(obj.item) ;
+                    opener.eval(v_CallbackFunc)(callbackData);
                 }
                 self.close();
+            },
+            onDataChanged : function(obj) {
+            	/*
+		    		확인 누를 때 중복된 자제인지 체크하는 로직 추가
+		    		그리드 더블클릭 할때도 체크
+		    	*/
+            	for( var i = 0; i < datas.orginData.length; i++ ) {
+            		if(datas.orginData[i] ==  obj.item.partCd) {
+            			gf_AlertMsg("bqs.err.dupRegister") ;
+            			obj.self.select(obj.dindex,{selected:false}) ;
+            			break ;
+            		}
+            	}
+
             }
         }
     });
@@ -67,17 +94,42 @@ function cf_SetEventListener() {
     $("#btnRetrieve").on("click", function () {
     	cf_FindData();
     });
+
+    $("#btnConfirm").on("click", function () {
+
+    	var row = ds_MaterialPoupList.getSelectedRows() ;
+    	var rowLength = ds_MaterialPoupList.getSelectedRows().length ;
+
+    	for( var i = 0; i < ds_MaterialPoupList.getSelectedRows().length ; i++ ) {
+    		callbackData.push(ds_MaterialPoupList._view[ds_MaterialPoupList.getSelectedRows()[i]]._data) ;
+    	}
+
+    	if (!gf_IsNull(v_CallbackFunc)) {
+            opener.eval(v_CallbackFunc)(callbackData);
+        }
+
+        self.close();
+
+    });
 }
 
 function cf_InitForm() {
-    $("#btnRetrieve").trigger("click");
+    gf_GetCommCds("PLANT_CODE",  ds_PlantCode);
+	gf_GetCommCds("FACTORY_CODE",  ds_FactoryCode);
+
+	$("#plantCodeS").val("1100");
+	$("#factoryCodeS").val("1110");
 }
 
 function cf_FindData(){
     var params = {
-    		materialNmS: $("#materialNmS").val()
-        };
-        gf_Transaction("SELECT_DATA", "/pw/pt/retrieveMaterialListPopup.xpl", params, {}, f_Callback, true);
+		 plantCodeS: $("#plantCodeS").val()
+		,factoryCodeS: $("#factoryCodeS").val()
+		,companyCd: datas.companyCd
+		,materialNmS: $("#materialNmS").val()
+		,specS: $("#specS").val()
+    };
+    gf_Transaction("SELECT_DATA", "/pw/pt/retrieveMaterialListPopup.xpl", params, {}, f_Callback, true);
 }
 
 function f_Callback(strSvcId, resultData) {

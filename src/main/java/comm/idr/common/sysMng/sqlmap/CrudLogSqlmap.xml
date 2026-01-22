@@ -32,7 +32,7 @@
             , C.MENU_NM
          FROM (
                 SELECT D.*
-                     , (UPPER(SUBSTR(D.DEM_URL, INSTR(D.DEM_URL,'.') + 1, LENGTH(D.DEM_URL))) )DUTY_CD
+                     , (UPPER(SUBSTRING(D.DEM_URL, INSTR(D.DEM_URL,'.') + 1, LENGTH(D.DEM_URL))) )DUTY_CD
                   FROM AA_CRUD_LOG D
                  ORDER BY SEQ
                ) A
@@ -50,7 +50,7 @@
           AND A.DUTY_CD = #{dutySysCd}
        </if>
        <if test="tablNm != null &amp;&amp; tablNm != ''">
-          AND A.TABL_NM LIKE '%'||#{tablNm}||'%'
+          AND A.TABL_NM LIKE '%' + #{tablNm} + '%'
        </if>
         ORDER BY A.DUTY_CD, A.MENU_ID, A.TABL_ID, A.QURY_ID
     </select>
@@ -71,7 +71,7 @@
                  , A.MENU_URL
               FROM (
                   SELECT D.*
-                       , (UPPER(SUBSTR(D.DEM_URL, INSTR(D.DEM_URL,'.')+1, LENGTH(D.DEM_URL))) )DUTY_CD
+                       , (UPPER(SUBSTRING(D.DEM_URL, INSTR(D.DEM_URL,'.')+1, LENGTH(D.DEM_URL))) )DUTY_CD
                     FROM AA_CRUD_LOG D
                    ORDER BY SEQ
                   ) A
@@ -93,7 +93,7 @@
             AND DUTY_CD = #{dutySysCd}
         </if>
         <if test="tablNm != null &amp;&amp; tablNm != ''">
-            AND TABL_NM LIKE '%'||#{tablNm}||'%'
+            AND TABL_NM LIKE '%' + #{tablNm} + '%'
         </if>
          ORDER BY DUTY_CD, MENU_ID, TABL_ID
     </select>

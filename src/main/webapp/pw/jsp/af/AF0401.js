@@ -6,10 +6,10 @@
 */
 
 /*Menu Dataset */
-var ds_AF0401List = new DataSet(["userId","userNm", "userPosit", "orgCd", "orgCdNm", "userPositCd"]);
-var ds_AF0401Flow = new DataSet(["flowNo","title","flowTp", "userId", "orgCd"]);
+var ds_AF0401List = new DataSet(["companyCd", "userId","userNm", "userPosit", "orgCd", "orgCdNm", "userPositCd"]);
+var ds_AF0401Flow = new DataSet(["companyCd", "flowNo","title","flowTp", "userId", "orgCd"]);
 
-var ds_AF0401Line = new DataSet(["seqNo", "flowNo", "flowDtlNo", "apprDiv", "userId", "flowUserInfo"]);
+var ds_AF0401Line = new DataSet(["companyCd", "seqNo", "flowNo", "flowDtlNo", "apprDiv", "userId", "flowUserInfo"]);
 
 var ds_AF0401Tree = new DataSet(["orgCd", "hgrOrgCd", "orgNm"]);
 
@@ -106,7 +106,7 @@ function cf_SetComponents()
 		fixedWidth: true,
 		frozenColumnIndex: 1,
 		columns : [
-		 			{key : "userPosit",	label : "사용자명",  width: 150, align: "left", sortable:true}
+		 			{key : "userNm",	label : "사용자명",  width: 150, align: "left", sortable:true}
 		]
 	});
 	af0401List = eval(gf_EnvGrid(af0401List)) ;
@@ -138,7 +138,7 @@ function cf_SetComponents()
             {key: "flowUserInfo", label: "결재자정보", width: 300, align: "left"}
         ]
 	});
-	
+
 	af0401Line = eval(gf_EnvGrid(af0401Line)) ;
 //	af0401Line = eval(gf_EnvGrid(af0401Line)) ;
 }
@@ -228,6 +228,7 @@ function cf_SetEventListener()
 
 		ds_AF0401Flow.set(row, "flowNo", fv_GvSingleData);
 		ds_AF0401Flow.set(row, "flowTp", $("input:radio[name=flowTp]:checked").val());
+		ds_AF0401Flow.set(row, "companyCd", gv_companyCd );
 		ds_AF0401Flow.set(row, "userId", gv_userId );
 		ds_AF0401Flow.set(row, "orgCd", gv_orgCd );
 
@@ -308,6 +309,7 @@ function cf_SetEventListener()
 
                     	ds_AF0401Line.set(row, "seqNo",row+1);
                     	ds_AF0401Line.set(row, "flowNo", ds_AF0401Flow.get(CdRowFlowNum, "flowNo"));
+                    	ds_AF0401Line.set(row, "companyCd", gv_companyCd);
                     	ds_AF0401Line.set(row, "userId", userId);
                     	ds_AF0401Line.set(row, "flowUserInfo", userId + ' / ' + userNm + ' / ' + orgCdNm);
                     	ds_AF0401Line.set(row, "apprDiv", "AP");
@@ -336,6 +338,7 @@ function cf_SetEventListener()
 	        		}
     		    }
 
+				if (obj.dindex == -1) return ;
     			CdRowFlowNum = obj.dindex ;
     			cf_RetrieveAF0401Line();
         	}
@@ -398,6 +401,7 @@ function cf_FlowTp(){
 function cf_RetrieveAF0401Tree(){
 	var params = $("#searchForm").serializeObject();
 	var dataSets ={
+		companyCd : gv_companyCd
 	};
 
 	gf_Transaction("RETRIEVE_AF_TP", "/pw/af/retrieveAF0401Tree.xpl", params, dataSets, "f_Callback", true);
@@ -413,6 +417,7 @@ function cf_RetrieveAF0401Tree(){
 function cf_RetrieveAF0401List(orgCd){
 	var params = {
 			orgCd : orgCd,
+			companyCd : gv_companyCd,
 			fUserId : $("#fUserId").val(),
 			fUserNm : $("#fUserNm").val()
 	};
@@ -433,6 +438,7 @@ function cf_RetrieveAF0401Flow(flowTp){
 
 	var params = {
 			flowTp : flowTp,
+			companyCd : gv_companyCd,
 			orgCd  : gv_orgCd,
 			userId : gv_userId
 	};
@@ -446,6 +452,7 @@ function cf_RetrieveAF0401Flow(flowTp){
 function cf_RetrieveAF0401Line(flowNo){
 
 	var params = {
+			companyCd : gv_companyCd,
 			flowNo : ds_AF0401Flow.get(CdRowFlowNum, "flowNo")
 	};
 	var dataSets ={

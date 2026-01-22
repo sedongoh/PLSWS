@@ -131,11 +131,11 @@ ORDER BY ch.ORG_CD, eq.item_no, ch.CHK_NM,  ch.CHK_NO]]>
 	<field name="DESCRIPTION" class="java.lang.String">
 		<property name="com.jaspersoft.studio.field.label" value="DESCRIPTION"/>
 	</field>
-	<field name="CHECK_LIST_NO" class="java.math.BigDecimal">
+	<field name="CHECK_LIST_NO" class="java.lang.String">
 		<property name="com.jaspersoft.studio.field.label" value="CHECK_LIST_NO"/>
 	</field>
 	<field name="DEPT_PRT" class="java.lang.String"/>
-	<field name="EQ_NO" class="java.math.BigDecimal"/>
+	<field name="EQ_NO" class="java.lang.String"/>
 	<group name="gpCycle"/>
 	<background>
 		<band splitType="Stretch"/>

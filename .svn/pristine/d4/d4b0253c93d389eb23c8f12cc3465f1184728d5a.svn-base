@@ -1,0 +1,137 @@
+package com.bplus.pw.pt.controller;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.RequestMapping;
+
+import com.bplus.pw.pt.service.PT0401Service;
+
+import idr.basis.data.GridData;
+import idr.common.utils.RequestUtil;
+import idr.extend.core.mvc.BqsRequest;
+import idr.extend.core.mvc.BqsResponse;
+import idr.extend.core.mvc.context.WebContext;
+
+/**2019-07-30
+ * <pre>
+ * ---------------------------------------------------------------
+ * System Class :
+ * Program Name : PT0401Controller
+ * Description : 구매요청 등록/수정/삭제를 위한 controller 클래스
+ * Author : Jun.
+ * Created Date : 2021-05-06
+ * History
+ * ---------------------------------------------------------------
+ * Updated Date          Name    Reason
+ * ---------------------------------------------------------------
+ *
+ * ---------------------------------------------------------------
+ * </pre>
+ * @author jun
+ * @version 1.0
+ */
+@Controller
+@RequestMapping("/pw/pt/*")
+public class PT0401Controller {
+	/**
+	 * log 처리를 위한 변수 선언
+	 */
+	private static final Logger logger = LoggerFactory.getLogger(PT0401Controller.class);
+
+	@Autowired
+	private PT0401Service service;
+
+	/**
+	 * <pre>
+	 *  발주 목록 조회
+	 * </pre>
+	 * @param request
+	 * @param response
+	 */
+	@RequestMapping("retrievePT0401OList.*")
+	public void retrievePT0401OList(BqsRequest request, BqsResponse response) {
+
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		List<Map<String, Object>> pt0401OList = service.retrievePT0401OList(map);
+		response.setList("ds_PT0401OList", pt0401OList);
+
+	}
+	/**
+	 * <pre>
+	 *  발주자재 목록 조회
+	 * </pre>
+	 * @param request
+	 * @param response
+	 */
+	@RequestMapping("retrievePT0401PList.*")
+	public void retrievePT0401PList(BqsRequest request, BqsResponse response) {
+
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		List<Map<String, Object>> pt0401PList = service.retrievePT0401PList(map);
+		response.setList("ds_PT0401PList", pt0401PList);
+
+	}
+
+	/**
+	 * <pre>
+	 *  발주자재입고 목록
+	 * </pre>
+	 * @param request
+	 * @param response
+	 */
+	@RequestMapping("retrievePT0401MList.*")
+	public void retrievePT0401MList(BqsRequest request, BqsResponse response) {
+
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		List<Map<String, Object>> pt0401MList = service.retrievePT0401MList(map);
+		response.setList("ds_PT0401MList", pt0401MList);
+
+	}
+
+	/**
+	 * <pre>
+	 *  자재입고 처리
+	 * </pre>
+	 * @param request
+	 * @param response
+	 */
+	@RequestMapping("savePT0401M.*")
+	public void savePT0401M(BqsRequest request, BqsResponse response) {
+		GridData<HashMap> pt0401MList= request.getGridData("ds_PT0401MList", HashMap.class); //구매요청 기본정보;
+		service.savePT0401M(pt0401MList);
+	}
+
+	/**
+	 * <pre>
+	 *  입과확정
+	 * </pre>
+	 * @param request
+	 * @param response
+	 */
+	@RequestMapping("confirmPT0401M.*")
+	public void confirmPT0401M(BqsRequest request, BqsResponse response) {
+		GridData<HashMap> pt0401MList= request.getGridData("ds_ConfirmList", HashMap.class); //구매요청 기본정보;
+		service.confirmPT0401M(pt0401MList);
+	}
+
+	/**
+	 * <pre>
+	 *  입고취소
+	 * </pre>
+	 * @param request
+	 * @param response
+	 */
+	@RequestMapping("cancelPT0401M.*")
+	public void cancelPT0401M(BqsRequest request, BqsResponse response) {
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		GridData<HashMap> pt0401MList= request.getGridData("ds_ConfirmList", HashMap.class); //구매요청 기본정보;
+		service.cancelPT0401M(pt0401MList, map);
+	}
+
+}

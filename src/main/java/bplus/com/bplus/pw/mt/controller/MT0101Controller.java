@@ -24,7 +24,7 @@ import idr.extend.core.mvc.context.WebContext;
  * ---------------------------------------------------------------
  * System Class :
  * Program Name : MT0101Controller
- * Description : 점검데이터작성를 위한 controller 클래스
+ * Description : 예방정비작성를 위한 controller 클래스
  * Author : jit13.
  * Created Date : 2019-07-12
  * History
@@ -50,7 +50,7 @@ public class MT0101Controller {
 
 	/**
 	 * <pre>
-	 *  점검데이터 목록 조회
+	 *  예방정비 목록 조회
 	 * </pre>
 	 * @param request
 	 * @param response
@@ -60,6 +60,21 @@ public class MT0101Controller {
 
 		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
 		List<Map<String, Object>> ds_MT0101List = service.retrieveMT0101(map);
+		response.setList("ds_MT0101List", ds_MT0101List);
+	}
+
+	/**
+	 * <pre>
+	 *  트리에서 예방정비 목록 조회
+	 * </pre>
+	 * @param request
+	 * @param response
+	 */
+	@RequestMapping("retrieveMT0101ToTree.*")
+	public void retrieveMT0101ToTree(BqsRequest request, BqsResponse response) {
+
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		List<Map<String, Object>> ds_MT0101List = service.retrieveMT0101ToTree(map);
 		response.setList("ds_MT0101List", ds_MT0101List);
 	}
 
@@ -131,7 +146,7 @@ public class MT0101Controller {
 		GridData<HashMap> ds_MT0101SubJobList = request.getGridData("ds_MT0101SubJobList", HashMap.class);
 		GridData<HashMap> ds_MT0101SubCraftList = request.getGridData("ds_MT0101SubCraftList", HashMap.class);
 		GridData<HashMap> ds_MT0101SubPartsList = request.getGridData("ds_MT0101SubPartsList", HashMap.class);
-		service.saveMainMT0101List(ds_MT0101List, ds_MT0101SubJobList, ds_MT0101SubCraftList, ds_MT0101SubPartsList);
+		service.saveMainMT0101List(ds_MT0101List, ds_MT0101SubJobList, ds_MT0101SubCraftList, ds_MT0101SubPartsList, map);
 
 	}
 
@@ -167,6 +182,14 @@ public class MT0101Controller {
 		response.setList("ds_StNoListGrid4", ds_StNoListGrid4);
 	}
 
+	@RequestMapping("retrieveMT0101RList.*")
+	public void retrieveMT0101RList(BqsRequest request, BqsResponse response) {
+
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		List<Map<String, Object>> mt0101RList = service.retrieveMT0101RList(map);
+		response.setList("ds_MT0101RList", mt0101RList);
+	}
+
 
 	/**
 	 * <pre>
@@ -181,6 +204,30 @@ public class MT0101Controller {
 		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
 		List<Map<String, Object>> ds_Calender = service.retrieveCalender(map);
 		response.setList("ds_Calender", ds_Calender);
+	}
+
+	@RequestMapping("retrieveMT0101SubJobRList.*")
+	public void retrieveMT0101SubJobRList(BqsRequest request, BqsResponse response) {
+
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		List<Map<String, Object>> ds_MT0101SubJobRList = service.retrieveMT0101SubJobRList(map);
+		response.setList("ds_MT0101SubJobRList", ds_MT0101SubJobRList);
+	}
+
+	@RequestMapping("retrieveMT0101SubCraftRList.*")
+	public void retrieveMT0101SubCraftRList(BqsRequest request, BqsResponse response) {
+
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		List<Map<String, Object>> ds_MT0101SubCraftRList = service.retrieveMT0101SubCraftRList(map);
+		response.setList("ds_MT0101SubCraftRList", ds_MT0101SubCraftRList);
+	}
+
+	@RequestMapping("retrieveMT0101SubPartsRList.*")
+	public void retrieveMT0101SubPartsRList(BqsRequest request, BqsResponse response) {
+
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		List<Map<String, Object>> ds_MT0101SubPartsRList = service.retrieveMT0101SubPartsRList(map);
+		response.setList("ds_MT0101SubPartsRList", ds_MT0101SubPartsRList);
 	}
 
 }

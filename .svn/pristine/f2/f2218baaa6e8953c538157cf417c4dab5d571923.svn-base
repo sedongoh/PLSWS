@@ -1,0 +1,288 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version last-->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="equipMasterSubReport2" pageWidth="595" pageHeight="842" whenNoDataType="AllSectionsNoDetail" columnWidth="595" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="d96204d8-b44d-4c8a-9d4b-5ff51e33e557">
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="oracle"/>
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<parameter name="equipNo" class="java.lang.String"/>
+	<parameter name="eqSubReport3" class="java.lang.String"/>
+	<queryString language="SQL">
+		<![CDATA[SELECT X.CHK_NO CHECK_LIST_NO,
+       (SELECT COMM_CD_NM FROM SC_COMM_CD WHERE COMM_GRP_CD = 'CHK_TP' AND COMM_CD = X.CHK_TP) CHECK_TYPE,
+       FN_NAME(x.CHK_DIV, 'CHK_DIV') CHECK_GROUP,
+       X.CHK_NM DESCRIPTION, 
+       X.LAST_CHK_YMD LAST_CHECK_DATE,
+       CASE WHEN X.ORG_CD IS NULL THEN ''
+               ELSE X.ORG_CD||'/'||FN_NAME(X.ORG_CD, 'DEPT')
+               END DEPT_DESC,
+       CASE WHEN X.CYCLE_CD IS NULL THEN ''
+               ELSE X.CYCLE_CD||' '||(SELECT COMM_CD_NM FROM SC_COMM_CD WHERE COMM_GRP_CD = 'PERIOD_TYPE' AND COMM_CD = X.CYCLE_TP)
+               END CYCLE,
+       NVL(X.CYCLE_CD,'0') CYCLE_DESC,
+       NVL((SELECT COMM_CD_NM FROM SC_COMM_CD WHERE COMM_GRP_CD = 'PERIOD_TYPE' AND COMM_CD = X.CYCLE_TP),' ') DAY_WEEK
+--       NVL(X.DAY_WEEK,'없음') DAY_WEEK       
+  FROM IN0201M X
+ WHERE X.EQ_NO =  $P{equipNo}]]>
+	</queryString>
+	<field name="CHECK_LIST_NO" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="CHECK_LIST_NO"/>
+	</field>
+	<field name="CHECK_TYPE" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="CHECK_TYPE"/>
+	</field>
+	<field name="CHECK_GROUP" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="CHECK_GROUP"/>
+	</field>
+	<field name="DESCRIPTION" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="DESCRIPTION"/>
+	</field>
+	<field name="LAST_CHECK_DATE" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="LAST_CHECK_DATE"/>
+	</field>
+	<field name="DEPT_DESC" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="DEPT_DESC"/>
+	</field>
+	<field name="DAY_WEEK" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="DAY_WEEK"/>
+	</field>
+	<field name="CYCLE" class="java.lang.String"/>
+	<field name="CYCLE_DESC" class="java.lang.String"/>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<title>
+		<band splitType="Stretch"/>
+	</title>
+	<detail>
+		<band height="100" splitType="Prevent">
+			<rectangle>
+				<reportElement stretchType="RelativeToTallestObject" x="0" y="75" width="555" height="25" uuid="1525fcff-abd0-4c99-8813-65cdb68dca40"/>
+			</rectangle>
+			<staticText>
+				<reportElement mode="Opaque" x="0" y="0" width="80" height="25" backcolor="#F2F2F2" uuid="b963e4f2-5cbe-4448-96af-4f4b724e9b2b"/>
+				<box>
+					<topPen lineWidth="1.0"/>
+					<leftPen lineWidth="1.0"/>
+					<bottomPen lineWidth="1.0"/>
+					<rightPen lineWidth="1.0"/>
+				</box>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="맑은 고딕" size="8" isBold="false"/>
+					<paragraph leftIndent="0" rightIndent="5"/>
+				</textElement>
+				<text><![CDATA[점검번호]]></text>
+			</staticText>
+			<textField isBlankWhenNull="true">
+				<reportElement x="80" y="0" width="100" height="25" uuid="e36fe57d-a612-4379-8d21-7bf57015ac0b">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+					<property name="com.jaspersoft.studio.unit.leftIndent" value="px"/>
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				</reportElement>
+				<box>
+					<topPen lineWidth="1.0"/>
+					<leftPen lineWidth="1.0"/>
+					<bottomPen lineWidth="1.0"/>
+					<rightPen lineWidth="1.0"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="맑은 고딕" size="8" isBold="false"/>
+					<paragraph leftIndent="2"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{CHECK_LIST_NO}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement mode="Opaque" x="180" y="0" width="80" height="25" backcolor="#F2F2F2" uuid="a737e396-a9cd-4a26-98f0-7d31064056a2"/>
+				<box>
+					<topPen lineWidth="1.0"/>
+					<leftPen lineWidth="1.0"/>
+					<bottomPen lineWidth="1.0"/>
+					<rightPen lineWidth="1.0"/>
+				</box>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="맑은 고딕" size="8" isBold="false"/>
+					<paragraph leftIndent="0" rightIndent="5"/>
+				</textElement>
+				<text><![CDATA[점검구분]]></text>
+			</staticText>
+			<textField isBlankWhenNull="true">
+				<reportElement x="260" y="0" width="100" height="25" uuid="f49aae61-9bdf-4ade-8072-ae7d06d553d3">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<box>
+					<topPen lineWidth="1.0"/>
+					<leftPen lineWidth="1.0"/>
+					<bottomPen lineWidth="1.0"/>
+					<rightPen lineWidth="1.0"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="맑은 고딕" size="8" isBold="false"/>
+					<paragraph leftIndent="2"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{CHECK_TYPE}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement mode="Opaque" x="360" y="0" width="80" height="25" backcolor="#F2F2F2" uuid="af5cc691-efe7-40aa-99d9-ba335d8e15cb"/>
+				<box>
+					<topPen lineWidth="1.0"/>
+					<leftPen lineWidth="1.0"/>
+					<bottomPen lineWidth="1.0"/>
+					<rightPen lineWidth="1.0"/>
+				</box>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="맑은 고딕" size="8" isBold="false"/>
+					<paragraph leftIndent="0" rightIndent="5"/>
+				</textElement>
+				<text><![CDATA[점검종류]]></text>
+			</staticText>
+			<textField isBlankWhenNull="true">
+				<reportElement x="440" y="0" width="115" height="25" uuid="db400c97-ab5b-4353-a7a0-1b2e855e60a7">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				</reportElement>
+				<box>
+					<topPen lineWidth="1.0"/>
+					<leftPen lineWidth="1.0"/>
+					<bottomPen lineWidth="1.0"/>
+					<rightPen lineWidth="1.0"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="맑은 고딕" size="8" isBold="false"/>
+					<paragraph leftIndent="2"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{CHECK_GROUP}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement mode="Opaque" x="0" y="25" width="80" height="25" backcolor="#F2F2F2" uuid="978a37d8-3ce6-4875-8caf-d470eb50656b"/>
+				<box>
+					<topPen lineWidth="1.0"/>
+					<leftPen lineWidth="1.0"/>
+					<bottomPen lineWidth="1.0"/>
+					<rightPen lineWidth="1.0"/>
+				</box>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="맑은 고딕" size="8" isBold="false"/>
+					<paragraph leftIndent="0" rightIndent="5"/>
+				</textElement>
+				<text><![CDATA[점검명]]></text>
+			</staticText>
+			<textField isBlankWhenNull="true">
+				<reportElement x="80" y="25" width="475" height="25" uuid="43e67528-8fe7-4896-8277-7e4122a0a6cc">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+					<property name="com.jaspersoft.studio.unit.leftIndent" value="px"/>
+				</reportElement>
+				<box>
+					<topPen lineWidth="1.0"/>
+					<leftPen lineWidth="1.0"/>
+					<bottomPen lineWidth="1.0"/>
+					<rightPen lineWidth="1.0"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="맑은 고딕" size="8" isBold="false"/>
+					<paragraph leftIndent="2"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{DESCRIPTION}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement mode="Opaque" x="0" y="50" width="80" height="25" backcolor="#F2F2F2" uuid="bb5673d8-72f5-4ad1-a209-61ed92c0bed0"/>
+				<box>
+					<topPen lineWidth="1.0"/>
+					<leftPen lineWidth="1.0"/>
+					<bottomPen lineWidth="1.0"/>
+					<rightPen lineWidth="1.0"/>
+				</box>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="맑은 고딕" size="8" isBold="false"/>
+					<paragraph leftIndent="0" rightIndent="5"/>
+				</textElement>
+				<text><![CDATA[최종점검일]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="180" y="50" width="80" height="25" backcolor="#F2F2F2" uuid="a1c53e6f-2975-42c0-8b85-b4b1360fb147"/>
+				<box>
+					<topPen lineWidth="1.0"/>
+					<leftPen lineWidth="1.0"/>
+					<bottomPen lineWidth="1.0"/>
+					<rightPen lineWidth="1.0"/>
+				</box>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="맑은 고딕" size="8" isBold="false"/>
+					<paragraph leftIndent="0" rightIndent="5"/>
+				</textElement>
+				<text><![CDATA[점검부서]]></text>
+			</staticText>
+			<textField isBlankWhenNull="true">
+				<reportElement x="260" y="50" width="100" height="25" uuid="af52d89b-5ee5-478f-ae72-ee84e53e9904">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<box>
+					<topPen lineWidth="1.0"/>
+					<leftPen lineWidth="1.0"/>
+					<bottomPen lineWidth="1.0"/>
+					<rightPen lineWidth="1.0"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="맑은 고딕" size="8" isBold="false"/>
+					<paragraph leftIndent="2"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{DEPT_DESC}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement mode="Opaque" x="360" y="50" width="80" height="25" backcolor="#F2F2F2" uuid="cded68d5-dba2-4286-8e5a-b4eab1e1b4f6"/>
+				<box>
+					<topPen lineWidth="1.0"/>
+					<leftPen lineWidth="1.0"/>
+					<bottomPen lineWidth="1.0"/>
+					<rightPen lineWidth="1.0"/>
+				</box>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="맑은 고딕" size="8" isBold="false"/>
+					<paragraph leftIndent="0" rightIndent="5"/>
+				</textElement>
+				<text><![CDATA[주기/요일]]></text>
+			</staticText>
+			<textField isBlankWhenNull="true">
+				<reportElement x="440" y="50" width="115" height="25" uuid="76b3be9c-76fc-4d03-8adf-aac685e04eb8">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+					<property name="com.jaspersoft.studio.unit.leftIndent" value="px"/>
+					<property name="com.jaspersoft.studio.unit.rightIndent" value="px"/>
+				</reportElement>
+				<box>
+					<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="맑은 고딕" size="8" isBold="false"/>
+					<paragraph leftIndent="2" rightIndent="0"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{CYCLE}]]></textFieldExpression>
+			</textField>
+			<textField pattern="yyyy-MM-dd" isBlankWhenNull="true">
+				<reportElement x="80" y="50" width="100" height="25" uuid="9304e02e-2c11-439a-bcee-7eecbdef1034">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+					<property name="com.jaspersoft.studio.unit.leftIndent" value="px"/>
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				</reportElement>
+				<box>
+					<topPen lineWidth="1.0"/>
+					<leftPen lineWidth="1.0"/>
+					<bottomPen lineWidth="1.0"/>
+					<rightPen lineWidth="1.0"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="맑은 고딕" size="8" isBold="false"/>
+					<paragraph leftIndent="2"/>
+				</textElement>
+				<textFieldExpression><![CDATA[new SimpleDateFormat("yyyyMMdd").parse($F{LAST_CHECK_DATE})]]></textFieldExpression>
+			</textField>
+			<subreport>
+				<reportElement stretchType="RelativeToTallestObject" x="0" y="75" width="555" height="25" isRemoveLineWhenBlank="true" uuid="3cda5497-4512-4f87-bc9a-339c1e4f18ac"/>
+				<subreportParameter name="subStepNum">
+					<subreportParameterExpression><![CDATA[$F{CHECK_LIST_NO}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA[$P{eqSubReport3}]]></subreportExpression>
+			</subreport>
+		</band>
+	</detail>
+</jasperReport>

@@ -57,7 +57,7 @@
                 lang: {
                     "ok": "ok", "cancel": "cancel"
                 },
-                displayTime: 2000,
+                displayTime: 3000,
                 animateTime: 250,
                 containerPosition: "bottom-left"
             };

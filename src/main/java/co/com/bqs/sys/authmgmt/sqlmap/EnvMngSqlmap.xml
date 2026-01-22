@@ -13,7 +13,7 @@
 <mapper namespace="envMng">
     <select id="retrieveEnvMngMList" parameterType="map" resultType="map" >
         <![CDATA[ /* envMng.retrieveEnvMngMList */ ]]>
-        SELECT 
+        SELECT
                DUTY_CD
              , MENU_CD
              , GRID_ID
@@ -33,16 +33,16 @@
            AND DUTY_CD IN (${dutyCdS})
         </if>
         <if test="menuCdS != null &amp;&amp; menuCdS != ''">
-            AND UPPER(MENU_CD) LIKE '%'||UPPER(#{menuCdS})||'%'
+            AND UPPER(MENU_CD) LIKE CONCAT('%', UPPER(#{menuCdS}),'%')
         </if>
         <if test="rptMenuCd != null &amp;&amp; rptMenuCd != ''">
-            AND UPPER(MENU_CD) LIKE '%'||UPPER(#{rptMenuCd})||'%'
+            AND UPPER(MENU_CD) LIKE CONCAT('%', UPPER(#{rptMenuCd}), '%')
         </if>
         <if test="cmmntNmS != null &amp;&amp; cmmntNmS != ''">
-            AND UPPER(CMMNT) LIKE '%'||UPPER(#{cmmntNmS})||'%'
+            AND UPPER(CMMNT) LIKE CONCAT('%', UPPER(#{cmmntNmS}), '%')
         </if>
         <if test="gridIdS != null &amp;&amp; gridIdS != ''">
-            AND UPPER(GRID_ID) LIKE '%'||UPPER(#{gridIdS})||'%'
+            AND UPPER(GRID_ID) LIKE CONCAT('%', UPPER(#{gridIdS}), '%')
         </if>
         <if test="clsDivS != null &amp;&amp; clsDivS != ''">
             AND UPPER(CLS_DIV) = #{clsDivS}
@@ -77,9 +77,9 @@
              , #{useYn}
              , #{arrayOrd}
              , #{clsDiv}
-             , SYSDATE
+             , GETDATE()
              , #{fstRegUserId}
-             , SYSDATE
+             , GETDATE()
              , #{fnlEditUserId}
         )
     </insert>
@@ -87,14 +87,14 @@
     <update id="updateEnvMngM" parameterType="map" >
         <![CDATA[ /* envMng.updateEnvMngM */ ]]>
         UPDATE SC_ENV_M
-           SET 
+           SET
                SQL_HEAD     = #{sqlHead}
              , SQL_TAIL     = #{sqlTail}
              , CMMNT        = #{cmmnt}
              , USE_YN       = #{useYn}
              , ARRAY_ORD    = #{arrayOrd}
              , CLS_DIV      = #{clsDiv}
-             , FNL_EDIT_DT      = SYSDATE
+             , FNL_EDIT_DT      = GETDATE()
              , FNL_EDIT_USER_ID = #{fnlEditUserId}
          WHERE DUTY_CD = #{dutyCd}
            AND MENU_CD = #{menuCd}
@@ -112,7 +112,7 @@
 
     <select id="retrieveEnvMngDList" parameterType="map" resultType="map" >
         <![CDATA[ /* envMng.retrieveEnvMngDList */ ]]>
-        SELECT 
+        SELECT
                DUTY_CD
              , MENU_CD
              , GRID_ID
@@ -136,6 +136,8 @@
              , COL_MAX
              , COL_REQ_YN
              , COL_FILTER
+             , COL_COLOR
+             , COL_ICON
              , USE_YN
              , FST_REG_DT
              , FST_REG_USER_ID
@@ -154,10 +156,10 @@
     <insert id="insertEnvMngD" parameterType="map" >
         <![CDATA[ /* envMng.insertEnvMngD */ ]]>
         MERGE INTO SC_ENV_D A
-        USING (SELECT #{menuCd} MENU_CD, #{gridId} GRID_ID, #{colKey} COL_KEY FROM DUAL) B
+        USING (SELECT #{menuCd} MENU_CD, #{gridId} GRID_ID, #{colKey} COL_KEY ) B
            ON (A.MENU_CD = B.MENU_CD AND A.GRID_ID = B.GRID_ID AND A.COL_KEY = B.COL_KEY)
          WHEN MATCHED THEN
-              UPDATE 
+              UPDATE
                  SET
                      COL_LABEL        = #{colLabel}
                    , COL_WIDTH        = #{colWidth}
@@ -178,8 +180,10 @@
                    , COL_MAX          = #{colMax}
                    , COL_REQ_YN       = #{colReqYn}
                    , COL_FILTER       = #{colFilter}
+                   , COL_COLOR        = #{colColor}
+                   , COL_ICON        = #{colIcon}
                    , USE_YN           = #{useYn}
-                   , FNL_EDIT_DT      = SYSDATE
+                   , FNL_EDIT_DT      = GETDATE()
                    , FNL_EDIT_USER_ID = #{fnlEditUserId}
          WHEN NOT MATCHED THEN
              INSERT (
@@ -206,6 +210,8 @@
                    , COL_MAX
                    , COL_REQ_YN
                    , COL_FILTER
+                   , COL_COLOR
+                   , COL_ICON
                    , USE_YN
                    , FST_REG_DT
                    , FST_REG_USER_ID
@@ -236,21 +242,23 @@
                    , #{colMax}
                    , #{colReqYn}
                    , #{colFilter}
+                   , #{colColor}
+                   , #{colIcon}
                    , #{useYn}
-                   , SYSDATE
+                   , GETDATE()
                    , #{fstRegUserId}
-                   , SYSDATE
+                   , GETDATE()
                    , #{fnlEditUserId}
-            )
+            );
     </insert>
 
     <update id="updateEnvMngD" parameterType="map" >
         <![CDATA[ /* envMng.updateEnvMngD */ ]]>
         MERGE INTO SC_ENV_D A
-        USING (SELECT  #{menuCd} MENU_CD, #{gridId} GRID_ID, #{colKey} COL_KEY FROM DUAL) B
+        USING (SELECT  #{menuCd} MENU_CD, #{gridId} GRID_ID, #{colKey} COL_KEY ) B
            ON (A.MENU_CD = B.MENU_CD AND A.GRID_ID = B.GRID_ID AND A.COL_KEY = B.COL_KEY)
          WHEN MATCHED THEN
-             UPDATE 
+             UPDATE
                 SET
                     COL_LABEL        = #{colLabel}
                   , COL_WIDTH        = #{colWidth}
@@ -271,8 +279,10 @@
                   , COL_MAX          = #{colMax}
                   , COL_REQ_YN       = #{colReqYn}
                   , COL_FILTER       = #{colFilter}
+                  , COL_COLOR        = #{colColor}
+                  , COL_ICON        = #{colIcon}
                   , USE_YN           = #{useYn}
-                  , FNL_EDIT_DT      = SYSDATE
+                  , FNL_EDIT_DT      = GETDATE()
                   , FNL_EDIT_USER_ID = #{fnlEditUserId}
         WHEN NOT MATCHED THEN
             INSERT (
@@ -299,6 +309,8 @@
                   , COL_MAX
                   , COL_REQ_YN
                   , COL_FILTER
+                  , COL_COLOR
+                  , COL_ICON
                   , USE_YN
                   , FST_REG_DT
                   , FST_REG_USER_ID
@@ -329,12 +341,14 @@
                   , #{colMax}
                   , #{colReqYn}
                   , #{colFilter}
+                  , #{colColor}
+                  , #{colIcon}
                   , #{useYn}
-                  , SYSDATE
+                  , GETDATE()
                   , #{fstRegUserId}
-                  , SYSDATE
+                  , GETDATE()
                   , #{fnlEditUserId}
-            )
+            );
     </update>
 
     <delete id="deleteEnvMngD" parameterType="map" >
@@ -367,26 +381,28 @@
 
     <select id="retrieveEnvMngM" parameterType="map" resultType="map" >
         <![CDATA[ /* envMng.retrieveEnvMngM */ ]]>
-        SELECT 
+        SELECT
                COL_KEY
-             , NVL(COL_LABEL, ' ') COL_LABEL
-             , NVL(COL_WIDTH, '100') COL_WIDTH
-             , NVL(COL_ALIGN, 'center') COL_ALIGN
+             , ISNULL(COL_LABEL, ' ') COL_LABEL
+             , ISNULL(COL_WIDTH, '100') COL_WIDTH
+             , ISNULL(COL_ALIGN, 'center') COL_ALIGN
              , COL_FORMATTER
-             , NVL(COL_SORTABLE, '') COL_SORTABLE
-             , NVL(SORT_SEQ, '') SORT_SEQ
-             , NVL(COL_DISABLE, '') COL_DISABLE
-             , NVL(COL_FROZEN, 'false') COL_FROZEN
-             , NVL(COL_COLSPAN, 'false') COL_COLSPAN
-             , NVL(COL_GROUP, 'false') COL_GROUP
+             , ISNULL(COL_SORTABLE, '') COL_SORTABLE
+             , ISNULL(SORT_SEQ, '') SORT_SEQ
+             , ISNULL(COL_DISABLE, '') COL_DISABLE
+             , ISNULL(COL_FROZEN, 'false') COL_FROZEN
+             , ISNULL(COL_COLSPAN, 'false') COL_COLSPAN
+             , ISNULL(COL_GROUP, 'false') COL_GROUP
              , COL_SUMMARY
              , MERGE_CELLS
              , COL_SEQ
-             , NVL(COL_HIDDEN, 'false') COL_HIDDEN
-             , NVL(COL_MAX, '') COL_MAX
-             , NVL(KEY_YN, 'N') KEY_YN
-             , NVL(COL_REQ_YN, 'N') COL_REQ_YN
-             , NVL(COL_FILTER, 'N') COL_FILTER
+             , ISNULL(COL_HIDDEN, 'false') COL_HIDDEN
+             , ISNULL(COL_MAX, '') COL_MAX
+             , ISNULL(KEY_YN, 'N') KEY_YN
+             , ISNULL(COL_REQ_YN, 'N') COL_REQ_YN
+             , ISNULL(COL_FILTER, 'N') COL_FILTER
+             , ISNULL(COL_COLOR, '') COL_COLOR
+             , ISNULL(COL_ICON, '') COL_ICON
           FROM SC_ENV_D
          WHERE MENU_CD = #{menuCd}
            AND GRID_ID = #{gridId}
@@ -394,35 +410,38 @@
     </select>
     <select id="retrieveEnvMngP" parameterType="map" resultType="map" >
         <![CDATA[ /* envMng.retrieveEnvMngP */ ]]>
-        SELECT 
-               NVL(P.DUTY_CD, D.DUTY_CD) DUTY_CD
-             , NVL(#{userId}, P.USER_ID) USER_ID
-             , NVL(#{menuCd}, D.MENU_CD) MENU_CD
-             , NVL(#{gridId}, D.GRID_ID) GRID_ID
-             , NVL(D.COL_KEY, P.COL_KEY) COL_KEY
-             , NVL(P.COL_LABEL, D.COL_LABEL) COL_LABEL
-             , NVL(P.COL_WIDTH, D.COL_WIDTH) COL_WIDTH
-             , NVL(P.COL_ALIGN, D.COL_ALIGN) COL_ALIGN
-             , NVL(D.COL_FORMATTER, P.COL_FORMATTER) COL_FORMATTER
-             , NVL(D.COL_OPTION, P.COL_OPTION) COL_OPTION
-             , NVL(D.COL_DISABLE, P.COL_DISABLE) COL_DISABLE
-             , NVL(P.COL_SORTABLE,
-                 CASE WHEN NVL(P.USER_ID, '') = '' THEN D.COL_SORTABLE
+        SELECT * FROM (
+        SELECT
+               ISNULL(P.DUTY_CD, D.DUTY_CD) DUTY_CD
+             , ISNULL(#{userId}, P.USER_ID) USER_ID
+             , ISNULL(P.MENU_CD, D.MENU_CD) MENU_CD
+             , ISNULL(P.GRID_ID, D.GRID_ID) GRID_ID
+             , ISNULL(D.COL_KEY, P.COL_KEY) COL_KEY
+             , ISNULL(P.COL_LABEL, D.COL_LABEL) COL_LABEL
+             , ISNULL(P.COL_WIDTH, D.COL_WIDTH) COL_WIDTH
+             , ISNULL(P.COL_ALIGN, D.COL_ALIGN) COL_ALIGN
+             , ISNULL(D.COL_FORMATTER, P.COL_FORMATTER) COL_FORMATTER
+             , ISNULL(D.COL_OPTION, P.COL_OPTION) COL_OPTION
+             , ISNULL(D.COL_DISABLE, P.COL_DISABLE) COL_DISABLE
+             , ISNULL(P.COL_SORTABLE,
+                 CASE WHEN ISNULL(P.USER_ID, '') = '' THEN D.COL_SORTABLE
                       ELSE P.COL_SORTABLE END) AS COL_SORTABLE
-             , NVL(P.SORT_SEQ,
-                 CASE WHEN NVL(P.USER_ID, '') = '' THEN D.SORT_SEQ
+             , ISNULL(P.SORT_SEQ,
+                 CASE WHEN ISNULL(P.USER_ID, '') = '' THEN D.SORT_SEQ
                       ELSE P.SORT_SEQ END) AS SORT_SEQ
-             , NVL(P.COL_FROZEN, D.COL_FROZEN) COL_FROZEN
-             , NVL(D.COL_COLSPAN, P.COL_COLSPAN) COL_COLSPAN
-             , NVL(D.COL_GROUP, P.COL_GROUP) COL_GROUP
-             , NVL(D.COL_SUMMARY, P.COL_SUMMARY) COL_SUMMARY
-             , NVL(D.MERGE_CELLS, P.MERGE_CELLS) MERGE_CELLS
-             , NVL(D.COL_SEQ, P.COL_SEQ) COL_SEQ
-             , NVL(P.COL_HIDDEN, D.COL_HIDDEN) COL_HIDDEN
-             , NVL(D.COL_MAX, P.COL_MAX) COL_MAX
-             , NVL(D.KEY_YN, P.KEY_YN) KEY_YN
-             , NVL(D.COL_REQ_YN, P.COL_REQ_YN) COL_REQ_YN
-             , NVL(D.COL_FILTER, P.COL_FILTER) COL_FILTER
+             , ISNULL(P.COL_FROZEN, D.COL_FROZEN) COL_FROZEN
+             , ISNULL(D.COL_COLSPAN, P.COL_COLSPAN) COL_COLSPAN
+             , ISNULL(D.COL_GROUP, P.COL_GROUP) COL_GROUP
+             , ISNULL(D.COL_SUMMARY, P.COL_SUMMARY) COL_SUMMARY
+             , ISNULL(D.MERGE_CELLS, P.MERGE_CELLS) MERGE_CELLS
+             , ISNULL(P.COL_SEQ, D.COL_SEQ) COL_SEQ
+             , ISNULL(P.COL_HIDDEN, D.COL_HIDDEN) COL_HIDDEN
+             , ISNULL(D.COL_MAX, P.COL_MAX) COL_MAX
+             , ISNULL(D.KEY_YN, P.KEY_YN) KEY_YN
+             , ISNULL(D.COL_REQ_YN, P.COL_REQ_YN) COL_REQ_YN
+             , ISNULL(D.COL_FILTER, P.COL_FILTER) COL_FILTER
+             , ISNULL(D.COL_COLOR, P.COL_COLOR) COL_COLOR
+             , ISNULL(D.COL_ICON, '') COL_ICON
           FROM SC_ENV_D D
           LEFT OUTER JOIN SC_ENV_P P ON (D.MENU_CD = P.MENU_CD AND D.GRID_ID = P.GRID_ID AND D.COL_KEY = P.COL_KEY AND P.USER_ID = #{userId})
          WHERE 1=1
@@ -433,37 +452,40 @@
            AND D.GRID_ID = #{gridId}
         </if>
         <if test="colFilter != null &amp;&amp; colFilter != ''">
-           AND NVL(P.COL_FILTER, D.COL_FILTER) = #{colFilter}
+           AND ISNULL(P.COL_FILTER, D.COL_FILTER) = #{colFilter}
         </if>
-         ORDER BY NVL(P.COL_SEQ, D.COL_SEQ)
+         ) A
+         ORDER BY ISNULL(A.COL_SEQ, A.COL_SEQ)
     </select>
 
     <select id="retrieveEnvMngV" parameterType="map" resultType="map" >
         <![CDATA[ /* envMng.retrieveEnvMngV */ ]]>
-        SELECT M.DUTY_CD, M.USER_ID, M.MENU_CD, M.GRID_ID, M.COL_KEY, M.COL_LABEL, V.COL_VALUE
+        SELECT * FROM (
+        SELECT M.DUTY_CD, M.USER_ID, M.MENU_CD, M.GRID_ID, M.COL_KEY, M.COL_LABEL, V.COL_VALUE, M.COL_SEQ
         FROM (
-              SELECT 
-                     NVL(P.DUTY_CD, D.DUTY_CD) DUTY_CD
-                   , NVL(#{userId}, P.USER_ID) USER_ID
-                   , NVL(#{menuCd}, D.MENU_CD) MENU_CD
-                   , NVL(#{gridId}, D.GRID_ID) GRID_ID
-                   , NVL(P.COL_KEY, D.COL_KEY) COL_KEY
-                   , NVL(P.COL_LABEL, D.COL_LABEL) COL_LABEL
-                   , NVL(P.COL_SEQ, D.COL_SEQ) COL_SEQ
+              SELECT
+                     ISNULL(P.DUTY_CD, D.DUTY_CD) DUTY_CD
+                   , ISNULL(#{userId}, P.USER_ID) USER_ID
+                   , ISNULL(#{menuCd}, D.MENU_CD) MENU_CD
+                   , ISNULL(#{gridId}, D.GRID_ID) GRID_ID
+                   , ISNULL(P.COL_KEY, D.COL_KEY) COL_KEY
+                   , ISNULL(P.COL_LABEL, D.COL_LABEL) COL_LABEL
+                   , ISNULL(P.COL_SEQ, D.COL_SEQ) COL_SEQ
                 FROM SC_ENV_D D
                 LEFT OUTER JOIN SC_ENV_P P ON (D.MENU_CD = P.MENU_CD AND D.GRID_ID = P.GRID_ID AND D.COL_KEY = P.COL_KEY AND P.USER_ID = #{userId})
                WHERE D.MENU_CD = #{menuCd}
                  AND D.GRID_ID = #{gridId}
-                 AND NVL(P.COL_HIDDEN, D.COL_HIDDEN) = 'false'
-                 AND NVL(P.COL_FILTER, D.COL_FILTER) = 'Y'
+                 AND ISNULL(P.COL_HIDDEN, D.COL_HIDDEN) = 'false'
+                 AND ISNULL(P.COL_FILTER, D.COL_FILTER) = 'Y'
              ) M
          LEFT OUTER JOIN SC_ENV_V V ON  (M.MENU_CD = V.MENU_CD AND M.GRID_ID = V.GRID_ID AND M.COL_KEY = V.COL_KEY)
-        ORDER BY M.COL_SEQ
+         ) A
+         ORDER BY A.COL_SEQ
     </select>
 
     <select id="retrieveGridIdList" parameterType="map" resultType="map" >
         <![CDATA[ /* envMng.retrieveGridIdList */ ]]>
-        SELECT 
+        SELECT
                GRID_ID CODE
              , CMMNT VALUE
           FROM SC_ENV_M
@@ -474,7 +496,7 @@
     <insert id="createEnvMngP" parameterType="map">
         <![CDATA[ /* envMng.createEnvMngP */ ]]>
         MERGE INTO SC_ENV_P A
-            USING (SELECT #{userId} USER_ID, #{menuCd} MENU_CD, #{gridId} GRID_ID, #{colKey} COL_KEY FROM DUAL) B
+            USING (SELECT #{userId} USER_ID, #{menuCd} MENU_CD, #{gridId} GRID_ID, #{colKey} COL_KEY ) B
             ON (A.USER_ID = B.USER_ID AND A.MENU_CD = B.MENU_CD AND A.GRID_ID = B.GRID_ID AND A.COL_KEY = B.COL_KEY)
         WHEN MATCHED THEN
             UPDATE
@@ -498,8 +520,10 @@
                  , COL_MAX           = #{colMax}
                  , COL_REQ_YN        = #{colReqYn}
                  , COL_FILTER        = #{colFilter}
+                 , COL_COLOR        = #{colColor}
+                 , COL_ICON        = #{colIcon}
                  , USE_YN            = #{useYn}
-                 , FNL_EDIT_DT       = SYSDATE
+                 , FNL_EDIT_DT       = GETDATE()
                  , FNL_EDIT_USER_ID  = #{fnlEditUserId}
         WHEN NOT MATCHED THEN
             INSERT (
@@ -527,6 +551,8 @@
                  , COL_MAX
                  , COL_REQ_YN
                  , COL_FILTER
+                 , COL_COLOR
+                 , COL_ICON
                  , USE_YN
                  , FST_REG_DT
                  , FST_REG_USER_ID
@@ -558,24 +584,26 @@
                  , #{colMax}
                  , #{colReqYn}
                  , #{colFilter}
+                 , #{colColor}
+                 , #{colIcon}
                  , #{useYn}
-                 , SYSDATE
+                 , GETDATE()
                  , #{fstRegUserId}
-                 , SYSDATE
+                 , GETDATE()
                  , #{fnlEditUserId}
-            )
+            );
     </insert>
 
     <update id="createEnvMngV" parameterType="map">
         <![CDATA[ /* envMng.createEnvMngV */ ]]>
         MERGE INTO SC_ENV_V A
-            USING (SELECT #{userId} USER_ID, #{menuCd} MENU_CD, #{gridId} GRID_ID, #{colKey} COL_KEY  FROM DUAL) B
+            USING (SELECT #{userId} USER_ID, #{menuCd} MENU_CD, #{gridId} GRID_ID, #{colKey} COL_KEY  ) B
                ON (A.USER_ID = B.USER_ID AND A.MENU_CD = B.MENU_CD AND A.GRID_ID = B.GRID_ID AND A.COL_KEY = B.COL_KEY)
         WHEN MATCHED THEN
-            UPDATE 
+            UPDATE
                SET
                    COL_VALUE         = #{colValue}
-                 , FNL_EDIT_DT       = SYSDATE
+                 , FNL_EDIT_DT       = GETDATE()
                  , FNL_EDIT_USER_ID  = #{fnlEditUserId}
         WHEN NOT MATCHED THEN
             INSERT (
@@ -597,11 +625,11 @@
                  , #{userId}
                  , #{colKey}
                  , #{colValue}
-                 , SYSDATE
+                 , GETDATE()
                  , #{fstRegUserId}
-                 , SYSDATE
+                 , GETDATE()
                  , #{fnlEditUserId}
-            )
+            );
     </update>
 
     <update id="updateEnvMngP" parameterType="map">
@@ -619,8 +647,10 @@
                  , COL_MAX    = #{colMax}
                  , COL_REQ_YN   = #{colReqYn}
                  , COL_FILTER   = #{colFilter}
+                 , COL_COLOR    = #{colColor}
+                 , COL_ICON    = #{colIcon}
                  , USE_YN    = #{useYn}
-                 , FNL_EDIT_DT       = SYSDATE
+                 , FNL_EDIT_DT       = GETDATE()
                  , FNL_EDIT_USER_ID  = #{fnlEditUserId}
              WHERE MENU_CD = #{menuCd}
                AND GRID_ID = #{gridId}
@@ -636,7 +666,7 @@
            FROM SC_USER
           WHERE USER_ID = #{userId}
      </select>
-     
+
      <update id="updateInitEnvMng" parameterType="map">
          <![CDATA[ /* envMng.updateInitEnvMng */ ]]>
          UPDATE SC_USER SET
@@ -645,7 +675,7 @@
          <if test="pwd != null &amp;&amp; pwd != ''">
               , PWD               = #{pwd}
          </if>
-              , FNL_EDIT_DT       = SYSDATE
+              , FNL_EDIT_DT       = GETDATE()
               , FNL_EDIT_USER_ID  = #{fnlEditUserId}
           WHERE USER_ID = #{userId}
     </update>
@@ -659,22 +689,22 @@
 
     <select id="retrieveRptConditionList" parameterType="map" resultType="map" >
         <![CDATA[ /* envMng.retrieveRptConditionList */ ]]>
-        SELECT 
-               NVL(S.DUTY_CD, R.DUTY_CD) DUTY_CD
-             , NVL(#{userId}, S.USER_ID) USER_ID
-             , NVL(#{menuCd}, R.MENU_CD) MENU_CD
-             , NVL(S.RPT_OBJ, R.RPT_OBJ) RPT_OBJ
-             , NVL(S.OBJ_TITLE, R.OBJ_TITLE) OBJ_TITLE
-             , NVL(S.RPT_CONDITION, R.RPT_CONDITION) RPT_CONDITION
-             , NVL(S.RPT_CONDITION_TP, R.RPT_CONDITION_TP) RPT_CONDITION_TP
-             , NVL(S.RPT_CONDITION_CONT, R.RPT_CONDITION_CONT) RPT_CONDITION_CONT
-             , NVL(S.USE_YN, R.USE_YN) USE_YN
-             , NVL(S.ARRAY_ORD, R.ARRAY_ORD) ARRAY_ORD
+        SELECT
+               ISNULL(S.DUTY_CD, R.DUTY_CD) DUTY_CD
+             , ISNULL(#{userId}, S.USER_ID) USER_ID
+             , ISNULL(#{menuCd}, R.MENU_CD) MENU_CD
+             , ISNULL(S.RPT_OBJ, R.RPT_OBJ) RPT_OBJ
+             , ISNULL(S.OBJ_TITLE, R.OBJ_TITLE) OBJ_TITLE
+             , ISNULL(S.RPT_CONDITION, R.RPT_CONDITION) RPT_CONDITION
+             , ISNULL(S.RPT_CONDITION_TP, R.RPT_CONDITION_TP) RPT_CONDITION_TP
+             , ISNULL(S.RPT_CONDITION_CONT, R.RPT_CONDITION_CONT) RPT_CONDITION_CONT
+             , ISNULL(S.USE_YN, R.USE_YN) USE_YN
+             , ISNULL(S.ARRAY_ORD, R.ARRAY_ORD) ARRAY_ORD
           FROM SC_ENV_R R
           LEFT OUTER JOIN SC_ENV_S S ON (R.MENU_CD = S.MENU_CD AND R.RPT_OBJ = S.RPT_OBJ AND S.USER_ID = #{userId})
-         WHERE NVL(S.USE_YN, R.USE_YN) = 'Y'
+         WHERE ISNULL(S.USE_YN, R.USE_YN) = 'Y'
            AND R.MENU_CD = #{menuCd}
-         ORDER BY NVL(S.ARRAY_ORD, R.ARRAY_ORD)
+         ORDER BY ISNULL(S.ARRAY_ORD, R.ARRAY_ORD)
     </select>
 
     <select id="retrieveRptInputList" parameterType="map" resultType="map" >
@@ -732,7 +762,7 @@
      <insert id="insertEnvMngR" parameterType="map" >
          <![CDATA[ /* envMng.insertEnvMngR */ ]]>
          MERGE INTO SC_ENV_R A
-             USING (SELECT #{dutyCd} DUTY_CD, #{menuCd} MENU_CD, #{rptObj} RPT_OBJ FROM DUAL ) B
+             USING (SELECT #{dutyCd} DUTY_CD, #{menuCd} MENU_CD, #{rptObj} RPT_OBJ ) B
                 ON ( A.DUTY_CD = B.DUTY_CD AND A.MENU_CD = B.MENU_CD AND A.RPT_OBJ = B.RPT_OBJ)
          WHEN MATCHED THEN
               UPDATE SET
@@ -764,16 +794,16 @@
                     , #{rptConditionCont}
                     , #{useYn}
                     , #{arrayOrd}
-             )
+             );
     </insert>
 
     <update id="updateEnvMngR" parameterType="map" >
         <![CDATA[ /* envMng.updateEnvMngR */ ]]>
         MERGE INTO SC_ENV_R A
-            USING (SELECT #{dutyCd} DUTY_CD, #{menuCd} MENU_CD, #{rptObj} RPT_OBJ FROM DUAL ) B
+            USING (SELECT #{dutyCd} DUTY_CD, #{menuCd} MENU_CD, #{rptObj} RPT_OBJ ) B
                ON ( A.DUTY_CD = B.DUTY_CD AND A.MENU_CD = B.MENU_CD AND A.RPT_OBJ = B.RPT_OBJ)
         WHEN MATCHED THEN
-            UPDATE 
+            UPDATE
                SET
                     OBJ_TITLE         = #{objTitle}
                   , RPT_CONDITION         = #{rptCondition}
@@ -803,7 +833,7 @@
                   , #{rptConditionCont}
                   , #{useYn}
                   , #{arrayOrd}
-            )
+            );
     </update>
 
     <delete id="deleteEnvMngR" parameterType="map" >
@@ -817,17 +847,17 @@
 
     <select id="retrieveEnvMngS" parameterType="map" resultType="map" >
         <![CDATA[ /* envMng.retrieveEnvMngS */ ]]>
-        SELECT 
-               NVL(S.DUTY_CD, R.DUTY_CD) DUTY_CD
-             , NVL(#{userId}, S.USER_ID) USER_ID
-             , NVL(#{menuCd}, R.MENU_CD) MENU_CD
-             , NVL(S.RPT_OBJ, R.RPT_OBJ) RPT_OBJ
-             , NVL(S.OBJ_TITLE, R.OBJ_TITLE) OBJ_TITLE
-             , NVL(S.RPT_CONDITION, R.RPT_CONDITION) RPT_CONDITION
-             , NVL(S.RPT_CONDITION_TP, R.RPT_CONDITION_TP) RPT_CONDITION_TP
-             , NVL(S.RPT_CONDITION_CONT, R.RPT_CONDITION_CONT) RPT_CONDITION_CONT
-             , NVL(S.USE_YN, R.USE_YN) USE_YN
-             , NVL(S.ARRAY_ORD, R.ARRAY_ORD) ARRAY_ORD
+        SELECT
+               ISNULL(S.DUTY_CD, R.DUTY_CD) DUTY_CD
+             , ISNULL(#{userId}, S.USER_ID) USER_ID
+             , ISNULL(#{menuCd}, R.MENU_CD) MENU_CD
+             , ISNULL(S.RPT_OBJ, R.RPT_OBJ) RPT_OBJ
+             , ISNULL(S.OBJ_TITLE, R.OBJ_TITLE) OBJ_TITLE
+             , ISNULL(S.RPT_CONDITION, R.RPT_CONDITION) RPT_CONDITION
+             , ISNULL(S.RPT_CONDITION_TP, R.RPT_CONDITION_TP) RPT_CONDITION_TP
+             , ISNULL(S.RPT_CONDITION_CONT, R.RPT_CONDITION_CONT) RPT_CONDITION_CONT
+             , ISNULL(S.USE_YN, R.USE_YN) USE_YN
+             , ISNULL(S.ARRAY_ORD, R.ARRAY_ORD) ARRAY_ORD
           FROM SC_ENV_R R
           LEFT OUTER JOIN SC_ENV_S S ON (R.MENU_CD = S.MENU_CD AND R.RPT_OBJ = S.RPT_OBJ AND S.USER_ID = #{userId})
          WHERE 1=1
@@ -835,16 +865,16 @@
            AND R.MENU_CD = #{menuCd}
         </if>
            AND R.USE_YN = 'Y'
-         ORDER BY NVL(S.ARRAY_ORD, R.ARRAY_ORD)
+         ORDER BY ISNULL(S.ARRAY_ORD, R.ARRAY_ORD)
     </select>
 
     <insert id="insertEnvMngS" parameterType="map">
         <![CDATA[ /* envMng.insertEnvMngS */ ]]>
         MERGE INTO SC_ENV_S A
-            USING (SELECT #{userId} USER_ID, #{menuCd} MENU_CD, #{rptObj} RPT_OBJ FROM DUAL ) B
+            USING (SELECT #{userId} USER_ID, #{menuCd} MENU_CD, #{rptObj} RPT_OBJ  ) B
                ON (A.USER_ID = B.USER_ID AND A.MENU_CD = B.MENU_CD AND A.RPT_OBJ = B.RPT_OBJ)
         WHEN MATCHED THEN
-            UPDATE 
+            UPDATE
                SET
                    OBJ_TITLE          = #{objTitle}
                  , RPT_CONDITION      = #{rptCondition}
@@ -876,16 +906,16 @@
                  , #{rptConditionCont}
                  , #{useYn}
                  , #{arrayOrd}
-            )
+            );
     </insert>
 
     <update id="updateEnvMngS" parameterType="map">
       <![CDATA[ /* envMng.updateEnvMngS */ ]]>
       MERGE INTO SC_ENV_S A
-          USING (SELECT #{userId} USER_ID, #{menuCd} MENU_CD, #{rptObj} RPT_OBJ FROM DUAL ) B
+          USING (SELECT #{userId} USER_ID, #{menuCd} MENU_CD, #{rptObj} RPT_OBJ  ) B
              ON (A.USER_ID = B.USER_ID AND A.MENU_CD = B.MENU_CD AND A.RPT_OBJ = B.RPT_OBJ)
       WHEN MATCHED THEN
-          UPDATE 
+          UPDATE
              SET
                  OBJ_TITLE         = #{objTitle}
                , RPT_CONDITION         = #{rptCondition}
@@ -916,7 +946,7 @@
                , #{rptConditionCont}
                , #{useYn}
                , #{arrayOrd}
-          )
+          );
     </update>
 
     <delete id="deleteEnvMngSObj" parameterType="map" >
@@ -939,10 +969,10 @@
      <insert id="insertEnvMngI" parameterType="map" >
          <![CDATA[ /* envMng.insertEnvMngI */ ]]>
          MERGE INTO SC_ENV_I A
-             USING (SELECT #{dutyCd} DUTY_CD, #{menuCd} MENU_CD, #{gridId} GRID_ID, #{rptObj} RPT_OBJ FROM DUAL ) B
+             USING (SELECT #{dutyCd} DUTY_CD, #{menuCd} MENU_CD, #{gridId} GRID_ID, #{rptObj} RPT_OBJ  ) B
                 ON ( A.DUTY_CD = B.DUTY_CD AND A.MENU_CD = B.MENU_CD AND A.GRID_ID = B.GRID_ID AND A.RPT_OBJ = B.RPT_OBJ)
          WHEN MATCHED THEN
-             UPDATE 
+             UPDATE
                 SET
                     OBJ_TITLE         = #{objTitle}
                   , RPT_CONDITION         = #{rptCondition}
@@ -974,21 +1004,21 @@
                   , #{rptConditionCont}
                   , #{useYn}
                   , #{arrayOrd}
-             )
+             );
     </insert>
 
     <update id="updateEnvMngI" parameterType="map" >
         <![CDATA[ /* envMng.updateEnvMngI */ ]]>
         MERGE INTO SC_ENV_I A
-            USING (SELECT #{dutyCd} DUTY_CD, #{menuCd} MENU_CD, #{gridId} GRID_ID, #{rptObj} RPT_OBJ FROM DUAL ) B
+            USING (SELECT #{dutyCd} DUTY_CD, #{menuCd} MENU_CD, #{gridId} GRID_ID, #{rptObj} RPT_OBJ  ) B
                ON ( A.DUTY_CD = B.DUTY_CD AND A.MENU_CD = B.MENU_CD AND A.GRID_ID = B.GRID_ID AND A.RPT_OBJ = B.RPT_OBJ)
         WHEN MATCHED THEN
-            UPDATE 
+            UPDATE
                SET
-                   OBJ_TITLE         = #{objTitle}
+                   OBJ_TITLE             = #{objTitle}
                  , RPT_CONDITION         = #{rptCondition}
-                 , RPT_CONDITION_TP         = #{rptConditionTp}
-                 , RPT_CONDITION_CONT     = #{rptConditionCont}
+                 , RPT_CONDITION_TP      = #{rptConditionTp}
+                 , RPT_CONDITION_CONT    = #{rptConditionCont}
                  , USE_YN      = #{useYn}
                  , ARRAY_ORD   = #{arrayOrd}
         WHEN NOT MATCHED THEN
@@ -1015,7 +1045,7 @@
                  , #{rptConditionCont}
                  , #{useYn}
                  , #{arrayOrd}
-           )
+           );
     </update>
 
     <delete id="deleteEnvMngI" parameterType="map" >
@@ -1027,4 +1057,31 @@
            AND GRID_ID = #{gridId}
            AND RPT_OBJ = #{rptObj}
     </delete>
+
+    <select id="retrieveMainFactory" parameterType="map" resultType="map" >
+        <![CDATA[ /* envMng.retrieveMainFactory */ ]]>
+	    SELECT R.USER_ID
+             , MAX(R.MAIN_YN) AS MAIN_YN
+             , R.PLANT_CODE AS PLANT_CODE
+             , R.FACTORY_CODE AS FACTORY_CODE
+             , (SELECT COMM_CD_NM FROM SC_COMM_CD WHERE COMM_CD = R.FACTORY_CODE AND COMM_GRP_CD = 'FACTORY_CODE') + ' [' + (SELECT COMM_CD_NM FROM SC_COMM_CD WHERE COMM_CD = R.PLANT_CODE AND COMM_GRP_CD = 'PLANT_CODE') + ']' AS FACTORY_NAME
+          FROM SC_USER_BIZ R
+         WHERE USER_ID = #{userId}
+           AND USE_YN = 'Y'
+	 GROUP BY R.USER_ID, R.PLANT_CODE, R.FACTORY_CODE
+	 ORDER BY MAX(R.MAIN_YN) DESC, R.PLANT_CODE, R.FACTORY_CODE
+    </select>
+
+    <update id="updateMainFacotry" parameterType="map" >
+        <![CDATA[ /* envMng.updateMainFacotry */ ]]>
+		UPDATE SC_USER_BIZ
+		   SET MAIN_YN = 'N'
+		 WHERE USER_ID = #{userId}
+
+		UPDATE SC_USER_BIZ
+		   SET MAIN_YN = 'Y'
+		 WHERE USER_ID = #{userId}
+		   AND FACTORY_CODE = #{factoryCode}
+    </update>
+
 </mapper>

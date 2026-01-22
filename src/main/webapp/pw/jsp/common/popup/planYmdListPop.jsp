@@ -53,11 +53,11 @@
 				<header>
 					<h5>예방정비일정<strong id="in0101Cnt1"></strong></h5>
 					<div class="" style="text-align:right;">
-					    <button type="button" class="btn btn-primary btn-sm" id="saveBtnSave">Save</button>
-					    <button type="button" class="btn btn-primary btn-sm" id="addBtnSave">Add</button>
-					    <button type="button" class="btn btn-danger btn-sm" id="delBtnSave">Delete</button>
+					    <button type="button" class="btn btn-primary btn-sm" id="saveBtnSave">save</button>
+					    <button type="button" class="btn btn-primary btn-sm" id="addBtnSave">add</button>
+					    <button type="button" class="btn btn-danger btn-sm" id="delBtnSave">delete</button>
 					    <button type="button" class="btn btn-primary btn-sm" id="createBtnSave">W/O 생성</button>
-					    <button type="button" class="btn btn-default btn-sm" id="cancelBtnSave">Cancel</button>
+					    <button type="button" class="btn btn-default btn-sm" id="cancelBtnSave">cancel</button>
 					</div>
 				</header>
 			</div>

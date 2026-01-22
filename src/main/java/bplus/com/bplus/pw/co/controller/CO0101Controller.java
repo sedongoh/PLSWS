@@ -92,4 +92,36 @@ public class CO0101Controller {
 		response.setList("ds_CO0101DList", co0101DList);
 
 	}
+
+	/**
+	 * <pre>
+	 *  SPEC 팝업 - 표준규격(SPEC) 데이터 조회
+	 * </pre>
+	 * @param request
+	 * @param response
+	 */
+	@RequestMapping("retrieveStdSpecList.*")
+	public void retrieveStdSpecList(BqsRequest request, BqsResponse response) {
+
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		List<Map<String, Object>> stdSpecList = service.retrieveStdSpecList(map);
+		response.setList("ds_StdSpecList", stdSpecList);
+
+	}
+
+	/**
+	 * <pre>
+	 *  SPEC 팝업 - 규격항목 데이터 조회
+	 * </pre>
+	 * @param request
+	 * @param response
+	 */
+	@RequestMapping("retrieveSpecItemList.*")
+	public void retrieveSpecItemList(BqsRequest request, BqsResponse response) {
+
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		List<Map<String, Object>> specItemList = service.retrieveSpecItemList(map);
+		response.setList("ds_SpecItemList", specItemList);
+
+	}
 }

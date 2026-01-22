@@ -31,12 +31,13 @@
 	<ut:script src="${contextPath}/pw/jsp/wo/WO0201.js"></ut:script>
 
 	<style>
-		.col-form-label { padding: 0px; }
+		.col-form-label { padding: 0px; font-size: 13px;}
+		.form-control { font-weight: bold; font-size: 12px;}
 	</style>
 
 	<script type="text/javascript">
 		var v_orgCd = "${param.orgCd}";
-		var v_orgCdDesc = "${param.orgCdDesc}";
+		var v_orgNm = "${param.orgCdDesc}";
 		var v_woSts = "${param.woSts}";
 		var v_woNo = "${param.woNo}";
 		var v_clsCdOne = "${param.clsCdOne}";
@@ -67,14 +68,12 @@
 
 								<div class="toolbar">
 									<nav style="padding: 6px;">
-										<button type="button" class="btn btn-primary btn-sm" id="wo0201ApprovalStatus" style="display:none;">결재상태</button>
-										<button type="button" class="btn btn-primary btn-sm" id="wo0201Approval">결재</button>
-									    <button type="button" class="btn btn-primary btn-sm" id="wo0201WorkPlan" style="display:none;">작업계획서</button>
-									    <button type="button" class="btn btn-primary btn-sm" id="wo0201WorkResult" style="display:none;">작업결과서</button>
-										<button type="button" class="btn btn-primary btn-sm" id="wo0201Print">인쇄</button>
-										<button type="button" class="btn btn-primary btn-sm" id="wo0201PlanCancel" style="display:none;">계획취소</button>
-										<button type="button" class="btn btn-primary btn-sm" id="wo0201Save">저장</button>
-										<button type="button" class="btn btn-primary btn-sm" id="wo0201Retrieve">조회</button>
+<!-- 										<button type="button" class="btn btn-primary btn-sm" id="planConfirmBtn" style="display: none;">planConfirm</button> -->
+										<button type="button" class="btn btn-primary btn-sm" id="wo0201ApprovalStatus" style="display: none;">apprSts</button>
+										<button type="button" class="btn btn-primary btn-sm" id="wo0201Approval" style="display: none;">appr</button>
+<!-- 										<button type="button" class="btn btn-primary btn-sm" id="wo0201Print">print</button> -->
+										<button type="button" class="btn btn-primary btn-sm editBtn" id="wo0201Save">save</button>
+										<button type="button" class="btn btn-primary btn-sm" id="wo0201Retrieve">retrieve</button>
 									</nav>
 								</div>
 							</header>
@@ -85,45 +84,45 @@
 								<form id="searchForm" action="" >
 									<div class="col-lg-12">
 										<div class="col-lg-4">
-											<label class="col-lg-3 col-form-label" style="text-align:right;line-height: 250%;">W/O No</label>
+											<label class="col-lg-3 col-form-label" style="text-align:right;line-height: 250%;">woNo</label>
 											<div class="col-lg-9">
 												<input class="form-control form-control-sm" name="fWoNo" id="fWoNo" type="text"/>
 											</div>
 										</div>
 										<div class="col-lg-4">
-											<label class="col-lg-3 col-form-label" style="text-align:right;line-height: 250%;">작업명</label>
+											<label class="col-lg-3 col-form-label" style="text-align:right;line-height: 250%;">woNm</label>
 											<div class="col-lg-9">
 												<input class="form-control form-control-sm" name="fWoNm" id="fWoNm" type="text"/>
 											</div>
 										</div>
 										<div class="col-lg-4">
-											<label class="col-lg-3 col-form-label" style="text-align:right;line-height: 250%;">설비번호</label>
+											<label class="col-lg-3 col-form-label" style="text-align:right;line-height: 250%;">eqNo</label>
 											<div class="col-lg-9">
-												<input class="form-control form-control-sm" name="feqNo" id="feqNo" type="text" style="display:inline-block;width:40%;"/>
+												<input class="form-control form-control-sm" name="feqNo" id="feqNo" type="text" style="display:inline-block;width:40%;" ondblclick="inputDbclick('feqNm');"/>
 												<a id="feqNoBtn" href="javascript:" style="cursor:pointer;"><i class="fab fa-sistrix"></i></a>
-												<input class="form-control form-control-sm" name="feqNoDesc" id="feqNoDesc" type="text" readonly="readonly" style="display:inline-block;width:52%;"/>
+												<input class="form-control form-control-sm" name="feqNm" id="feqNm" type="text" readonly="readonly" style="display:inline-block;width:52%;"/>
 											</div>
 										</div>
 									</div>
 									<div class="col-lg-12">
 										<div class="col-lg-4">
-											<label class="col-lg-3 col-form-label" style="text-align:right;line-height: 250%;">작업상태</label>
+											<label class="col-lg-3 col-form-label" style="text-align:right;line-height: 250%;">woSts</label>
 											<div class="col-lg-9">
 												<select class="sel_st1" name="fWoSts" id="fWoSts" multiple="multiple"></select>
 											</div>
 										</div>
 										<div class="col-lg-4">
-											<label class="col-lg-3 col-form-label" style="text-align:right;line-height: 250%;">작업구분</label>
+											<label class="col-lg-3 col-form-label" style="text-align:right;line-height: 250%;">woTp</label>
 											<div class="col-lg-9">
 												<select class="sel_st1" name="fWoTp" id="fWoTp" multiple="multiple"></select>
 											</div>
 										</div>
 										<div class="col-lg-4">
-											<label class="col-lg-3 col-form-label" style="text-align:right;line-height: 250%;">계획부서</label>
+											<label class="col-lg-3 col-form-label" style="text-align:right;line-height: 250%;">planOrgCd</label>
 											<div class="col-lg-9">
-												<input class="form-control" name="fPlanOrgCd" id="fPlanOrgCd" type="text" style="display:inline-block;width:40%;"/>
+												<input class="form-control" name="fPlanOrgCd" id="fPlanOrgCd" type="text" style="display:inline-block;width:40%;" ondblclick="inputDbclick('fPlanOrgNm');"/>
 												<a id="fPlanOrgCdBtn" href="javascript:" style="cursor:pointer;"><i class="fab fa-sistrix"></i></a>
-												<input class="form-control" name="fPlanOrgCdDesc" id="fPlanOrgCdDesc" type="text" readonly="readonly" style="display:inline-block;width:52%;"/>
+												<input class="form-control" name="fPlanOrgNm" id="fPlanOrgNm" type="text" readonly="readonly" style="display:inline-block;width:52%;"/>
 											</div>
 										</div>
 									</div>
@@ -153,22 +152,22 @@
 
 								<ul class="nav nav-tabs" id="treeTabs">
 									<li class="nav-item">
-										<a class="nav-link active in" data-toggle="tab" href="#treeTabs-Prcs">공정</a>
+										<a class="nav-link active in" data-toggle="tab" href="#treeTabs-Prcs">eqPrcs</a>
 									</li>
 									<li class="nav-item">
-										<a class="nav-link" data-toggle="tab" href="#treeTabs-Tp">종류</a>
+										<a class="nav-link" data-toggle="tab" href="#treeTabs-Tp">eqTp</a>
 									</li>
 									<li class="nav-item">
-										<a class="nav-link" data-toggle="tab" href="#treeTabs-Loc">위치</a>
+										<a class="nav-link" data-toggle="tab" href="#treeTabs-Loc">eqLoc</a>
 									</li>
 									<li class="nav-item">
-										<a class="nav-link" data-toggle="tab" href="#treeTabs-My">My설비</a>
+										<a class="nav-link" data-toggle="tab" href="#treeTabs-My">myEq</a>
 									</li>
 								</ul>
 
 								<div class="tab-content">
-									<div class="dropdown open" id="treeContextMenu" style="display: none;position: absolute">
-										<button type="button" class="btn btn-primary" id="myPrcsSave" onclick="myPrcsSave();">My설비</button>
+									<div class="dropdown open" id="treeContextMenu" style="display: none; position: absolute">
+										<button type="button" class="btn btn-primary" id="myPrcsSave" onclick="myPrcsSave();">myEq</button>
 									</div>
 									<div class="tab-pane fade active" id="treeTabs-Prcs">
 										<div class="menu-tree-list"><!-- menu-tree-list -->
@@ -199,11 +198,11 @@
 											<i id="toggleBtn" class="fa fa-angle-left"></i>
 										</div>
 										<div>
-											<h5>작업계획서</h5>
+											<h5>workPlan</h5>
 										</div>
 										<div class="" style="text-align:right;">
-											<button type="button" class="btn btn-light btn-sm" id="addRowSave">Add</button>
-											<button type="button" class="btn btn-light btn-sm" id="cancelBtnSave">Cancel</button>
+											<button type="button" class="btn btn-light btn-sm" id="addRowSave">add</button>
+											<button type="button" class="btn btn-light btn-sm" id="cancelBtnSave">cancel</button>
 										</div>
 									</header>
 								</div>
@@ -213,156 +212,198 @@
 								<form id="wo0201Form" action="">
 									<ul class="nav nav-tabs" id="tabs">
 										<li class="nav-item">
-											<a class="nav-link active in" data-toggle="tab" href="#tabs-1">계획상세</a>
+											<a class="nav-link active in" data-toggle="tab" href="#tabs-1">planInfo</a><!-- 계획상세  -->
 										</li>
 										<li class="nav-item">
-											<a class="nav-link" data-toggle="tab" href="#tabs-2">계획내역</a>
+											<a class="nav-link" data-toggle="tab" href="#tabs-2">planDetail</a><!-- 계획내역 -->
 										</li>
 									</ul>
 									<div class="tab-content">
 										<div class="tab-pane fade active" id="tabs-1">
 											<div class="col-lg-12" style="margin-top:10px;">
-													<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">W/O No</label>
-													<div class="col-lg-3">
-														<input class="form-control form-control-sm" name="woNo" id="woNo" type="text" style="width:100%" readonly="readonly" disabled="disabled"/>
-													</div>
-													<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">작업명</label>
-													<div class="col-lg-3">
-														<input class="form-control form-control-sm" name="woNm" id="woNm" type="text" style="width:100%"/>
-													</div>
-													<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">작업상태</label>
-													<div class="col-lg-3">
-<!-- 														<input class="form-control form-control-sm" name="woSts" id="woSts" type="text" style="width:100%" readonly="readonly" disabled="disabled"/> -->
-														<select class="form-control" name="woSts" id="woSts" disabled="disabled"></select>
-													</div>
+												<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">eqLine</label><!-- 설비라인 -->
+												<div class="col-lg-3">
+													<input class="form-control" name="eqLineNm" id="eqLineNm" type="text" disabled="disabled" />
+												</div>
+												<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">woNo</label>
+												<div class="col-lg-3">
+													<input class="form-control form-control-sm" name="woNo" id="woNo" type="text" disabled="disabled"/>
+												</div>
+												<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">woNm</label>
+												<div class="col-lg-3">
+													<input class="form-control form-control-sm editInput" name="woNm" id="woNm" type="text"/>
+												</div>
 											</div>
 
 											<div class="col-lg-12" >
-												<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">설비번호</label>
+												<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">eqNo</label>
 												<div class="col-lg-3">
 													<input class="form-control form-control-sm" name="eqNo" id="eqNo" type="text" readonly="readonly" style="display:inline-block;width:40%;"/>
 													<a id="eqNoBtn" href="javascript:" style="cursor:pointer;"><i class="fab fa-sistrix"></i></a>
-													<input class="form-control form-control-sm" name="eqNm" id="eqNm" type="text" readonly="readonly" style="display:inline-block;width:45%;"/>
+													<input class="form-control form-control-sm" name="eqNm" id="eqNm" type="text" readonly="readonly" style="display:inline-block; width:49%;"/>
 												</div>
-												<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">작업구분</label>
+												<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">woTp</label>
 												<div class="col-lg-3">
-													<select class="form-control form-control-sm" name="woTp" id="woTp"></select>
+													<select class="form-control form-control-sm editInput" name="woTp" id="woTp"></select>
 												</div>
-												<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">작업중요도</label>
+												<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">woSts</label>
 												<div class="col-lg-3">
-													<select class="form-control form-control-sm" name="woGrd" id="woGrd"></select>
+													<select class="form-control" name="woSts" id="woSts" disabled="disabled"></select>
 												</div>
+<!-- 												<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">woGrd</label> -->
+<!-- 												<div class="col-lg-3"> -->
+<!-- 													<select class="form-control form-control-sm editInput" name="woGrd" id="woGrd"></select> -->
+<!-- 												</div> -->
 											</div>
 
 											<div class="col-lg-12" >
-												<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">작업조건</label>
+												<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%; font-size: 12px;">설비정지필요시간</label>
 												<div class="col-lg-3">
-													<select class="form-control form-control-sm" name="workCndtCd" id="workCndtCd" style="display:inline-block;width:60%;"></select>
-													<input class="form-control form-control-sm" name="workCndtHour" id="workCndtHour" type="text" style="display:inline-block;width:20%;"/> (HR)
+													<select class="form-control form-control-sm editInput" name="workCndtCd" id="workCndtCd" style="display:inline-block;width:60%;"></select>
+													<input class="form-control form-control-sm" name="workCndtHour" id="workCndtHour" type="text" style="display:inline-block;width:20%;" disabled="disabled"/> (Min)
 												</div>
-												<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">작업종류</label>
+												<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">repairTp</label>
 												<div class="col-lg-3">
-													<select class="form-control form-control-sm" name="woKind" id="woKind"></select>
+													<select class="form-control form-control-sm editInput" name="repairTp" id="repairTp"></select>
 												</div>
-												<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">우선순위</label>
-												<div class="col-lg-3">
-													<select class="form-control form-control-sm" name="priorCd" id="priorCd"></select>
-												</div>
+<!-- 												<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">woKind</label> -->
+<!-- 												<div class="col-lg-3"> -->
+<!-- 													<select class="form-control form-control-sm editInput" name="woKind" id="woKind"></select> -->
+<!-- 												</div> -->
+<!-- 												<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">priorCd</label> -->
+<!-- 												<div class="col-lg-3"> -->
+<!-- 													<select class="form-control form-control-sm editInput" name="priorCd" id="priorCd"></select> -->
+<!-- 												</div> -->
 											</div>
 											<br/>
 											<div class="col-lg-12">
-												<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">요청번호</label>
+												<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">reqNo</label>
 												<div class="col-lg-3">
-													<input class="form-control form-control-sm" name="reqNo" id="reqNo" type="text" style="width:100%" readonly="readonly" disabled="disabled"/>
+													<input class="form-control form-control-sm" name="reqNo" id="reqNo" type="text" disabled="disabled"/>
 												</div>
-												<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%; font-size: 13px;">작업요청부서</label>
+												<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">reqOrgCd</label>
 												<div class="col-lg-3">
-													<input class="form-control form-control-sm" name="reqOrgCdDesc" id="reqOrgCdDesc" type="text" style="width:100%" readonly="readonly" disabled="disabled"/>
+													<input class="form-control form-control-sm" name="reqOrgCdDesc" id="reqOrgCdDesc" type="text" disabled="disabled"/>
 												</div>
-												<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%; font-size: 13px;">작업요청일자</label>
+												<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">reqDt</label>
 												<div class="col-lg-3">
-													<input class="form-control form-control-sm" name="reqYmd" id="reqYmd" type="text" style="width:100%" readonly="readonly" disabled="disabled"/>
+													<input class="form-control form-control-sm" name="reqYmd" id="reqYmd" type="text" disabled="disabled"/>
 												</div>
 											</div>
 											<div class="col-lg-12">
-												<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">요청자</label>
+												<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">reqUserId</label>
 												<div class="col-lg-3">
-													<input class="form-control form-control-sm" name="reqUserId" id="reqUserId" type="text" style="width:100%" readonly="readonly" disabled="disabled"/>
+													<input class="form-control form-control-sm" name="reqUserId" id="reqUserId" type="text" disabled="disabled"/>
 												</div>
-												<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%; font-size: 13px;">요청작업기간</label>
+												<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">woDiv</label>
 												<div class="col-lg-3">
-													<input class="form-control form-control-sm" name="reqStartYmd" id="reqStartYmd" type="text" style="display:inline-block;width:43%;"readonly="readonly" disabled="disabled"/>
-													~
-													<input class="form-control form-control-sm" name="reqEndYmd" id="reqEndYmd" type="text" style="display:inline-block;width:43%;" readonly="readonly" disabled="disabled"/>
-												</div>
-												<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%; font-size: 13px;">W/O생성구분</label>
-												<div class="col-lg-3">
-													<input class="form-control form-control-sm" name="woDivNm" id="woDivNm" type="text" style="width:100%" readonly="readonly" disabled="disabled"/>
+													<select class="form-control form-control-sm" name="woDiv" id="woDiv" disabled="disabled"></select>
 												</div>
 											</div>
 
 											<div class="col-lg-12">
-												<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">계획자</label>
+												<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">planUserId</label>
 												<div class="col-lg-3">
-													<input class="form-control form-control-sm" name="planUserId" id="planUserId" type="text" style="display:inline-block;width:40%;"/>
+													<input class="form-control form-control-sm editInput" name="planUserId" id="planUserId" type="text" readonly="readonly" style="display:inline-block;width:40%;"/>
 													<a id="planUserCdBtn" href="javascript:" style="cursor:pointer;"><i class="fab fa-sistrix"></i></a>
-													<input class="form-control form-control-sm" name="planUserDesc" id="planUserDesc" type="text" readonly="readonly" style="display:inline-block;width:45%;"/>
+													<input class="form-control form-control-sm editInput" name="planUserDesc" id="planUserDesc" type="text" readonly="readonly" style="display:inline-block;width:49%;"/>
 												</div>
-												<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">계획부서</label>
+												<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">planOrgCd</label>
 												<div class="col-lg-3">
-													<input class="form-control form-control-sm" name="planOrgCd" id="planOrgCd" type="text" style="display:inline-block;width:40%;"/>
-													<a id="PlanOrgCdBtn" href="javascript:" style="cursor:pointer;"><i class="fab fa-sistrix"></i></a>
-													<input class="form-control form-control-sm" name="planOrgCdDesc" id="planOrgCdDesc" type="text" readonly="readonly" style="display:inline-block;width:45%;"/>
+													<input class="form-control form-control-sm editInput" name="planOrgCd" id="planOrgCd" type="text" readonly="readonly" style="display:inline-block;width:40%;"/>
+													<a id="planOrgCdBtn" href="javascript:" style="cursor:pointer;"><i class="fab fa-sistrix"></i></a>
+													<input class="form-control form-control-sm editInput" name="planOrgCdDesc" id="planOrgCdDesc" type="text" readonly="readonly" style="display:inline-block;width:49%;"/>
 												</div>
-												<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">첨부파일</label>
+												<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">fileAtchId</label>
 												<div class="col-lg-3">
 													<input class="form-control" name="fileAtchId" id="fileAtchId" type="hidden"/>
 													<a id="btnfileAtchPop" href="javascript:" style="cursor:pointer;"><i id="atchIcon" class="fab fa-sistrix" style="font-size:25px;"></i></a>
 												</div>
 											</div>
 											<div class="col-lg-12">
-												<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">작업자</label>
+												<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">workUserId</label>
 												<div class="col-lg-3">
-													<input class="form-control form-control-sm" name="workUserId" id="workUserId" type="text" style="display:inline-block;width:40%;"/>
+													<input class="form-control form-control-sm" name="workUserId" id="workUserId" type="text" readonly="readonly" style="display:inline-block; background-color:#fff; width:40%;"/>
 													<a id="workUserCdBtn" href="javascript:" style="cursor:pointer;"><i class="fab fa-sistrix"></i></a>
-													<input class="form-control form-control-sm" name="workUserNm" id="workUserNm" type="text" readonly="readonly" style="display:inline-block;width:45%;"/>
+													<input class="form-control form-control-sm" name="workUserNm" id="workUserNm" type="text" readonly="readonly" style="display:inline-block; width:49%;"/>
 												</div>
-												<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">작업부서</label>
+												<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">orgCd</label>
 												<div class="col-lg-3">
-													<input class="form-control form-control-sm" name="orgCd" id="orgCd" type="text" style="display:inline-block;width:40%;"/>
+													<input class="form-control form-control-sm editInput" name="orgCd" id="orgCd" type="text" readonly="readonly" style="display:inline-block;width:40%;"/>
 													<a id="orgCdBtn" href="javascript:" style="cursor:pointer;"><i class="fab fa-sistrix"></i></a>
-													<input class="form-control form-control-sm" name="orgDesc" id="orgDesc" type="text" readonly="readonly" style="display:inline-block;width:45%;"/>
+													<input class="form-control form-control-sm editInput" name="orgDesc" id="orgDesc" type="text" readonly="readonly" style="display:inline-block; width:49%;"/>
 												</div>
 											</div>
-
 											<div class="col-lg-12">
-												<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%; font-size: 13px;">계획작업기간</label>
-												<div class="col-lg-7" style="display: inline-flex;">
-													<input type="text" class="form-control" name="planStartYmd" id="planStartYmd"  placeholder="yyyy-mm-dd" style="width:60%; display: inline-block;">
-													<div class='input-group date' id='startTimeGrp'>
-														<input type='text' class="form-control" id="planStartTime" name="planStartTime" value="00:00" />
-														<span class="input-group-addon">
-															<span class="glyphicon glyphicon-time"></span>
-														</span>
-													</div>
+												<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">brokenDt</label><!-- 고장시간 -->
+												<div class="col-lg-2" style="padding-right : 0px;">
+													<input type="text" class="form-control editInput" name="brokenStartYmd" id="brokenStartYmd"  placeholder="yyyy-mm-dd" readonly="readonly" style="width:75%; display: inline-block;">
+													<label for="brokenStartYmd" style="cursor:pointer; margin-left: 10px; margin-right:10px; align-self: center;"><i class="far fa-calendar-alt"></i></label>
+												</div>
+												<div class="col-lg-2" style="padding : 0px;">
+<!-- 													<div class='input-group date' id='brokenStartTimeGrp'> -->
+														<input type="text" class="form-control editInput" id="brokenStartTime" name="brokenStartTime" value="00:00" maxlength="5" onkeyup="timeColon(this)" />
+<!-- 														<span class="input-group-addon"> -->
+<!-- 															<span class="glyphicon glyphicon-time"></span> -->
+<!-- 														</span> -->
+<!-- 													</div> -->
+												</div>
+												<div class="col-lg-1" style="padding: 0px; text-align: center; width: 5%;">
 													<i class="fas fa-ellipsis-h" style="margin-top: 10px;"></i>
-													<input type="text" class="form-control" name="planEndYmd" id="planEndYmd"  placeholder="yyyy-mm-dd" style="width:60%; display: inline-block;">
-													<div class='input-group date' id='endTimeGrp'>
-														<input type='text' class="form-control" id="planEndTime" name="planEndTime" value="00:00"/>
-														<span class="input-group-addon">
-															<span class="glyphicon glyphicon-time"></span>
-														</span>
-													</div>
+												</div>
+												<div class="col-lg-2" style="padding : 0px;">
+													<input type="text" class="form-control" name="brokenEndYmd" id="brokenEndYmd"  placeholder="yyyy-mm-dd" disabled="disabled" readonly="readonly" style="width:75%; display: inline-block;">
+													<label for="brokenEndYmd" style="cursor:pointer; margin-left: 10px; margin-right:10px; align-self: center;"><i class="far fa-calendar-alt"></i></label>
+												</div>
+												<div class="col-lg-2" style="padding : 0px;">
+<!-- 													<div class='input-group date' id='brokenEndTimeGrp'> -->
+														<input type="text" class="form-control" id="brokenEndTime" name="brokenEndTime" value="00:00" disabled="disabled" />
+<!-- 														<span class="input-group-addon"> -->
+<!-- 															<span class="glyphicon glyphicon-time"></span> -->
+<!-- 														</span> -->
+<!-- 													</div> -->
 												</div>
 											</div>
 											<div class="col-lg-12" style="margin-bottom:1%;">
-												<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%; font-size: 13px;">작업지시내용</label>
-												<div class="col-lg-7">
-													<textarea class="form-control col-sm-5" rows="2" name="workDesc" id="workDesc"></textarea>
+												<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">planYmd</label><!-- 계획작업기간 -->
+												<div class="col-lg-2" style="padding-right : 0px;">
+													<input type="text" class="form-control editInput" name="planStartYmd" id="planStartYmd"  placeholder="yyyy-mm-dd" readonly="readonly" style="background-color: #fff; width:75%; display: inline-block;">
+													<label for="planStartYmd" style="cursor:pointer; margin-left: 10px; margin-right:10px; align-self: center;"><i class="far fa-calendar-alt"></i></label>
 												</div>
-												<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%; font-size: 13px;">주요지시사항</label>
-												<div class="col-lg-3">
-													<textarea class="form-control col-sm-5" rows="2" name="cmmnt" id="cmmnt"></textarea>
+												<div class="col-lg-2" style="padding : 0px;">
+<!-- 													<div class='input-group date' id='startTimeGrp'> -->
+														<input type="text" class="form-control editInput" id="planStartTime" name="planStartTime" value="00:00" maxlength="5" onkeyup="timeColon(this); workTimeValidate('planStartYmd', 'planStartTime', 'planEndYmd', 'planEndTime');" />
+<!-- 														<span class="input-group-addon"> -->
+<!-- 															<span class="glyphicon glyphicon-time"></span> -->
+<!-- 														</span> -->
+<!-- 													</div> -->
+												</div>
+												<div class="col-lg-1" style="padding: 0px; text-align: center; width: 5%;">
+													<i class="fas fa-ellipsis-h" style="margin-top: 10px;"></i>
+												</div>
+												<div class="col-lg-2" style="padding : 0px;">
+													<input type="text" class="form-control editInput" name="planEndYmd" id="planEndYmd"  placeholder="yyyy-mm-dd" readonly="readonly" style="background-color: #fff; width:75%; display: inline-block;">
+													<label for="planEndYmd" style="cursor:pointer; margin-left: 10px; margin-right:10px; align-self: center;"><i class="far fa-calendar-alt"></i></label>
+												</div>
+												<div class="col-lg-2" style="padding : 0px;">
+<!-- 													<div class='input-group date' id='endTimeGrp'> -->
+														<input type="text" class="form-control editInput" id="planEndTime" name="planEndTime" value="00:00" maxlength="5" onkeyup="timeColon(this); workTimeValidate('planStartYmd', 'planStartTime', 'planEndYmd', 'planEndTime');" />
+<!-- 														<span class="input-group-addon"> -->
+<!-- 															<span class="glyphicon glyphicon-time"></span> -->
+<!-- 														</span> -->
+<!-- 													</div> -->
+												</div>
+											</div>
+<!-- 											<div class="col-lg-12" style="margin-bottom:1%;"> -->
+<!-- 												<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">workDesc</label> -->
+<!-- 												<div class="col-lg-11"> -->
+<!-- 													<textarea class="form-control editInput" rows="3" name="workDesc" id="workDesc"></textarea> -->
+<!-- 												</div> -->
+<!-- 											</div> -->
+											<div class="col-lg-12" style="margin-bottom:1%;">
+												<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">majorCmmnt</label>
+												<div class="col-lg-11">
+													<textarea class="form-control editInput" rows="3" name="cmmnt" id="cmmnt"></textarea>
 												</div>
 											</div>
 										</div>
@@ -370,12 +411,19 @@
 										<div class="tab-pane show" id="tabs-2">
 											<div class="box ui-sortable-handle">
 												<header>
-													<h5>작업</h5>
+													<h5>work</h5>
 													<div class="toolbar">
-														<div class="" style="text-align:right;">
-															<button type="button" class="btn btn-light btn-sm" id="jobAddRowSave">Add</button>
-															<button type="button" class="btn btn-light btn-sm" id="jobDelRowSave">Delete</button>
-															<button type="button" class="btn btn-light btn-sm" id="jobCancelBtnSave">Cancel</button>
+														<h5>workSdt</h5>
+														<div class="btn-group">
+															<input class="form-control" name="stdNo" id="stdNo" type="text" style="display:inline-block;width:20%;"/>
+															<a id="stdNoBtn" href="javascript:" style="cursor:pointer;"><i class="fab fa-sistrix"></i></a>
+															<input class="form-control" name="stdNm" id="stdNm" type="text" readonly="readonly" style="display:inline-block;width:30%; background-color: #fff; "/>
+															<button type="button" class="btn btn-light btn-sm editBtn" id="applyBtn" style="display:contents; margin-right: 5px;">적용</button>
+														</div>
+														<div class="btn-group">
+															<button type="button" class="btn btn-light btn-sm editBtn" id="jobAddRowSave" style="margin-right: 5px;">add</button>
+															<button type="button" class="btn btn-light btn-sm editBtn" id="jobDelRowSave" style="margin-right: 5px;">delete</button>
+															<button type="button" class="btn btn-light btn-sm editBtn" id="jobCancelBtnSave" style="margin-right: 5px;">cancel</button>
 															<a id="toggleBtn0" href="#defaultTable0" data-toggle="collapse" class="btn btn-sm btn-default minimize-box" aria-expanded="true" style="font-size: 17px; margin-left: 10px;">
 																<i class="fa fa-angle-up"></i>
 															</a>
@@ -384,47 +432,47 @@
 												</header>
 											</div>
 											<div id="defaultTable0" class="body collapse in">
-												<div style="position: grid;height:150px;" name="jobListNm" id="grid-parent1">
+												<div style="position: grid;height:200px;" name="jobListNm" id="grid-parent1">
 												    <div id="jobList" data-ax5grid="jobList" data-ax5grid-config="{ showLineNumber: true, showRowSelector: true, sortable: true, header: {align:'center'}, dsNm:'ds_JobList', grdNm:'작업' }" style="height: 100%;"></div>
 												</div>
 											</div>
 											<div class="box ui-sortable-handle">
 												<header>
-													<h5>인건비</h5>
+													<h5>laborCost</h5>
 													<div class="toolbar">
 														<div class="" style="text-align:right;">
-															<button type="button" class="btn btn-light btn-sm" id="craftAddRowSave">Add</button>
-															<button type="button" class="btn btn-light btn-sm" id="craftDelRowSave">Delete</button>
-															<button type="button" class="btn btn-light btn-sm" id="craftCancelBtnSave">Cancel</button>
+															<button type="button" class="btn btn-light btn-sm editBtn" id="craftAddRowSave">add</button>
+															<button type="button" class="btn btn-light btn-sm editBtn" id="craftDelRowSave">delete</button>
+															<button type="button" class="btn btn-light btn-sm editBtn" id="craftCancelBtnSave">cancel</button>
 															<a id="toggleBtn1" href="#defaultTable1" data-toggle="collapse" class="btn btn-sm btn-default minimize-box" aria-expanded="true" style="font-size: 17px; margin-left: 10px;">
-																<i class="fa fa-angle-down"></i>
+																<i class="fa fa-angle-up"></i>
 															</a>
 														</div>
 													</div>
 												</header>
 											</div>
 											<div id="defaultTable1" class="body collapse in">
-												<div style="position: grid;height:150px;" name="craftListNm" id="grid-parent1">
+												<div style="position: grid;height:200px;" name="craftListNm" id="grid-parent1">
 												    <div id="craftList" data-ax5grid="craftList" data-ax5grid-config="{ showLineNumber: true, showRowSelector: true, sortable: true, header: {align:'center'}, dsNm:'ds_CraftList', grdNm:'인건비' }" style="height: 100%;"></div>
 												</div>
 											</div>
 											<div class="box ui-sortable-handle">
 												<header>
-													<h5>자재</h5>
+													<h5>material</h5>
 													<div class="toolbar">
 														<div class="" style="text-align:right;">
-															<button type="button" class="btn btn-light btn-sm" id="materialAddRowSave">Add</button>
-															<button type="button" class="btn btn-light btn-sm" id="materialDelRowSave">Delete</button>
-															<button type="button" class="btn btn-light btn-sm" id="materialCancelBtnSave">Cancel</button>
+															<button type="button" class="btn btn-light btn-sm editBtn" id="materialAddRowSave">add</button>
+															<button type="button" class="btn btn-light btn-sm editBtn" id="materialDelRowSave">delete</button>
+															<button type="button" class="btn btn-light btn-sm editBtn" id="materialCancelBtnSave">cancel</button>
 															<a id="toggleBtn2" href="#defaultTable2" data-toggle="collapse" class="btn btn-sm btn-default minimize-box" aria-expanded="true" style="font-size: 17px; margin-left: 10px;">
-																<i class="fa fa-angle-down"></i>
+																<i class="fa fa-angle-up"></i>
 															</a>
 														</div>
 													</div>
 												</header>
 											</div>
 											<div id="defaultTable2" class="body collapse in">
-												<div style="position: grid;height:150px;" id="grid-parent1">
+												<div style="position: grid;height:200px;" id="grid-parent1">
 												    <div id="materialList" data-ax5grid="materialList" data-ax5grid-config="{ showLineNumber: true, showRowSelector: true, sortable: true, header: {align:'center'}, dsNm:'ds_MaterialList', grdNm:'자재' }" style="height: 100%;"></div>
 												</div>
 											</div>

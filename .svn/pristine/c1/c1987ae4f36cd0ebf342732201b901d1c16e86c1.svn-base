@@ -1,0 +1,307 @@
+<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
+<%@include file="/jsp/comm/include/baseSetting.jsp" %>
+<html>
+<head>
+	<meta charset="UTF-8">
+	<!--IE Compatibility modes-->
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <!--Mobile first-->
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!-- The above 3 meta tags *must* come first in the head; any other head content must come *after* these tags -->
+    <jsp:include page="/jsp/comm/include/clientLib.jsp">
+		<jsp:param value="보전자재월별수불현황" name="title"/>
+    </jsp:include>
+
+	<!-- Bootstrap -->
+    <ut:link href="${contextPath}/js/framework/bootstrap/public/assets/lib/bootstrap/css/bootstrap.css" rel="stylesheet"></ut:link>
+
+	<!-- Font Awesome -->
+	<ut:link href="${contextPath}/js/framework/bootstrap/public/assets/lib/font-awesome/css/font-awesome.css" rel="stylesheet"></ut:link>
+
+    <!-- Metis core stylesheet -->
+    <ut:link href="${contextPath}/js/framework/bootstrap/public/assets/css/main.css" rel="stylesheet"></ut:link>
+
+    <!-- Common : Session Info -->
+	<ut:script src="${contextPath}/pw/jsp/common/utils/common.js"/>
+	<ut:script src="${contextPath}/pw/jsp/common/tree/commonTree.js"/>
+	<%@include file="/jsp/comm/include/sessionInfo.jsp" %>
+
+	<!--  차크 관련 -->
+    <ut:script src="${contextPath}/js/chart/highcharts.js"/>
+    <ut:script src="${contextPath}/js/chart/exporting.js"/>
+
+	<!-- JavaScript Logic 처리 -->
+	<ut:script src="${contextPath}/pw/jsp/st/ST1201.js"></ut:script>
+
+	<!-- HTTP Request Parameter 처리 -->
+	<script type="text/javascript">
+// 		var orderCd = ${param.orderCd};
+// 		var orderVer = ${param.orderVer};
+	</script>
+
+	<style>
+		.col-form-label { padding: 0px; font-size: 13px;}
+		.form-control { font-weight: bold; font-size: 12px;}
+
+		.tg  {border-collapse:collapse;border-color:#9ABAD9;border-spacing:0;border-style:solid;border-width:1px;}
+		.tg td{background-color:#EBF5FF;border-color:#9ABAD9;border-style:solid;border-width:0px;color:#444;
+  			font-family:Arial, sans-serif;font-size:14px;overflow:hidden;padding:10px 10px;word-break:normal;}
+		.tg th{background-color:#409cff;border-color:#9ABAD9;border-style:solid;border-width:0px;color:#fff;
+  			font-family:Arial, sans-serif;font-size:14px;font-weight:normal;overflow:hidden;padding:10px 10px;word-break:normal;}
+		.tg .tg-zo77{background-color:#D2E4FC;border-color:inherit;color:#444444;font-weight:bold;text-align:center;vertical-align:top;inline-size:120px;}
+		.tg .tg-c3ow{border-color:inherit;text-align:center;vertical-align:top;inline-size:120px;inline-size:120px;}
+		.tg .tg-ydyv{background-color:#D2E4FC;border-color:inherit;text-align:right;vertical-align:top;inline-size:120px;}
+		.tg .tg-7btt{border-color:inherit;font-weight:bold;text-align:center;vertical-align:top;inline-size:120px;}
+		.tg .tg-svo0{background-color:#D2E4FC;border-color:inherit;text-align:center;vertical-align:top;inline-size:120px;}
+		.tg .tg-jmht{background-color:#D2E4FC;border-color:inherit;font-weight:bold;text-align:center;vertical-align:top;inline-size:120px;}
+		.tg .tg-dvpl{border-color:inherit;text-align:right;vertical-align:top}
+
+
+		.tg .tg-ar6z{background-color:#d2e4fc;border-color:inherit;text-align:left;vertical-align:top;text-align:right;inline-size:280px;}
+		.tg .tg-7bta{border-color:inherit;font-weight:bold;text-align:center;vertical-align:top;inline-size:200px;}
+	</style>
+
+</head>
+<body class="  ">
+<!--
+	Class Name 	: IN0101.jsp
+	Description : Menu Management - Add / Delete / Cancel
+ -->
+	<div class="bg-dark dk" id="wrap">
+		<div id="contents">
+			<div class="inner bg-light lter">
+
+				<div class="row">
+					<div class="col-lg-12">
+						<div class="box">
+							<header>
+								<div class="icons" id="menuFavorites">
+									<img id=menuFavoritesImg src="${contextPath}/images/common/favorOff.png"">
+								</div>
+								<div class="icons" id="menuHelp">
+									<img id=menuHelpImg src="${contextPath}/images/common/help.png">
+								</div>
+								<h5 id="menuPath">현황통계 > 보전자재월별수불현황</h5>
+
+								<div class="toolbar">
+									<nav style="padding: 6px;">
+										<button type="button" class="btn btn-primary" id="formRetrieve">retrieve</button>
+									</nav>
+								</div>
+							</header>
+						</div>
+
+						<div class="box">
+							<div class="row">
+								<form id="searchForm" action="" >
+									<div class="col-lg-12">
+										<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">plantCode</label>
+									    <div class="col-lg-2">
+									      <select class="form-control" name="plantCodeS" id="plantCodeS" disabled="disabled"></select>
+									    </div>
+									    <label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">factoryCode</label>
+									    <div class="col-lg-2">
+									      <select class="form-control" name="factoryCodeS" id="factoryCodeS"></select>
+									    </div>
+										<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">조회 기간</label>
+										<div class="col-lg-3">
+											<div class="input-group" data-ax5picker="basic">
+									            <input type="text" class="form-control" placeholder="yyyy-mm-dd" id="fStartDate" name="fStartDate">
+									            <span class="input-group-addon">~</span>
+									            <input type="text" class="form-control" placeholder="yyyy-mm-dd" id="fEndDate" name="fEndDate">
+									            <span class="input-group-addon"><i class="far fa-calendar-alt"></i></span>
+									        </div>
+										</div>
+									</div>
+									<div class="col-lg-12">
+										<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">partTypeCd</label>
+									    <div class="col-lg-2">
+									    	<select class="sel_st1" name="partTypeCdS" id="partTypeCdS" multiple="multiple"></select>
+									    </div>
+									    <label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">관리유형</label>
+									    <div class="col-lg-2">
+									    	<select class="sel_st1" name="partStsS" id="partStsS" multiple="multiple"></select>
+									    </div>
+									    <label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">창고구분</label>
+									    <div class="col-lg-2">
+									    	<select class="sel_st1" name="wrhsCdS" id="wrhsCdS" multiple="multiple"></select>
+									    </div>
+                                    </div>
+								</form>
+							</div>
+						</div>
+
+						<div class="row">
+							<div class="col-lg-12">
+								<ul class="nav nav-tabs" id="tabs">
+									<li class="nav-item">
+										<a class="nav-link active in" data-toggle="tab" href="#tabs-1">월별수불현황리스트</a>
+									</li>
+									<li class="nav-item">
+										<a class="nav-link" data-toggle="tab" href="#tabs-2">관리품입출고차트</a>
+									</li>
+									<li class="nav-item">
+										<a class="nav-link" data-toggle="tab" href="#tabs-3">출고관리품입출고차트</a>
+									</li>
+								</ul>
+								<div class="tab-content">
+									<div class="tab-pane fade active" id="tabs-1" style="height:670px;">
+										<div class="panel-body" style="position:grid; height:670px; padding-top: 5px; padding-right: 0px; padding-left: 0px;">
+								    		<div id="st1201List" data-ax5grid="st1201List" data-ax5grid-config="{ showLineNumber: true, showRowSelector: true, autowidth:true, sortable: false, header: {align:'center'}, dsNm:'ds_ST1201List', grdNm:'월별수불현황리스트'}" style="height: 100%;"></div>
+										</div>
+									</div>
+									<div class="tab-pane show" id="tabs-2">
+										<div class="row">
+											<div class="col-lg-8">
+							    				<div id="chartGrid" style="width: 99%; height: 670px; margin: 0 auto"></div>
+											</div>
+											<div class="col-lg-4">
+<!-- 												<div class="box" > -->
+<!-- 													<h5 style="font-size: 1.1em;color: blue; " >ㅇ 재고보유금액(관리품/비관리품) : <label id="totalStockAmt">0</label></h5> -->
+<!-- 												</div> -->
+												<br>
+												<table class="tg">
+													<thead>
+  														<tr>
+    														<td class="tg-7bta">재고보유금액(원)</td>
+    														<td class="tg-ar6z"><label id="totalStockAmt">0</label></td>
+  														</tr>
+  														<tr>
+    														<td class="tg-7bta">실시간 재고보유금액(원)</td>
+    														<td class="tg-ar6z"><label id="totalUnitCost">0</label></td>
+  														</tr>
+													</thead>
+												</table>
+												<br>
+												<br>
+
+
+												<table class="tg">
+													<thead>
+  														<tr>
+    														<th class="tg-7btt" colspan="4">자재현황(수량,금액)</th>
+  														</tr>
+													</thead>
+													<tbody>
+  														<tr>
+    														<td class="tg-svo0"></td>
+    														<td class="tg-zo77">전월</td>
+    														<td class="tg-jmht">당월</td>
+    														<td class="tg-jmht">%</td>
+  														</tr>
+  														<tr>
+															<td class="tg-7btt">입고수량(건)</td>
+															<td class="tg-dvpl"><label id="inputPart4">0</label></td>
+															<td class="tg-dvpl" id="td1"><label id="inputPart5">0</label></td>
+															<td class="tg-c3ow"><label id="inputPart6">0</label></td>
+  														</tr>
+													    <tr>
+													    	<td class="tg-jmht">입고금액(원)</td>
+													    	<td class="tg-ydyv"><label id="inputPart1">0</label></td>
+													    	<td class="tg-ydyv" id="td2"><label id="inputPart2">0</label></td>
+													    	<td class="tg-svo0"><label id="inputPart3">0</label></td>
+													    </tr>
+													    <tr>
+													    	<td class="tg-7btt">출고수량(건)</td>
+													    	<td class="tg-dvpl"><label id="outPart4">0</label></td>
+													    	<td class="tg-dvpl" id="td3"><label id="outPart5">0</label></td>
+													    	<td class="tg-c3ow"><label id="outPart6">0</label></td>
+													    </tr>
+													    <tr>
+													    	<td class="tg-jmht">출고금액(원)</td>
+													    	<td class="tg-ydyv"><label id="outPart1">0</label></td>
+													    	<td class="tg-ydyv" id="td4"><label id="outPart2">0</label></td>
+													    	<td class="tg-svo0"><label id="outPart3">0</label></td>
+													    </tr>
+													</tbody>
+												</table>
+
+
+<!-- 												<div class="box" > -->
+<!-- 													<h5 style="font-size: 1.1em;color: blue; " >ㅇ 자재현황(입고) </h5> -->
+<!-- 													<h5 style="font-size: 1.1em;color: blue; " >전월 : <label id="inputPart1">0</label></h5> -->
+<!-- 													<h5 style="font-size: 1.1em;color: blue; " >당월 : <label id="inputPart2">0</label></h5> -->
+<!-- 													<h5 style="font-size: 1.1em;color: blue; " >증가율 : <label id="inputPart3">0</label>%</h5> -->
+<!-- 												</div> -->
+<!-- 												<div class="box" > -->
+<!-- 													<h5 style="font-size: 1.1em;color: blue; " >ㅇ 자재현황(입고) </h5> -->
+<!-- 													<h5 style="font-size: 1.1em;color: blue; " >전월 : <label id="inputPart4">0</label>EA</h5> -->
+<!-- 													<h5 style="font-size: 1.1em;color: blue; " >당월 : <label id="inputPart5">0</label>EA</h5> -->
+<!-- 													<h5 style="font-size: 1.1em;color: blue; " >증가율 : <labelid="inputPart6">0</label>%</h5> -->
+<!-- 												</div> -->
+<!-- 												<div class="box"> -->
+<!-- 													<h5 style="font-size: 1.1em;color: red; " >ㅇ 자재현황(출고)</h5> -->
+<!-- 													<h5 style="font-size: 1.1em;color: red; " >전월 : <label id="outPart1">0</label></h5> -->
+<!-- 													<h5 style="font-size: 1.1em;color: red; " >당월 : <label id="outPart2">0</label></h5> -->
+<!-- 													<h5 style="font-size: 1.1em;color: red; " >증가율 : <label id="outPart3">0</label>%</h5> -->
+<!-- 												</div> -->
+<!-- 												<div class="box" > -->
+<!-- 													<h5 style="font-size: 1.1em;color: red; " >ㅇ 자재현황(출고)</h5> -->
+<!-- 													<h5 style="font-size: 1.1em;color: red; " >전월 : <label id="outPart4">0</label>EA</h5> -->
+<!-- 													<h5 style="font-size: 1.1em;color: red; " >당월 : <label id="outPart5">0</label>EA</h5> -->
+<!-- 													<h5 style="font-size: 1.1em;color: red; " >증가율 : <label id="outPart6">0</label%</h5> -->
+<!-- 												</div> -->
+											</div>
+										</div>
+									</div>
+									<div class="tab-pane show" id="tabs-3">
+										<div class="row">
+											<div class="col-lg-8">
+							    				<div id="chartGrid2" style="width: 99%; height: 670px; margin: 0 auto"></div>
+											</div>
+											<div class="col-lg-4">
+												<br>
+												<table class="tg">
+													<thead>
+  														<tr>
+    														<th class="tg-7btt" colspan="4">자재현황(수량,금액)</th>
+  														</tr>
+													</thead>
+													<tbody>
+  														<tr>
+    														<td class="tg-svo0"></td>
+    														<td class="tg-zo77">전월</td>
+    														<td class="tg-jmht">당월</td>
+    														<td class="tg-jmht">%</td>
+  														</tr>
+  														<tr>
+															<td class="tg-7btt">입고수량(건)</td>
+															<td class="tg-dvpl"><label id="ninputPart4">0</label></td>
+															<td class="tg-dvpl" id="td1"><label id="ninputPart5">0</label></td>
+															<td class="tg-c3ow"><label id="ninputPart6">0</label></td>
+  														</tr>
+													    <tr>
+													    	<td class="tg-jmht">입고금액(원)</td>
+													    	<td class="tg-ydyv"><label id="ninputPart1">0</label></td>
+													    	<td class="tg-ydyv" id="td2"><label id="ninputPart2">0</label></td>
+													    	<td class="tg-svo0"><label id="ninputPart3">0</label></td>
+													    </tr>
+													    <tr>
+													    	<td class="tg-7btt">출고수량(건)</td>
+													    	<td class="tg-dvpl"><label id="noutPart4">0</label></td>
+													    	<td class="tg-dvpl" id="td3"><label id="noutPart5">0</label></td>
+													    	<td class="tg-c3ow"><label id="noutPart6">0</label></td>
+													    </tr>
+													    <tr>
+													    	<td class="tg-jmht">출고금액(원)</td>
+													    	<td class="tg-ydyv"><label id="noutPart1">0</label></td>
+													    	<td class="tg-ydyv" id="td4"><label id="noutPart2">0</label></td>
+													    	<td class="tg-svo0"><label id="noutPart3">0</label></td>
+													    </tr>
+													</tbody>
+												</table>
+											</div>
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div><!-- // row -->
+				</div><!-- // row -->
+			</div><!-- // row -->
+		</div><!-- // contents -->
+	</div><!-- // body -->
+	<!--Bootstrap -->
+	<ut:script src="${contextPath}/js/framework/bootstrap/public/assets/lib/bootstrap/js/bootstrap.js"></ut:script>
+</body>
+</html>

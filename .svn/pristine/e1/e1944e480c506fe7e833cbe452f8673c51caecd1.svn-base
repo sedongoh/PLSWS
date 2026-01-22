@@ -1,0 +1,132 @@
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>IDR</title>
+
+<style>
+.bodyScroll {
+	scrollbar-face-color: #FFFFFF;
+	scrollbar-shadow-color: #e7e7e7;
+	scrollbar-highlight-color: #e7e7e7;
+	scrollbar-3dlight-color: #FFFFFF;
+	scrollbar-darkshadow-color: #FFFFFF;
+	scrollbar-track-color: #FFFFFF;
+	scrollbar-arrow-color: #d2d2d2;
+}
+</style>
+
+</head>
+<!--
+		fn_WindowOnLoad()는 DNFrameWork의 PageBase에서 공통으로 사용하는 스크립트 입니다.
+		onload 이벤트 관련 정보를 변경하거나 삭제하지 마세요.
+	-->
+<body topMargin="0" leftMargin="0" rightMargin="0" bottommargin="0"
+	style="FONT-SIZE: 9pt; FONT-FAMILY: gulim" class="bodyScroll">
+<div id="hdivBody"
+	style="width: 100%; word-break: break-all; word-wrap: break-word;">
+<html>
+<head>
+
+<style type="text/css">
+body {
+	background-color: #FFFFFF;
+	font-size: 12px;
+}
+</style>
+</head>
+
+<body leftmargin="20" topmargin="20" marginwidth="0" bgcolor="#FFFFFF">
+    <center>
+	<br/><br/>
+	<b><font size = "5pt">${subject}</font></b></font>
+	<br/><br/>
+	</center>
+	<table width="100%" border="1" cellspacing="1" cellpadding="1" bgcolor="#E2E8F2">
+		<tr>
+			<td width="100%" colspan="3"><b>&nbsp;* 기본사항</b></td>
+		</tr>
+		<tr bgcolor="#FFFFFF">
+			<td width="20%" align="center">현장관리번호</td>
+			<td width="20%" align="center">성 명</td>
+			<td width="60%" align="center">현장명</td>
+		</tr>
+		<tr bgcolor="#FFFFFF">
+			<td width="20%" >${siteMno}</td>
+			<td width="20%" >${pernm}</td>
+			<td width="60%" >${siteNm}</td>
+		</tr>
+		<tr bgcolor="#FFFFFF">
+			<td width="20%" align="center" >급여이체은행</td>
+			<td width="80%" align="center" colspan="2">계좌번호</td>
+		</tr>
+		<tr bgcolor="#FFFFFF">
+			<td width="20%">${siteMno}</td>
+			<td width="80%" colspan="2">${siteMno}</td>
+		</tr>
+		<tr bgcolor="#FFFFFF">
+			<td width="20%" align="center">지 급</td>
+			<td width="20%" align="center">공 제</td>
+			<td width="60%" align="center">실수령액</td>
+		</tr>
+		<tr bgcolor="#FFFFFF">
+			<td width="20%" align="right">${pymntTotamt}</td>
+			<td width="20%" align="right">${deducTotamt}</td>
+			<td width="60%" align="right">${rpymntAmt}</td>
+		</tr>
+	</table>
+	<br/>
+	<table width="100%" border="1" cellspacing="1" cellpadding="1" bgcolor="#E2E8F2">
+		<tr>
+			<td width="100%" colspan="4"><b>&nbsp;* 지급내역</b></td>
+		</tr>
+		<tr bgcolor="#FFFFFF">
+			<td width="25%" align="center">기본급</td>
+			<td width="25%" align="center">연장근로수당</td>
+			<td width="25%" align="center">전월소급분</td>
+			<td width="25%" align="center">기타</td>
+		</tr>
+		<tr bgcolor="#FFFFFF">
+			<td width="25%" align="right">${amt1}</td>
+			<td width="25%" align="right">${amt2}</td>
+			<td width="25%" align="right">${amt3}</td>
+			<td width="25%" align="right">${amt4}</td>
+		</tr>
+	</table>
+	<br/>
+	<table width="100%" border="1" cellspacing="1" cellpadding="1" bgcolor="#E2E8F2">
+		<tr>
+			<td width="100%" colspan="4"><b>&nbsp;* 공제내역</b></td>
+		</tr>
+		<tr bgcolor="#FFFFFF">
+			<td width="25%" align="center">소득세</td>
+			<td width="25%" align="center">주민세</td>
+			<td width="25%" align="center">고용보험</td>
+			<td width="25%" align="center">건강보험</td>
+		</tr>
+		<tr bgcolor="#FFFFFF">
+			<td width="25%" align="right">${amt5}</td>
+			<td width="25%" align="right">${amt6}</td>
+			<td width="25%" align="right">${amt7}</td>
+			<td width="25%" align="right">${amt8}</td>
+		</tr>
+		<tr bgcolor="#FFFFFF">
+			<td width="25%" align="center">국민연금</td>
+			<td width="25%" align="center">&nbsp;</td>
+			<td width="25%" align="center">&nbsp;</td>
+			<td width="25%" align="center">&nbsp;</td>
+		</tr>
+		<tr bgcolor="#FFFFFF">
+			<td width="25%" align="right">${amt9}</td>
+			<td width="25%" align="right">&nbsp;</td>
+			<td width="25%" align="right">&nbsp;</td>
+			<td width="25%" align="right">&nbsp;</td>
+		</tr>
+	</table>
+	<center>
+	<br/>
+	- 귀하의 노고에 감사드립니다 -
+	<br/>
+	</center>
+	<right>(주)대우건설</right>
+</body>
+</html>

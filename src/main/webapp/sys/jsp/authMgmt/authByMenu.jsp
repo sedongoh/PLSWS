@@ -42,14 +42,17 @@
 					<div class="col-lg-12">
 						<div class="box">
 							<header>
-								<div class="icons">
-									<i class="fa fa-th-large"></i>
+								<div class="icons" id="menuFavorites">
+									<img id=menuFavoritesImg src="${contextPath}/images/common/favorOff.png"">
+								</div>
+								<div class="icons" id="menuHelp">
+									<img id=menuHelpImg src="${contextPath}/images/common/help.png">
 								</div>
 								<h5 id="menuPath">시스템관리 > 권한관리 > 권한 VS 메뉴</h5>
 
 								<div class="toolbar">
 									<nav style="padding: 6px;">
-										<button type="button" class="btn btn-primary" id="authByMenuSave">저장</button>
+										<button type="button" class="btn btn-primary" id="authByMenuSave">save</button>
 									</nav>
 								</div>
 							</header>
@@ -105,7 +108,7 @@
 									<div class="table" style="margin: 10px 0px;"><!-- table wrapper -->
 										<p class="title"><span id="orgTreeTitle">메뉴목록</span> <span></span> <strong id="listCnt2"></strong>
 											<span class="pull-right">
-												<button type="button" class="btn btn-light btn-sm" id="cancelBtnSave">Cancel</button>
+												<button type="button" class="btn btn-light btn-sm" id="cancelBtnSave">cancel</button>
 											</span>
 										</p>
 									</div>

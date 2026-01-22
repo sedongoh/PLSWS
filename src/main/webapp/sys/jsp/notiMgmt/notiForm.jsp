@@ -48,15 +48,18 @@
 					<div class="col-lg-12">
 						<div class="box">
 							<header>
-								<div class="icons">
-									<i class="fa fa-th-large"></i>
+								<div class="icons" id="menuFavorites">
+									<img id=menuFavoritesImg src="${contextPath}/images/common/favorOff.png"">
+								</div>
+								<div class="icons" id="menuHelp">
+									<img id=menuHelpImg src="${contextPath}/images/common/help.png">
 								</div>
 								<h5 id="menuPath">시스템관리 > 공지사항 > 공지사항</h5>
 
 								<div class="toolbar">
 									<nav style="padding: 6px;">
-										<button type="button" class="btn btn-primary" id="formSave">저장</button>
-										<button type="button" class="btn btn-primary" id="formRetrieve">조회</button>
+										<button type="button" class="btn btn-primary" id="formSave">save</button>
+										<button type="button" class="btn btn-primary" id="formRetrieve">retrieve</button>
 									</nav>
 								</div>
 							</header>
@@ -64,7 +67,6 @@
 						<div class="box">
 							<div class="row">
 								<form id="searchForm" action="" >
-									<input type="hidden" id="notiDiv" name="notiDiv" value="notice" />
 									<div class="col-lg-12">
 										<div class="col-lg-4">
 											<label class="col-lg-3 col-form-label" style="text-align:right;line-height: 250%;">검색일자</label>
@@ -97,12 +99,9 @@
 									<header>
 										<h5>공지사항</h5>
 										<div class="" style="text-align:right;">
-											<button type="button" class="btn btn-light btn-sm" id="addRowSave">Add</button>
-											<button type="button" class="btn btn-light btn-sm" id="delRowSave">Delete</button>
-											<button type="button" class="btn btn-light btn-sm" id="cancelBtnSave">Cancel</button>
-											<button type="button" class="btn btn-light btn-sm" id="speechBtn" style="display:none;">TTS</button>
-											<button type="button" class="btn btn-light btn-sm" id="speechAzureBtn" style="display:none;">STT(Azure)</button>
-											<button type="button" class="btn btn-light btn-sm" id="complexBtn" style="display:none;">복합</button>
+											<button type="button" class="btn btn-light btn-sm" id="addRowSave">add</button>
+											<button type="button" class="btn btn-light btn-sm" id="delRowSave">delete</button>
+											<button type="button" class="btn btn-light btn-sm" id="cancelBtnSave">cancel</button>
 										</div>
 									</header>
 								</div>

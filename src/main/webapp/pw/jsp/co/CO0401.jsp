@@ -22,7 +22,7 @@
 	<%@include file="/jsp/comm/include/sessionInfo.jsp" %>
 	<!-- JavaScript Logic 처리 -->
 	<ut:script src="${contextPath}/pw/jsp/co/CO0401.js"></ut:script>
-	
+
 	<!-- HTTP Request Parameter  -->
 	<script type="text/javascript">
 	</script>
@@ -51,8 +51,8 @@
 
 								<div class="toolbar">
 									<nav style="padding: 6px;">
-										<button type="button" class="btn btn-primary" id="formSave">Save</button>
-										<button type="button" class="btn btn-primary" id="formRetrieve">Retrieve</button>
+										<button type="button" class="btn btn-primary" id="formSave">save</button>
+										<button type="button" class="btn btn-primary" id="formRetrieve">retrieve</button>
 									</nav>
 								</div>
 							</header>
@@ -67,7 +67,13 @@
 										    <div class="col-lg-4">
 										      <input class="form-control" name="tradeNmS" id="tradeNmS" type="text" style=""/>
 										    </div>
-										  </div>
+										</div>
+										<div class="col-lg-6">
+											<label class="col-lg-2 col-form-label" style="text-align:right;line-height: 250%;">업체구분</label>
+											<div class="col-lg-4">
+												<select class="form-control" name="tradeDivS" id="tradeDivS"></select>
+											</div>
+										</div>
 									</div>
 								</form>
 							</div>
@@ -79,9 +85,9 @@
 									<header>
 										<h5>거레처</h5>
 										<div class="" style="text-align:right;">
-											<button type="button" class="btn btn-light btn-sm" id="addRowSave">Add</button>
-											<button type="button" class="btn btn-light btn-sm" id="delRowSave">Delete</button>
-											<button type="button" class="btn btn-light btn-sm" id="cancelBtnSave">Cancel</button>
+											<button type="button" class="btn btn-light btn-sm" id="addRowSave">add</button>
+<!-- 											<button type="button" class="btn btn-light btn-sm" id="delRowSave">delete</button> -->
+											<button type="button" class="btn btn-light btn-sm" id="cancelBtnSave">cancel</button>
 										</div>
 									</header>
 								</div>
@@ -95,6 +101,12 @@
 										<form id="tradeForm" action="" >
 											<div class="col-lg-12">
 												<div class="col-lg-4">
+													<label class="col-lg-5 col-form-label" style="text-align:right;line-height: 250%;">업체구분</label>
+													<div class="col-lg-7">
+														<select class="form-control" name="tradeDiv" id="tradeDiv"></select>
+													</div>
+												</div>
+												<div class="col-lg-4">
 													<label class="col-lg-5 col-form-label" style="text-align:right;line-height: 250%;">업체코드</label>
 													<div class="col-lg-7">
 														<input class="form-control" name="tradeCd" id="tradeCd" type="text" style="width:100%;" readonly />
@@ -104,12 +116,6 @@
 													<label class="col-lg-5 col-form-label" style="text-align:right;line-height: 250%;">업체명</label>
 													<div class="col-lg-7">
 														<input class="form-control" name="tradeNm" id="tradeNm" type="text"/>
-													</div>
-												</div>
-												<div class="col-lg-4">
-													<label class="col-lg-5 col-form-label" style="text-align:right;line-height: 250%;">업체구분</label>
-													<div class="col-lg-7">
-														<select class="form-control" name="tradeDiv" id="tradeDiv"></select>
 													</div>
 												</div>
 											</div>

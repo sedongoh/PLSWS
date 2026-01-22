@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--************************************************************************************
+* Program Name :
+* Description :
+* Author :
+* Created Date :    <![CDATA[ /* favorites.retrieveFavorites */ ]]>
+* SQL 목록
+***************************************************************************************
+* SQLID                 설명
+***************************************************************************************
+*************************************************************************************-->
+<mapper namespace="favorites">
+    <insert id="insertFavorites" parameterType="map" >
+        <![CDATA[ /* favorites.insertFavorites */ ]]>
+        INSERT INTO SC_FAVORITES (
+               USER_ID
+             , MENU_CD
+             , USE_YN
+             , FST_REG_DT
+             , FST_REG_USER_ID
+             , FNL_EDIT_DT
+             , FNL_EDIT_USER_ID
+         )
+         VALUES (
+               #{userId}
+             , #{menuCd}
+             , 'Y'
+             , GETDATE()
+             , #{fstRegUserId}
+             , GETDATE()
+             , #{fnlEditUserId}
+         )
+
+    </insert>
+
+    <update id="updateFavorites" parameterType="map" >
+        <![CDATA[ /* favorites.updateFavorites */ ]]>
+        UPDATE SC_FAVORITES
+           SET USE_YN           = #{useYn}
+             , FNL_EDIT_DT      = GETDATE()
+             , FNL_EDIT_USER_ID = #{fnlEditUserId}
+         WHERE USER_ID = #{userId}
+           AND MENU_CD = #{menuCd}
+    </update>
+
+    <delete id="deleteFavorites" parameterType="map" >
+        <![CDATA[ /* favorites.deleteFavorites */ ]]>
+        DELETE SC_FAVORITES
+         WHERE USER_ID = #{userId}
+           AND MENU_CD = #{menuCd}
+    </delete>
+</mapper>

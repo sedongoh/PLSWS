@@ -1,0 +1,313 @@
+package com.bplus.pw.eq.controller;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.RequestMapping;
+
+import com.bplus.pw.eq.service.EQ0101Service;
+import com.bplus.pw.eq.service.EQ0201Service;
+import com.bplus.pw.eq.service.EQ0501Service;
+
+import idr.basis.data.GridData;
+import idr.common.utils.RequestUtil;
+import idr.extend.core.mvc.BqsRequest;
+import idr.extend.core.mvc.BqsResponse;
+import idr.extend.core.mvc.context.WebContext;
+
+/**
+ * <pre>
+ * ---------------------------------------------------------------
+ * System Class :
+ * Program Name : EQ0101Controller
+ * Description : 설비 등록/수정/삭제를 위한 controller 클래스
+ * Author : Jun.
+ * Created Date : 2013-12-10
+ * History
+ * ---------------------------------------------------------------
+ * Updated Date          Name    Reason
+ * ---------------------------------------------------------------
+ *
+ * ---------------------------------------------------------------
+ * </pre>
+ * @author jun
+ * @version 1.0
+ */
+@Controller
+@RequestMapping("/pw/eq/*")
+public class EQ0501Controller {
+	/**
+	 * log 처리를 위한 변수 선언
+	 */
+	private static final Logger logger = LoggerFactory.getLogger(EQ0501Controller.class);
+
+	@Autowired
+	private EQ0501Service service;
+
+	/**
+	 * <pre>
+	 *  금형 종류별 목록 조회
+	 * </pre>
+	 * @param request
+	 * @param response
+	 */
+	@RequestMapping("retrieveEQ0501TpList.*")
+	public void retrieveEQ0501List(BqsRequest request, BqsResponse response) {
+
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		List<Map<String, Object>> eq0101List = service.retrieveEQ0501TpList(map);
+		response.setList("ds_EQ0501List", eq0101List);
+	}
+
+	/**
+	 * <pre>
+	 *  금형 투입설비별 목록 조회
+	 * </pre>
+	 * @param request
+	 * @param response
+	 */
+	@RequestMapping("retrieveEQ0501EqList.*")
+	public void retrieveEQ0501EqList(BqsRequest request, BqsResponse response) {
+
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		List<Map<String, Object>> eq0101List = service.retrieveEQ0501EqList(map);
+		response.setList("ds_EQ0501List", eq0101List);
+	}
+
+	/**
+	 * <pre>
+	 *  스펙 목록 조회
+	 * </pre>
+	 * @param request
+	 * @param response
+	 */
+	@RequestMapping("retrieveEQ0501SpecList.*")
+	public void retrieveEQ0501SpecList(BqsRequest request, BqsResponse response) {
+
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+
+		List<Map<String, Object>> specList = service.retrieveEQ0501SpecList(map);
+		response.setList("ds_EQ0501SpecList", specList);
+
+	}
+
+	/**
+	 * <pre>
+	 *  작업이력 목록 조회
+	 * </pre>
+	 * @param request
+	 * @param response
+	 */
+	@RequestMapping("retrieveEQ0501WoHist.*")
+	public void retrieveEQ0501WoHist(BqsRequest request, BqsResponse response) {
+
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+
+		List<Map<String, Object>> woHist = service.retrieveEQ0501WoHist(map);
+		response.setList("ds_EQ0501WoHist", woHist);
+
+	}
+
+	/**
+	 * <pre>
+	 *  설비히스토리 목록 조회
+	 * </pre>
+	 * @param request
+	 * @param response
+	 */
+	@RequestMapping("retrieveEQ0501EqHist.*")
+	public void retrieveEQ0501EqHist(BqsRequest request, BqsResponse response) {
+
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+
+		List<Map<String, Object>> eqHist = service.retrieveEQ0501EqHist(map);
+		response.setList("ds_EQ0501EqHist", eqHist);
+
+	}
+
+	/**
+	 * <pre>
+	 *  작업표준 목록 조회
+	 * </pre>
+	 * @param request
+	 * @param response
+	 */
+	@RequestMapping("retrieveEQ0501EqStd.*")
+	public void retrieveEQ0501EqStd(BqsRequest request, BqsResponse response) {
+
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+
+		List<Map<String, Object>> eqStd = service.retrieveEQ0501EqStd(map);
+		response.setList("ds_EQ0501EqStd", eqStd);
+
+	}
+
+	/**
+	 * <pre>
+	 *  설비 목록 추가/수정/삭제
+	 * </pre>
+	 * @param request
+	 * @param response
+	 */
+	@RequestMapping("saveEQ0501.*")
+	public void saveEQ0501(BqsRequest request, BqsResponse response) {
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		GridData<HashMap> eq0501List= request.getGridData("ds_EQ0501List", HashMap.class); //설비 정보;
+		GridData<HashMap> specList= request.getGridData("ds_EQ0501SpecList", HashMap.class); //스펙 정보;
+		GridData<HashMap> eqHist= request.getGridData("ds_EQ0501EqHist", HashMap.class); //이력 정보;
+		GridData<HashMap> eqStd= request.getGridData("ds_EQ0501EqStd", HashMap.class); //작업표준 정보;
+		GridData<HashMap> eq0508MList= request.getGridData("ds_EQ0508MList", HashMap.class); //자산정보;
+		GridData<HashMap> eq0501SList= request.getGridData("ds_EQ0501SList", HashMap.class); //Serial 정보;
+		GridData<HashMap> eq0501EList= request.getGridData("ds_EQ0501EList", HashMap.class); //Serial 정보;
+
+		service.saveEqProcessAll(eq0501List,specList,eqHist,eqStd, eq0508MList, eq0501SList, eq0501EList, map);
+	}
+
+	/**
+	 * <pre>
+	 *  점검이력 Tab 조회
+	 * </pre>
+	 * @param request
+	 * @param response
+	 */
+	@RequestMapping("retrieveEQ0501InspHist.*")
+	public void retrieveEQ0501InspHist(BqsRequest request, BqsResponse response) {
+
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+
+		List<Map<String, Object>> ds_InspHistList = service.retrieveEQ0501InspHist(map);
+		response.setList("ds_EQ0501InspHistList", ds_InspHistList);
+
+	}
+
+	/**
+	 * <pre>
+	 *  점검이력 Tab 마스터 조회
+	 * </pre>
+	 * @param request
+	 * @param response
+	 */
+	@RequestMapping("retrieveEQ0501Insp.*")
+	public void retrieveEQ0501Insp(BqsRequest request, BqsResponse response) {
+
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+
+		List<Map<String, Object>> ds_InspList = service.retrieveEQ0501Insp(map);
+		response.setList("ds_EQ0501InspList", ds_InspList);
+
+	}
+
+	/**
+	 * <pre>
+	 *  Revision 목록 조회
+	 * </pre>
+	 * @param request
+	 * @param response
+	 */
+	@RequestMapping("retrieveEQ0501RList.*")
+	public void retrieveEQ0501RList(BqsRequest request, BqsResponse response) {
+
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		List<Map<String, Object>> eq0501RList = service.retrieveEQ0501RList(map);
+		response.setList("ds_EQ0501RList", eq0501RList);
+	}
+
+	/**
+	 * <pre>
+	 *  Revision 스펙 목록 조회
+	 * </pre>
+	 * @param request
+	 * @param response
+	 */
+	@RequestMapping("retrieveEQ0502RList.*")
+	public void retrieveEQ0502RList(BqsRequest request, BqsResponse response) {
+
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		List<Map<String, Object>> eq0502RList = service.retrieveEQ0502RList(map);
+		response.setList("ds_EQ0502RList", eq0502RList);
+	}
+
+	/**
+	 * <pre>
+	 *  설비 공통규격 목록 조회
+	 * </pre>
+	 * @param request
+	 * @param response
+	 */
+	@RequestMapping("retrieveEQ0508MList.*")
+	public void retrieveEQ0508MList(BqsRequest request, BqsResponse response) {
+
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		List<Map<String, Object>> eq0508MList = service.retrieveEQ0508MList(map);
+		response.setList("ds_EQ0508MList", eq0508MList);
+	}
+
+	/**
+	 * <pre>
+	 *  설비 공통규격 리비전 목록 조회
+	 * </pre>
+	 * @param request
+	 * @param response
+	 */
+	@RequestMapping("retrieveEQ0508RList.*")
+	public void retrieveEQ0508RList(BqsRequest request, BqsResponse response) {
+
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		List<Map<String, Object>> eq0508RList = service.retrieveEQ0508RList(map);
+		response.setList("ds_EQ0508RList", eq0508RList);
+	}
+
+	/**
+	 * <pre>
+	 *  표준규격 적용 시 규격항목 데이터 조회
+	 * </pre>
+	 * @param request
+	 * @param response
+	 */
+	@RequestMapping("retrieveEQ0501SpecItemList.*")
+	public void retrieveEQ0501SpecItemList(BqsRequest request, BqsResponse response) {
+
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		List<Map<String, Object>> specItemList = service.retrieveEQ0501SpecItemList(map);
+		response.setList("ds_SpecItemList", specItemList);
+
+	}
+
+	/**
+	 * <pre>
+	 *  금형마스터 Serial 리스트 조회
+	 * </pre>
+	 * @param request
+	 * @param response
+	 */
+	@RequestMapping("retrieveEQ0501SerialList.*")
+	public void retrieveEQ0501SerialList(BqsRequest request, BqsResponse response) {
+
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		List<Map<String, Object>> serialList = service.retrieveEQ0501SerialList(map);
+		response.setList("ds_EQ0501SList", serialList);
+
+	}
+
+	/**
+	 * <pre>
+	 *  금형마스터 투입가능설비 리스트 조회
+	 * </pre>
+	 * @param request
+	 * @param response
+	 */
+	@RequestMapping("retrieveEQ0501EList.*")
+	public void retrieveEQ0501EList(BqsRequest request, BqsResponse response) {
+
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		List<Map<String, Object>> eq0501EList = service.retrieveEQ0501EList(map);
+		response.setList("ds_EQ0501EList", eq0501EList);
+
+	}
+
+}

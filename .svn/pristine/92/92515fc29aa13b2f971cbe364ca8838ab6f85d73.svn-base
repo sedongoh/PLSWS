@@ -1,0 +1,720 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--************************************************************************************
+* Program Name : Code
+* Description : 투자실행목록 조회/등록/수정/삭제
+* Author :
+* Created Date :
+* SQL 목록
+***************************************************************************************
+* SQLID                 설명
+***************************************************************************************
+* retrieveIM0201MList : 투자실행목록 조회
+* retrieveIM0201PList : 투자실행목록 조회
+* insertIM0201P : 설비PO 추가
+* updateIM0201P : 설비PO 수정
+* deleteIM0201P : 설비PO 삭제
+*************************************************************************************-->
+<mapper namespace="im0201">
+     <select id="retrieveIM0201MList" parameterType="map" resultType="map" >
+         <![CDATA[ /* im0201.retrieveIM0201MList */ ]]>
+         SELECT
+                X.INVST_NO
+              , X.INVST_NM
+              , X.INVST_TP
+              , dbo.FN_NAME(X.INVST_TP, 'INVST_TP') AS INVST_TP_NM
+              , X.INVST_YYYY
+              , X.BUDGET_DIV
+              , dbo.FN_NAME(X.BUDGET_DIV, 'BUDGET_DIV') AS BUDGET_DIV_NM
+              , X.DRAFT_USER_ID
+              , USER_NM AS DRAFT_USER_NM
+              , X.PRCS_STS
+              , dbo.FN_NAME(X.PRCS_STS, 'PRCS_STS') AS PRCS_STS_NM
+              , X.REQ_BUDGET
+              , X.INVST_STR_YM
+              , X.INVST_END_YM
+              , X.FILE_ATCH_ID
+              , X.FST_REG_DT
+              , X.FST_REG_USER_ID
+              , X.FNL_EDIT_DT
+              , X.FNL_EDIT_USER_ID
+              , Y.CMPL_APPR_STS
+           FROM IM0101M X
+           LEFT OUTER JOIN SC_USER ON (USER_ID = DRAFT_USER_ID)
+           LEFT OUTER JOIN IM0201C Y ON (X.INVST_NO = Y.INVST_NO)
+          WHERE 1=1
+          <if test="fInvstTp != null &amp;&amp; fInvstTp != ''">
+            AND X.INVST_TP IN (${fInvstTp})
+          </if>
+          <if test="fInvstNm != null &amp;&amp; fInvstNm != ''">
+            AND UPPER(X.INVST_NM) LIKE '%' + UPPER(#{fInvstNm}) + '%'
+          </if>
+          <if test="fPrcsSts != null &amp;&amp; fPrcsSts != ''">
+            AND X.PRCS_STS IN (${fPrcsSts})
+          </if>
+          ORDER BY X.FST_REG_DT DESC
+     </select>
+
+    <select id="retrieveIM0201PList" parameterType="map" resultType="map" >
+         <![CDATA[ /* im0201.retrieveIM0201PList */ ]]>
+         SELECT
+                X.INVST_NO
+              , X.PO_NO
+              , X.PO_STS
+              , dbo.FN_NAME(X.PO_STS,'PO_STS')PO_STS_NM
+              , X.TRADE_CD
+              , Y.TRADE_NM
+              , X.CNTR_YMD
+              , X.INSP_STR_YMD
+              , X.INSP_END_YMD
+              , X.FST_REG_DT
+              , X.FST_REG_USER_ID
+              , X.FNL_EDIT_DT
+              , X.FNL_EDIT_USER_ID
+              , (SELECT PRCS_STS FROM IM0101M WHERE INVST_NO = X.INVST_NO) AS PRCS_STS
+           FROM IM0201P X
+           LEFT OUTER JOIN CO0601M Y ON (Y.TRADE_CD = X.TRADE_CD)
+          WHERE X.INVST_NO = #{invstNo}
+          ORDER BY PO_NO ASC
+     </select>
+
+     <insert id="insertIM0201P" parameterType="map" >
+        <![CDATA[ /* im0201.insertIM0201P */ ]]>
+        INSERT INTO IM0201P (
+              INVST_NO
+             , PO_NO
+             , PO_STS
+             , TRADE_CD
+             , CNTR_YMD
+             , INSP_STR_YMD
+             , INSP_END_YMD
+             , FST_REG_DT
+             , FST_REG_USER_ID
+             , FNL_EDIT_DT
+             , FNL_EDIT_USER_ID
+        )
+        VALUES (
+               #{invstNo}
+             , #{poNo}
+             , #{poSts}
+             , #{tradeCd}
+             , #{cntrYmd}
+             , #{inspStrYmd}
+             , #{inspEndYmd}
+             , GETDATE()
+             , #{fstRegUserId}
+             , GETDATE()
+             , #{fnlEditUserId}
+        )
+    </insert>
+
+    <update id="updateIM0201P" parameterType="map" >
+        <![CDATA[ /* im0201.updateIM0201P */ ]]>
+        UPDATE IM0201P
+           SET
+               PO_STS           = #{poSts}
+             , TRADE_CD         = #{tradeCd}
+             , CNTR_YMD         = #{cntrYmd}
+             , INSP_STR_YMD     = #{inspStrYmd}
+             , INSP_END_YMD     = #{inspEndYmd}
+             , FNL_EDIT_DT      = GETDATE()
+             , FNL_EDIT_USER_ID = #{fnlEditUserId}
+         WHERE INVST_NO = #{invstNo}
+           AND PO_NO = #{poNo}
+    </update>
+
+    <delete id="deleteIM0201P" parameterType="map" >
+        <![CDATA[ /* im0201.deleteIM0201P */ ]]>
+        DELETE
+          FROM IM0201P
+         WHERE INVST_NO = #{invstNo}
+           AND PO_NO = #{poNo}
+    </delete>
+
+    <select id="retrieveIM0201FList" parameterType="map" resultType="map" >
+         <![CDATA[ /* im0201.retrieveIM0201FList */ ]]>
+         SELECT
+                X.INVST_NO
+              , X.FILE_ATCH_ID
+              , (SELECT COUNT(*) FROM SC_FILE WHERE FILE_ATCH_ID = X.FILE_ATCH_ID) AS FILE_CNT
+              , Z.FILE_NM AS FILE_ATCH_NM
+              , CONVERT(VARCHAR,X.REG_DATE, 23) REG_DATE
+              , X.APPR_YN
+              , X.FST_REG_DT
+              , X.FST_REG_USER_ID
+              , X.FNL_EDIT_DT
+              , X.FNL_EDIT_USER_ID
+              , (SELECT PRCS_STS FROM IM0101M WHERE INVST_NO = X.INVST_NO) AS PRCS_STS
+           FROM IM0201F X
+          INNER JOIN SC_FILE_ATCH Y ON (Y.FILE_ATCH_ID = X.FILE_ATCH_ID)
+          INNER JOIN SC_FILE Z ON (Z.FILE_ATCH_ID = Y.FILE_ATCH_ID)
+
+          WHERE X.INVST_NO = #{invstNo}
+     </select>
+
+     <insert id="insertIM0201F" parameterType="map" >
+        <![CDATA[ /* im0201.insertIM0201F */ ]]>
+        INSERT INTO IM0201F (
+               INVST_NO
+             , FILE_ATCH_ID
+             , REG_DATE
+             , APPR_YN
+             , FST_REG_DT
+             , FST_REG_USER_ID
+             , FNL_EDIT_DT
+             , FNL_EDIT_USER_ID
+        )
+        VALUES (
+               #{invstNo}
+             <if test="fileAtchId == ''">
+             , null
+             </if>
+             <if test="fileAtchId != ''">
+             , #{fileAtchId}
+             </if>
+             , #{regDate}
+             , #{apprYn}
+             , GETDATE()
+             , #{fstRegUserId}
+             , GETDATE()
+             , #{fnlEditUserId}
+        )
+    </insert>
+
+    <update id="updateIM0201F" parameterType="map" >
+        <![CDATA[ /* im0201.updateIM0201F */ ]]>
+        UPDATE IM0201F
+           SET
+               APPR_YN          = #{apprYn}
+             , FNL_EDIT_DT      = GETDATE()
+             , FNL_EDIT_USER_ID = #{fnlEditUserId}
+         WHERE INVST_NO = #{invstNo}
+           AND FILE_ATCH_ID = #{fileAtchId}
+    </update>
+
+    <delete id="deleteFileAtch" parameterType="map" >
+        <![CDATA[ /* im0201.deleteFileAtch */ ]]>
+        DELETE
+          FROM SC_FILE_ATCH
+         WHERE FILE_ATCH_ID = #{fileAtchId}
+    </delete>
+
+    <delete id="deleteFile" parameterType="map" >
+        <![CDATA[ /* im0201.deleteFile */ ]]>
+        DELETE
+          FROM SC_FILE
+         WHERE FILE_ATCH_ID = #{fileAtchId}
+    </delete>
+
+    <delete id="deleteIM0201F" parameterType="map" >
+        <![CDATA[ /* im0201.deleteIM0201F */ ]]>
+        DELETE
+          FROM IM0201F
+         WHERE INVST_NO = #{invstNo}
+           AND FILE_ATCH_ID = #{fileAtchId}
+    </delete>
+
+    <select id="retrieveIM0201IList" parameterType="map" resultType="map" >
+         <![CDATA[ /* im0201.retrieveIM0201IList */ ]]>
+         SELECT
+                INVST_NO
+              , PO_NO
+              , INSPCT_CNT
+              , INSPCT_YMD
+              , INSPCT_RSLT
+              , INSPCT_YN
+              , FILE_ATCH_ID
+              , (SELECT COUNT(*) FROM SC_FILE WHERE FILE_ATCH_ID = X.FILE_ATCH_ID) AS FILE_CNT
+              , (SELECT PRCS_STS FROM IM0101M WHERE INVST_NO = X.INVST_NO) AS PRCS_STS
+           FROM IM0201I X
+          WHERE INVST_NO = #{invstNo}
+            AND PO_NO = #{poNo}
+     </select>
+
+     <insert id="insertIM0201I" parameterType="map" >
+        <![CDATA[ /* im0201.insertIM0201I */ ]]>
+        INSERT INTO IM0201I (
+               INVST_NO
+             , PO_NO
+             , INSPCT_CNT
+             , INSPCT_YMD
+             , INSPCT_RSLT
+             , INSPCT_YN
+             , FILE_ATCH_ID
+             , FST_REG_DT
+             , FST_REG_USER_ID
+             , FNL_EDIT_DT
+             , FNL_EDIT_USER_ID
+        )
+        VALUES (
+               #{invstNo}
+             , #{poNo}
+             , #{inspctCnt}
+             , #{inspctYmd}
+             , #{inspctRslt}
+             , #{inspctYn}
+             , #{fileAtchId}
+             , GETDATE()
+             , #{fstRegUserId}
+             , GETDATE()
+             , #{fnlEditUserId}
+        )
+    </insert>
+
+    <update id="updateIM0201I" parameterType="map" >
+        <![CDATA[ /* im0201.updateIM0201I */ ]]>
+        UPDATE IM0201I
+           SET
+               INSPCT_RSLT      = #{inspctRslt}
+             , INSPCT_YN        = #{inspctYn}
+             , FILE_ATCH_ID     = #{fileAtchId}
+             , FNL_EDIT_DT      = GETDATE()
+             , FNL_EDIT_USER_ID = #{fnlEditUserId}
+         WHERE INVST_NO = #{invstNo}
+           AND PO_NO = #{poNo}
+           AND INSPCT_CNT = #{inspctCnt}
+    </update>
+
+    <delete id="deleteIM0201I" parameterType="map" >
+        <![CDATA[ /* im0201.deleteIM0201I */ ]]>
+        DELETE
+          FROM IM0201I
+         WHERE INVST_NO = #{invstNo}
+           AND PO_NO = #{poNo}
+           AND INSPCT_CNT = #{inspctCnt}
+    </delete>
+
+    <select id="retrieveIM0201DList" parameterType="map" resultType="map" >
+         <![CDATA[ /* im0201.retrieveIM0201DList */ ]]>
+         SELECT
+                D.INVST_NO
+              , D.EQ_NO
+              , M.EQ_NM
+              , D.CMMNT
+              , D.REQ_AMT
+              , D.PR_NO
+              , D.PO_NO
+              , D.INPUT_DIV
+              , D.EQ_CLASS_INFO
+              , D.FILE_ATCH_ID
+              , (SELECT COUNT(*) FROM SC_FILE WHERE FILE_ATCH_ID = D.FILE_ATCH_ID) AS FILE_CNT
+              , D.FST_REG_USER_ID
+              , (SELECT PRCS_STS FROM IM0101M WHERE INVST_NO = D.INVST_NO) AS PRCS_STS
+           FROM IM0101D D
+           LEFT OUTER JOIN EQ0101M M ON (D.EQ_NO = M.EQ_NO)
+          WHERE D.INVST_NO = #{invstNo}
+     </select>
+
+     <insert id="insertIM0201D" parameterType="map" >
+        <![CDATA[ /* im0201.insertIM0201D */ ]]>
+        INSERT INTO IM0101D (
+               INVST_NO
+             , EQ_NO
+             , CMMNT
+             , REQ_AMT
+             , PR_NO
+<!--              , PO_NO -->
+             , INPUT_DIV
+             , EQ_CLASS_INFO
+             , FILE_ATCH_ID
+             , FST_REG_DT
+             , FST_REG_USER_ID
+             , FNL_EDIT_DT
+             , FNL_EDIT_USER_ID
+        )
+        VALUES (
+               #{invstNo}
+             , #{eqNo}
+             , #{cmmnt}
+             , #{reqAmt}
+             , #{prNo}
+<!--              , #{poNo} -->
+             , #{inputDiv}
+             , #{eqClassInfo}
+             , #{fileAtchId}
+             , GETDATE()
+             , #{fstRegUserId}
+             , GETDATE()
+             , #{fnlEditUserId}
+        )
+    </insert>
+
+    <update id="updateIM0201D" parameterType="map" >
+        <![CDATA[ /* im0201.updateIM0201D */ ]]>
+        UPDATE IM0101D
+           SET
+               EQ_CLASS_INFO    = #{eqClassInfo}
+             , FILE_ATCH_ID     = #{fileAtchId}
+             , FNL_EDIT_DT      = GETDATE()
+             , FNL_EDIT_USER_ID = #{fnlEditUserId}
+         WHERE INVST_NO = #{invstNo}
+<!--            AND PO_NO = #{poNo} -->
+           AND EQ_NO = #{eqNo}
+    </update>
+    <update id="updateEQ0101MFileAtchId" parameterType="map" >
+        <![CDATA[ /* im0201.updateEQ0101MFileAtchId */ ]]>
+
+    </update>
+
+    <delete id="deleteIM0201D" parameterType="map" >
+        <![CDATA[ /* im0201.deleteIM0201D */ ]]>
+        DELETE
+          FROM IM0101D
+         WHERE INVST_NO = #{invstNo}
+<!--            AND PO_NO = #{poNo} -->
+           AND EQ_NO = #{eqNo}
+    </delete>
+
+
+    <select id="retrieveIM0201SList" parameterType="map" resultType="map" >
+         <![CDATA[ /* im0201.retrieveIM0201SList */ ]]>
+         SELECT
+                X.INVST_NO
+              , X.PO_NO
+              , X.SAFE_NO
+              , X.SAFE_USER_ID
+              , Y.USER_NM AS SAFE_USER_NM
+              , X.SAFE_REQ_NM
+              , X.SAFE_REQ_YMD
+              , X.SAFE_WORK_YMD
+              , X.SAFE_WORK_RSLT
+              , X.SAFE_APPR_STS
+              , dbo.FN_NAME(SAFE_APPR_STS, 'SAFE_APPR_STS') AS SAFE_APPR_STS_NM
+              , X.FST_REG_DT
+              , X.FST_REG_USER_ID
+              , X.FNL_EDIT_DT
+              , X.FNL_EDIT_USER_ID
+              , (SELECT PRCS_STS FROM IM0101M WHERE INVST_NO = X.INVST_NO) AS PRCS_STS
+           FROM IM0201S X
+           LEFT OUTER JOIN SC_USER Y ON (Y.USER_ID = X.SAFE_USER_ID)
+          WHERE X.INVST_NO = #{invstNo}
+            AND X.PO_NO = #{poNo}
+     </select>
+
+    <insert id="insertIM0201S" parameterType="map" >
+        <![CDATA[ /* im0201.insertIM0201S */ ]]>
+        INSERT INTO IM0201S (
+               INVST_NO
+             , PO_NO
+             , SAFE_NO
+             , SAFE_USER_ID
+             , SAFE_REQ_NM
+             , SAFE_REQ_YMD
+             , SAFE_WORK_YMD
+             , SAFE_WORK_RSLT
+             , SAFE_APPR_STS
+             , FST_REG_DT
+             , FST_REG_USER_ID
+             , FNL_EDIT_DT
+             , FNL_EDIT_USER_ID
+        )
+        VALUES (
+               #{invstNo}
+             , #{poNo}
+             , #{safeNo}
+             , #{safeUserId}
+             , #{safeReqNm}
+             , #{safeReqYmd}
+             , #{safeWorkYmd}
+             , #{safeWorkRslt}
+             , #{safeApprSts}
+             , GETDATE()
+             , #{fstRegUserId}
+             , GETDATE()
+             , #{fnlEditUserId}
+        )
+    </insert>
+
+    <update id="updateIM0201S" parameterType="map" >
+        <![CDATA[ /* im0201.updateIM0201S */ ]]>
+        UPDATE IM0201S
+           SET
+               SAFE_USER_ID            = #{safeUserId}
+             , SAFE_REQ_NM          = #{safeReqNm}
+             , SAFE_REQ_YMD          = #{safeReqYmd}
+             , SAFE_WORK_YMD          = #{safeWorkYmd}
+             , SAFE_WORK_RSLT          = #{safeWorkRslt}
+             , FNL_EDIT_DT      = GETDATE()
+             , FNL_EDIT_USER_ID = #{fnlEditUserId}
+         WHERE INVST_NO = #{invstNo}
+           AND PO_NO = #{poNo}
+           AND SAFE_NO = #{safeNo}
+    </update>
+
+    <delete id="deleteIM0201S" parameterType="map" >
+        <![CDATA[ /* im0201.deleteIM0201S */ ]]>
+        DELETE
+          FROM IM0201S
+         WHERE INVST_NO = #{invstNo}
+           AND PO_NO = #{poNo}
+           AND SAFE_NO = #{safeNo}
+    </delete>
+
+    <select id="retrieveIM0201RList" parameterType="map" resultType="map" >
+         <![CDATA[ /* im0201.retrieveIM0201RList */ ]]>
+         SELECT
+                X.INVST_NO
+              , X.PO_NO
+              , X.RCV_CNT
+              , X.RCV_YMD
+              , X.RCV_INSPCT_RSLT
+              , X.RCV_YN
+              , X.FST_REG_DT
+              , X.FST_REG_USER_ID
+              , X.FNL_EDIT_DT
+              , X.FNL_EDIT_USER_ID
+              , (SELECT PRCS_STS FROM IM0101M WHERE INVST_NO = X.INVST_NO) AS PRCS_STS
+           FROM IM0201R X
+          WHERE X.INVST_NO = #{invstNo}
+            AND X.PO_NO = #{poNo}
+     </select>
+
+     <insert id="insertIM0201R" parameterType="map" >
+        <![CDATA[ /* im0201.insertIM0201R */ ]]>
+        INSERT INTO IM0201R (
+               INVST_NO
+             , PO_NO
+             , RCV_CNT
+             , RCV_YMD
+             , RCV_INSPCT_RSLT
+             , RCV_YN
+             , FST_REG_DT
+             , FST_REG_USER_ID
+             , FNL_EDIT_DT
+             , FNL_EDIT_USER_ID
+        )
+        VALUES (
+               #{invstNo}
+             , #{poNo}
+             , #{rcvCnt}
+             , #{rcvYmd}
+             , #{rcvInspctRslt}
+             , #{rcvYn}
+             , GETDATE()
+             , #{fstRegUserId}
+             , GETDATE()
+             , #{fnlEditUserId}
+        )
+    </insert>
+
+    <update id="updateIM0201R" parameterType="map" >
+        <![CDATA[ /* im0201.updateIM0201R */ ]]>
+        UPDATE IM0201R
+           SET
+               RCV_INSPCT_RSLT          = #{rcvInspctRslt}
+             , RCV_YN          = #{rcvYn}
+             , FNL_EDIT_DT      = GETDATE()
+             , FNL_EDIT_USER_ID = #{fnlEditUserId}
+         WHERE INVST_NO = #{invstNo}
+           AND PO_NO = #{poNo}
+           AND RCV_CNT = #{rcvCnt}
+    </update>
+
+    <delete id="deleteIM0201R" parameterType="map" >
+        <![CDATA[ /* im0201.deleteIM0201R */ ]]>
+        DELETE
+          FROM IM0201R
+         WHERE INVST_NO = #{invstNo}
+           AND PO_NO = #{poNo}
+           AND RCV_CNT = #{rcvCnt}
+    </delete>
+
+    <select id="retrieveIM0201EList" parameterType="map" resultType="map" >
+         <![CDATA[ /* im0201.retrieveIM0201EList */ ]]>
+         SELECT
+                X.INVST_NO
+              , X.EDUC_CNT
+              , X.EDUC_YMD
+              , X.EDUC_DIV
+              , X.FILE_ATCH_ID
+              , (SELECT COUNT(*) FROM SC_FILE WHERE FILE_ATCH_ID = X.FILE_ATCH_ID) AS FILE_CNT
+              , X.EDUC_CMPL_YN
+              , X.FST_REG_DT
+              , X.FST_REG_USER_ID
+              , X.FNL_EDIT_DT
+              , X.FNL_EDIT_USER_ID
+              , (SELECT PRCS_STS FROM IM0101M WHERE INVST_NO = X.INVST_NO) AS PRCS_STS
+           FROM IM0201E X
+          WHERE X.INVST_NO = #{invstNo}
+     </select>
+
+     <insert id="insertIM0201E" parameterType="map" >
+        <![CDATA[ /* im0201.insertIM0201E */ ]]>
+        INSERT INTO IM0201E (
+               INVST_NO
+             , EDUC_CNT
+             , EDUC_YMD
+             , EDUC_DIV
+             , FILE_ATCH_ID
+             , EDUC_CMPL_YN
+             , FST_REG_DT
+             , FST_REG_USER_ID
+             , FNL_EDIT_DT
+             , FNL_EDIT_USER_ID
+        )
+        VALUES (
+               #{invstNo}
+             , #{educCnt}
+             , #{educYmd}
+             , #{educDiv}
+             <if test="fileAtchId == ''">
+             , null
+             </if>
+             <if test="fileAtchId != ''">
+             , #{fileAtchId}
+             </if>
+             , #{educCmplYn}
+             , GETDATE()
+             , #{fstRegUserId}
+             , GETDATE()
+             , #{fnlEditUserId}
+        )
+    </insert>
+
+    <update id="updateIM0201E" parameterType="map" >
+        <![CDATA[ /* im0201.updateIM0201E */ ]]>
+        UPDATE IM0201E
+           SET
+               EDUC_DIV          = #{educDiv}
+             <if test="fileAtchId == ''">
+             , FILE_ATCH_ID     = null
+             </if>
+             <if test="fileAtchId != ''">
+             , FILE_ATCH_ID     = #{fileAtchId}
+             </if>
+             , EDUC_CMPL_YN          = #{educCmplYn}
+             , FNL_EDIT_DT      = GETDATE()
+             , FNL_EDIT_USER_ID = #{fnlEditUserId}
+         WHERE INVST_NO = #{invstNo}
+           AND EDUC_CNT = #{educCnt}
+    </update>
+
+    <delete id="deleteIM0201E" parameterType="map" >
+        <![CDATA[ /* im0201.deleteIM0201E */ ]]>
+        DELETE
+          FROM IM0201E
+         WHERE INVST_NO = #{invstNo}
+           AND EDUC_CNT = #{educCnt}
+    </delete>
+
+    <select id="retrieveIM0201CList" parameterType="map" resultType="map" >
+         <![CDATA[ /* im0201.retrieveIM0201CList */ ]]>
+         SELECT
+                X.INVST_NO
+              , X.PROD_FIT_YN
+              , X.DLVR_FIT_YN
+              , X.DLVR_FILE_ATCH_ID
+              , X.FILE_ATCH_ID
+              , (SELECT COUNT(*) FROM SC_FILE WHERE FILE_ATCH_ID = X.FILE_ATCH_ID) AS FILE_CNT
+              , X.CMPL_YMD
+              , X.CMPL_APPR_STS
+              , DBO.FN_NAME(ISNULL(X.CMPL_APPR_STS,'APP01'),'APPR_STS') AS CMPL_APPR_STS_NM
+              , X.FST_REG_DT
+              , X.FST_REG_USER_ID
+              , X.FNL_EDIT_DT
+              , X.FNL_EDIT_USER_ID
+              , (SELECT PRCS_STS FROM IM0101M WHERE INVST_NO = X.INVST_NO) AS PRCS_STS
+           FROM IM0201C X
+          WHERE X.INVST_NO = #{invstNo}
+     </select>
+
+     <insert id="insertIM0201C" parameterType="map" >
+        <![CDATA[ /* im0201.insertIM0201C */ ]]>
+        INSERT INTO IM0201C (
+               INVST_NO
+             , PROD_FIT_YN
+             , DLVR_FIT_YN
+             , FILE_ATCH_ID
+             , CMPL_YMD
+             , CMPL_APPR_STS
+             , FST_REG_DT
+             , FST_REG_USER_ID
+             , FNL_EDIT_DT
+             , FNL_EDIT_USER_ID
+        )
+        VALUES (
+               #{invstNo}
+             , #{prodFitYn}
+             , #{dlvrFitYn}
+             <if test="fileAtchId == ''">
+             , null
+             </if>
+             <if test="fileAtchId != ''">
+             , #{fileAtchId}
+             </if>
+             , #{cmplYmd}
+             , #{cmplApprSts}
+             , GETDATE()
+             , #{fstRegUserId}
+             , GETDATE()
+             , #{fnlEditUserId}
+        )
+    </insert>
+
+    <update id="updateIM0201C" parameterType="map" >
+        <![CDATA[ /* im0201.updateIM0201C */ ]]>
+        UPDATE IM0201C
+           SET
+               PROD_FIT_YN        = #{prodFitYn}
+             , DLVR_FIT_YN        = #{dlvrFitYn}
+             <if test="fileAtchId == ''">
+             , FILE_ATCH_ID     = null
+             </if>
+             <if test="fileAtchId != ''">
+             , FILE_ATCH_ID     = #{fileAtchId}
+             </if>
+             , CMPL_YMD           = #{cmplYmd}
+             , FNL_EDIT_DT        = GETDATE()
+             , FNL_EDIT_USER_ID   = #{fnlEditUserId}
+         WHERE INVST_NO = #{invstNo}
+    </update>
+
+    <delete id="deleteIM0201C" parameterType="map" >
+        <![CDATA[ /* im0201.deleteIM0201C */ ]]>
+        DELETE
+          FROM IM0201C
+         WHERE INVST_NO = #{invstNo}
+    </delete>
+
+    <update id="confirmIM0201" parameterType="map" >
+        <![CDATA[ /* im0201.confirmIM0201 */ ]]>
+        UPDATE IM0101M
+           SET
+           	   FNL_EDIT_DT      = GETDATE()
+             , FNL_EDIT_USER_ID = #{fnlEditUserId}
+             , PRCS_STS         = #{prcsSts}
+             <if test="prcsSts == '90'">
+             , CONFIRM_DT       = GETDATE()
+             </if>
+         WHERE INVST_NO IN (${invstNoS})
+           AND PRCS_STS = '20'
+
+    </update>
+
+    <delete id="deleteIM0201IList" parameterType="map" >
+        <![CDATA[ /* im0201.deleteIM0201IList */ ]]>
+        DELETE
+          FROM IM0201I
+         WHERE INVST_NO = #{invstNo}
+           AND PO_NO = #{poNo}
+    </delete>
+
+    <delete id="deleteIM0201SList" parameterType="map" >
+        <![CDATA[ /* im0201.deleteIM0201SList */ ]]>
+        DELETE
+          FROM IM0201S
+         WHERE INVST_NO = #{invstNo}
+           AND PO_NO = #{poNo}
+    </delete>
+
+    <delete id="deleteIM0201RList" parameterType="map" >
+        <![CDATA[ /* im0201.deleteIM0201RList */ ]]>
+        DELETE
+          FROM IM0201R
+         WHERE INVST_NO = #{invstNo}
+           AND PO_NO = #{poNo}
+    </delete>
+
+
+
+</mapper>

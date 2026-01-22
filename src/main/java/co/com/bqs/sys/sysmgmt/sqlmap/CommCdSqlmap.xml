@@ -23,7 +23,7 @@
 <mapper namespace="commCd">
     <select id="retrieveCommGrpCdList" parameterType="map" resultType="map" >
         <![CDATA[ /* commCd.retrieveCommGrpCdList */ ]]>
-        SELECT 
+        SELECT
                SYS_CD
              , COMM_GRP_CD
              , HGR_COMM_GRP_CD
@@ -38,7 +38,7 @@
           FROM SC_COMM_GRP_CD
          WHERE SYS_CD = #{sysCdS}
         <if test="commGrpCdNmS != null &amp;&amp; commGrpCdNmS != ''">
-           AND UPPER(COMM_GRP_CD_NM) LIKE '%'||UPPER(#{commGrpCdNmS})||'%'
+           AND (UPPER(COMM_GRP_CD_NM) LIKE '%' + UPPER(#{commGrpCdNmS}) + '%' OR UPPER(COMM_GRP_CD) LIKE '%' + UPPER(#{commGrpCdNmS}) + '%')
         </if>
         <if test="dutySysCdS != null &amp;&amp; dutySysCdS != ''">
            AND DUTY_SYS_CD = #{dutySysCdS}
@@ -69,9 +69,9 @@
              , #{commGrpCdNm}
              , #{commGrpCdExpl}
              , #{useYn}
-             , SYSDATE
+             , GETDATE()
              , #{fstRegUserId}
-             , SYSDATE
+             , GETDATE()
              , #{fnlEditUserId}
         )
     </insert>
@@ -79,13 +79,13 @@
     <update id="updateCommGrpCd" parameterType="map" >
         <![CDATA[ /* commCd.updateCommGrpCd */ ]]>
         UPDATE SC_COMM_GRP_CD
-           SET 
+           SET
                HGR_COMM_GRP_CD = #{hgrCommGrpCd}
              , DUTY_SYS_CD      = #{dutySysCd}
              , COMM_GRP_CD_NM   = #{commGrpCdNm}
              , COMM_GRP_CD_EXPL = #{commGrpCdExpl}
              , USE_YN           = #{useYn}
-             , FNL_EDIT_DT      = SYSDATE
+             , FNL_EDIT_DT      = GETDATE()
              , FNL_EDIT_USER_ID = #{fnlEditUserId}
          WHERE SYS_CD = #{sysCd}
            AND COMM_GRP_CD = #{commGrpCd}
@@ -101,7 +101,7 @@
 
     <select id="retrieveCommCdList" parameterType="map" resultType="map" >
         <![CDATA[ /* commCd.retrieveCommCdList */ ]]>
-        SELECT 
+        SELECT
                SYS_CD
              , COMM_GRP_CD
              , COMM_CD
@@ -166,9 +166,9 @@
              , #{refCd4}
              , #{refCd5}
              , #{useYn}
-             , SYSDATE
+             , GETDATE()
              , #{fstRegUserId}
-             , SYSDATE
+             , GETDATE()
              , #{fnlEditUserId}
         )
     </insert>
@@ -187,7 +187,7 @@
              , REF_CD_4          = #{refCd4}
              , REF_CD_5          = #{refCd5}
              , USE_YN            = #{useYn}
-             , FNL_EDIT_DT       = SYSDATE
+             , FNL_EDIT_DT       = GETDATE()
              , FNL_EDIT_USER_ID  = #{fnlEditUserId}
          WHERE SYS_CD = #{sysCd}
            AND COMM_GRP_CD = #{commGrpCd}

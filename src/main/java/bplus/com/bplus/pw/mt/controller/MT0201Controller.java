@@ -108,28 +108,28 @@ public class MT0201Controller {
 	/* 계획일 하루전으로 변경 W/O 미생성 대상만 적용 */
 	@RequestMapping("moveDayMT0201.*")
 	public void moveDayMT0201(BqsRequest request, BqsResponse response) {
-		
+
 		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
-	
+
 		service.moveDayMT0201(map);
 	}
 
 	/* 계획일 하루전으로 변경 W/O 미생성 대상만 적용 */
 	@RequestMapping("moveDayMinusMT0201.*")
 	public void moveDayMinusMT0201(BqsRequest request, BqsResponse response) {
-		
+
 		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
-	
+
 		service.moveDayMinusMT0201(map);
 	}
-	
+
 	/* 계획일 하루후로 변경 W/O 미생성 대상만 적용 */
 	@RequestMapping("moveDayPlusMT0201.*")
 	public void moveDayPlusMT0201(BqsRequest request, BqsResponse response) {
-		
+
 		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
-	
+
 		service.moveDayPlusMT0201(map);
-	}	
-	
+	}
+
 }

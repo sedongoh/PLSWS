@@ -45,15 +45,18 @@
 					<div class="col-lg-12">
 						<div class="box">
 							<header>
-								<div class="icons">
-									<i class="fa fa-th-large"></i>
+								<div class="icons" id="menuFavorites">
+									<img id=menuFavoritesImg src="${contextPath}/images/common/favorOff.png"">
+								</div>
+								<div class="icons" id="menuHelp">
+									<img id=menuHelpImg src="${contextPath}/images/common/help.png">
 								</div>
 								<h5 id="menuPath">시스템관리 > 환경설정 > 그리드환경설정</h5>
 
 								<div class="toolbar">
 									<nav style="padding: 6px;">
-										<button type="button" class="btn btn-primary" id="rptSave">저장</button>
-										<button type="button" class="btn btn-primary" id="rptRetrieve">조회</button>
+										<button type="button" class="btn btn-primary" id="rptSave">save</button>
+										<button type="button" class="btn btn-primary" id="rptRetrieve">retrieve</button>
 									</nav>
 								</div>
 							</header>
@@ -98,9 +101,9 @@
 									<div class="table" style="margin: 10px 0px;"><!-- table wrapper -->
 										<p class="title"><span id="orgTreeTitle">프로그램리스트</span>
 											<span class="pull-right">
-												<button type="button" class="btn btn-light btn-sm" id="grpAddRowSave">Add</button>
-												<button type="button" class="btn btn-light btn-sm" id="grpDelRowSave">Delete</button>
-												<button type="button" class="btn btn-light btn-sm" id="grpCancelBtnSave">Cancel</button>
+												<button type="button" class="btn btn-light btn-sm" id="grpAddRowSave">add</button>
+												<button type="button" class="btn btn-light btn-sm" id="grpDelRowSave">delete</button>
+												<button type="button" class="btn btn-light btn-sm" id="grpCancelBtnSave">cancel</button>
 											</span>
 										</p>
 									</div>
@@ -168,9 +171,9 @@
 												<a class="btn btn-default btn-sm minimize-box" data-toggle="collapse" href="#envMngRList" role="button" aria-expanded="true" aria-controls="#envMngRList">
 													<i id="iconId200" class="fa fa-angle-up"></i>
 												</a>
-												<button type="button" class="btn btn-light btn-sm" id="subAddRowSave">Add</button>
-												<button type="button" class="btn btn-light btn-sm" id="subDelRowSave">Delete</button>
-												<button type="button" class="btn btn-light btn-sm" id="subCancelBtnSave">Cancel</button>
+												<button type="button" class="btn btn-light btn-sm" id="subAddRowSave">add</button>
+												<button type="button" class="btn btn-light btn-sm" id="subDelRowSave">delete</button>
+												<button type="button" class="btn btn-light btn-sm" id="subCancelBtnSave">cancel</button>
 												<button type="button" class="btn btn-light btn-sm" id="btnSubMoveUp">△</button>
 												<button type="button" class="btn btn-light btn-sm" id="btnSubMoveDown">▽</button>
 											</span>
@@ -189,9 +192,9 @@
 													<i id="iconId300" class="fa fa-angle-up"></i>
 												</a>
 
-												<button type="button" class="btn btn-light btn-sm" id="cdAddRowSave">Add</button>
-												<button type="button" class="btn btn-light btn-sm" id="cdDelRowSave">Delete</button>
-												<button type="button" class="btn btn-light btn-sm" id="cdCancelBtnSave">Cancel</button>
+												<button type="button" class="btn btn-light btn-sm" id="cdAddRowSave">add</button>
+												<button type="button" class="btn btn-light btn-sm" id="cdDelRowSave">delete</button>
+												<button type="button" class="btn btn-light btn-sm" id="cdCancelBtnSave">cancel</button>
 												<button type="button" class="btn btn-light btn-sm" id="btnMoveUp">△</button>
 												<button type="button" class="btn btn-light btn-sm" id="btnMoveDown">▽</button>
 											</span>
@@ -209,9 +212,9 @@
 												<a class="btn btn-default btn-sm minimize-box" data-toggle="collapse" href="#envMngIList" role="button" aria-expanded="true" aria-controls="#envMngIList">
 													<i id="iconId201" class="fa fa-angle-up"></i>
 												</a>
-												<button type="button" class="btn btn-light btn-sm" id="inputAddRowSave">Add</button>
-												<button type="button" class="btn btn-light btn-sm" id="inputDelRowSave">Delete</button>
-												<button type="button" class="btn btn-light btn-sm" id="inputCancelBtnSave">Cancel</button>
+												<button type="button" class="btn btn-light btn-sm" id="inputAddRowSave">add</button>
+												<button type="button" class="btn btn-light btn-sm" id="inputDelRowSave">delete</button>
+												<button type="button" class="btn btn-light btn-sm" id="inputCancelBtnSave">cancel</button>
 												<button type="button" class="btn btn-light btn-sm" id="btnInputMoveUp">△</button>
 												<button type="button" class="btn btn-light btn-sm" id="btnInputMoveDown">▽</button>
 											</span>

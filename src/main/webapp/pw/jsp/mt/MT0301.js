@@ -1,5 +1,5 @@
-﻿var ds_MT0301List = new DataSet(["calCd", "calNm", "sun", "mon", "tue", "wed", "thu", "fri", "sat"]);
-var ds_MT0301Sub01List = new DataSet(["calCd", "exportYmd", "workYn"]);
+﻿var ds_MT0301List = new DataSet(["companyCd", "calCd", "calNm", "sun", "mon", "tue", "wed", "thu", "fri", "sat", "cmmnt"]);
+var ds_MT0301Sub01List = new DataSet(["companyCd", "calCd", "exportYmd", "workYn"]);
 
 var cv_calCd;
 
@@ -69,7 +69,7 @@ function cf_SetComponents() {
 
 	//$("#holYear").mask("9999-99").datepicker({dateFormat: "yy-mm"});
     $('#holYear').ax5picker({direction: "bottom", content: {type: 'date' , config: {
-                                                                mode: "month", selectMode: "month" }
+                                                                mode: "year", selectMode: "year" }
                                                             }
     });
 
@@ -118,18 +118,23 @@ function cf_SetEventListener() {
 	});
 
 	$("#addBtnSave").click(function(){
+		fv_GvSingleData = gf_GetDBSequence("CAL_SEQ_01");
 		var row = gf_DataSetAddRow(ds_MT0301List) ;
+		ds_MT0301List.set(row, "calCd", fv_GvSingleData);
+		ds_MT0301List.set(row, "companyCd", gv_companyCd);
+
 	});
 
 	$("#addSubBtnSave").click(function(){
 		if (ds_MT0301List.size() === 0) {
-			gf_ToastMsg('선택된 데이터가 없습니다', 'danger', 'N');
+			gf_ToastMsg('bqs.err.noSelectedData', 'danger', 'N');
 			return false;
 		}else{
 			var rowlist = ds_MT0301List.getPosition();
 			var row = gf_DataSetAddRow(ds_MT0301Sub01List) ;
 
 			ds_MT0301Sub01List.set(row, "calCd", ds_MT0301List.get(rowlist, "calCd"));
+			ds_MT0301Sub01List.set(row, "companyCd", ds_MT0301List.get(rowlist, "companyCd"));
 			ds_MT0301Sub01List.set(row, "workYn", "Y");
 		}
 
@@ -142,7 +147,7 @@ function cf_SetEventListener() {
 	/* Delete Row  */
 	$("#delSubBtnSave").click(function() {
 		if (ds_MT0301List.size() === 0) {
-			gf_ToastMsg('선택된 데이터가 없습니다', 'danger', 'N');
+			gf_ToastMsg('bqs.err.noSelectedData', 'danger', 'N');
 			return false;
 		}else{
 			ds_MT0301Sub01List.removeAtSelectedRows();
@@ -171,29 +176,9 @@ function cf_SetEventListener() {
 			$("#formRetrieve").trigger("click");
 	});
 
-	$("#createMonBtn").click(function(){
-		var selectRows = ds_MT0301List.getSelectedRows();
-
-	    if(selectRows.length === 0){
-	 	   gf_ToastMsg('bqs.inf.noSelectData', 'danger', 'N') ;
-	 	   return;
-	    }
-
-        if ($("#holYear").val() === "") {
-    		gf_ToastMsg("휴일지정을 원하는 년-월을 선택해주세요", 'danger', 'N') ;
-    		return;
-        }else{
-        	if (!gf_ConfirmMsg("월생성이 자동 저장 됩니다. 진행하시겠습니까?")) {
-                return false;
-        	} else {
-        		cf_CreateMon();
-        	}
-        }
-	});
-
 	$("#createYearBtn").click(function(){
         if ($("#holYear").val() === "") {
-    		gf_ToastMsg("휴일지정을 원하는 년-월을 선택해주세요", 'danger', 'N') ;
+    		gf_ToastMsg("휴일지정을 원하는 년을 선택해주세요", 'danger', 'N') ;
     		return;
         }
 	});
@@ -222,13 +207,15 @@ function cf_InitForm() {
 
 	//$("#holYear").datepicker("setDate",new Date());
 
-	$("#holYear").val(ax5.util.date(new Date(),{ return:'yyyy-MM'}));
+	$("#holYear").val(ax5.util.date(new Date(),{ return:'yyyy'}));
 
     cf_RetrieveMT0301();
 }
 
 function cf_RetrieveMT0301() {
-	var params = $("#searchForm").serializeObject();
+	var params =  {
+		companyCd     : gv_companyCd,
+	};
 
 	gf_Transaction("RETRIEVE_MT0301", "/pw/mt/retrieveMT0301.xpl", params, {}, "f_Callback", true);
 }
@@ -236,6 +223,7 @@ function cf_RetrieveMT0301() {
 function cf_RetrieveMT0301ListSub(calCd){
 	var params =  {
 		calCd     : calCd,
+		companyCd : gv_companyCd,
 		exportYmd : $("#holYear").val()
 	};
 
@@ -264,27 +252,6 @@ function cf_Save(){
 
 }
 
-function cf_CreateMon(){
-	var selectRows = ds_MT0301List.getSelectedRows();
-
-    //if(selectRows.length === 0){
-	  // gf_ToastMsg('bqs.inf.noSelectData', 'danger', 'N') ;
-	   //return;
-    //} else {
-       for(var i = 0; i < selectRows.length; i++){
-	      var row =  selectRows[i];
-
-	      var params = {
-	    		        exportYmd : $("#holYear").val(),
-	        		    calCd     : ds_MT0301List.get(row,"calCd")
-   			              };
-
-      }
-   //}
-
-	gf_Transaction("CREATE_MON_MT0301LIST", "/pw/mt/createMonMT0301List.xpl", params, {}, "f_Callback", true);
-}
-
 
 /**
  * @class Transaction Callback Function
@@ -303,7 +270,6 @@ function f_Callback(strSvcId,  resultData) {
 	case "RETRIEVE_MT0301":
 		ds_MT0301List.setAllData(resultData.ds_MT0301List);
   		gf_SetSort(mt0301List) ;
-		//$("#mt0301Cnt1").text("[" + ds_MT0301List.size() + "]");
         if (ds_MT0301List.size() > 0) {
         	ds_MT0301List.setPosition(0);
         }
@@ -313,7 +279,6 @@ function f_Callback(strSvcId,  resultData) {
 		ds_MT0301Sub01List.setAllData(resultData.ds_MT0301Sub01List);
 		gf_SetSort(mt0301Sub01List) ;
 		var mt0301ListSubSize = ds_MT0301Sub01List.size();
-		//$("#mt0301Cnt2").text("[" + mt0301ListSubSize + "]")
 		if ( mt0301ListSubSize > 0){
 			ds_MT0301Sub01List.setPosition(0);
 		}
@@ -321,13 +286,8 @@ function f_Callback(strSvcId,  resultData) {
 	case "SAVE_MT0301LIST":
 		ds_MT0301List.apply();
 		var MT0301ListSize = ds_MT0301List.size();
-		//$("#mt0301Cnt").text("[" + MT0301ListSize + "]")
 		gf_ToastMsg('bqs_suc_save', 'primary', 'N') ;
 		cf_RetrieveMT0301();
-		break;
-	case "CREATE_MON_MT0301LIST":
-		ds_MT0301Sub01List.apply();
-		cf_RetrieveMT0301ListSub(cv_calCd);
 		break;
 	default:
 		break;
@@ -357,3 +317,7 @@ function cf_IsClosed() {
 	}
 }
 
+//Grid환경설정후 Call Back
+function cf_GridReSet() {
+	location.reload();		// 적용후 프레임 새로고침
+}

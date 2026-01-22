@@ -1,0 +1,312 @@
+﻿/**
+* @class Global variables can be used in the program as described below.
+* @author Jason
+* @since 2020-09-07
+* @version 1.0
+*/
+
+/*Organization Dataset */
+var ds_PT0401OList = new DataSet(["poNo", "prNo", "deliveryReqYmd", "reqUserId", "reqUserNm", "prType", "prTypeNm"]);
+var ds_PT0401MList = new DataSet(["poNo", "partCd", "partNm", "wrhsCd", "wrhsNm", "rackCd", "reqQty", "poQty", "inputQty", "enterQty", "leftQty"
+, "unitCost", "inputCost", "inputUserId", "reqUserId", "mnfctrVndr", "mnfctrVndrNm", "inputSts", "originLeftQty", "inputDt"]);
+
+/*Select List Dataset Declaration*/
+//var ds_UseYn = new DataSet(["code", "value"]);
+var ds_ProgressSts = new DataSet(["code", "value"]);
+var ds_fProgressSts = new DataSet(["code", "value"]);
+var ds_PrType = new DataSet(["code", "value"]);
+var ds_MonetaryUnit = new DataSet([ "code", "value" ]); // 통화 코드
+var ds_InputSts = new DataSet([ "code", "value" ]); // 통화 코드
+
+var v_GetPisition ;
+var CdRowNum = 0 ;
+var SubRowNum = 0 ;
+var v_poNo = "";
+
+/**
+* @class After completion of the loading screen, perform the initial work required.
+*        1. Parameters Init
+*        2. Components Setting
+*        3. Event Listener Setting
+*        4. Program Inside Form Object Init
+*        5. MultiLanguage
+* @author Jason PARK
+* @since 2020-09-07
+* @version 1.0
+*/
+$(function() {
+	cf_InitParam();
+	cf_SetComponents();
+	cf_SetEventListener();
+	cf_SetBinding();
+	cf_InitForm();
+	fn_MlangSet();
+	gf_PostSetInit();
+});
+
+/**
+* @class Parameters Init
+* @author Jason PARK
+* @since 2020-09-07
+* @version 1.0
+*/
+function cf_InitParam()
+{
+
+}
+
+/**
+* @class When Form Onload - Component Setting
+* @author Jason PARK
+* @since 2020-09-07
+* @version 1.0
+*/
+function cf_SetComponents()
+{
+	//purchase Request Parts List Grid
+	pt0401OList = new ax5.ui.grid({
+	      target: $('#pt0401OList'),
+	      columns: [{}]
+	});
+	pt0401OList = eval(gf_EnvGrid(pt0401OList)) ;
+
+	//purchase Request List Grid
+	pt0401MList = new ax5.ui.grid({
+	      target: $('#pt0401MList'),
+	      columns: [{}]
+	});
+	pt0401MList = eval(gf_EnvGrid(pt0401MList)) ;
+
+
+}
+
+/**
+* @class When Form Onload - DataSet Binding
+* @author Jason PARK
+* @since 2020-09-07
+* @version 1.0
+*/
+function cf_SetBinding()
+{
+	/*Grid Data Binding, editType Setting.*/
+	ds_PT0401MList.bind(pt0401MList);
+	ds_PT0401OList.bind(pt0401OList);
+
+}
+
+/**
+* @class When Form Onload - Element/Component Event Setting.
+* @author Jason PARK
+* @since 2020-09-07
+* @version 1.0
+*/
+function cf_SetEventListener()
+{
+	/* The text inside the search box form and pressed the Enter key to execute the search. */
+	$("#searchForm").on("submit",function(){
+	  return false;
+	}).delegate("input", "keypress", function(e){
+	      code = e.keyCode ? e.keyCode : e.which;
+	      if(code.toString() == 13)
+	      $("#formRetrieve").trigger("click");
+	});
+
+	/* Purchase Request List Retrieve */
+	$("#formRetrieve").click(function(){
+		cf_RetrievePT0401OList();
+	});
+
+	$("#formConfirm").click(function(){
+		cf_InputConfirm();
+	});
+
+
+	//투자계획 그리드 이벤트
+	pt0401OList.setEvents({
+		body: {
+			onExtendClick : function(obj){
+            },
+			//Row 변경시 이벤트
+			onRowChanged: function(obj){
+				v_poNo = obj.item.poNo;
+				CdRowNum = obj.dindex ;
+
+				if (obj.dindex == -1) return ;
+				cf_RetrievePT0401MList(v_poNo);
+
+			}
+		}
+	});
+
+
+	//Purchase Request List Grid Event
+	pt0401MList.setEvents({
+		body: {
+		    onExtendClick : function(obj){
+				if(obj.key == "wrhsNm") {	//창고명
+					var datas = {
+					};
+					var newWin = gf_PostOpen("/pw/jsp/common/popup/wrhsPop.jsp", "wrhsPop", "toolbar=no,scrollbars=no,width=1000,height=660", datas, false, true, function(data){
+						ds_PT0401MList.set(obj.dindex, "wrhsCd", data[0].wrhsCd);
+						ds_PT0401MList.set(obj.dindex, "wrhsNm", data[0].wrhsNm);
+						ds_PT0401MList.set(obj.dindex, "rackCd", data[0].rackCd);
+					});
+				}
+				if(obj.key == "inputUserId") {	//창고명
+					var newWin = gf_PostOpen("/pw/jsp/common/popup/userPop.jsp", "userPop", "toolbar=no,scrollbars=no,width=500,height=700", datas, false, true, function(data){
+						ds_PT0401MList.set(obj.dindex, "inputUserId", data.userId);
+					});
+				}
+
+            },
+			onDataChanged: function(obj){
+				if(obj.key == "enterQty") {
+					if(ds_PT0401MList.get(obj.dindex, "inputQty") +  Number(ds_PT0401MList.get(obj.dindex, "enterQty")) > ds_PT0401MList.get(obj.dindex, "poQty") ) {
+						gf_AlertMsg("발주수량보다 입고수량이 클 수 없습니다.");			//There is no data to be saved.
+						ds_PT0401MList.set(obj.dindex, "enterQty", 0);
+						ds_PT0401MList.set(obj.dindex, "leftQty", ds_PT0401MList.get(obj.dindex, "originLeftQty"));
+						return;
+					}
+					ds_PT0401MList.set(obj.dindex, "leftQty", ds_PT0401MList.getAllData()[obj.dindex].poQty - ds_PT0401MList.getAllData()[obj.dindex].inputQty - ds_PT0401MList.getAllData()[obj.dindex].enterQty);
+				}
+			}
+		}
+	});
+}
+
+/**
+* @class When Form Onload - Form Init
+* @author Jason PARK
+* @since 2013-12-11
+* @version 1.0
+*/
+function cf_InitForm() {
+	gf_InitObj(pt0401OList) ;
+
+	gf_GetCommCds("PROGRESS_STS",  ds_ProgressSts, function(){
+		ds_ProgressSts.insert(0, {
+			code: "",
+			value : ""
+		});
+	});
+
+	gf_GetCommCds("PR_TYPE",  ds_PrType, function(){
+		ds_PrType.insert(0, {
+			code: "",
+			value : ""
+		});
+	});
+
+	gf_GetCommCds("MONETARY_UNIT",  ds_MonetaryUnit);
+	gf_GetCommCds("INPUT_STS",  ds_InputSts);
+
+
+}
+
+/**
+* @class Organization Retrieve(List).
+* @author Jason PARK
+* @since 2020-09-07
+* @version 1.0
+*/
+function cf_RetrievePT0401OList(){
+
+
+	var params = {
+	    fpoNo : $("#fpoNo").val()
+	};
+	var dataSets ={
+	};
+
+  gf_Transaction("RETRIEVE_PT0401O_LIST", "/pw/pt/retrievePT0401OList.xpl", params, dataSets, "f_Callback", true);
+}
+
+function cf_RetrievePT0401MList(poNo){
+
+	var params = {
+	      poNo : poNo
+	};
+	var dataSets ={
+	};
+
+	gf_Transaction("RETRIEVE_PT0401M_LIST", "/pw/pt/retrievePT0401MList.xpl", params, dataSets, "f_Callback", true);
+}
+
+/**
+* @class Organization Retrieve(Save).
+* @author Jason PARK
+* @since 2020-09-07
+* @version 1.0
+*/
+function cf_InputConfirm(){
+	if(!ds_PT0401MList.isUpdate()){
+		gf_AlertMsg("bqs.err.noSaveData");			//There is no data to be saved.
+		return;
+	}
+
+	if (!gf_ValChk('pt0401MList')) {
+		return false ;
+	}
+
+	var params = {
+	};
+	var dataSets = {
+	       ds_PT0401MList : ds_PT0401MList.getAllData("U")
+	};
+
+	v_GetPisition = ds_PT0401MList.getPosition() ;
+	gf_Transaction("SAVE_PT0401", "/pw/pt/inputConfirmPT0401M.xpl", params, dataSets, "f_Callback", true);
+}
+
+/**
+* @class Transaction Callback Function
+* @author Jason PARK
+* @since 2020-09-07
+* @version 1.0
+*/
+function f_Callback(strSvcId, resultData){
+
+  // Transaction Result Value
+    if (!gf_ChkTransaction(strSvcId, resultData, true )) {
+      return;
+    }
+
+    switch(strSvcId) {
+    	case "RETRIEVE_PT0401O_LIST" :
+			ds_PT0401OList.setAllData(resultData.ds_PT0401OList);
+			if(ds_PT0401OList.size() > 0 ) {
+				ds_PT0401OList.setPosition(0);
+			}
+		break;
+		case "RETRIEVE_PT0401M_LIST" :
+			ds_PT0401MList.setAllData(resultData.ds_PT0401MList);
+			if(ds_PT0401MList.size() > 0 ) {
+				ds_PT0401MList.setPosition(0);
+			}
+		break;
+		case "SAVE_PT0401" :
+			ds_PT0401MList.apply();
+			if(ds_PT0401MList.size()) ds_PT0401MList.setPosition(v_GetPisition);
+				gf_ToastMsg('bqs_suc_save', 'primary', 'N') ;
+		break;
+		default :
+		break;
+    }
+}
+
+//Grid환경설정후 Call Back
+function cf_GridReSet(obj) {
+	location.reload();		// 적용후 프레임 새로고침
+}
+
+/**
+* @class Close Check
+* @author
+* @since 2020-09-07
+* @version 1.0
+*/
+function cf_IsClosed(){
+	if(ds_PT0401MList.isUpdate() && ds_PT0401OList.isUpdate()){
+		return gf_ConfirmMsg("bqs.cfm.tabClosed");
+	}
+}

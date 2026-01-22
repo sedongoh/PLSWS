@@ -36,7 +36,8 @@
 	</script>
 
 	<style>
-		.col-form-label { padding: 0px; }
+		.col-form-label { padding: 0px; font-size: 13px;}
+		.form-control { font-weight: bold; font-size: 12px;}
 	</style>
 
 </head>
@@ -63,8 +64,9 @@
 
 								<div class="toolbar">
 									<nav style="padding: 6px;">
-										<button type="button" class="btn btn-primary" id="formSave">저장</button>
-										<button type="button" class="btn btn-primary" id="formRetrieve">조회</button>
+										<button type="button" class="btn btn-primary" id="formCopy">copy</button>
+										<button type="button" class="btn btn-primary editBtn" id="formSave">save</button>
+										<button type="button" class="btn btn-primary" id="formRetrieve">retrieve</button>
 									</nav>
 								</div>
 							</header>
@@ -75,41 +77,55 @@
 								<form id="searchForm" action="" >
 									<div class="col-lg-12">
 										<div class="col-lg-4">
-											<label class="col-lg-3 col-form-label" style="text-align:right;line-height: 250%;">점검번호</label>
+											<label class="col-lg-3 col-form-label" style="text-align:right; line-height: 250%;">점검번호</label>
 											<div class="col-lg-9">
-												<input class="form-control form-control-sm" name="fchkNo" id="fchkNo" type="text"/>
+												<input class="form-control" name="fchkNo" id="fchkNo" type="text"/>
 											</div>
 										</div>
 										<div class="col-lg-4">
-											<label class="col-lg-3 col-form-label" style="text-align:right;line-height: 250%;">점검명</label>
+											<label class="col-lg-3 col-form-label" style="text-align:right; line-height: 250%;">점검명</label>
 											<div class="col-lg-9">
-												<input class="form-control form-control-sm" name="fchkNm" id="fchkNm" type="text"/>
+												<input class="form-control" name="fchkNm" id="fchkNm" type="text"/>
 											</div>
 										</div>
 										<div class="col-lg-4">
-											<label class="col-lg-3 col-form-label" style="text-align:right;line-height: 250%;">점검구분</label>
+											<label class="col-lg-3 col-form-label" style="text-align:right; line-height: 250%;">평가등급</label>
 											<div class="col-lg-9">
-												<select class="sel_st1" name="fchkTp" id="fchkTp" multiple="multiple"></select>
+												<select class="sel_st1" name="eqGrdS" id="eqGrdS" multiple="multiple"></select>
 											</div>
 										</div>
+
+<!-- 										<div class="col-lg-4"> -->
+<!-- 											<label class="col-lg-3 col-form-label" style="text-align:right; line-height: 250%;">점검구분</label> -->
+<!-- 											<div class="col-lg-9"> -->
+<!-- 												<select class="sel_st1" name="fchkTp" id="fchkTp" multiple="multiple"></select> -->
+<!-- 											</div> -->
+<!-- 										</div> -->
 									</div>
 
 									<div class="col-lg-12">
 										<div class="col-lg-4">
-											<label class="col-lg-3 col-form-label" style="text-align:right;line-height: 250%;">점검부서</label>
+											<label class="col-lg-3 col-form-label" style="text-align:right; line-height: 250%;">점검부서</label>
 											<div class="col-lg-9">
-												<input class="form-control form-control-sm" name="forgCd" id="forgCd" type="text" style="display:inline-block;width:40%;"/>
+												<input class="form-control" name="forgCd" id="forgCd" type="text" style="display:inline-block; width:40%;" ondblclick="inputDbclick('forgNm');"/>
 												<a id="forgCdBtn" href="javascript:" style="cursor:pointer;"><i class="fab fa-sistrix"></i></a>
-												<input class="form-control form-control-sm" name="forgCdDesc" id="forgCdDesc" type="text" readonly="readonly" style="display:inline-block;width:52%;"/>
+												<input class="form-control" name="forgNm" id="forgNm" type="text" readonly="readonly" style="display:inline-block; width:52%;"/>
 											</div>
 										</div>
 										<div class="col-lg-4">
-											<label class="col-lg-3 col-form-label" style="text-align:right;line-height: 250%;">설비번호</label>
+											<label class="col-lg-3 col-form-label" style="text-align:right; line-height: 250%;">설비번호</label>
 											<div class="col-lg-9">
-												<input class="form-control form-control-sm" name="feqNo" id="feqNo" type="text" style="display:inline-block;width:40%;"/>
+												<input class="form-control" name="feqNo" id="feqNo" type="text" style="display:inline-block; width:40%;" ondblclick="inputDbclick('feqNm');"/>
 												<a id="feqNoBtn" href="javascript:" style="cursor:pointer;"><i class="fab fa-sistrix"></i></a>
-												<input class="form-control form-control-sm" name="feqNoDesc" id="feqNoDesc" type="text" readonly="readonly" style="display:inline-block;width:52%;"/>
+												<input class="form-control" name="feqNm" id="feqNm" type="text" readonly="readonly" style="display:inline-block; width:52%;"/>
 											</div>
+										</div>
+
+										<div class="col-lg-4">
+										    <label class="col-lg-3 col-form-label" style="text-align:right;line-height: 250%;">점검구분</label>
+										    <div class="col-lg-9">
+										      <select class="form-control" name="dayYnS" id="dayYnS"></select>
+										    </div>
 										</div>
 									</div>
 
@@ -139,16 +155,16 @@
 
 								<ul class="nav nav-tabs" id="treeTabs">
 									<li class="nav-item">
-										<a class="nav-link active in" data-toggle="tab" href="#treeTabs-Prcs">공정</a>
+										<a class="nav-link active in" data-toggle="tab" href="#treeTabs-Prcs">eqPrcs</a>
 									</li>
 									<li class="nav-item">
-										<a class="nav-link" data-toggle="tab" href="#treeTabs-Tp">종류</a>
+										<a class="nav-link" data-toggle="tab" href="#treeTabs-Tp">eqTp</a>
 									</li>
 									<li class="nav-item">
-										<a class="nav-link" data-toggle="tab" href="#treeTabs-Loc">위치</a>
+										<a class="nav-link" data-toggle="tab" href="#treeTabs-Loc">eqLoc</a>
 									</li>
 									<li class="nav-item">
-										<a class="nav-link" data-toggle="tab" href="#treeTabs-My">My설비</a>
+										<a class="nav-link" data-toggle="tab" href="#treeTabs-My">myEq</a>
 									</li>
 								</ul>
 
@@ -185,18 +201,18 @@
 											<i id="toggleBtn" class="fa fa-angle-left"></i>
 										</div>
 										<div>
-											<h5>예방점검마스터</h5>
+											<h5 id="grdCntTxt">예방점검마스터</h5>
 										</div>
 										<div class="toolbar">
 											<div class="" style="text-align:right;">
-												<button type="button" class="btn btn-light btn-sm" id="addRowSave">Add</button>
-										<button type="button" class="btn btn-light btn-sm" id="cancelBtnSave">Cancel</button>
+												<button type="button" class="btn btn-light btn-sm" id="addRowSave">add</button>
+										<button type="button" class="btn btn-light btn-sm" id="cancelBtnSave">cancel</button>
 											</div>
 										</div>
 									</header>
 								</div>
 								<div class="panel-body" style="position:grid; height:300px; padding-top: 5px; padding-right: 0px; padding-left: 0px;">
-								    <div id="in0101List" data-ax5grid="in0101List" data-ax5grid-config="{ showLineNumber: true, showRowSelector: true, autowidth:true, sortable: false, header: {align:'center'}, dsNm:'ds_IN0101List', grdNm:'점검마스터작성'}" style="height: 100%;"></div>
+								    <div id="in0101List" data-ax5grid="in0101List" data-ax5grid-config="{ showLineNumber: true, showRowSelector: false, autowidth:true, sortable: false, header: {align:'center'}, dsNm:'ds_IN0101List', grdNm:'점검마스터작성'}" style="height: 100%;"></div>
 								</div>
 								<ul class="nav nav-tabs" id="tabs">
 									<li class="nav-item">
@@ -208,117 +224,305 @@
 									<li class="nav-item">
 										<a class="nav-link" data-toggle="tab" href="#tabs-3">점검일정</a>
 									</li>
+									<li class="nav-item">
+										<a class="nav-link" data-toggle="tab" href="#tabs-5">담당자지정</a>
+									</li>
+									<li class="nav-item">
+										<a class="nav-link" data-toggle="tab" href="#tabs-4">Revision</a>
+									</li>
 								</ul>
 								<div class="tab-content">
-									<div class="tab-pane fade active" id="tabs-1" style="height:280px;">
+									<div class="tab-pane fade active" id="tabs-1" style="height:350px;">
 										<form id="in0101Form" action="" >
 											<div class="col-lg-12" style="margin-top:10px;">
-												<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">점검번호</label>
+												<label class="col-lg-1 col-form-label" style="text-align:right; line-height: 250%;">chkNo</label>
 												<div class="col-lg-3">
-													<input class="form-control form-control-sm" name="chkNo" id="chkNo" type="text" disabled="disabled" readonly="readonly" />
+													<input class="form-control" name="chkNo" id="chkNo" type="text" disabled="disabled" readonly="readonly" />
 												</div>
-												<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">점검명</label>
+												<label class="col-lg-1 col-form-label" style="text-align:right; line-height: 250%;">chkNm</label>
 												<div class="col-lg-3">
-													<input class="form-control form-control-sm" name="chkNm" id="chkNm" type="text" />
+													<input class="form-control editInput" name="chkNm" id="chkNm" type="text" />
 												</div>
-												<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">점검시행</label>
+												<label class="col-lg-1 col-form-label" style="text-align:right; line-height: 250%;">useYn</label>
 												<div class="col-lg-3">
 													<div class="custom-control custom-checkbox custom-control-inline">
-														<input type="checkbox" class="custom-control-input" name="actYn" id="actYn" value="Y">
+														<input type="checkbox" class="custom-control-input editInput" name="actYn" id="actYn" value="Y">
 													</div>
 												</div>
 											</div>
 
 											<div class="col-lg-12">
-												<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">설비번호</label>
+												<label class="col-lg-1 col-form-label" style="text-align:right; line-height: 250%;">eqNo</label>
 												<div class="col-lg-3">
-													<input class="form-control form-control-sm" name="eqNo" id="eqNo" type="text" readonly="readonly" style="display:inline-block;width:45%;"/>
+													<input class="form-control" name="eqNo" id="eqNo" type="text" readonly="readonly" style="display:inline-block; width:40%;"/>
 													<a id="eqNoBtn" href="javascript:" style="cursor:pointer;"><i class="fab fa-sistrix"></i></a>
-													<input class="form-control form-control-sm" name="eqNm" id="eqNm" type="text" readonly="readonly" style="display:inline-block;width:45%;"/>
+													<input class="form-control" name="eqNm" id="eqNm" type="text" readonly="readonly" style="display:inline-block; width:49%;"/>
 												</div>
-												<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">휴일지정달력</label>
+												<label class="col-lg-1 col-form-label" style="text-align:right; line-height: 250%; font-size: 13px;">calCd</label>
 												<div class="col-lg-3">
-													<select class="form-control form-control-sm" name="calCd" id="calCd"></select>
+													<select class="form-control editInput" name="calCd" id="calCd"></select>
 												</div>
-												<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">일상점검</label>
+												<label class="col-lg-1 col-form-label" style="text-align:right; line-height: 250%;">dayYn</label>
 												<div class="col-lg-3">
 													<div class="custom-control custom-checkbox custom-control-inline">
-														<input type="checkbox" class="custom-control-input" name="dayYn" id="dayYn" value="Y">
+														<input type="checkbox" class="custom-control-input editInput" name="dayYn" id="dayYn" value="Y">
 													</div>
 												</div>
 											</div>
 
 											<div class="col-lg-12">
-												<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">점검구분</label>
-												<div class="col-lg-3">
-													<select class="form-control form-control-sm" name="chkTp" id="chkTp"></select>
-												</div>
-												<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">점검종류</label>
-												<div class="col-lg-3">
-													<input class="form-control form-control-sm" name="chkDiv" id="chkDiv" type="hidden"/>
-													<input class="form-control form-control-sm" name="chkDivDesc" id="chkDivDesc" type="text" readonly="readonly" style="display:inline-block;width:90%;"/>
-													<a id="chkDivBtn" href="javascript:" style="cursor:pointer;"><i class="fab fa-sistrix"></i></a>
-												</div>
-												<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">최종점검일</label>
-												<div class="col-lg-3">
-													<input type="text" class="form-control" name="lastChkYmd" id="lastChkYmd"  placeholder="yyyy-mm-dd" style="width:90%; display: inline-block;">
+<!-- 												<label class="col-lg-1 col-form-label" style="text-align:right; line-height: 250%;">chkTp</label> -->
+<!-- 												<div class="col-lg-3"> -->
+<!-- 													<select class="form-control editInput" name="chkTp" id="chkTp"></select> -->
+<!-- 												</div> -->
+<!-- 												<label class="col-lg-1 col-form-label" style="text-align:right; line-height: 250%;">chkDiv</label> -->
+<!-- 												<div class="col-lg-3"> -->
+<!-- 													<input class="form-control" name="chkDiv" id="chkDiv" type="hidden"/> -->
+<!-- 													<input class="form-control editInput" name="chkDivDesc" id="chkDivDesc" type="text" readonly="readonly" style="display:inline-block; width:90%;"/> -->
+<!-- 													<a id="chkDivBtn" href="javascript:" style="cursor:pointer;"><i class="fab fa-sistrix"></i></a> -->
+<!-- 												</div> -->
+												<label class="col-lg-1 col-form-label" style="text-align:right; line-height: 250%; font-size: 13px; display: none;">최종점검일</label>
+												<div class="col-lg-3" style="display: none;">
+													<input type="text" class="form-control" name="lastChkYmd" id="lastChkYmd" placeholder="yyy-mm-dd" style="width:90%; display: inline-block;">
 													<label for="lastChkYmd"><i class="far fa-calendar-alt" style="cursor:pointer;"></i></label>
 												</div>
+												<label class="col-lg-1 col-form-label" style="text-align:right; line-height: 250%; font-size: 13px;">점검기준일</label>
+												<div class="col-lg-3">
+													<input class="form-control form-control-sm" name="chkStdMd" id="chkStdMd" type="text" placeholder="Open Calendar"/>
+												</div>
+												<label class="col-lg-1 col-form-label" style="text-align:right; line-height: 250%; font-size: 13px;">평가등급</label>
+												<div class="col-lg-3">
+												    <select class="form-control" name="eqGrd" id="eqGrd" disabled="disabled"></select>
+												</div>
 											</div>
 
 											<div class="col-lg-12">
-												<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">점검부서</label>
+												<label class="col-lg-1 col-form-label" style="text-align:right; line-height: 250%;">점검부서</label>
 												<div class="col-lg-3">
-													<input class="form-control form-control-sm" name="orgCd" id="orgCd" type="text" readonly="readonly" style="display:inline-block;width:45%;"/>
+													<input class="form-control" name="orgCd" id="orgCd" type="text" readonly="readonly" style="display:inline-block; width:40%;"/>
 													<a id="orgCdBtn" href="javascript:" style="cursor:pointer;"><i class="fab fa-sistrix"></i></a>
-													<input class="form-control form-control-sm" name="orgCdDesc" id="orgCdDesc" type="text" readonly="readonly" style="display:inline-block;width:45%;"/>
+													<input class="form-control" name="orgCdDesc" id="orgCdDesc" type="text" readonly="readonly" style="display:inline-block; width:49%;"/>
 												</div>
-												<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">주기</label>
-												<div class="col-lg-3">
-													<input class="form-control form-control-sm" name="cycleCd" id="cycleCd" type="text" style="display:inline-block;width:40%;"/>
-													<select class="form-control" name="cycleTp" id="cycleTp" style="display:inline-block;width:50%;"></select>
+												<label class="col-lg-1 col-form-label" style="text-align:right; line-height: 250%;">주기</label>
+												<div class="col-lg-2">
+													<select class="form-control editInput" name="cycleTp" id="cycleTp"></select>
 												</div>
-												<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">요일</label>
-												<div class="col-lg-3">
-													<select class="form-control" name="dayWeek" id="dayWeek"></select>
+												<label class="col-lg-1 col-form-label" style="text-align:right; line-height: 250%;">점검일</label>
+												<div class="col-lg-4">
+													<select class="form-control editInput" name="cycleCd" id="cycleCd"style="display:inline-block; width:30%;"></select>
+													<select class="form-control editInput" name="dayWeek" id="dayWeek"style="display:inline-block; width:30%;"></select>
 												</div>
 											</div>
+											<div class="col-lg-12">
+												<label class="col-lg-1 col-form-label" style="text-align:right; line-height: 250%;">pmTp</label>
+												<div class="col-lg-3" style="display: flex; line-height: 250%;">
+													<div class="custom-control custom-checkbox custom-control-inline" style="width:40%;">
+													  <input type="radio" class="custom-control-input editInput" name="pmTp" id="pmTp1" value="T" checked="checked">
+													  <label class="custom-control-label" for="pmTp1">TBM</label>
+													</div>
+
+													<!-- Default inline 2-->
+<!-- 													<div class="custom-control custom-checkbox custom-control-inline" style="width:40%;"> -->
+<!-- 													  <input type="radio" class="custom-control-input editInput" name="pmTp" id="pmTp2" value="U"> -->
+<!-- 													  <label class="custom-control-label" for="pmTp2">UBM</label> -->
+<!-- 													</div> -->
+												</div>
+<!-- 												<label class="col-lg-1 col-form-label" style="text-align:right; line-height: 250%;">unitCd</label> -->
+<!-- 												<div class="col-lg-3"> -->
+<!-- 													<input class="form-control editInput" name="useAmt" id="useAmt" type="text" style="display:inline-block; width:40%;"/> -->
+<!-- 													<input class="form-control" name="unitCd" id="unitCd" type="hidden"/> -->
+<!-- 													<a id="unitCdBtn" href="javascript:" style="cursor:pointer;"><i class="fab fa-sistrix"></i></a> -->
+<!-- 													<input class="form-control" name="unitNm" id="unitNm" type="text" readonly="readonly" style="display:inline-block; width:49%;"/> -->
+<!-- 												</div> -->
+<!-- 												<label class="col-lg-1 col-form-label" style="text-align:right; line-height: 250%;">group</label> -->
+<!-- 												<div class="col-lg-3"> -->
+<!-- 													<input type="checkbox" class="custom-control-input editInput" name="grpYn" id="grpYn" value="Y"> -->
+<!-- 												</div> -->
+											</div>
+<!-- 											<div class="col-lg-12"> -->
+<!-- 												<label class="col-lg-1 col-form-label" style="text-align:right; line-height: 250%;"></label> -->
+<!-- 												<div class="col-lg-3"> -->
+<!-- 												</div> -->
+<!-- 												<label class="col-lg-1 col-form-label" style="text-align:right; line-height: 250%;">점검그룹명</label> -->
+<!-- 												<div class="col-lg-3"> -->
+<!-- 													<input class="form-control" name="chkGrpNo" type="hidden" /> -->
+<!-- 													<input class="form-control" name="chkGrpNm" type="text" disabled="disabled" placeholder="점검그룹 작업 후 진행" /> -->
+<!-- 												</div> -->
+<!-- 												<label class="col-lg-1 col-form-label" style="text-align:right; line-height: 250%;">점검그룹사용</label> -->
+<!-- 												<div class="col-lg-3"> -->
+<!-- 													<input type="checkbox" class="custom-control-input" name="chkGrpYn" value="Y" disabled="disabled"> -->
+<!-- 												</div> -->
+<!-- 											</div> -->
 										</form>
 									</div>
 									<div class="tab-pane show" id="tabs-2">
-										<div class="col-lg-12">
-											<div class="box ui-sortable-handle">
-												<header>
-													<h5>예방점검항목작성</h5>
-													<div class="toolbar">
-														<div class="" style="text-align:right;">
-															<button type="button" class="btn btn-light btn-sm" id="addRowSaveSub">Add</button>
-															<button type="button" class="btn btn-light btn-sm" id="delRowSaveSub">Delete</button>
-															<button type="button" class="btn btn-light btn-sm" id="cancelBtnSaveSub">Cancel</button>
-														</div>
+										<div class="box ui-sortable-handle">
+											<header>
+												<h5>예방점검항목작성</h5>
+												<div class="toolbar">
+													<div class="" style="text-align:right;">
+														<button type="button" class="btn btn-light btn-sm editBtn" id="addRowSaveSub">add</button>
+														<button type="button" class="btn btn-light btn-sm editBtn" id="delRowSaveSub">delete</button>
+														<button type="button" class="btn btn-light btn-sm editBtn" id="cancelBtnSaveSub">cancel</button>
 													</div>
-												</header>
-											</div>
-											<div id="grid-parent1" style="position: grid;height:200px;">
-											    <div id="in0101Sub01List" data-ax5grid="in0101Sub01List" data-ax5grid-config="{ showLineNumber: true, showRowSelector: true, autowidth:true, sortable: false, header: {align:'center'}, dsNm:'ds_IN0101Sub01List', grdNm:'점검항목'}" style="height: 100%;"></div>
-											</div>
+												</div>
+											</header>
+										</div>
+										<div id="grid-parent1" style="position: grid;height:250px;">
+										    <div id="in0201DList" data-ax5grid="in0201DList" data-ax5grid-config="{ showLineNumber: true, showRowSelector: true, autowidth:true, sortable: false, header: {align:'center'}, dsNm:'ds_IN0201DList', grdNm:'점검항목'}" style="height: 100%;"></div>
 										</div>
 
 									</div>
 									<div class="tab-pane show" id="tabs-3">
 										<form id="in0101FormTab" action="" >
-											<div class="col-lg-12">
-												<div class="box ui-sortable-handle">
-													<header>
-														<h5>예방점검일정</strong></h5>
-													</header>
-												</div>
-												<div id="grid-parent1" style="position: grid;height:200px;">
-												    <div id="in0101Sub02List" data-ax5grid="in0101Sub02List" data-ax5grid-config="{ showLineNumber: true, showRowSelector: true, autowidth:true, sortable: true, header: {align:'center'}, dsNm:'ds_IN0101Sub02List', grdNm:'점검일정'}" style="height: 100%;"></div>
-												</div>
+											<div class="box ui-sortable-handle">
+												<header>
+													<h5>예방점검일정</h5>
+													<div class="toolbar">
+														<div class="btn-group">
+															<button type="button" class="btn btn-light btn-sm" id="createReSchedule" style="margin-right: 5px;">일정재생성</button>
+														</div>
+													</div>
+												</header>
+											</div>
+											<div id="grid-parent1" style="position: grid;height:250px;">
+											    <div id="in0101Sub02List" data-ax5grid="in0101Sub02List" data-ax5grid-config="{ showLineNumber: true, showRowSelector: false, autowidth:true, sortable: true, header: {align:'center'}, dsNm:'ds_IN0101Sub02List', grdNm:'점검일정'}" style="height: 100%;"></div>
 											</div>
 										</form>
 									</div>
+									<div class="tab-pane show" id="tabs-5">
+										<div class="box ui-sortable-handle">
+											<header>
+												<h5>담당자 지정</h5>
+												<div class="toolbar">
+													<div class="" style="text-align:right;">
+														<button type="button" class="btn btn-light btn-sm editBtn" id="userAddRowSave">add</button>
+														<button type="button" class="btn btn-light btn-sm editBtn" id="userDelRowSave">delete</button>
+														<button type="button" class="btn btn-light btn-sm editBtn" id="userCancelBtnSave">cancel</button>
+													</div>
+												</div>
+											</header>
+										</div>
+										<div id="grid-parent1" style="position: grid;height:250px;">
+										    <div id="in0201PList" data-ax5grid="in0201PList" data-ax5grid-config="{ showLineNumber: true, showRowSelector: true, autowidth:true, sortable: false, header: {align:'center'}, dsNm:'ds_IN0201PList', grdNm:'담당자 그리드'}" style="height: 100%;"></div>
+										</div>
+
+									</div>
+									<div class="tab-pane show" id="tabs-4">
+										<div class="box ui-sortable-handle">
+											<header>
+												<h5>Revision</h5>
+												<div class="toolbar">
+													<div class="" style="text-align:right;">
+														<button type="button" class="btn btn-primary btn-sm" id="in0101RAppr">appr</button><!-- 결재 -->
+														<button type="button" class="btn btn-primary btn-sm" id="in0101RSave">save</button><!-- 저장 -->
+													</div>
+												</div>
+											</header>
+										</div>
+										<div id="grid-parent1" style="position: grid;height:180px;">
+										    <div id="in0101RList" data-ax5grid="in0101RList" data-ax5grid-config="{ showLineNumber: true, showRowSelector: false, virtualScrollY : true, sortable: false, header: {align:'center'}, dsNm:'ds_IN0101RList', grdNm:'예방점검Revision 리스트' }" style="height: 100%;"></div>
+										</div>
+										<ul class="nav nav-tabs" id="revTabs">
+											<li class="nav-item">
+												<a class="nav-link active in" data-toggle="tab" href="#revTabs-1">상세내역</a><!-- 상세내역 -->
+											</li>
+											<li class="nav-item">
+												<a class="nav-link" data-toggle="tab" href="#revTabs-2">점검항목</a><!-- 점검항목 -->
+											</li>
+										</ul>
+
+										<div class="tab-content">
+											<div class="tab-pane fade active" id="revTabs-1">
+												<form id="in0101RForm" action="" >
+													<div class="col-lg-12" style="margin-top:10px;">
+														<label class="col-lg-1 col-form-label" style="text-align:right; line-height: 250%;">점검번호</label>
+														<div class="col-lg-3">
+															<input class="form-control" name="chkNo" type="text" disabled="disabled" />
+														</div>
+														<label class="col-lg-1 col-form-label" style="text-align:right; line-height: 250%;">점검명</label>
+														<div class="col-lg-3">
+															<input class="form-control" name="chkNm" type="text" disabled="disabled" />
+														</div>
+														<label class="col-lg-1 col-form-label" style="text-align:right; line-height: 250%;">사용여부</label>
+														<div class="col-lg-3">
+															<div class="custom-control custom-checkbox custom-control-inline">
+																<input type="checkbox" class="custom-control-input" name="actYn" value="Y" disabled="disabled">
+															</div>
+														</div>
+													</div>
+
+													<div class="col-lg-12">
+														<label class="col-lg-1 col-form-label" style="text-align:right; line-height: 250%;">설비번호</label>
+														<div class="col-lg-3">
+															<input class="form-control" name="eqNo" type="text" disabled="disabled" style="text-align:center; display:inline-block; width:40%;"/>
+															<input class="form-control" name="eqNm" type="text" disabled="disabled" style="display:inline-block; width:57%;"/>
+														</div>
+														<label class="col-lg-1 col-form-label" style="text-align:right; line-height: 250%; font-size: 13px;">휴일지정달력</label>
+														<div class="col-lg-3">
+															<select class="form-control" name="calCd" disabled="disabled"></select>
+														</div>
+														<label class="col-lg-1 col-form-label" style="text-align:right; line-height: 250%;">일상점검</label>
+														<div class="col-lg-3">
+															<div class="custom-control custom-checkbox custom-control-inline">
+																<input type="checkbox" class="custom-control-input" name="dayYn" disabled="disabled" value="Y" >
+															</div>
+														</div>
+													</div>
+
+													<div class="col-lg-12">
+<!-- 														<label class="col-lg-1 col-form-label" style="text-align:right; line-height: 250%;">점검구분</label> -->
+<!-- 														<div class="col-lg-3"> -->
+<!-- 															<select class="form-control" name="chkTp" disabled="disabled"></select> -->
+<!-- 														</div> -->
+														<label class="col-lg-1 col-form-label" style="text-align:right; line-height: 250%; font-size: 13px; display: none;">최종점검일</label>
+														<div class="col-lg-3" style="display: none;">
+															<input type="text" class="form-control" name="lastChkYmd" disabled="disabled">
+														</div>
+														<label class="col-lg-1 col-form-label" style="text-align:right; line-height: 250%;">점검부서</label>
+														<div class="col-lg-3">
+															<input class="form-control" name="orgCd" type="text" disabled="disabled" style="display:inline-block; width:40%;"/>
+															<input class="form-control" name="orgCdDesc" type="text" disabled="disabled" style="display:inline-block; width:57%;"/>
+														</div>
+														<label class="col-lg-1 col-form-label" style="text-align:right; line-height: 250%;">PMI구분</label>
+														<div class="col-lg-3" style="display: flex; line-height: 250%;">
+															<div class="custom-control custom-checkbox custom-control-inline" style="width:40%;">
+															  <input type="radio" class="custom-control-input" name="pmTp"value="T" checked="checked" disabled="disabled">
+															  <label class="custom-control-label">TBM</label>
+															</div>
+														</div>
+													</div>
+
+													<div class="col-lg-12">
+
+<!-- 														<label class="col-lg-1 col-form-label" style="text-align:right; line-height: 250%;">단위</label> -->
+<!-- 														<div class="col-lg-3"> -->
+<!-- 															<input class="form-control" name="useAmt" type="text" disabled="disabled" style="display:inline-block; width:40%;" disabled="disabled"/> -->
+<!-- 															<input class="form-control" name="unitCd" type="hidden"/> -->
+<!-- 															<input class="form-control" name="unitNm" type="text" disabled="disabled" style="display:inline-block; width:57%;"/> -->
+<!-- 														</div> -->
+<!-- 														<label class="col-lg-1 col-form-label" style="text-align:right; line-height: 250%;">Group</label> -->
+<!-- 														<div class="col-lg-3"> -->
+<!-- 															<input type="checkbox" class="custom-control-input" name="grpYn" disabled="disabled" value="Y"> -->
+<!-- 														</div> -->
+													</div>
+												</form>
+											</div>
+											<div class="tab-pane show" id="revTabs-2">
+												<div class="box ui-sortable-handle">
+													<header>
+														<h5>점검항목</h5>
+													</header>
+												</div>
+												<div class="body collapse in">
+													<div id="grid-parent1" style="position: grid;height:200px;">
+													    <div id="in0201DRList" data-ax5grid="in0201DRList" data-ax5grid-config="{ showLineNumber: true, showRowSelector: false, autowidth:true, sortable: false, header: {align:'center'}, dsNm:'ds_IN0201DRList', grdNm:'점검항목 리비전 리스트'}" style="height: 100%;"></div>
+													</div>
+												</div>
+											</div>
+										</div>
+									</div>
+
 								</div>
 
 							</div>

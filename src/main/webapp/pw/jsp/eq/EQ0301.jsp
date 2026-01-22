@@ -29,7 +29,9 @@
 	<!-- JavaScript Logic 처리 -->
 	<ut:script src="${contextPath}/pw/jsp/eq/EQ0301.js"></ut:script>
 	<style>
-		.col-form-label { padding: 0px; }
+		.col-form-label { padding: 0px; font-size: 13px;}
+		.padding-side-0 { padding-right: 0px; padding-left: 0px; margin-top: 5px; }
+		.form-control { font-weight: bold; font-size: 12px;}
 	</style>
 
 </head>
@@ -56,8 +58,8 @@
 
 								<div class="toolbar">
 									<nav style="padding: 6px;">
-										<button type="button" class="btn btn-primary" id="eq0301Save">저장</button>
-										<button type="button" class="btn btn-primary" id="eq0301Retrieve">조회</button>
+										<button type="button" class="btn btn-primary" id="eq0301Save">save</button><!-- 저장 -->
+										<button type="button" class="btn btn-primary" id="eq0301Retrieve">retrieve</button><!-- 조회 -->
 									</nav>
 								</div>
 							</header>
@@ -68,13 +70,13 @@
 								<form id="searchForm" action="" >
 									<div class="col-lg-12">
 										<div class="col-lg-4">
-											<label class="col-lg-3 col-form-label" style="text-align:right;line-height: 250%;">기술문서번호</label>
+											<label class="col-lg-3 col-form-label" style="text-align:right;line-height: 250%;">techNo</label> <!-- 기술문서번호 -->
 											<div class="col-lg-9">
 												<input class="form-control form-control-sm" name="ftechNo" id="ftechNo" type="text"/>
 											</div>
 										</div>
 										<div class="col-lg-4">
-											<label class="col-lg-3 col-form-label" style="text-align:right;line-height: 250%;">기술문서명</label>
+											<label class="col-lg-3 col-form-label" style="text-align:right;line-height: 250%;">techNm</label><!-- 기술문서명 -->
 											<div class="col-lg-9">
 												<input class="form-control form-control-sm" name="ftechNm" id="ftechNm" type="text"/>
 											</div>
@@ -106,23 +108,23 @@
 
 								<ul class="nav nav-tabs" id="treeTabs">
 									<li class="nav-item">
-										<a class="nav-link active in" data-toggle="tab" href="#treeTabs-Prcs">공정</a>
+										<a class="nav-link active in" data-toggle="tab" href="#treeTabs-Prcs">eqPrcs</a><!-- 공정 -->
 									</li>
 									<li class="nav-item">
-										<a class="nav-link" data-toggle="tab" href="#treeTabs-Tp">종류</a>
+										<a class="nav-link" data-toggle="tab" href="#treeTabs-Tp">eqTp</a><!-- 종류 -->
 									</li>
 									<li class="nav-item">
-										<a class="nav-link" data-toggle="tab" href="#treeTabs-Loc">위치</a>
+										<a class="nav-link" data-toggle="tab" href="#treeTabs-Loc">eqLoc</a><!-- 위치 -->
 									</li>
 									<li class="nav-item">
-										<a class="nav-link" data-toggle="tab" href="#treeTabs-My">My설비</a>
+										<a class="nav-link" data-toggle="tab" href="#treeTabs-My">myEq</a><!-- My설비 -->
 									</li>
 								</ul>
 
 								<div class="tab-content">
 
 									<div class="dropdown open" id="treeContextMenu" style="display: none;position: absolute">
-										<button type="button" class="btn btn-primary" id="myPrcsSave" onclick="myPrcsSave();">My설비</button>
+										<button type="button" class="btn btn-primary" id="myPrcsSave" onclick="myPrcsSave();">myEq</button>
 									</div>
 
 									<div class="tab-pane fade active" id="treeTabs-Prcs">
@@ -154,85 +156,87 @@
 											<i id="toggleBtn" class="fa fa-angle-left"></i>
 										</div>
 										<div>
-											<h5>기술문서</h5>
+											<h5>techDoc</h5>
 										</div>
 										<div class="" style="text-align:right;">
-											<button type="button" class="btn btn-light btn-sm" id="addRowSave">Add</button>
-											<button type="button" class="btn btn-light btn-sm" id="delRowSave">Delete</button>
-											<button type="button" class="btn btn-light btn-sm" id="cancelBtnSave">Cancel</button>
+											<button type="button" class="btn btn-light btn-sm" id="addRowSave">add</button>
+											<button type="button" class="btn btn-light btn-sm" id="delRowSave">delete</button>
+											<button type="button" class="btn btn-light btn-sm" id="cancelBtnSave">cancel</button>
 										</div>
 									</header>
 								</div>
 								<div id="eq0301Div" style="position: grid;height:310px; margin-bottom:5px;">
-								    <div id="eq0301List" data-ax5grid="eq0301List" data-ax5grid-config="{ showLineNumber: true, showRowSelector: true, autowidth:true, sortable: false, header: {align:'center'}, dsNm:'ds_EQ0301List', grdNm:'작업결과' }" style="height: 100%;"></div>
+								    <div id="eq0301List" data-ax5grid="eq0301List" data-ax5grid-config="{ showLineNumber: true, showRowSelector: true, autowidth:true, sortable: false, header: {align:'center'}, dsNm:'ds_EQ0301List', grdNm:'기술문서' }" style="height: 100%;"></div>
 								</div>
-								<ul class="nav nav-tabs" id="tabs">
-									<li class="nav-item">
-										<a class="nav-link active in" data-toggle="tab" href="#tabs-1">문서상세</a>
-									</li>
-									<li class="nav-item">
-										<a class="nav-link" data-toggle="tab" href="#tabs-2">설비</a>
-									</li>
-								</ul>
-								<div class="tab-content">
-									<div class="tab-pane fade active" id="tabs-1" style="height:280px;">
-										<form id="eq0301Form" action="" >
-											<div class="col-lg-12" style="margin-top:10px;">
-												<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">기술문서번호</label>
-												<div class="col-lg-3">
-													<input class="form-control" readonly="readonly" name="techNo" id="techNo" type="text"/>
-												</div>
-												<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">기술문서명</label>
-												<div class="col-lg-3">
-													<input class="form-control" name="techNm" id="techNm" type="text"/>
-												</div>
-												<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">첨부파일명</label>
-												<div class="col-lg-3">
-													<input class="form-control" readonly="readonly" name="fileNm" id="fileNm" type="text"/>
-												</div>
+								<div class="box ui-sortable-handle">
+									<header>
+										<h5>techDocDetail</h5>
+									</header>
+								</div>
+								<div class="row">
+									<form id="eq0301Form" action="" >
+										<div class="col-lg-12 padding-side-0">
+											<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">techNo</label><!-- 기술문서번호 -->
+											<div class="col-lg-3">
+												<input class="form-control" readonly="readonly" name="techNo" id="techNo" type="text"/>
 											</div>
-
-											<div class="col-lg-12">
-												<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">자료종류</label>
-												<div class="col-lg-3">
-													<select class="form-control" name="techTp" id="techTp"></select>
-												</div>
-												<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">관련설비</label>
-												<div class="col-lg-3">
-													<input class="form-control" readonly="readonly" name="eqNo" id="eqNo" type="text"/>
-												</div>
-												<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">첨부파일</label>
-												<div class="col-lg-3">
-														<input class="form-control" name="fileAtchId" id="fileAtchId" type="hidden"/>
-														<a id="btnfileAtchPop" href="javascript:" style="cursor:pointer;"><i id="atchIcon" class="fab fa-sistrix" style="font-size:25px;"></i></a>
-												</div>
+											<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">techNm</label><!-- 기술문서명 -->
+											<div class="col-lg-3">
+												<input class="form-control" name="techNm" id="techNm" type="text"/>
 											</div>
-
-											<div class="col-lg-12">
-												<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">비고</label>
-												<div class="col-lg-11">
-													<input class="form-control" name="cmmnt" id="cmmnt" type="text"/>
-												</div>
+											<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">techTp</label><!-- 자료종류 -->
+											<div class="col-lg-3">
+												<select class="form-control" name="techTp" id="techTp"></select>
 											</div>
-										</form>
-									</div>
-									<div class="tab-pane show" id="tabs-2">
-										<div class="box ui-sortable-handle">
-											<header>
-												<h5>설비 리스트</h5>
-												<div class="toolbar">
-													<div class="" style="text-align:right;">
-														<button type="button" class="btn btn-light btn-sm" id="eqAddRowSave">Add</button>
-														<button type="button" class="btn btn-light btn-sm" id="eqDelRowSave">Delete</button>
-														<button type="button" class="btn btn-light btn-sm" id="eqCancelBtnSave">Cancel</button>
-													</div>
-												</div>
-											</header>
 										</div>
-										<div id="grid-parent1" style="position: grid;height:230px;">
-										    <div id="eqList" data-ax5grid="eqList" data-ax5grid-config="{ showLineNumber: true, showRowSelector: true, sortable: true, header: {align:'center'}, dsNm:'ds_EQList', grdNm:'설비리스트' }" style="height: 100%;"></div>
+
+										<div class="col-lg-12 padding-side-0">
+											<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">fstRegUserId</label><!-- 작성자 -->
+											<div class="col-lg-3">
+												<input class="form-control" name="userNm" id="userNm" type="text" readonly="readonly"/>
+											</div>
+											<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">orgCd</label><!-- 부서 -->
+											<div class="col-lg-3">
+												<input class="form-control" name="orgCd" id="orgCd" type="text" readonly="readonly" style="display: inline-block; width: 45%;"/>
+												<input class="form-control" name="orgNm" id="orgNm" type="text" readonly="readonly" style="display: inline-block; width: 50%;"/>
+											</div>
+<!-- 											<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">fileNm</label>첨부파일명 -->
+<!-- 											<div class="col-lg-3"> -->
+<!-- 												<input class="form-control" readonly="readonly" name="fileNm" id="fileNm" type="text"/> -->
+<!-- 											</div> -->
+<!-- 											<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">eqNo</label>설비번호 -->
+<!-- 											<div class="col-lg-3"> -->
+<!-- 												<input class="form-control" name="eqNo" id="eqNo" type="text" readonly="readonly" placeholder="리스트의 설비번호 자동입력" /> -->
+<!-- 											</div> -->
+											<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">fileAtchId</label><!-- 첨부파일 -->
+											<div class="col-lg-3">
+												<input class="form-control" name="fileAtchId" id="fileAtchId" type="hidden"/>
+												<a id="btnfileAtchPop" href="javascript:" style="cursor:pointer;"><i id="atchIcon" class="fab fa-sistrix" style="font-size:25px;"></i></a>
+											</div>
 										</div>
-									</div>
+
+										<div class="col-lg-12 padding-side-0">
+											<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">cmmnt</label><!-- 비고 -->
+											<div class="col-lg-11">
+												<textarea class="form-control form-control-sm" rows="3" name="cmmnt"></textarea>
+											</div>
+										</div>
+									</form>
+								</div>
+								<div class="box ui-sortable-handle">
+									<header>
+										<h5>equip</h5>
+										<div class="toolbar">
+											<div class="" style="text-align:right;">
+												<button type="button" class="btn btn-light btn-sm" id="eqAddRowSave">add</button>
+												<button type="button" class="btn btn-light btn-sm" id="eqDelRowSave">delete</button>
+												<button type="button" class="btn btn-light btn-sm" id="eqCancelBtnSave">cancel</button>
+											</div>
+										</div>
+									</header>
+								</div>
+								<div id="grid-parent1" style="position: grid;height:230px;">
+								    <div id="eqList" data-ax5grid="eqList" data-ax5grid-config="{ showLineNumber: true, showRowSelector: true, sortable: true, header: {align:'center'}, dsNm:'ds_EQList', grdNm:'설비리스트' }" style="height: 100%;"></div>
 								</div>
 							</div>
 						</div>

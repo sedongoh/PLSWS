@@ -1,0 +1,228 @@
+<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
+<%@include file="/jsp/comm/include/baseSetting.jsp" %>
+<html>
+<head>
+	<meta charset="UTF-8">
+	<!--IE Compatibility modes-->
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <!--Mobile first-->
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!-- The above 3 meta tags *must* come first in the head; any other head content must come *after* these tags -->
+    <jsp:include page="/jsp/comm/include/clientLib.jsp">
+		<jsp:param value="Investment Planning Management" name="title"/>
+    </jsp:include>
+
+	<!-- Bootstrap -->
+    <ut:link href="${contextPath}/js/framework/bootstrap/public/assets/lib/bootstrap/css/bootstrap.css" rel="stylesheet"></ut:link>
+    <ut:link href="${contextPath}/js/framework/bootstrap/public/assets/lib/bootstrap/css/bootstrap-datetimepicker.css" rel="stylesheet"></ut:link>
+	<ut:script src="${contextPath}/js/framework/bootstrap/public/assets/lib/moment/moment.js"></ut:script>
+
+    <!-- Metis core stylesheet -->
+    <ut:link href="${contextPath}/js/framework/bootstrap/public/assets/css/main.css" rel="stylesheet"></ut:link>
+
+
+    <!-- Common : Session Info -->
+	<ut:script src="${contextPath}/pw/jsp/common/utils/common.js"/>
+	<ut:script src="${contextPath}/pw/jsp/common/tree/commonTree.js"/>
+	<%@include file="/jsp/comm/include/sessionInfo.jsp" %>
+
+	<!-- JavaScript Logic 처리 -->
+	<!-- <ut:script src="${contextPath}/pw/jsp/in/IN0201.js"></ut:script> -->
+	<ut:script src="${contextPath}/pw/jsp/ti/TI1001.js"></ut:script>
+
+	<style>
+		.col-form-label { padding: 0px; }
+	</style>
+
+</head>
+<body class="  ">
+<!--
+	Class Name 	: eq0101.jsp
+	Description : Menu Management - Add / Delete / Cancel
+ -->
+	<div class="bg-dark dk" id="wrap">
+		<div id="contents">
+			<div class="inner bg-light lter">
+
+				<div class="row">
+					<div class="col-lg-12">
+						<div class="box">
+							<header>
+								<div class="icons" id="menuFavorites">
+									<img id=menuFavoritesImg src="${contextPath}/images/common/favorOff.png"">
+								</div>
+								<div class="icons" id="menuHelp">
+									<img id=menuHelpImg src="${contextPath}/images/common/help.png">
+								</div>
+								<h5 id="menuPath">공구예방점검 > 예방점검마스터생성</h5>
+
+								<div class="toolbar">
+									<nav style="padding: 6px;">
+										<button type="button" class="btn btn-primary" id="formSave">save</button><!-- 저장 -->
+										<button type="button" class="btn btn-primary" id="formRetrieve">retrieve</button><!-- 조회 -->
+									</nav>
+								</div>
+							</header>
+						</div>
+
+						<div class="box">
+							<div class="row">
+								<form id="searchForm" action="" >
+									<div class="col-lg-12">
+										<div class="col-lg-4">
+											<label class="col-lg-3 col-form-label" style="text-align:right;line-height: 250%;">plantCode</label>
+										    <div class="col-lg-9">
+												<select class="form-control" id="plantCodeS" name="plantCodeS"></select>
+										    </div>
+										</div>
+										<div class="col-lg-4">
+										    <label class="col-lg-3 col-form-label" style="text-align:right;line-height: 250%;">factoryCode</label>
+										    <div class="col-lg-9">
+										      <select class="sel_st1" name="factoryCodeS" id="factoryCodeS" multiple="multiple"></select>
+										    </div>
+										</div>
+										<div class="col-lg-4">
+										    <label class="col-lg-3 col-form-label" style="text-align:right;line-height: 250%;">사용여부</label>
+										    <div class="col-lg-9">
+										      <select class="form-control" id="useYnS" name="useYnS"></select>
+<!-- 										      <select class="sel_st1" name="useYnS" id="useYnS" multiple="multiple"></select> -->
+										    </div>
+										</div>
+									</div>
+									<div class="col-lg-12">
+										<div class="col-lg-4">
+										    <label class="col-lg-3 col-form-label" style="text-align:right;line-height: 250%;">점검번호</label>
+										    <div class="col-lg-9">
+										    	<input class="form-control form-control-sm" name="chkNoS" id="chkNoS" type="text"/>
+										    </div>
+										</div>
+										<div class="col-lg-4">
+										    <label class="col-lg-3 col-form-label" style="text-align:right;line-height: 250%;">점검명</label>
+										    <div class="col-lg-9">
+										    	<input class="form-control form-control-sm" name="chkNmS" id="chkNmS" type="text"/>
+										    </div>
+										</div>
+										<div class="col-lg-4">
+										    <label class="col-lg-3 col-form-label" style="text-align:right;line-height: 250%;">공구</label>
+										    <div class="col-lg-9">
+										    	<input class="form-control form-control-sm" name="eqNoS" id="eqNoS" type="text" placeholder="codeOrName"/>
+										    </div>
+										</div>
+									</div>
+								</form>
+							</div>
+						</div>
+
+						<div class="row">
+							<div class="col-lg-12">
+								<div class="box ui-sortable-handle">
+									<header>
+										<div>
+											<h5>점검마스터등록</h5><!-- 투자계획 -->
+										</div>
+										<div class="" style="text-align:right;">
+											<button type="button" class="btn btn-light btn-sm" id="addRowSave">add</button>
+											<button type="button" class="btn btn-light btn-sm" id="deleteRowSave">delete</button>
+											<button type="button" class="btn btn-light btn-sm" id="cancelBtnSave">cancel</button>
+										</div>
+									</header>
+								</div>
+								<div style="position: grid;height:200px; margin-bottom:5px;">
+								    <div id="ti1001MList" data-ax5grid="ti1001MList" data-ax5grid-config="{ showLineNumber: true, showRowSelector: false, autowidth:true, sortable: false, header: {align:'center'}, dsNm:'ds_TI1001MList', grdNm:'점검마스터리스트'}" style="height: 100%;"></div>
+								</div>
+								<div class="box ui-sortable-handle">
+									<header>
+										<div>
+											<h5>점검항목등록</h5><!-- 투자계획 -->
+										</div>
+										<div class="" style="text-align:right;">
+											<button type="button" class="btn btn-light btn-sm" id="ti1001DaddRowSave">add</button>
+											<button type="button" class="btn btn-light btn-sm" id="ti1001DdeleteRowSave">delete</button>
+											<button type="button" class="btn btn-light btn-sm" id="ti1001DcancelBtnSave">cancel</button>
+										</div>
+									</header>
+								</div>
+								<div style="position: grid;height:220px; margin-bottom:5px;">
+								    <div id="ti1001DList" data-ax5grid="ti1001DList" data-ax5grid-config="{ showLineNumber: true, showRowSelector: false, autowidth:true, sortable: false, header: {align:'center'}, dsNm:'ds_TI1001DList', grdNm:'점검항목리스트'}" style="height: 100%;"></div>
+								</div>
+								<ul class="nav nav-tabs" id="tabs">
+									<li class="nav-item">
+										<a class="nav-link" data-toggle="tab" href="#tabs-1">공구리스트</a>
+									</li>
+									<li class="nav-item">
+										<a class="nav-link" data-toggle="tab" href="#tabs-2">계획등록</a>
+									</li>
+								</ul>
+
+								<div class="tab-content" style="height: 280px;">
+									<div class="tab-pane fade active" id="tabs-1">
+										<div class="box ui-sortable-handle">
+											<header>
+												<h5>공구맵핑</h5><!-- 공구맵핑 -->
+												<div class="" style="text-align:right;">
+														<button type="button" class="btn btn-light btn-sm buttomEdit" id="ti1001EAddRowSave">add</button>
+														<button type="button" class="btn btn-light btn-sm buttomEdit" id="ti1001EDelRowSave">delete</button>
+														<button type="button" class="btn btn-light btn-sm buttomEdit" id="ti1001ECancelBtnSave">cancel</button>
+												</div>
+											</header>
+										</div>
+										<div id="grid-parent1" style="position: grid;height:200px;">
+										    <div id="ti1001EList" data-ax5grid="ti1001EList" data-ax5grid-config="{ showLineNumber: true, showRowSelector: false, sortable: true, header: {align:'center'}, dsNm:'ds_TI1001EList', grdNm:'공구맵핑리스트'}" style="height: 100%;"></div>
+										</div>
+									</div>
+									<div class="tab-pane show" id="tabs-2">
+										<div class="box ui-sortable-handle">
+											<header>
+												<h5>계획생성</h5><!-- 계획생성 -->
+												<div class="" style="text-align:right;">
+														<button type="button" class="btn btn-light btn-sm buttomEdit" id="ti1001SMove">점검리스트이동</button>
+														<button type="button" class="btn btn-light btn-sm buttomEdit" id="ti1001SCreate">점검일정생성</button>
+												</div>
+											</header>
+										</div>
+										<div class="col-lg-6">
+											<div class="col-lg-12">
+													<label class="col-lg-3 col-form-label" style="text-align:right;line-height: 250%;">계획적용시작일</label>
+												    <div class="col-lg-9">
+												    	<input type="text" class="form-control" name="chkPlanYmd" id="chkPlanYmd"  placeholder="yyyy-mm-dd">
+												    </div>
+											</div>
+											<div class="col-lg-12">
+												    <label class="col-lg-3 col-form-label" style="text-align:right;line-height: 250%;">작성일</label>
+												    <div class="col-lg-9">
+												      <input type="text" class="form-control" name="workYmd" id="workYmd"  placeholder="yyyy-mm-dd" disabled="disabled">
+												    </div>
+											</div>
+											<div class="col-lg-12">
+												    <label class="col-lg-3 col-form-label" style="text-align:right;line-height: 250%;">작성자</label>
+												    <div class="col-lg-9">
+												       <input class="form-control form-control-sm" name="workUserId" id="workUserId" type="text" disabled="disabled" style="display: none;position: absolute"/>
+												       <input class="form-control form-control-sm" name="workUserNm" id="workUserNm" type="text" disabled="disabled" />
+												    </div>
+											</div>
+											<div class="col-lg-12">
+												    <label class="col-lg-3 col-form-label" style="text-align:right;line-height: 250%;">비고</label>
+												    <div class="col-lg-9">
+												      <input type="text" class="form-control" name="cmmnt" id="cmmnt">
+												    </div>
+											</div>
+										</div>
+
+										<div class="col-lg-6">
+											<div id="grid-parent11" style="position: grid;height:200px;">
+											    <div id="ti1001HList" data-ax5grid="ti1001HList" data-ax5grid-config="{ showLineNumber: false, showRowSelector: false, sortable: false, header: {align:'center'}, dsNm:'ds_TI1001HList', grdNm:'계획생성이력'}" style="height: 100%;" type="hidden"></div>
+											</div>
+										</div>
+								</div>
+							</div>
+						</div>
+					</div><!-- // row -->
+				</div><!-- // row -->
+			</div><!-- // row -->
+		</div><!-- // contents -->
+	</div><!-- // body -->
+	<!--Bootstrap -->
+	<ut:script src="${contextPath}/js/framework/bootstrap/public/assets/lib/bootstrap/js/bootstrap.js"></ut:script>
+	<ut:script src="${contextPath}/js/framework/bootstrap/public/assets/lib/bootstrap/js/bootstrap-datetimepicker.min.js"></ut:script>
+</body>
+</html>

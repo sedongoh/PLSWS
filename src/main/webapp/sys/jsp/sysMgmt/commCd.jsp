@@ -47,16 +47,19 @@
 					<div class="col-lg-12">
 						<div class="box">
 							<header>
-								<div class="icons">
-									<i class="fa fa-th-large"></i>
+								<div class="icons" id="menuFavorites">
+									<img id=menuFavoritesImg src="${contextPath}/images/common/favorOff.png"">
+								</div>
+								<div class="icons" id="menuHelp">
+									<img id=menuHelpImg src="${contextPath}/images/common/help.png">
 								</div>
 								<h5 id="menuPath">시스템관리 > 시스템관리 > 공통코드</h5>
 
 								<div class="toolbar">
 									<nav style="padding: 6px;">
 										<button type="button" class="btn btn-primary" id="commonRefresh">Refresh</button>
-										<button type="button" class="btn btn-primary" id="commonSave">저장</button>
-										<button type="button" class="btn btn-primary" id="commonRetrieve">조회</button>
+										<button type="button" class="btn btn-primary" id="commonSave">save</button>
+										<button type="button" class="btn btn-primary" id="commonRetrieve">retrieve</button>
 									</nav>
 								</div>
 							</header>
@@ -93,9 +96,9 @@
 							<div class="col-lg-12">
 								<div class="box">
 									<div class="" style="text-align:right;">
-										<button type="button" class="btn btn-light btn-sm" id="grpAddRowSave">Add</button>
-										<button type="button" class="btn btn-light btn-sm" id="grpDelRowSave">Delete</button>
-										<button type="button" class="btn btn-light btn-sm" id="grpCancelBtnSave">Cancel</button>
+										<button type="button" class="btn btn-light btn-sm" id="grpAddRowSave">add</button>
+										<button type="button" class="btn btn-light btn-sm" id="grpDelRowSave">delete</button>
+										<button type="button" class="btn btn-light btn-sm" id="grpCancelBtnSave">cancel</button>
 									</div>
 								</div>
 								<div class="panel-body" style="position:grid; height:300px; padding-top: 5px; padding-right: 0px; padding-left: 0px;">
@@ -109,9 +112,9 @@
 								<div class="box" id="buttonBox">
 									<div class="" style="text-align:right;">
 <!-- 										<button type="button" class="btn btn-light btn-sm" id="cdAutoSort">Auto Sort</button> -->
-										<button type="button" class="btn btn-light btn-sm" id="cdAddRowSave">Add</button>
-										<button type="button" class="btn btn-light btn-sm" id="cdDelRowSave">Delete</button>
-										<button type="button" class="btn btn-light btn-sm" id="cdCancelBtnSave">Cancel</button>
+										<button type="button" class="btn btn-light btn-sm" id="cdAddRowSave">add</button>
+										<button type="button" class="btn btn-light btn-sm" id="cdDelRowSave">delete</button>
+										<button type="button" class="btn btn-light btn-sm" id="cdCancelBtnSave">cancel</button>
 									</div>
 								</div>
 								<div class="panel-body" style="position:grid; height:300px; padding-top: 5px; padding-right: 0px; padding-left: 0px;">

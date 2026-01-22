@@ -1,0 +1,157 @@
+package com.bplus.pw.pt.service;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.stereotype.Service;
+
+import idr.basis.data.GridData;
+import idr.common.code.CodeCache;
+import idr.extend.core.exception.BizException;
+import idr.extend.core.mvc.context.WebContext;
+import idr.extend.iam.UserInfo;
+import idr.extend.query.CommonDao;
+import idr.extend.query.callback.AbstractRowStatusCallback;
+import idr.extend.util.SpringUtil;
+
+/**
+ * <pre>
+ * ---------------------------------------------------------------
+ * System Class : 공통모듈
+ * Program Name : PT0901DService
+ * Description : 공통코드 등록/수정/삭제를 위한 @Service 클래스
+ * Author : Jun.
+ * Created Date : 2013-12-10
+ * History
+ * ---------------------------------------------------------------
+ * Updated Date          Name    Reason
+ * ---------------------------------------------------------------
+ *
+ * ---------------------------------------------------------------
+ * </pre>
+ *
+ * @version 1.0
+ */
+@Service
+public class PT0701Service {
+	/**
+	 * log 처리를 위한 변수 선언
+	 */
+	private static final Logger logger = LoggerFactory.getLogger(PT0701Service.class);
+
+	/**
+	 * DB처리를 위한 공통 dao
+	 */
+	@Autowired
+	@Qualifier("mainDB")
+	private CommonDao dao;
+
+	public List<Map<String, Object>> retrievePT0701List(Map<String, Object> data) {
+		return dao.queryForMapList("pt0701.retrievePT0701List", data);
+	}
+
+	public List<Map<String, Object>> retrievePT0701Sub01List(Map<String, Object> data) {
+		return dao.queryForMapList("pt0701.retrievePT0701Sub01List", data);
+	}
+
+	public void savePT0701(GridData<HashMap> pt0701List, GridData<HashMap> pt0701Sub01List) {
+		savePT0701List(pt0701List);
+		savePT0701Sub01List(pt0701Sub01List);
+
+	}
+
+	private void savePT0701Sub01List(GridData<HashMap> gridData) {
+		gridData.forEachRow(new AbstractRowStatusCallback<HashMap>() {
+
+			public void normal(HashMap record, int index) {
+
+			}
+
+			public void insert(HashMap record, int index) {
+				record.put("fstRegUserId", UserInfo.getUserId());
+				record.put("fnlEditUserId", UserInfo.getUserId());
+
+				dao.update("pt0701.insertPT0701Sub01", record);
+
+			}
+
+			public void update(HashMap newRecord, HashMap oldRecord, int arg2) {
+				newRecord.put("fnlEditUserId", UserInfo.getUserId());
+				dao.update("pt0701.updatePT0701D", newRecord);
+			}
+
+			public void delete(HashMap record, int index) {
+				dao.update("pt0701.deletePT0701", record);
+			}
+		});
+
+	}
+
+	private void savePT0701List(GridData<HashMap> gridData) {
+		gridData.forEachRow(new AbstractRowStatusCallback<HashMap>() {
+
+			public void normal(HashMap record, int index) {
+
+			}
+
+			public void insert(HashMap record, int index) {
+				record.put("fstRegUserId", UserInfo.getUserId());
+				record.put("fnlEditUserId", UserInfo.getUserId());
+
+				dao.update("pt0701.insertPT0701", record);
+
+			}
+
+			public void update(HashMap newRecord, HashMap oldRecord, int arg2) {
+				newRecord.put("fnlEditUserId", UserInfo.getUserId());
+				dao.update("pt0701.updatePT0701", newRecord);
+			}
+
+			public void delete(HashMap record, int index) {
+				dao.update("pt0701.deletePT0701", record);
+			}
+		});
+
+	}
+
+	public void apprPT0701List(Map<String, Object> map) {
+		if ( map.get("stockCntSts").equals("30") ) { // 결재완료시
+			map.put("fnlEditUserId", UserInfo.getUserId());
+			dao.update("pt0701.updatePT0701MSts", map); // pt0701m 테이블 상태변경
+			//updatePT1401Sub01(gridData, map);
+			List<Map<String, Object>> pt0701Sub01List = dao.queryForMapList("pt0701.retrievePT0701Sub01CheckList", map);
+
+			//결재가 완료가 되면 재고수량을 변경
+			for(int i=0; i < pt0701Sub01List.size(); i++ ) {
+				//매각수량
+				int stockCntQty = 0;
+				//int dsrptQtyMinus = 0;
+				Map<String, Object> data = new HashMap<String, Object>();
+
+				data.put("plantCode", pt0701Sub01List.get(i).get("plantCode").toString());
+				data.put("factoryCode", pt0701Sub01List.get(i).get("factoryCode").toString());
+				data.put("wrhsCd", pt0701Sub01List.get(i).get("wrhsCd").toString());
+				data.put("rackCd", pt0701Sub01List.get(i).get("rackCd").toString());
+				data.put("partCd", pt0701Sub01List.get(i).get("partCd").toString());
+				stockCntQty = Integer.parseInt(pt0701Sub01List.get(i).get("stockCntQty").toString());
+
+		    	data.put("stockCntQty", stockCntQty );
+		    	data.put("fnlEditUserId", UserInfo.getUserId());
+
+		    	dao.update("pt0701.updatePT0201I", data);
+
+			}
+		}
+
+	}
+
+	public List<Map<String, Object>> retrievePartList(Map<String, Object> data) {
+		return dao.queryForMapList("pt0701.retrievePartList", data);
+	}
+}
+

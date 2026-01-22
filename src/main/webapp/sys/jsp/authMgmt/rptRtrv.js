@@ -36,6 +36,7 @@ $(function() {
 	cf_SetBinding();			//Binding Setting.
 	cf_InitForm();				//Form Init.
 	fn_MlangSet();				//MultiLanguage.
+	gf_PostSetInit();
 });
 
 /**

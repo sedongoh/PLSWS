@@ -16,7 +16,7 @@
 
     <!-- Metis core stylesheet -->
     <ut:link href="${contextPath}/js/framework/bootstrap/public/assets/css/main.css" rel="stylesheet"></ut:link>
-    
+
 	<ut:script src="${contextPath}/pw/jsp/common/popup/mt0401Pop.js"/>
 
 	<script type="text/javascript">
@@ -51,8 +51,7 @@
 		<div class="col-sm-12">
 			<div class="box">
 				<div class="" style="text-align:right; ">
-					<button type="button" class="btn btn-primary btn-sm" id="btnSave">Save</button>
-					<button type="button" class="btn btn-primary btn-sm" id="btnConfirm">Confirm</button>
+					<button type="button" class="btn btn-primary btn-sm" id="btnSave">save</button>
 				</div>
 			</div>
 			<div class="box" style="padding:5px 0px;">
@@ -77,7 +76,7 @@
 							<div class="col-sm-3">
 								<input name="useDayModify"  id="useDayModify" type="checkbox" value="Y">
 							</div>
-							
+
 						</div>
 						<div class="col-sm-12" style="display: inline-flex;">
 							<label class="col-sm-3 col-form-label" style="text-align:right;line-height: 250%;">최근사용일</label>
@@ -95,7 +94,7 @@
 								<input type="text" class="form-control" name="extYmd" id="extYmd"">
 							</div>
 							<label class="col-sm-3 col-form-label" style="text-align:right;line-height: 250%;">이전 총 사용량</label>
-							<div class="col-sm-3">  
+							<div class="col-sm-3">
 								<input type="text" class="form-control" name="extAmt" id="extAmt" >
 							</div>
 						</div>
@@ -105,26 +104,26 @@
 		</div>
 	</div>
 
-	<div class="row">
-		<div class="col-sm-12">
-			<div style="position: grid;height:150px; margin-bottom:5px;">
-			    <div id="stNoListGrid1" data-ax5grid="stNoListGrid1" data-ax5grid-config="{ showLineNumber: true, showRowSelector: false, sortable: true, header: {align:'center'} }" style="height: 100%;"></div>
-			</div>
-		</div>
-		<div class="col-sm-12">
-			<div style="position: grid;height:150px; margin-bottom:5px;">
-			    <div id="stNoListGrid2" data-ax5grid="stNoListGrid2" data-ax5grid-config="{ showLineNumber: true, showRowSelector: false, sortable: true, header: {align:'center'} }" style="height: 100%;"></div>
-			</div>
-		</div>
-		<div class="col-sm-12">
-			<div style="position: grid;height:150px; width:60%; margin-bottom:5px;">
-			    <div id="stNoListGrid3" data-ax5grid="stNoListGrid3" data-ax5grid-config="{ showLineNumber: true, showRowSelector: false, sortable: true, header: {align:'center'} }" style="height: 100%;"></div>
-			</div>
-			<div style="position: grid;height:150px; width:60%; margin-bottom:5px;">
-			    <div id="stNoListGrid4" data-ax5grid="stNoListGrid4" data-ax5grid-config="{ showLineNumber: true, showRowSelector: false, sortable: true, header: {align:'center'} }" style="height: 100%;"></div>
-			</div>
-		</div>
-	</div>
+<!-- 	<div class="row"> -->
+<!-- 		<div class="col-sm-12"> -->
+<!-- 			<div style="position: grid;height:150px; margin-bottom:5px;"> -->
+<!-- 			    <div id="stNoListGrid1" data-ax5grid="stNoListGrid1" data-ax5grid-config="{ showLineNumber: true, showRowSelector: false, sortable: true, header: {align:'center'} }" style="height: 100%;"></div> -->
+<!-- 			</div> -->
+<!-- 		</div> -->
+<!-- 		<div class="col-sm-12"> -->
+<!-- 			<div style="position: grid;height:150px; margin-bottom:5px;"> -->
+<!-- 			    <div id="stNoListGrid2" data-ax5grid="stNoListGrid2" data-ax5grid-config="{ showLineNumber: true, showRowSelector: false, sortable: true, header: {align:'center'} }" style="height: 100%;"></div> -->
+<!-- 			</div> -->
+<!-- 		</div> -->
+<!-- 		<div class="col-sm-12"> -->
+<!-- 			<div style="position: grid;height:150px; width:60%; margin-bottom:5px;"> -->
+<!-- 			    <div id="stNoListGrid3" data-ax5grid="stNoListGrid3" data-ax5grid-config="{ showLineNumber: true, showRowSelector: false, sortable: true, header: {align:'center'} }" style="height: 100%;"></div> -->
+<!-- 			</div> -->
+<!-- 			<div style="position: grid;height:150px; width:60%; margin-bottom:5px;"> -->
+<!-- 			    <div id="stNoListGrid4" data-ax5grid="stNoListGrid4" data-ax5grid-config="{ showLineNumber: true, showRowSelector: false, sortable: true, header: {align:'center'} }" style="height: 100%;"></div> -->
+<!-- 			</div> -->
+<!-- 		</div> -->
+<!-- 	</div> -->
 
 </div>
 

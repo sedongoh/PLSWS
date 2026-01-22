@@ -1,4 +1,4 @@
-﻿var menu;
+﻿﻿var menu;
 /*
  * 01. 업무구분 			: 공통
  * 02. 스크립트 설명  	: 공통 component 관련 자바스크립트 라이브러리
@@ -1811,7 +1811,7 @@ function gf_FlexGrid(dsObj, gridId, objForm) {
 	for(var i=0; i<dsObj._rows.length; i++)
 	{
 		var colKey			= dsObj._rows[i]._data.colKey ;				//Grid Key
-		var colLabel		= dsObj._rows[i]._data.colLabel ;			//Grid Label
+		var colLabel		= gf_FindLang(dsObj._rows[i]._data.colLabel, gf_GetCookie('loclCd')) ;			//Grid Label
 		var colAlign		= dsObj._rows[i]._data.colAlign ;			//Grid Align
 		var colWidth		= dsObj._rows[i]._data.colWidth ;			//Grid Width
 		var colSortable		= dsObj._rows[i]._data.colSortable ;		//Grid Sortable
@@ -1831,12 +1831,14 @@ function gf_FlexGrid(dsObj, gridId, objForm) {
 		var colFilter		= dsObj._rows[i]._data.colFilter ;			//Grid colFilter
 		var mergeCells		= dsObj._rows[i]._data.mergeCells ;			//Grid mergeCells
 		var colColspan		= dsObj._rows[i]._data.colColspan ;			//Grid mergeCells
+		var colColor		= dsObj._rows[i]._data.colColor;			//Grid Column Color
 		var colStyle		= "" ;
 		var j = dsObj._rows.length - 1 ;
 		var colSpanCnt		;
 		var colMaxCon ;
 		var maxAttributes ;
-		var colColor ;
+		var keyColor ;
+		var colIcon = dsObj._rows[i]._data.colIcon;
 
 		//컬럼 고정 - 첫번째 컬럼고정 true일때만 한번 적용함
 		if (colFrozen == "Y" && colFrozenYn == "N") {
@@ -1854,7 +1856,11 @@ function gf_FlexGrid(dsObj, gridId, objForm) {
 		//key값여 여부에 따라 키값일 경우 에디트 안되도록 수정 - 입력모드 일경우는 입력해야 하므로 ax5grid 쪽  'U.isFunction(editor.disabled)' 에서 처리함
 		//Header 컬러와  컬럼 컬러 적용
 		if(keyYn == "Y") {
-			colColor = ', styleClass: function (obj) {return "grid-cell-keyVal"}' ;
+			if(colColor == "") {				//임의의 색을 선택 안했을시
+				keyColor = ', styleClass: function (obj) {return "grid-cell-keyVal"}' ;
+			} else {
+				keyColor = ', styleClass: function (obj) {' + colColor + '}' ;
+			}
 			colDisable = ', disabled: function (){ return true }' ;
 			keyYnCon = ', keyYn:true' + ', headerStyleClass: function (obj) {return "grid-cell-blue"}' ;
 			colReqYnCon = ', reqYn:true' ;
@@ -1868,10 +1874,14 @@ function gf_FlexGrid(dsObj, gridId, objForm) {
 //			}
 		} else {
 			//Edit 할지 말지 결정
-			if(colDisable == "") {
-				colColor = ', styleClass: function (obj) {return "grid-cell-white"}' ;
-			} else {
-				colColor = ', styleClass: function (obj) {return "grid-cell-grey"}' ;
+			if(colColor == "") {				//임의의 색을 선택 안했을시
+				if(colDisable == "") {
+					keyColor = ', styleClass: function (obj) {return "grid-cell-white"}' ;
+				} else {
+					keyColor = ', styleClass: function (obj) {return "grid-cell-grey"}' ;
+				}
+			} else {				//임의의 색을 선택 했을시
+				keyColor = ', styleClass: function (obj) {' + colColor + '}' ;
 			}
 			//필수 유무에 따른 Header와 Form 컬러값 세팅
 			if(colReqYn == 'Y') {
@@ -1885,27 +1895,35 @@ function gf_FlexGrid(dsObj, gridId, objForm) {
 
 		//컬럼 포멧
 		if (colFormatter == "text") {				//, editor: {type: "text"}
-			colFormatterCon = ', editor : {type:"text"' + maxAttributes + colDisable + '}' + colColor ;
+			colFormatterCon = ', editor : {type:"text"' + maxAttributes + colDisable + '}' + keyColor ;
 		} else if (colFormatter == "number") {				//, editor: {type: "number"}
-			colFormatterCon = ', editor : {type:"number"' + maxAttributes + colDisable + '}' + colColor;
+			colFormatterCon = ', editor : {type:"number"' + maxAttributes + colDisable + '}' + keyColor;
 		} else if (colFormatter == "money") {				//, editor: {type: "number"}
-			colFormatterCon = ', editor : {type:"number"' + maxAttributes + colDisable + '}, formatter : "money"' + colColor;
-		} else if (colFormatter == "") {			//
-			colFormatterCon = '';
+			colFormatterCon = ', editor : {type:"number"' + maxAttributes + colDisable + '}, formatter : "money"' + keyColor;
+		} else if (colFormatter == "") {
+				if(colColor == "") {
+					colFormatterCon = "";
+				} else {
+					colFormatterCon = keyColor;
+				}
 		} else if (colFormatter == "select") {		//, editor: { type: "select", config: {  columnKeys: { optionValue: "code", optionText: "value" }, options: ds_eqDivCdDs }}
 			if (colOption != "") {
-				colFormatterCon = ', editor: { type: "select", config: {  columnKeys: { optionValue: "code", optionText: "value" }, options: ' + colOption + '}' + colDisable + '}' + colColor;
+				colFormatterCon = ', editor: { type: "select", config: {  columnKeys: { optionValue: "code", optionText: "value" }, options: ' + colOption + '}' + colDisable + '}' + keyColor;
 			} else {
-				colFormatterCon = '';
+				if(colColor == "") {
+					colFormatterCon = "";
+				} else {
+					colFormatterCon = keyColor;
+				}
 			}
 		} else if (colFormatter == "date") {		// , editor: {type:"date"}, config: {parse: "yymmdd",format: "yy-mm-dd"}}
-			colFormatterCon = ', editor: { type: "date"' + maxAttributes + ', config: {parse: "yy-mm-dd",format: "yy-mm-dd"}' + colDisable + '}' + colColor;
+			colFormatterCon = ', editor: { type: "date"' + maxAttributes + ', config: {parse: "yy-mm-dd",format: "yy-mm-dd"}' + colDisable + '}' + keyColor;
 		} else if (colFormatter == "checkbox") {	// , editor: { type: "checkbox", config: {trueValue: "Y", falseValue:"N"}}
-			colFormatterCon = ', editor: { type: "checkbox", config: {trueValue: "Y", falseValue:"N"}' + colDisable + '}' + colColor;
+			colFormatterCon = ', editor: { type: "checkbox", config: {trueValue: "Y", falseValue:"N"}' + colDisable + '}' + keyColor;
 		} else  if (colFormatter == "attchButton" || colFormatter == "textButton") {
-			colFormatterCon = ', formatter : "' + colFormatter + '"' + colColor ;
+			colFormatterCon = ', formatter : "' + colFormatter + '"' + keyColor ;
 		} else  {		//기타
-			colFormatterCon = ', formatter : "' + colFormatter + '"' + colColor ;
+			colFormatterCon = ', formatter : "' + colFormatter + '"' + keyColor ;
 		}
 		//컬럼 값 정렬
 		if(colAlign != '') {
@@ -1962,7 +1980,7 @@ function gf_FlexGrid(dsObj, gridId, objForm) {
 
 		if(colColspan == null || colColspan == "") {			//헤더 머지 구현 - 헤더 머지가 몇개인지 숫자를 판단함
 		//Grid Body 부분
-			srcGridBody = srcGridBody + '{key : "'+ colKey + '",	label : "' + colLabel +'"' + colAlignCon + colWidthCon + colFormatterCon + colSortableCon + colHiddenCon + keyYnCon + colReqYnCon + colMaxCon + colFilterCon + sortSeq + sort + '},' + '\n' ;
+			srcGridBody = srcGridBody + '{key : "'+ colKey + '",	label : "' + colLabel +'"' + colAlignCon + colWidthCon + colFormatterCon + colSortableCon + colHiddenCon + keyYnCon + colReqYnCon + colMaxCon + colFilterCon + sortSeq + sort + ', colIcon :"' + colIcon + '"},' + '\n' ;
 
 			colColspanCnt = colColspanCnt + 1 ;		//숫자가 같을떄까지
 			if(colColspanCnt == colColspanVal) {
@@ -1982,7 +2000,10 @@ function gf_FlexGrid(dsObj, gridId, objForm) {
 		//합계 유형 avg / sum
 		if (colSummary !="") {		//합계는 유형이 있으면 무조건 있다고 판단함
 			// 합계 글자의 colspan을 정함(For문에서 한번만 돌리기 위해)
-				srcGridFooter = srcGridFooter + ' 			{key : "'+ colKey + '",	collector : "' + colSummary + '", formatter : "money", align : "right"},' + '\n' ;
+			if(colSummary == "non") {
+				colSummary = "" ;
+			}
+			srcGridFooter = srcGridFooter + ' 			{key : "'+ colKey + '",	collector : "' + colSummary + '", formatter : "money", align : "right"},' + '\n' ;
 			if(colSpanSumYn == "N") {				// relpace는 한번만 한
 				srcGridFooterOne = srcGridFooterOne.replace("columnSumCount", columnSumCount) ;	//머지할 컬럼합을 구한후 Replace 한다
 				colSpanSumYn == "Y" ;
@@ -2068,7 +2089,7 @@ function gf_EnvGrid(envGrd, envForm) {
     var filter = "menuCd=='" + menuCd + "' && gridId =='" + gridId + "'" ;
     ds_EnvMngP.filter(filter) ;
     ds_EnvMngView.setAllData(ds_EnvMngP.getViewAll());
-    
+
     srcGrid = gf_FlexGrid(ds_EnvMngView, srcGridSelector, $envForm) ;
 
 	return srcGrid ;
@@ -2154,7 +2175,7 @@ function gf_ValChk(envGrdStr) {
 	            	for(var i=0; i<ds_EnvMngP._rows.length; i++)
 	            	{
 	            		var colKey			= ds_EnvMngP._rows[i]._data.colKey ;			//Grid Key
-	            		var colLabel		= ds_EnvMngP._rows[i]._data.colLabel ;			//Grid Label
+	            		var colLabel		= gf_FindLang(ds_EnvMngP._rows[i]._data.colLabel) ;			//Grid Label
 	            		var keyYn			= ds_EnvMngP._rows[i]._data.keyYn ;				//Grid keyYn
 	            		var colMax			= ds_EnvMngP._rows[i]._data.colMax ;			//Grid colMax
 	            		var colReqYn		= ds_EnvMngP._rows[i]._data.colReqYn ;			//Grid colReqYn
@@ -2163,9 +2184,9 @@ function gf_ValChk(envGrdStr) {
 	            			if(ds.getStatus(j) == 'NORMAL'||ds.getStatus(j) == 'DELETE') continue ;
 	            			var k = j + 1 ;
 	            			if (keyYn == 'Y' || colReqYn == 'Y' ) {
-	            				if(!gf_Validate("required", ds.get(j, colKey), "")){
+	            				if(!gf_Validate("required", ds.get(j, colKey), "")){//column is mandatory.
 	            					msgNum = Number(msgNum) + 1 ;
-	            					msgMerge = msgMerge + Number(msgNum) + "．"  + '[' + grdNm + '] ' + colLabel + " 컬럼은 필수입력하셔야 합니다．[행 : " + k + "] \n" ;
+	            					msgMerge = msgMerge + Number(msgNum) + "．"  + '[' + grdNm + '] ' + colLabel + gf_FindLang("columnMandatory") + k + "] \n" ;
 	            					msgErrYn = "Y" ;
 	//            					return false;
 	//            					break;
@@ -2899,8 +2920,7 @@ function gf_WebSocket(sMsg) {
 
 //Websocket Message를  팝업으로 보여주기 공통
 function gf_WebSocketPopup(sMsg, callback) {
-	if ($("#dialogWebSocket").length != 0) return ;		//두번 안뛰우기
-
+//	if ($("#dialogWebSocket").length != 0) return ;		//두번 안뛰우기
     var callbacks = $.Callbacks();
     var callFunction = null;
     var promptDialog = new ax5.ui.dialog();
@@ -3026,12 +3046,12 @@ function gf_ConditionAppend(sFrom, sMenuCd) {
 				userId: gv_userId
 			} ;
 	var dataSets ={};
-	
+
 	ds_ConditoinList.setAllData(parent.gds_EnvSearchInfo.getAllData());
     var filter = "menuCd=='" + menuCd + "' && useYn == 'Y'" ;
     ds_ConditoinList.filter(filter) ;
     gds_ConditoinList.setAllData(ds_ConditoinList.getViewAll());
-	        	
+
 	    		//조건에 있는 오브젝트 생성
 	    		var searchForm = eval('$("#' + sFrom + '");');		//append를 $("#searchForm")에 하기 위해 Object를 변수어 넣음
 	    		var templateText = [];					//조건이 text인경우 html을 만들기위한 변수
@@ -3039,6 +3059,8 @@ function gf_ConditionAppend(sFrom, sMenuCd) {
 	    		var templateMultiSelect = [];			//조건이 multiselect인경우 html을 만들기위한 변수
 	    		var templateDate = [];					//조건이 date인경우 html을 만들기위한 변수
 	    		var templateMultiDate = [];				//조건이 multidate인경우 html을 만들기위한 변수
+	    		var templateMultiDate1 = [];				//조건이 multidate인경우 html을 만들기위한 변수
+	    		var templateMultiDate2 = [];				//조건이 multidate인경우 html을 만들기위한 변수
 	    		var templateRadio = [];					//조건이 Radio인경우 html을 만들기위한 변수
 	    		var templateRadioTail = [];				//조건이 Radio인경우 html을 만들기위한 변수 Tail
 	    		var templateCheckBox = [];				//조건이 CheckBox인경우 html을 만들기위한 변수
@@ -3101,22 +3123,48 @@ function gf_ConditionAppend(sFrom, sMenuCd) {
 	    		templateDate.push('						<label class="col-lg-' + div2 + ' col-form-label" style="text-align:right;line-height: 250%;">#{objTitle}</label>');
 	    		templateDate.push('						<div class="col-lg-' + div3 + '">');
 	    		templateDate.push('							<input type="text" class="form-control" name="#{rptObj}" id="#{rptObj}"  placeholder="yyyy-mm-dd" style="width:80%; display: inline-block;">');
-	    		templateDate.push('						<label for="#{rptObj}"><i class="far fa-calendar-alt" style="cursor:pointer;"></i></label>');
+	    		templateDate.push('						<label for="#{rptObj}"><i class="far fa-calendar-alt fa-w-14" style="cursor:pointer;"></i></label>');
 	    		templateDate.push('						</div>');
 	    		templateDate.push('					</div>');
 
 	    		//multidate 템플릿
-	    		templateMultiDate.push('					<div class="col-lg-8">');
-	    		templateMultiDate.push('						<div class="col-lg-8">');
-	    		templateMultiDate.push('							<label class="col-lg-3 col-form-label;" style="text-align:right;">#{objTitle}</label>');
+	    		templateMultiDate.push('					<div class="col-lg-6">');
+	    		templateMultiDate.push('						<div class="col-lg-12">');
+	    		templateMultiDate.push('							<label class="col-lg-4 col-form-label;" style="text-align:right;">#{objTitle}</label>');
 	    		templateMultiDate.push('							<div id="#{rptObj}" class="input-group" data-ax5picker="basic">');
 	    		templateMultiDate.push('								<input type="text" class="form-control" placeholder="yyyy-mm-dd" id="#{frptObj}">');
 	    		templateMultiDate.push('								<span class="input-group-addon">~</span>');
 	    		templateMultiDate.push('								<input type="text" class="form-control" placeholder="yyyy-mm-dd" id="#{trptObj}">');
-	    		templateMultiDate.push('								<span class="input-group-addon"><i class="far fa-calendar-alt"></i></span>');
+	    		templateMultiDate.push('								<span class="input-group-addon"><i class="far fa-calendar-alt fa-w-14"></i></span>');
 	    		templateMultiDate.push('							</div>');
 	    		templateMultiDate.push('						</div>');
 	    		templateMultiDate.push('					</div>');
+
+	    		//multidate 템플릿
+	    		templateMultiDate1.push('					<div class="col-lg-6">');
+	    		templateMultiDate1.push('						<div class="col-lg-12">');
+	    		templateMultiDate1.push('							<label class="col-lg-3 col-form-label;" style="text-align:right;">#{objTitle}</label>');
+	    		templateMultiDate1.push('							<div id="#{rptObj}" class="input-group" data-ax5picker="basic">');
+	    		templateMultiDate1.push('								<input type="text" class="form-control" placeholder="yyyy-mm-dd" id="#{frptObj}">');
+	    		templateMultiDate1.push('								<span class="input-group-addon">~</span>');
+	    		templateMultiDate1.push('								<input type="text" class="form-control" placeholder="yyyy-mm-dd" id="#{trptObj}">');
+	    		templateMultiDate1.push('								<span class="input-group-addon"><i class="far fa-calendar-alt fa-w-14"></i></span>');
+	    		templateMultiDate1.push('							</div>');
+	    		templateMultiDate1.push('						</div>');
+	    		templateMultiDate1.push('					</div>');
+
+	    		//multidate 템플릿
+	    		templateMultiDate2.push('					<div class="col-lg-8">');
+	    		templateMultiDate2.push('						<div class="col-lg-12">');
+	    		templateMultiDate2.push('							<label class="col-lg-2 col-form-label;" style="text-align:right;">#{objTitle}</label>');
+	    		templateMultiDate2.push('							<div id="#{rptObj}" class="input-group" data-ax5picker="basic">');
+	    		templateMultiDate2.push('								<input type="text" class="form-control" placeholder="yyyy-mm-dd" id="#{frptObj}">');
+	    		templateMultiDate2.push('								<span class="input-group-addon">~</span>');
+	    		templateMultiDate2.push('								<input type="text" class="form-control" placeholder="yyyy-mm-dd" id="#{trptObj}">');
+	    		templateMultiDate2.push('								<span class="input-group-addon"><i class="far fa-calendar-alt fa-w-14"></i></span>');
+	    		templateMultiDate2.push('							</div>');
+	    		templateMultiDate2.push('						</div>');
+	    		templateMultiDate2.push('					</div>');
 
 	    		//radio 템플릿
 	    		templateRadio.push('					<div class="col-lg-8">');
@@ -3145,11 +3193,16 @@ function gf_ConditionAppend(sFrom, sMenuCd) {
 	    			var rptObj = gds_ConditoinList.get(i, "rptObj");
 	    			var frptObj = 'f' +rptObj;
 	    			var trptObj = 't' +rptObj;
+
 	    			if (rptConditionTp == "multidate") {
 	    				if(((mod + 1) % 3) == 0) {		// 두칸 잡아 먹으니깐 하나 더 더해준다.
 	    					templated =  templated + "" + templateTail.join("");	//첫번쨰나 3개 끝나면  종료</div> 추 가
 	    				}
-	    				mod = mod + 2 ;
+	    				if(divide == 3) {
+	    					mod = mod + 2 ;
+	    				} else {
+	    					mod = mod + 1 ;
+	    				}
 	    			} else {
 	    				mod = mod + 1 ;
 	    			}
@@ -3166,7 +3219,11 @@ function gf_ConditionAppend(sFrom, sMenuCd) {
 	    				} else if (rptConditionTp == "date") {
 	    					templated =  templated + "" + templateDate.join("");
 	    				} else if (rptConditionTp == "multidate") {
-	    					templated =  templated + "" + templateMultiDate.join("");
+	    					if(gds_ConditoinList.size() == 2) {
+	    						templated =  templated + "" + templateMultiDate.join("");
+	    					} else {
+	    						templated =  templated + "" + templateMultiDate2.join("");
+	    					}
 	    				} else if (rptConditionTp == "radio" || rptConditionTp == "checkbox") {
 	    					eval("var ds_"+ rptObj + '= new DataSet(["code", "value"]);') ;
 	    					if(rptConditionCont.indexOf("SELECT ") > -1) {
@@ -3263,7 +3320,7 @@ function gf_ConditionAppend(sFrom, sMenuCd) {
 	    				} else if (rptConditionTp == "date") {
 	    					templated =  templated + "" + templateDate.join("");
 	    				} else if (rptConditionTp == "multidate") {
-	    					templated =  templated + "" + templateMultiDate.join("");
+	    					templated =  templated + "" + templateMultiDate1.join("");
 	    				} else if (rptConditionTp == "radio" || rptConditionTp == "checkbox") {
 	    					eval("var ds_"+ rptObj + '= new DataSet(["code", "value"]);') ;
 	    					if(rptConditionCont.indexOf("SELECT ") > -1) {
@@ -3345,7 +3402,7 @@ function gf_ObjectSetting(gds_ConditoinList) {
 			} else {
 				eval('gf_GetCommCds("' + rptConditionCont.toUpperCase() + '", ds_' + rptObj + ")") ;
 			}
-			eval("$('#" + rptObj + "').multipleSelect({width: 200});");
+			eval("$('#" + rptObj + "').multipleSelect({width: 300});");
 		} else if (rptConditionTp == "date") {
 			eval("$('#" + rptObj + "').ax5picker({direction: 'top', content: {type: 'date'}});");
 			eval("$('#" + rptObj + "').ax5picker('setValue', 0, newDate.format('YYYY-MM-DD'));");
@@ -3416,7 +3473,6 @@ function gf_SQLCondition(gds_ConditoinList) {
 				if (rptConditionTp == "multiselect" || rptConditionTp == "checkbox") {
 					sqlCondition = sqlCondition + " " + gds_ConditoinList.get(i, "rptCondition");
 					replaceText = 'sqlCondition = sqlCondition.replace(":' + rptObj + '", "(' + rptVal + ')") ;' ;
-					console.log(replaceText) ;
 				} else if (rptConditionTp == "multidate") {
 					sqlCondition = sqlCondition + " " + gds_ConditoinList.get(i, "rptCondition");
 					replaceText = 'sqlCondition = sqlCondition.replace(":' + frptObj + '", "' + "'" + frptVal + "'" + '").replace(":' + trptObj + '", "' + "'" + trptVal + "'" + '") ;' ;
@@ -3445,8 +3501,9 @@ function gf_InputAppend(sFrom) {
     var filter = "menuCd=='" + gf_GetCurMenu().menuCd + "'" ;
     ds_InputList.filter(filter) ;
     gds_InputList.setAllData(ds_InputList.getViewAll());
-    
-	        	gds_InputList.setAllData(resultData.gds_InputList);
+
+
+	        	//gds_InputList.setAllData(resultData.gds_InputList);
 	    		//조건에 있는 오브젝트 생성
 //	    		var inputForm = $("#inputForm");		//append를 $("#searchForm")에 하기 위해 Object를 변수어 넣음
 	    		var inputForm = eval('$("#' + sFrom + '");');		//append를 $("#searchForm")에 하기 위해 Object를 변수어 넣음
@@ -3455,6 +3512,7 @@ function gf_InputAppend(sFrom) {
 	    		var templateMultiSelect = [];			//조건이 multiselect인경우 html을 만들기위한 변수
 	    		var templateDate = [];					//조건이 date인경우 html을 만들기위한 변수
 	    		var templateMultiDate = [];				//조건이 multidate인경우 html을 만들기위한 변수
+	    		var templateMultiDate1 = [];				//조건이 multidate인경우 html을 만들기위한 변수
 	    		var templateRadio = [];					//조건이 Radio인경우 html을 만들기위한 변수
 	    		var templateRadioTail = [];				//조건이 Radio인경우 html을 만들기위한 변수 Tail
 	    		var templateCheckBox = [];				//조건이 CheckBox인경우 html을 만들기위한 변수
@@ -3510,22 +3568,35 @@ function gf_InputAppend(sFrom) {
 	    		templateDate.push('						<label class="col-lg-2 col-form-label" style="text-align:right;line-height: 250%;">#{objTitle}</label>');
 	    		templateDate.push('						<div class="col-lg-8">');
 	    		templateDate.push('							<input type="text" class="form-control" name="#{rptObj}" id="#{rptObj}"  placeholder="yyyy-mm-dd" style="width:80%; display: inline-block;">');
-	    		templateDate.push('						<label for="#{rptObj}"><i class="far fa-calendar-alt" style="cursor:pointer;"></i></label>');
+	    		templateDate.push('						<label for="#{rptObj}"><i class="far fa-calendar-alt fa-w-14" style="cursor:pointer;"></i></label>');
 	    		templateDate.push('						</div>');
 	    		templateDate.push('					</div>');
 
 	    		//multidate 템플릿
 	    		templateMultiDate.push('					<div class="col-lg-8">');
 	    		templateMultiDate.push('						<div class="col-lg-8">');
-	    		templateMultiDate.push('							<label class="col-lg-3 col-form-label;" style="text-align:right;">#{objTitle}</label>');
+	    		templateMultiDate.push('							<label class="col-lg-4 col-form-label;" style="text-align:right;">#{objTitle}</label>');
 	    		templateMultiDate.push('							<div id="#{rptObj}" name="#{rptObj}" class="input-group" data-ax5picker="basic">');
 	    		templateMultiDate.push('								<input type="text" class="form-control" placeholder="yyyy-mm-dd" name="#{frptObj}" id="#{frptObj}">');
 	    		templateMultiDate.push('								<span class="input-group-addon">~</span>');
 	    		templateMultiDate.push('								<input type="text" class="form-control" placeholder="yyyy-mm-dd" name="#{trptObj}" id="#{trptObj}">');
-	    		templateMultiDate.push('								<span class="input-group-addon"><i class="far fa-calendar-alt"></i></span>');
+	    		templateMultiDate.push('								<span class="input-group-addon"><i class="far fa-calendar-alt fa-w-14"></i></span>');
 	    		templateMultiDate.push('							</div>');
 	    		templateMultiDate.push('						</div>');
 	    		templateMultiDate.push('					</div>');
+
+	    		//multidate 템플릿
+	    		templateMultiDate1.push('					<div class="col-lg-8">');
+	    		templateMultiDate1.push('						<div class="col-lg-8">');
+	    		templateMultiDate1.push('							<label class="col-lg-3 col-form-label;" style="text-align:right;">#{objTitle}</label>');
+	    		templateMultiDate1.push('							<div id="#{rptObj}" name="#{rptObj}" class="input-group" data-ax5picker="basic">');
+	    		templateMultiDate1.push('								<input type="text" class="form-control" placeholder="yyyy-mm-dd" name="#{frptObj}" id="#{frptObj}">');
+	    		templateMultiDate1.push('								<span class="input-group-addon">~</span>');
+	    		templateMultiDate1.push('								<input type="text" class="form-control" placeholder="yyyy-mm-dd" name="#{trptObj}" id="#{trptObj}">');
+	    		templateMultiDate1.push('								<span class="input-group-addon"><i class="far fa-calendar-alt fa-w-14"></i></span>');
+	    		templateMultiDate1.push('							</div>');
+	    		templateMultiDate1.push('						</div>');
+	    		templateMultiDate1.push('					</div>');
 
 	    		//component 템플릿
 	    		templateComponent.push('					<div class="col-lg-6">');
@@ -3565,7 +3636,7 @@ function gf_InputAppend(sFrom) {
 	    				} else if (rptConditionTp == "date") {
 	    					templated =  templated + "" + templateDate.join("");
 	    				} else if (rptConditionTp == "multidate") {
-	    					templated =  templated + "" + templateMultiDate.join("");
+	    					templated =  templated + "" + templateMultiDate1.join("");
 	    				} else if (rptConditionTp == "radio" || rptConditionTp == "checkbox") {
 	    					eval("var ds_"+ rptObj + '= new DataSet(["code", "value"]);') ;
 	    					if(rptConditionCont.indexOf("SELECT ") > -1) {
@@ -3612,7 +3683,7 @@ function gf_InputAppend(sFrom) {
 	    				} else if (rptConditionTp == "date") {
 	    					templated =  templated + "" + templateDate.join("");
 	    				} else if (rptConditionTp == "multidate") {
-	    					templated =  templated + "" + templateMultiDate.join("");
+	    					templated =  templated + "" + templateMultiDate1.join("");
 	    				} else if (rptConditionTp == "radio" || rptConditionTp == "checkbox") {
 	    					eval("var ds_"+ rptObj + '= new DataSet(["code", "value"]);') ;
 	    					if(rptConditionCont.indexOf("SELECT ") > -1) {
@@ -3661,7 +3732,7 @@ function gf_InputAppend(sFrom) {
 	    				} else if (rptConditionTp == "date") {
 	    					templated =  templated + "" + templateDate.join("");
 	    				} else if (rptConditionTp == "multidate") {
-	    					templated =  templated + "" + templateMultiDate.join("");
+	    					templated =  templated + "" + templateMultiDate1.join("");
 	    				} else if (rptConditionTp == "radio" || rptConditionTp == "checkbox") {
 	    					eval("var ds_"+ rptObj + '= new DataSet(["code", "value"]);') ;
 	    					if(rptConditionCont.indexOf("SELECT ") > -1) {
@@ -3769,7 +3840,7 @@ function gf_InObjectSetting(grd, gds_InputList) {
 //  사용  방법
 //		var selectRow = gf_SelectorYn(wo0201List) ;
 //	    var selectArr = selectRow.toString().split(",");
-//	    
+//
 //	    for (var k = 0; k < selectArr.length ; k++) {
 //	    	alert(ds_WO0201List.get(selectArr[k], "woNo")) ;
 //	    }
@@ -3786,7 +3857,7 @@ function gf_SelectorYn(grd) {
     } else {
         returnArry = "" ;
     }
-    
+
 	return returnArry;
 }
 // 화면 초기 세팅 (화면상단 Setting)
@@ -3799,13 +3870,13 @@ function gf_PostSetInit() {
 
 	if(getCurFavorites == "Y") {
 		$("#menuFavoritesImg").attr("src", gv_ContextPath + "/images/common/favorOn.png");
-		
-		eval('$("#menuFavorites").click(function(){ if(!gf_ConfirmMsg("즐겨찾기 작업을 해제하시겠습니까 ?")) { return true }' + 
+
+		eval('$("#menuFavorites").click(function(){ if(!gf_ConfirmMsg("즐겨찾기 작업을 해제하시겠습니까 ?")) { return true }' +
 		' else { gf_favoritesSave()} ; });'
 		     ) ;
 	} else {
-		
-		eval('$("#menuFavorites").click(function(){ if(!gf_ConfirmMsg("즐겨찾기 작업을 작업 하시겠습니까 ?")) { return true }' + 
+
+		eval('$("#menuFavorites").click(function(){ if(!gf_ConfirmMsg("즐겨찾기 작업을 작업 하시겠습니까 ?")) { return true }' +
 		' else { gf_favoritesSave()} ; });'
 		     ) ;
 	}
@@ -3815,7 +3886,14 @@ function gf_PostSetInit() {
 //		gf_PostOpen("/pw/jsp/common/popup/helpPdfPop.jsp", "helpPdfPop", "toolbar=no,scrollbars=no,width=1000,height=auto", "", false, true, function(data){});
 		var pageNumber = gf_GetCurMenu().helpUri ;  //SC_MENU테이블의 HELP_URI에 페이정보를 입력후 페이지 설정을 한다.
 		if(pageNumber == "") pageNumber = "1" ;	  	//SC_MENU테이블의 HELP_URI에 자료등록이 안되어 있으면 1페이지로 이동하도록 설정
-		var helpURI = "/js/helpPdf/web/viewer.jsp?file=" + "/help/PlusWorks.pdf#page="+ pageNumber;
+		//var helpURI = "/js/helpPdf/web/viewer.jsp?file=" + "/help/PlusWorks.pdf#page="+ pageNumber;
+		var helpURI = "" ;
+		if (gv_menuSysDiv == "TMS") {
+			helpURI = "/js/helpPdf/web/viewer.jsp?file=" + gv_ContextPath +  "/help/TMS.pdf#page="+ pageNumber;
+		} else {
+			helpURI = "/js/helpPdf/web/viewer.jsp?file=" + gv_ContextPath +  "/help/PlusWorks.pdf#page="+ pageNumber;
+		}
+		//gv_ContextPath
 		gf_PostOpen(helpURI, "helpPdfPop", "toolbar=no, menubar=no, status=no, location=no, addressbar=no, scrollbars=no,width=1100,height=660", "", false, true, function(data){});
 // 	    gf_PostOpen(helpURI, "helpPdfPop", "toolbar=no, location=no, ascrollbars=no,width=1100,height=660", "", false, true, function(data){});
 
@@ -3831,10 +3909,10 @@ function gf_favoritesSave() {
 	ds_Favorites.set(addRow, "userId", gv_userId);				//사용자 ID
 	ds_Favorites.set(addRow, "menuCd", gf_GetCurMenu().menuCd);	//메뉴코드
 	var srcF = $("#menuFavoritesImg").attr("src") ;
-	
+
 	if( srcF == "/images/common/favorOn.png") {			//기존에 즐겨찾기 등록되어 있을 경우(즐겨찾기 삭제)
 		ds_Favorites.setStatus(0, "DELETE") ;
-	} else {										//기존에 즐겨찾기 등록되어 안되어 있었을 경우(즐겨찾기 추가)								
+	} else {										//기존에 즐겨찾기 등록되어 안되어 있었을 경우(즐겨찾기 추가)
 		ds_Favorites.setStatus(0, "INSERT") ;
 	}
     var params = {
@@ -3850,18 +3928,18 @@ function gf_favoritesSave() {
             case "SAVE_FAVORITES" :
 				var filterExp = "menuCd == '" + gf_GetCurMenu().menuCd + "'" ;
         		var findRow = parent.gds_MenuPriv.findExpr(filterExp) ;
-            	if( srcF == "/images/common/favorOn.png") {			//즐겨찾기 해제 
+            	if( srcF == "/images/common/favorOn.png") {			//즐겨찾기 해제
 					$("#menuFavoritesImg").attr("src", gv_ContextPath + "/images/common/favorOff.png");
             		parent.gds_MenuPriv.set(findRow, "favorites", "N") ;
             		gf_ToastMsg('즐겨찾기 해제 완료', 'danger', 'N') ;
             	} else {
 					$("#menuFavoritesImg").attr("src", gv_ContextPath + "/images/common/favorOn.png");
-            		parent.gds_MenuPriv.set(findRow, "favorites", "Y") ;	//즐겨찾기 등록 
+            		parent.gds_MenuPriv.set(findRow, "favorites", "Y") ;	//즐겨찾기 등록
             		gf_ToastMsg('즐겨찾기 추가 완료', 'primary', 'N') ;
             	}
             	// =========== My메뉴 DataSet Setting =============
 				parent.gds_MenuPriv.filter("favorites == 'Y'") ;
-				parent.gds_MyMenuPriv.setAllData(parent.gds_MenuPriv.getViewAll());	
+				parent.gds_MyMenuPriv.setAllData(parent.gds_MenuPriv.getViewAll());
 				parent.gds_MenuPriv.filter("") ;
 				parent.f_DrowMyMenu() ;
             	// =========== My메뉴 조회 함수 호출 =============
@@ -3877,8 +3955,9 @@ function gf_favoritesSave() {
 function gf_GetTreeData(eqCls) {
 	ds_EqClsTree = new DataSet(["commGrpCd", "code", "value", "hgrCommCd", "refCd1", "refCd2", "refCd3", "refCd4", "refCd5", "icon"]);
     var params = {
-    		userId: gv_userId, 
-    		treeOrgCd : gv_treeOrgCd
+    		userId: gv_userId,
+    		treeOrgCd : gv_treeOrgCd,
+    		companyCd : gv_companyCd
     };
 
     var dataSets = {};
@@ -3892,29 +3971,166 @@ function gf_GetTreeData(eqCls) {
             case "RETRIEVE_TREE" :
 	            	ds_EqClsTree.setAllData(resultData.ds_EqClsTree);
 	            	ds_EqClsTree.filter("commGrpCd == 'EQ_PRCS_M'") ;
-	            	parent.gds_PrcsTreeM.setAllData(ds_EqClsTree.getViewAll());	
-	
+	            	parent.gds_PrcsTreeM.setAllData(ds_EqClsTree.getViewAll());
+
 	            	ds_EqClsTree.filter("commGrpCd == 'EQ_TP_M'") ;
 	            	parent.gds_TpTreeM.setAllData(ds_EqClsTree.getViewAll());
-	            		
+
 					ds_EqClsTree.filter("commGrpCd == 'EQ_LOC_M'") ;
 	            	parent.gds_LocTreeM.setAllData(ds_EqClsTree.getViewAll());
 /*
 	            	ds_EqClsTree.filter("commGrpCd == 'EQ_PRCS_M' && eqCls == 'EQ_PRCS'") ;
-	            	parent.gds_PrcsTree.setAllData(ds_EqClsTree.getViewAll());	
-	
+	            	parent.gds_PrcsTree.setAllData(ds_EqClsTree.getViewAll());
+
 	            	ds_EqClsTree.filter("commGrpCd == 'EQ_TP_M' && eqCls == 'EQ_TP'") ;
 	            	parent.gds_TpTree.setAllData(ds_EqClsTree.getViewAll());
-	            		
+
 	            	ds_EqClsTree.filter("commGrpCd == 'EQ_LOC_M' && eqCls == 'EQ_LOC'") ;
 	            	parent.gds_LocTree.setAllData(ds_EqClsTree.getViewAll());
 */
 					ds_EqClsTree.filter("commGrpCd == 'EQ_MY'") ;
 	            	parent.gds_MyPrcs.setAllData(ds_EqClsTree.getViewAll());
+
+	            	ds_EqClsTree.filter("commGrpCd == 'JT_TP_M'") ;
+	            	parent.gds_JtTpTree.setAllData(ds_EqClsTree.getViewAll());
+
+	            	//ds_EqClsTree.filter("commGrpCd == 'MD_TP_M'") ;
+	            	//parent.gds_MdTpTree.setAllData(ds_EqClsTree.getViewAll());
                 break;
             default :
                 break;
         }
 
     }, false);
+}
+
+
+/*----------------------------------------------------------------------------------
+ * 설명   :  db 시퀀스 값 getting
+ * 파라미터 : v_menuId  -- db 시퀀스명
+ * 리턴값   :
+ * 작성자 : PARK.
+ * 작성일 : 2011.11.13
+ ----------------------------------------------------------------------------------------------*/
+
+function gf_GetScSeq(v_menuId, v_condition) {
+    var returnVal = "";
+    var params = {
+        menuId: v_menuId
+      , condition: v_condition
+    };
+
+    var dataSets = {};
+    gf_Transaction("SC_SEQ", "/util/retrieveScSeq.xpl", params, dataSets, function (strSvcId, resultData) {
+
+       //transaction determines whether the normal processing.
+        if (!gf_ChkTransaction(strSvcId, resultData, true)) {
+            return;
+        }
+        switch (strSvcId) {
+            case "SC_SEQ" :
+                returnVal = resultData.ds_Sequence[0].seq;
+                break;
+            default :
+                break;
+        }
+
+    }, false);
+
+    return returnVal;
+
+}
+
+
+/*----------------------------------------------------------------------------------
+ * 설명 		: 결재등 저장 이후 프로세스를 넘기는 기능에 대하여 데이타 검증(필수, 자릿수 및 cf_dataCheck 함수 호출
+ * 작성자 		: SDS
+ * 작성일 		: 2021-12-28
+ * 작성법              :gf_ApprChk('af0101List, symList')
+ ----------------------------------------------------------------------------------*/
+function gf_ApprChk(envGrdStr, chkArry) {
+    var msgMerge = '' ;
+    var msgErrYn = "N";
+    var msgNum = 0;
+	var msg = [] ;
+    var envGrdArr = envGrdStr.replace(" ","").toString().split(",");
+    for (var k = 0; k < envGrdArr.length; k++) {
+    	var self = this ;
+
+    	var envGrd = eval(envGrdArr[k]) ;
+
+    	var srcGridSelector = envGrd.$target.selector ;
+    	var ds_EnvMngP = new DataSet([]);
+        var gridId = srcGridSelector.replace("#", "");
+        var ds = eval(envGrd.config.dsNm) ;
+        var grdNm = envGrd.config.grdNm ;
+        if(ds == null || ds == "") continue ;
+
+        var params = {
+            userId: gv_userId,
+            menuCd: gf_GetCurMenu().menuCd,
+        	gridId: gridId
+        };
+
+        var dataSets = {};
+		gf_Transaction("RETRIEVE_ENV_MNG_M", "/sys/authmgmt/envMng/retrieveEnvMngP.xpl", params, dataSets, function (strSvcId, resultData) {
+	        if (!gf_ChkTransaction(strSvcId, resultData, true)) {
+	            return;
+	        }
+	        switch (strSvcId) {
+	            case "RETRIEVE_ENV_MNG_M" :
+	            	ds_EnvMngP.setAllData(resultData.ds_EnvMngP);
+
+	            	// BODY Script 작성
+	            	for(var i=0; i<ds_EnvMngP._rows.length; i++)
+	            	{
+	            		var colKey			= ds_EnvMngP._rows[i]._data.colKey ;			//Grid Key
+	            		var colLabel		= gf_FindLang(ds_EnvMngP._rows[i]._data.colLabel) ;			//Grid Label
+	            		var keyYn			= ds_EnvMngP._rows[i]._data.keyYn ;				//Grid keyYn
+	            		var colMax			= ds_EnvMngP._rows[i]._data.colMax ;			//Grid colMax
+	            		var colReqYn		= ds_EnvMngP._rows[i]._data.colReqYn ;			//Grid colReqYn
+	            		var colFormatter	= ds_EnvMngP._rows[i]._data.colFormatter ;		//Grid colFormatter
+	            		for(var j=0 ; j < chkArry.length; j++){
+	            			var k = chkArry[j] + 1 ;
+	            			if (keyYn == 'Y' || colReqYn == 'Y' ) {
+	            				if(!gf_Validate("required", ds.get(chkArry[j], colKey), "")){//column is mandatory.
+	            					msgNum = Number(msgNum) + 1 ;
+	            					msgMerge = msgMerge + Number(msgNum) + "．"  + '[' + grdNm + '] ' + colLabel + gf_FindLang("columnMandatory") + chkArry[j] + "] \n" ;
+	            					msgErrYn = "Y" ;
+	            				}
+	            			}
+	            			if (colMax != '') {
+	            				if(!gf_Validate("maxlength", ds.get(chkArry[j], colKey), colMax)) {
+	            					msgNum = Number(msgNum) + 1 ;
+	            					msgMerge = msgMerge + Number(msgNum) + "．"  + '[' + grdNm + '] ' + colLabel + " 컬럼의 최대값은 " + colMax + "자리입니다．[행 : " + chkArry[j] + "] \n" ;
+	            					msgErrYn = "Y" ;
+	            				}
+	            			}
+	            		}
+	            	}
+	                break;
+	            default :
+	                break;
+	        }
+
+	    }, false);
+    }
+
+	if( typeof self.cf_dataCheck == 'function' ) {
+		msg = self.cf_dataCheck();
+	}
+
+	for(var jj=0 ; jj < msg.length ; jj++){
+		msgNum = Number(msgNum) + 1 ;
+//					gf_AlertMsg(colLabel + " 컬럼의 최대값은 " + colMax + "자리입니다");
+		msgMerge = msgMerge + Number(msgNum) + "．" + msg[jj] + " \n" ;
+		msgErrYn = "Y" ;
+	}
+
+	if (msgErrYn == "Y") {
+		gf_AlertMsg(msgMerge) ;
+		return false ;
+	} else {
+		return true ;
+	}
 }

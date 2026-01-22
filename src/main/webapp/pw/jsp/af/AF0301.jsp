@@ -64,7 +64,7 @@
 								<div class="toolbar">
 									<nav style="padding: 6px;">
 										<button type="button" class="btn btn-primary" id="af0301Confirm">확인</button>
-										<button type="button" class="btn btn-primary" id="af0301Retrieve">조회</button>
+										<button type="button" class="btn btn-primary" id="af0301Retrieve">retrieve</button>
 									</nav>
 								</div>
 							</header>

@@ -103,10 +103,10 @@
           FROM SY_POPUP A
          WHERE A.SYS_CD = #{sysCd}
         <if test="popupNm != null &amp;&amp; popupNm != ''">
-           AND POPUP_NM LIKE '%' ||REPLACE( #{popupNm} ,' ','%') || '%'
+           AND POPUP_NM LIKE '%'  + REPLACE( #{popupNm} ,' ','%')  +  '%'
         </if>
         <if test="popupTitle != null &amp;&amp; popupTitle != ''">
-           AND POPUP_TITLE LIKE '%' ||REPLACE( #{popupTitle} ,' ','%') || '%'
+           AND POPUP_TITLE LIKE '%'  + REPLACE( #{popupTitle} ,' ','%')  +  '%'
         </if>
          ORDER BY A.POPUP_NM ASC
     </select>
@@ -230,7 +230,7 @@
              , OGG_CD
              , OGG_TIME
         )
-        SELECT 
+        SELECT
                TO_NUMBER(#{popupSeq})
              , A.CLMN_SEQ
              , A.OUT_ORD OUT_SEQ
@@ -274,7 +274,7 @@
             , OGG_CD
             , OGG_TIME
        )
-       SELECT 
+       SELECT
               TO_NUMBER(#{popupSeq})
             , A.FILTR_SEQ
             , A.OUT_ORD OUT_SEQ
@@ -316,7 +316,7 @@
              , OGG_CD
              , OGG_TIME
         )
-        SELECT 
+        SELECT
                TO_NUMBER(#{popupSeq})
              , A.FILTR_SEQ
              , A.FILTR_PARM_SEQ
@@ -349,7 +349,7 @@
             , OGG_CD
             , OGG_TIME
        )
-       SELECT 
+       SELECT
               TO_NUMBER(#{popupSeq})
             , A.FILTR_RLT_SEQ
             , A.OUT_ORD OUT_SEQ
@@ -383,7 +383,7 @@
             , OGG_CD
             , OGG_TIME
        )
-       SELECT 
+       SELECT
               TO_NUMBER(#{popupSeq})
             , A.INPUT_PARM_SEQ
             , A.OUT_ORD OUT_SEQ
@@ -405,14 +405,13 @@
     <!-- LOV Key 조회 -->
     <select id="selectLovKey" parameterType="map" resultType="map" >
         <![CDATA[ /* Lov.selectLovKey */ ]]>
-        SELECT SY_POPUP_SQ_01.NEXTVAL AS result
-          FROM DUAL
+        SELECT NEXT VALUE FOR DBO.SY_POPUP_SQ_01 AS result
     </select>
 
     <!-- LOV 인자 목록 조회 -->
     <select id="selectLovInputParameterList" parameterType="map" resultType="map" >
        <![CDATA[ /* Lov.selectLovInputParameterList */ ]]>
-       SELECT 
+       SELECT
               A.POPUP_SEQ
             , A.INPUT_PARM_SEQ
             , A.OUT_ORD OUT_SEQ
@@ -470,7 +469,7 @@
     <update id="updateLovInputParameter" parameterType="map">
         <![CDATA[ /* Lov.updateLovInputParameter */ ]]>
         UPDATE  SY_POPUP_INPUT_PARM
-           SET  
+           SET
                 OUT_ORD          = TO_NUMBER(#{outSeq})
               , PARM_TP_CD       = #{parmTpCd}
               , PARM_NM          = #{parmNm}
@@ -532,7 +531,7 @@
     <update id="updateLovColumn" parameterType="map">
         <![CDATA[ /* Lov.updateLovColumn */ ]]>
         UPDATE SY_POPUP_CLMN
-           SET 
+           SET
                OUT_ORD          = TO_NUMBER(#{outSeq})
              , CLMN_NM          = #{clmnNm}
              , CLMN_TITLE       = #{clmnTitle}
@@ -632,7 +631,7 @@
     <update id="updateLovFilter" parameterType="map">
         <![CDATA[ /* Lov.updateLovFilter */ ]]>
         UPDATE SY_POPUP_FILTR A
-           SET 
+           SET
                A.OUT_ORD                  = #{outSeq}
              , A.FILTR_NM                 = #{filtrNm}
              , A.FILTR_TP                 = #{filtrTp}
@@ -699,7 +698,7 @@
     <update id="updateLovFilterParm" parameterType="map">
         <![CDATA[ /* Lov.updateLovFilterParm */ ]]>
         UPDATE SY_POPUP_FILTR_PARM A
-           SET 
+           SET
                A.OUT_ORD          = #{outSeq}
              , A.PARM_TP          = #{parmTpCd}
              , A.FILTR_PARM_NM    = #{filtrParmNm}
@@ -726,13 +725,12 @@
     <!-- 다건 조회(LOV 입력인자 콤보용 데이타셋) -->
     <select id="selectLovFilterParmCodeNameList" parameterType="map" resultType="map">
         <![CDATA[ /* Lov.selectLovFilterParmCodeNameList */ ]]>
-         SELECT 
+         SELECT
                 NULL AS CODE
               , '' AS NAME
               , 0 OUT_SEQ
-           FROM DUAL
           UNION ALL
-         SELECT 
+         SELECT
                 A.PARM_NM AS CODE
               , A.PARM_NM AS NAME
               , A.OUT_ORD OUT_SEQ
@@ -792,7 +790,7 @@
     <update id="updateLovFilterRel" parameterType="map">
         <![CDATA[ /* Lov.updateLovFilterRel */ ]]>
         UPDATE SY_POPUP_FILTR_RLT
-           SET 
+           SET
                OUT_ORD          = TO_NUMBER(#{outSeq})
              , PRNT_FILTR_SEQ   = TO_NUMBER(#{prntFiltrSeq})
              , CHILD_FILTR_SEQ  = TO_NUMBER(#{childFiltrSeq})

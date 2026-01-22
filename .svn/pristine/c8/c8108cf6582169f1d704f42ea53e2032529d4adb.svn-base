@@ -1,0 +1,199 @@
+<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
+<%@include file="/jsp/comm/include/baseSetting.jsp" %>
+<html>
+<head>
+	<!-- Common Library  -->
+	<jsp:include page="/jsp/comm/include/clientLib.jsp">
+		<jsp:param value="창고코드" name="title"/>
+		<jsp:param value="popup" name="type"/>
+	</jsp:include>
+
+	<!-- Bootstrap -->
+    <ut:link href="${contextPath}/js/framework/bootstrap/public/assets/lib/bootstrap/css/bootstrap.css" rel="stylesheet"></ut:link>
+
+	<!-- Font Awesome -->
+	<ut:link href="${contextPath}/js/framework/bootstrap/public/assets/lib/font-awesome/css/font-awesome.css" rel="stylesheet"></ut:link>
+
+    <!-- Metis core stylesheet -->
+    <ut:link href="${contextPath}/js/framework/bootstrap/public/assets/css/main.css" rel="stylesheet"></ut:link>
+
+    <!-- jquery barcode -->
+    <ut:script src="${contextPath}/js/framework/jquery-barcode.js"/>
+    <ut:script src="${contextPath}/js/framework/jquery.qrcode.min.js"/>
+
+    <!-- Common : Session Info -->
+	<ut:script src="${contextPath}/pw/jsp/common/utils/common.js"/>
+	<%@include file="/jsp/comm/include/sessionInfo.jsp" %>
+	<!-- JavaScript Logic 처리 -->
+	<ut:script src="${contextPath}/pw/jsp/pt/PT1401.js"></ut:script>
+	<script type="text/javascript">
+		var v_dispoNo = "${param.dispoNo}";
+	</script>
+
+	<!-- HTTP Request Parameter  -->
+	<script type="text/javascript">
+	</script>
+
+	<style>
+		.col-form-label { padding: 0px; font-size: 13px;}
+		.padding-side-0 { padding-right: 0px; padding-left: 0px; margin-top: 5px; }
+		.form-control { font-weight: bold; font-size: 12px;}
+	</style>
+
+
+</head>
+<body class="  ">
+<!--
+	Class Name 	: PT0901.jsp
+	Description : Warehouse Management - Add / Delete / Cancel
+ -->
+	<div class="bg-dark dk" id="wrap">
+		<div id="contents">
+			<div class="inner bg-light lter">
+				<div class="row">
+					<div class="col-lg-12">
+						<div class="box">
+							<header>
+								<div class="icons" id="menuFavorites">
+									<img id=menuFavoritesImg src="${contextPath}/images/common/favorOff.png"">
+								</div>
+								<div class="icons" id="menuHelp">
+									<img id=menuHelpImg src="${contextPath}/images/common/help.png">
+								</div>
+								<h5 id="menuPath">자재관리 > 탈착품 폐기</h5>
+
+								<div class="toolbar">
+									<nav style="padding: 6px;">
+										<button type="button" class="btn btn-primary" id="formSave">저장</button>
+										<button type="button" class="btn btn-primary" id="formAppr">결재</button>
+										<button type="button" class="btn btn-primary" id="formRetrieve">retrieve</button>
+									</nav>
+								</div>
+							</header>
+						</div>
+
+						<div class="box">
+							<div class="row">
+								<form id="searchForm" action="" >
+									<div class="col-lg-12">
+										<div class="col-lg-4">
+											<label class="col-lg-3 col-form-label" style="text-align:right;line-height: 250%;">폐기번호</label>
+									    	<div class="col-lg-9">
+									      		<input class="form-control" name="disposalNmS" id="disposalNmS" type="text" placeholder="codeOrName"/>
+									    	</div>
+									    </div>
+
+										<div class="col-lg-4">
+											<label class="col-lg-3 col-form-label" style="text-align:right;line-height: 250%;">폐기요청자</label>
+											<div class="col-lg-9">
+												<input class="form-control form-control-sm" name="disposalUserIdS" id="disposalUserIdS" type="text" style="display:inline-block;width:40%;"/>
+												<a id="disposalUserIdBtn" href="javascript:" style="cursor:pointer;"><i class="fab fa-sistrix"></i></a>
+												<input class="form-control form-control-sm" name="disposalUserNmS" id="disposalUserNmS" type="text" readonly="readonly" style="display:inline-block;width:52%;"/>
+											</div>
+										</div>
+
+									</div>
+									<div class="col-lg-12">
+									    <div class="col-lg-4">
+									    	<label class="col-lg-3 col-form-label" style="text-align:right;line-height: 250%;">disposalSts</label>
+									    	<div class="col-lg-9">
+									      		<select class="sel_st1" name="disposalStsS" id="disposalStsS" multiple="multiple"></select>
+									    	</div>
+									    </div>
+
+										<div class="col-lg-4">
+											<label class="col-lg-3 col-form-label" style="text-align:right;line-height: 250%;">disposalYmd</label>
+											<div class="col-lg-9">
+												<div class="input-group" data-ax5picker="basic">
+										        	<input type="text" class="form-control" placeholder="yyyy-mm-dd" id="fStartDate" name="fStartDate">
+										        	<span class="input-group-addon">~</span>
+										        	<input type="text" class="form-control" placeholder="yyyy-mm-dd" id="fEndDate" name="fEndDate">
+										    		<span class="input-group-addon"><i class="far fa-calendar-alt"></i></span>
+										    	</div>
+										    </div>
+										</div>
+									</div>
+
+								</form>
+							</div>
+						</div>
+
+						<div class="row">
+							<div class="col-lg-12">
+								<div class="box ui-sortable-handle">
+									<header>
+										<h5>탈착품 폐기</h5>
+										<div class="toolbar">
+											<div class="btn-group">
+												<button type="button" class="btn btn-primary btn-sm" id="pt1401Del" style="margin-right: 5px;">delete</button>
+											</div>
+										</div>
+									</header>
+								</div>
+								<div class="panel-body" style="position:grid; height:250px;   padding-top: 5px; padding-right: 0px; padding-left: 0px;">
+								    <div id="pt1401List" data-ax5grid="pt1401List" data-ax5grid-config="{ showLineNumber: true, showRowSelector: false, autowidth:true, sortable: false, header: {align:'center',columnHeight: 35}, body: {align:'center',columnHeight: 30}, dsNm:'ds_PT1401List', grdNm:'탈착품 폐기리스트'  }" style="height: 100%;"></div>
+								</div>
+							</div>
+							<div class="col-lg-12">
+								<form id="inputForm" action="">
+									<div class="box ui-sortable-handle">
+										<header>
+											<h5>basicInfo</h5>
+										</header>
+									</div>
+									<div class="col-lg-12" style="margin-top:10px;">
+										<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">disposalCd</label>
+										<div class="col-lg-2">
+											<input class="form-control" name="disposalCd" id="disposalCd" readonly="readonly" type="text"/>
+										</div>
+										<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">disposalNm</label>
+										<div class="col-lg-2">
+											<input class="form-control" name="disposalNm" id="disposalNm" type="text"/>
+										</div>
+										<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">disposalYmd</label>
+										<div class="col-lg-2">
+											<input class="form-control" name="disposalYmd" id="disposalYmd" readonly="readonly" type="text"/>
+										</div>
+										<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">첨부파일</label>
+										<div class="col-lg-2">
+											<input class="form-control" name="fileAtchId" id="fileAtchId" type="hidden"/>
+											<a id="btnfileAtchPop" href="javascript:" style="cursor:pointer;"><i id="atchIcon" class="fab fa-sistrix" style="font-size:25px;"></i></a>
+										</div>
+									</div>
+
+									<div class="col-lg-12" style="margin:10px 0px 10px 0px;">
+										<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">폐기사유</label>
+										<div class="col-lg-11">
+											<textarea class="form-control editInput" rows="3" name="remark"></textarea>
+										</div>
+									</div>
+								</form>
+							</div>
+							<div class="col-lg-12">
+								<div class="box ui-sortable-handle">
+									<header>
+										<h5>자재</h5>
+										<div class="toolbar">
+											<div class="btn-group">
+												<button type="button" class="btn btn-light btn-sm" id="copyCmmntBtn" style="margin-right: 5px;">사유복사</button>
+<!-- 												<button type="button" class="btn btn-light btn-sm" id="delRowSave" style="margin-right: 5px;">delete</button> -->
+<!-- 												<button type="button" class="btn btn-light btn-sm" id="cancelBtnSave" style="margin-right: 5px;">cancel</button> -->
+											</div>
+										</div>
+									</header>
+								</div>
+								<div class="body collapse in">
+									<div style="position: grid;height:200px; padding-top: 5px; padding-right: 0px; padding-left: 0px;">
+									    <div id="pt1401Sub01List" data-ax5grid="pt1401Sub01List" data-ax5grid-config="{ showLineNumber: true, showRowSelector: false, sortable: true, header: {align:'center'}, dsNm:'ds_PT1401Sub01List', grdNm:'탈팍품 폐기 자재리스트' }" style="height: 100%;"></div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div><!-- // contents -->
+				</div><!-- // contents -->
+			</div><!-- // contents -->
+		</div><!-- // contents -->
+	</div><!-- // body -->
+	<ut:script src="${contextPath}/js/framework/bootstrap/public/assets/lib/bootstrap/js/bootstrap.js"></ut:script>
+</body>
+</html>

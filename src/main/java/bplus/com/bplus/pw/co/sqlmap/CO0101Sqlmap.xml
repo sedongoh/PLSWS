@@ -26,20 +26,25 @@
         SELECT
                A.SPEC_NO
              , A.SPEC_NM
+             , A.COMPANY_CD
              , A.EQ_TP
              , B.CLS_NM EQ_TP_NM
              , A.FST_REG_DT
              , A.FST_REG_USER_ID
              , A.FNL_EDIT_DT
              , A.FNL_EDIT_USER_ID
-          FROM CO0101M A, EQ0201M B
-         WHERE A.EQ_TP = B.CLS_CD(+)
-           AND B.REV_NO = #{revNo}
+          FROM CO0101M A
+		  LEFT OUTER JOIN EQ0201M B ON (B.CLS_CD = A.EQ_TP AND REV_NO = #{revNo} AND B.COMPANY_CD = A.COMPANY_CD)
+         WHERE 1=1
+           AND A.COMPANY_CD = #{companyCd}
         <if test="eqTpS != null &amp;&amp; eqTpS != ''">
-           AND UPPER(A.EQ_TP) LIKE '%' || UPPER(#{eqTpS}) || '%'
+           AND UPPER(A.EQ_TP) LIKE '%'  +  UPPER(#{eqTpS})  +  '%'
         </if>
         <if test="specNmS != null &amp;&amp; specNmS != ''">
-           AND UPPER(A.SPEC_NM) LIKE '%' || UPPER(#{specNmS}) || '%'
+           AND UPPER(A.SPEC_NM) LIKE '%'  +  UPPER(#{specNmS})  +  '%'
+        </if>
+        <if test="specDivS != null &amp;&amp; specDivS != ''">
+           AND A.SPEC_DIV = #{specDivS}
         </if>
          ORDER BY SPEC_NO
     </select>
@@ -47,8 +52,10 @@
     <insert id="insertCO0101M" parameterType="map" >
         <![CDATA[ /* co0101.insertCO0101M */ ]]>
         INSERT INTO CO0101M (
-               SPEC_NO
+               SPEC_DIV
+             , SPEC_NO
              , SPEC_NM
+             , COMPANY_CD
              , EQ_TP
              , FST_REG_DT
              , FST_REG_USER_ID
@@ -56,12 +63,14 @@
              , FNL_EDIT_USER_ID
          )
          VALUES (
-               #{specNo}
+               #{specDiv}
+             , #{specNo}
              , #{specNm}
+             , #{companyCd}
              , #{eqTp}
-             , SYSDATE
+             , GETDATE()
              , #{fstRegUserId}
-             , SYSDATE
+             , GETDATE()
              , #{fnlEditUserId}
         )
     </insert>
@@ -70,11 +79,13 @@
         <![CDATA[ /* co0101.updateCO0101M */ ]]>
         UPDATE CO0101M
            SET
-               SPEC_NM          = #{specNm}
+               SPEC_DIV         = #{specDiv}
+             , SPEC_NM          = #{specNm}
              , EQ_TP            = #{eqTp}
-             , FNL_EDIT_DT      = SYSDATE
+             , FNL_EDIT_DT      = GETDATE()
              , FNL_EDIT_USER_ID = #{fnlEditUserId}
          WHERE SPEC_NO = #{specNo}
+           AND COMPANY_CD = #{companyCd}
     </update>
 
     <delete id="deleteCO0101M" parameterType="map" >
@@ -82,34 +93,44 @@
         DELETE
           FROM CO0101M
             WHERE SPEC_NO = #{specNo}
+              AND COMPANY_CD = #{companyCd}
     </delete>
 
     <select id="retrieveCO0101DList" parameterType="map" resultType="map" >
         <![CDATA[ /* co0101.retrieveCO0101DList */ ]]>
-        SELECT 
+        SELECT
                SPEC_NO
+             , COMPANY_CD
              , SPEC_DTL_NO
              , SEQ_NO
              , SPEC_DESC
+             , UNIT_CD
+             , UNIT_NM
+             , ARRAY_ORD
              , FST_REG_DT
              , FST_REG_USER_ID
              , FNL_EDIT_DT
              , FNL_EDIT_USER_ID
           FROM CO0101D
          WHERE SPEC_NO = #{specNo}
+           AND COMPANY_CD = #{companyCd}
         <if test="specDescS != null &amp;&amp; specDescS != ''">
-           AND UPPER(SPEC_DESC) LIKE '%' || UPPER(#{specDescS}) || '%'
+           AND UPPER(SPEC_DESC) LIKE '%'  +  UPPER(#{specDescS})  +  '%'
         </if>
-         ORDER BY SEQ_NO
+         ORDER BY ARRAY_ORD
     </select>
 
     <insert id="insertCO0101D" parameterType="map" >
         <![CDATA[ /* co0101.insertCO0101D */ ]]>
         INSERT INTO CO0101D (
                SPEC_NO
+             , COMPANY_CD
              , SPEC_DTL_NO
              , SEQ_NO
              , SPEC_DESC
+             , UNIT_CD
+             , UNIT_NM
+             , ARRAY_ORD
              , FST_REG_DT
              , FST_REG_USER_ID
              , FNL_EDIT_DT
@@ -117,12 +138,16 @@
         )
         VALUES (
                #{specNo}
+             , #{companyCd}
              , #{specDtlNo}
-             , #{seqNo}
+             , (SELECT ISNULL(MAX(SEQ_NO) + 1,0) FROM CO0101D WHERE SPEC_NO = #{specNo} AND COMPANY_CD = #{companyCd})
              , #{specDesc}
-             , SYSDATE
+             , #{unitCd}
+             , #{unitNm}
+             , #{arrayOrd}
+             , GETDATE()
              , #{fstRegUserId}
-             , SYSDATE
+             , GETDATE()
              , #{fnlEditUserId}
         )
     </insert>
@@ -130,13 +155,17 @@
     <update id="updateCO0101D" parameterType="map" >
         <![CDATA[ /* co0101.updateCO0101D */ ]]>
         UPDATE CO0101D
-           SET 
+           SET
                SPEC_DESC        = #{specDesc}
-             , FNL_EDIT_DT      = SYSDATE
+             , UNIT_CD          = #{unitCd}
+             , UNIT_NM          = #{unitNm}
+             , ARRAY_ORD        = #{arrayOrd}
+             , FNL_EDIT_DT      = GETDATE()
              , FNL_EDIT_USER_ID = #{fnlEditUserId}
          WHERE SPEC_NO          = #{specNo}
            AND SPEC_DTL_NO      = #{specDtlNo}
            AND SEQ_NO           = #{seqNo}
+           AND COMPANY_CD       = #{companyCd}
     </update>
 
     <delete id="deleteCO0101D" parameterType="map" >
@@ -146,6 +175,7 @@
          WHERE SPEC_NO     = #{specNo}
            AND SPEC_DTL_NO = #{specDtlNo}
            AND SEQ_NO      = #{seqNo}
+           AND COMPANY_CD  = #{companyCd}
     </delete>
 
     <delete id="deleteCO0101MByCO0101D" parameterType="map" >
@@ -153,5 +183,47 @@
         DELETE
           FROM CO0101D
          WHERE SPEC_NO   = #{specNo}
+           AND COMPANY_CD = #{companyCd}
     </delete>
+
+    <select id="retrieveStdSpecList" parameterType="map" resultType="map" >
+        <![CDATA[ /* co0101.retrieveStdSpecList */ ]]>
+        SELECT
+               A.SPEC_NO
+             , A.SPEC_NM
+             , A.COMPANY_CD
+             , A.EQ_TP AS EQ_TP
+             , B.CLS_NM + ' [' + A.EQ_TP + ']' AS EQ_TP_NM
+          FROM CO0101M A
+		  LEFT OUTER JOIN EQ0201M B ON (B.CLS_CD = A.EQ_TP AND REV_NO = #{revNo} AND B.COMPANY_CD = A.COMPANY_CD)
+         WHERE A.SPEC_DIV = #{specDivS}
+           AND A.COMPANY_CD = #{companyCd}
+        <if test="feqTp != null &amp;&amp; feqTp != ''">
+           AND UPPER(A.EQ_TP) LIKE '%'  +  UPPER(#{feqTp})  +  '%'
+        </if>
+        <if test="fspecNo != null &amp;&amp; fspecNo != ''">
+           AND UPPER(A.SPEC_NM) LIKE '%'  +  UPPER(#{fspecNo})  +  '%'
+        </if>
+        <if test="fspecNm != null &amp;&amp; fspecNm != ''">
+           AND UPPER(A.SPEC_NM) LIKE '%'  +  UPPER(#{fspecNm})  +  '%'
+        </if>
+         ORDER BY SPEC_NO
+    </select>
+
+    <select id="retrieveSpecItemList" parameterType="map" resultType="map" >
+        <![CDATA[ /* co0101.retrieveSpecItemList */ ]]>
+        SELECT
+               SPEC_NO
+             , COMPANY_CD
+             , SPEC_DTL_NO
+             , SEQ_NO
+             , SPEC_DESC
+             , UNIT_CD
+             , UNIT_NM
+          FROM CO0101D
+         WHERE SPEC_NO = #{specNo}
+           AND COMPANY_CD = #{companyCd}
+         ORDER BY ARRAY_ORD
+    </select>
+
 </mapper>

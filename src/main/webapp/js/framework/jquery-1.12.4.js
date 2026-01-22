@@ -6312,7 +6312,17 @@ jQuery.fn.extend( {
 
 			// Remove any remaining nodes
 			while ( elem.firstChild ) {
-				elem.removeChild( elem.firstChild );
+//				elem.removeChild( elem.firstChild );
+				if(elem.firstChild.firstElementChild == null ) {
+					elem.removeChild( elem.firstChild );
+				} else {
+					if(elem.firstElementChild.firstElementChild.src != null && elem.firstElementChild.firstElementChild.src != "") {
+//					    elem.firstChild.innerHTML = '<img src="/images/common/btn_search.png" style="position: absolute; top:0; right:0;" data-extend-event="true">';
+						elem.firstChild.firstChild.textContent = "";
+					    break;
+					} else	elem.removeChild( elem.firstChild );
+				}
+
 			}
 
 			// If this is a select, ensure that it displays empty (#12336)
@@ -6361,7 +6371,19 @@ jQuery.fn.extend( {
 						elem = this[ i ] || {};
 						if ( elem.nodeType === 1 ) {
 							jQuery.cleanData( getAll( elem, false ) );
-							elem.innerHTML = value;
+
+//							elem.innerHTML = value;
+
+							if(elem.firstChild.firstChild == null) {
+								elem.innerHTML = value;
+							} else {
+								if(elem.firstElementChild.firstElementChild.src != null && elem.firstElementChild.firstElementChild.src != "") {
+									elem.firstChild.firstChild.textContent = "";
+									elem.firstChild.firstChild.before(value);
+								} else {
+									elem.innerHTML = value;
+								}
+							}
 						}
 					}
 

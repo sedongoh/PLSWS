@@ -66,21 +66,29 @@ public class IN0401Service {
 		return dao.queryForMapList("in0401.retrieveIN0401Sub", data);
 	}
 
+	public void saveIN0401(GridData<HashMap> ds_IN0401Sub01List, Map<String, Object> data) {
+
+		saveIN0401ListSub(ds_IN0401Sub01List, data);
+
+		if("Y".equals(data.get("chkStsDiv"))) {
+			dao.update("in0401.updateIN0401CompleteCheck", data);
+//			dao.update("in0401.updateIN0401LastCheckYmd", data);
+		}
+	}
+
+
 	/**
 	 * 점검결과 작성 저장
 	 *
 	 * @return List<Map<String, Object>>
 	 */
-	public void saveIN0401ListSub(GridData<HashMap> gridData) {
+	public void saveIN0401ListSub(GridData<HashMap> gridData, Map<String, Object> data) {
+		// 미완료점검 중 예방점검결과상세의 점검결과가 다 입력되있는 경우 완료여부 변경
+
 		gridData.forEachRow(new AbstractRowStatusCallback<HashMap>() {
-
-			public void insert(HashMap record, int index) {
-			}
-
-
 			public void update(HashMap newRecord, HashMap oldRecord, int arg2) {
 				if ( "".equals(oldRecord.get("chkRsltNo")) ){
-					if ("".equals(oldRecord.get("chkUserId"))){
+					if ("".equals(newRecord.get("chkUserId"))){
 						newRecord.put("chkUserId", UserInfo.getUserId());
 					}
 					newRecord.put("fstRegUserId", UserInfo.getUserId());
@@ -92,14 +100,9 @@ public class IN0401Service {
 
 					dao.update("in0401.updateIN0401ListSub", newRecord);
 				}
-				dao.update("updateIN0401CompleteCheck", newRecord);
-				dao.update("updateIN0401LastCheckYmd", newRecord);
-			}
-
-			public void delete(HashMap record, int index) {
-
 			}
 		});
+
 	}
 
 

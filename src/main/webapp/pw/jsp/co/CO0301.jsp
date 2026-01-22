@@ -57,8 +57,8 @@
 
 								<div class="toolbar">
 									<nav style="padding: 6px;">
-										<button type="button" class="btn btn-primary btn-sm" id="commonSave">Save</button>
-										<button type="button" class="btn btn-primary btn-sm" id="commonRetrieve">Retrieve</button>
+										<button type="button" class="btn btn-primary btn-sm" id="commonSave">save</button>
+										<button type="button" class="btn btn-primary btn-sm" id="commonRetrieve">retrieve</button>
 									</nav>
 								</div>
 							</header>
@@ -69,26 +69,24 @@
 								<form id="searchForm" action="" >
 									<div class="col-lg-12" style="margin-top:10px;">
 										<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">표준번호</label>
-											<div class="col-lg-3">
-												<input class="form-control form-control-sm" name="stdNoS" id="stdNoS" type="text"/>
-											</div>
+										<div class="col-lg-2">
+											<input class="form-control form-control-sm" name="stdNoS" id="stdNoS" type="text"/>
+										</div>
 										<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">작업표준명</label>
-											<div class="col-lg-3">
-												<input class="form-control form-control-sm" name="stdNmS" id="stdNmS" type="text"/>
-											</div>
+										<div class="col-lg-2">
+											<input class="form-control form-control-sm" name="stdNmS" id="stdNmS" type="text"/>
+										</div>
 										<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">설비종류</label>
-											<div class="col-lg-3">
-												<input class="form-control form-control-sm" name="eqTp" id="eqTp" type="text" style="text-align:center; display:inline-block;width:40%;"/>  
-												<a id="eqTpBtn" href="javascript:" style="cursor:pointer;"><i class="fab fa-sistrix"></i></a>
-												<input class="form-control form-control-sm" name="eqTpNm" id="eqTpNm" type="text" readonly="readonly" style="display:inline-block;width:51%;"/>
-											</div>
-									</div>
-									<div class="col-lg-12" style="margin-top:10px;">
+										<div class="col-lg-2">
+											<input class="form-control form-control-sm" name="eqTp" id="eqTp" type="hidden" />  
+											<input class="form-control form-control-sm" name="eqTpNm" id="eqTpNm" type="text" style="display:inline-block;width:90%;"/>
+											<a id="eqTpBtn" href="javascript:" style="cursor:pointer;"><i class="fab fa-sistrix"></i></a>
+										</div>
 										<label class="col-lg-1 col-form-label" style="text-align:right;line-height: 250%;">사용유무</label>
-											<div class="col-lg-3">
-												<select class="form-control" name="useYnS" id="useYnS"></select>
-											</div>
-									</div>										
+										<div class="col-lg-2">
+											<select class="form-control" name="useYnS" id="useYnS"></select>
+										</div>
+									</div>
 								</form>
 							</div>
 						</div>
@@ -97,17 +95,28 @@
 							<div class="col-lg-4">
 								<div class="box ui-sortable-handle">
 									<header>
-										<h5>단위</h5>
+										<h5>작업표준</h5>
 										<div class="toolbar">
 											<div class="" style="text-align:right;">
-												<button type="button" class="btn btn-light btn-sm" id="mAddRowSave" >Add</button>
-												<button type="button" class="btn btn-light btn-sm" id="mDelRowSave" >Delete</button>
-												<button type="button" class="btn btn-light btn-sm" id="mCancelBtnSave">Cancel</button>
+												<button type="button" class="btn btn-light btn-sm" id="mAddRowSave" >add</button>
+												<button type="button" class="btn btn-light btn-sm" id="mDelRowSave" >delete</button>
+												<button type="button" class="btn btn-light btn-sm" id="mCancelBtnSave">cancel</button>
 											</div>
 										</div>
 									</header>
 								</div>
-								<div style="position: grid;height:630px;">
+								<div class="box ui-sortable-handle">
+									<header>
+										<div class="toolbar">
+											<div class="" style="text-align:right; display: flex;">
+												<button type="button" class="btn btn-light btn-sm" id="loadWoStdBtn" >W/O작업표준 불러오기</button>
+												<input class="form-control form-control-sm" name="woNo" id="woNo" type="text" style="margin: 0% 1%;"/>
+												<button type="button" class="btn btn-light btn-sm" id="applyBtn" >적용</button>
+											</div>
+										</div>
+									</header>
+								</div>
+								<div style="position: grid;height:580px;">
 								    <div id="co0301MList" data-ax5grid="co0301MList" data-ax5grid-config="{ showLineNumber: true, showRowSelector: true, autowidth:true, sortable: false, header: {align:'center'}, dsNm:'ds_CO0301MList', grdNm:'작업표준 리스트' }" style="height: 100%;"></div>
 								</div>
 							</div>
@@ -117,9 +126,9 @@
 										<h5>작업</h5>
 										<div class="toolbar">
 											<div class="" style="text-align:right;">
-												<button type="button" class="btn btn-light btn-sm" id="jAddRowSave" >Add</button>
-												<button type="button" class="btn btn-light btn-sm" id="jDelRowSave" >Delete</button>
-												<button type="button" class="btn btn-light btn-sm" id="jCancelBtnSave">Cancel</button>
+												<button type="button" class="btn btn-light btn-sm" id="jAddRowSave" >add</button>
+												<button type="button" class="btn btn-light btn-sm" id="jDelRowSave" >delete</button>
+												<button type="button" class="btn btn-light btn-sm" id="jCancelBtnSave">cancel</button>
 											</div>
 										</div>
 									</header>
@@ -132,9 +141,9 @@
 										<h5>인건비</h5>
 										<div class="toolbar">
 											<div class="" style="text-align:right;">
-												<button type="button" class="btn btn-light btn-sm" id="cAddRowSave" >Add</button>
-												<button type="button" class="btn btn-light btn-sm" id="cDelRowSave" >Delete</button>
-												<button type="button" class="btn btn-light btn-sm" id="cCancelBtnSave">Cancel</button>
+												<button type="button" class="btn btn-light btn-sm" id="cAddRowSave" >add</button>
+												<button type="button" class="btn btn-light btn-sm" id="cDelRowSave" >delete</button>
+												<button type="button" class="btn btn-light btn-sm" id="cCancelBtnSave">cancel</button>
 											</div>
 										</div>
 									</header>
@@ -147,9 +156,9 @@
 										<h5>자재</h5>
 										<div class="toolbar">
 											<div class="" style="text-align:right;">
-												<button type="button" class="btn btn-light btn-sm" id="pAddRowSave" >Add</button>
-												<button type="button" class="btn btn-light btn-sm" id="pDelRowSave" >Delete</button>
-												<button type="button" class="btn btn-light btn-sm" id="pCancelBtnSave">Cancel</button>
+												<button type="button" class="btn btn-light btn-sm" id="pAddRowSave" >add</button>
+												<button type="button" class="btn btn-light btn-sm" id="pDelRowSave" >delete</button>
+												<button type="button" class="btn btn-light btn-sm" id="pCancelBtnSave">cancel</button>
 											</div>
 										</div>
 									</header>

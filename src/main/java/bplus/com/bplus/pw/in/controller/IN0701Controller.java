@@ -65,6 +65,21 @@ public class IN0701Controller {
 
 	/**
 	 * <pre>
+	 *  트리에서 미점검 리스트 검색
+	 * </pre>
+	 * @param request
+	 * @param response
+	 */
+	@RequestMapping("retrieveIN0701ToTree.*")
+	public void retrieveIN0701ToTree(BqsRequest request, BqsResponse response) {
+
+		Map<String, Object> map = RequestUtil.getParam(request, WebContext.getRequest());
+		List<Map<String, Object>> ds_IN0701List = service.retrieveIN0701ToTree(map);
+		response.setList("ds_IN0701List", ds_IN0701List);
+	}
+
+	/**
+	 * <pre>
 	 *  점검계획일자 재지정
 	 * </pre>
 	 * @param request

@@ -65,19 +65,26 @@ public class CO0401Service {
 	public void saveTrade(GridData<HashMap>  gridData) {
 		gridData.forEachRow(new AbstractRowStatusCallback<HashMap>() {
 
-
 			public void insert(HashMap record, int index) {
 				record.put("fstRegUserId", UserInfo.getUserId());
 				record.put("fnlEditUserId", UserInfo.getUserId());
 
-				dao.update("co0401.insertCO0401", record);
-			}
+				int tradeCnt = dao.queryForInt("co0401.checkTradeNm", record);
 
+				if( tradeCnt == 0 ) {
+					dao.update("co0401.insertCO0401", record);
+				}
+			}
 
 			public void update(HashMap newRecord, HashMap oldRecord, int arg2) {
 				newRecord.put("fnlEditUserId", UserInfo.getUserId());
 
-				dao.update("co0401.updateCO0401", newRecord);
+				int tradeCnt = dao.queryForInt("co0401.checkTradeNm", newRecord);
+
+				if( tradeCnt == 0 ) {
+					dao.update("co0401.updateCO0401", newRecord);
+				}
+
 			}
 
 
@@ -86,7 +93,7 @@ public class CO0401Service {
 			}
 		});
 	}
-	
+
 	/**
 	 * 거래처 팝업 : 목록 조회
 	 *

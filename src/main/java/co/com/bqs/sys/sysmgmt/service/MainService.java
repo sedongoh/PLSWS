@@ -67,10 +67,6 @@ public class MainService {
 		return dao.queryForMapList("main.retrieveBirthdayList", data);
 	}
 
-	public List<Map<String, Object>> retrieveMainMTList(Map<String, Object> data) {
-		return dao.queryForMapList("main.retrieveMainMTList", data);
-	}
-
 	public List<Map<String, Object>> retrieveMain0101Chart(Map<String, Object> data) {
 		return dao.queryForMapList("main.retrieveMain0101Chart", data);
 	}
@@ -81,35 +77,17 @@ public class MainService {
 	public List<Map<String, Object>> retrieveNotiList(Map<String, Object> data) {
 		return dao.queryForMapList("main.retrieveNotiList", data);
 	}
-	public List<Map<String, Object>> retrieveSafetyList(Map<String, Object> data) {
-		return dao.queryForMapList("main.retrieveSafetyList", data);
-	}
-	
+
 	public List<Map<String, Object>> retrieveWorkInfoCntList(Map<String, Object> data) {
 		return dao.queryForMapList("main.retrieveWorkInfoCntList", data);
 	}
-	
+
 	public List<Map<String, Object>> retrieveApprInfoCntList(Map<String, Object> data) {
 		return dao.queryForMapList("main.retrieveApprInfoCntList", data);
 	}
-	
+
 	public List<Map<String, Object>> retrieveWeekInspectionChart(Map<String, Object> data) {
 		return dao.queryForMapList("main.retrieveWeekInspectionChart", data);
 	}
-	
-	public List<Map<String, Object>> retrieveWorkOrderAnalysisChart(Map<String, Object> data) {
-		return dao.queryForMapList("main.retrieveWorkOrderAnalysisChart", data);
-	}
-	
-	public List<Map<String, Object>> retrieveWeatherPrcsMT(Map<String, Object> data) {
-		return dao.queryForMapList("main.retrieveWeatherPrcsMT", data);
-	}
 
-	public List<Map<String, Object>> retrieveWeatherTpMT(Map<String, Object> data) {
-		return dao.queryForMapList("main.retrieveWeatherTpMT", data);
-	}
-
-	public List<Map<String, Object>> retrieveWeatherLocMT(Map<String, Object> data) {
-		return dao.queryForMapList("main.retrieveWeatherLocMT", data);
-	}
 }

@@ -24,6 +24,9 @@ var selectClsCdLoc = "";
 var selectClsCdPrcsNm = "";
 var selectClsCdTpNm = "";
 var selectClsCdLocNm = "";
+var selectEqYn = "N";
+var treeLvl = "";
+var treeCommGrpCd = "";
 
 /* view Option variable */
 /**
@@ -62,10 +65,10 @@ function cf_treeRender(treeParams) {
 
 		treeObj = $.fn.zTree.getZTreeObj(treeParams.treeIdArr[k]);
 
-		if(treeParams.treeIdArr[k].indexOf("prcs") > -1) {
+		if(treeParams.treeIdArr[k].indexOf("prcs") > 0) {
+			rootNode = treeObj.getNodeByParam("level", 1, null);
+		}else if(treeParams.treeIdArr[k].indexOf("loc") > 0) {
 			rootNode = treeObj.getNodeByParam("level", 4, null);
-		}else if(treeParams.treeIdArr[k].indexOf("loc") > -1) {
-			rootNode = treeObj.getNodeByParam("level", 3, null);
 		} else {
 			rootNode = treeObj.getNodeByParam("level", 0, null);
 		}
@@ -267,11 +270,14 @@ function cf_treeSetting(treeName, treeParams) {
 	                clsNm = selectNode.refCd1;		//선택된 clsCd값 세팅
 					myEqYn = selectNode.refCd2;		//선택된 clsCd값 세팅
 					eqCls = selectNode.refCd3;		//선택된 clsCd값 세팅
+					treeLvl = selectNode.level ;    //선택된 node의 Level
+					treeCommGrpCd = selectNode.commGrpCd ;    //선택된 node의 Level
 					if(typeof(selectNode.commGrpCd) != "undefined") {
 						if (selectNode.commGrpCd.indexOf("PRCS") > -1) {
 							selectClsCdPrcs = selectNode.code ;
 							selectClsCdPrcsNm = selectNode.refCd1 ;
 							parent.gv_treeTabIndex = 0 ;
+							selectPrntClsCd = selectNode.hgrCommCd;  //선택된 node의 상위공정코드
 						} else if (selectNode.commGrpCd.indexOf("TP") > -1) {
 							parent.gv_treeTabIndex = 1 ;
 							selectClsCdTp = selectNode.code ;
@@ -287,9 +293,18 @@ function cf_treeSetting(treeName, treeParams) {
 
 	                if (eqCls == "EQ") {				//선택된 Node가 설비면 상위 설비코드로 사용하기 위함
 	                	selectEqNo = selectEqNo ; 			//트리에서 선택된 Node
+	                	selectEqYn = "Y" ;
 	                } else {
 	                	selectEqNo = "!" ; 				//트리에서 선택된 Node
+	                	selectEqYn = "N " ;
 	                }
+
+					if (eqCls == "EQ_PRCS") {				//선택된 Node가 level2이면 설비생성 가능하게
+	                	if ( treeLvl == "2" ){
+	                		selectEqNo = "!" ; 			//트리에서 선택된 Node
+	                		selectEqYn = "Y" ;
+	                	}
+					}
 
 	                if(treeParams.root != "MAIN") {
 	                	treeParams.funcName() ;
@@ -392,11 +407,15 @@ function findTreeNode(params) {
 		gf_ToastMsg('설비 찾기에 실패 하였습니다.', 'danger', 'N') ;
 		return ;
 	} else if(params.findTreeName == "") {
-		gf_ToastMsg('설비명 또는 설비코드를 입력하세요', 'danger', 'N') ;
+		if ( params.treeName == "tpTree" ) {
+			gf_ToastMsg('공구명 또는 공구코드를 입력하세요', 'danger', 'N') ;
+		} else {
+			gf_ToastMsg('설비명 또는 설비코드를 입력하세요', 'danger', 'N') ;
+		}
 		return ;
 	} else {
 		treeObj.selectNode(nodeList[0]);
-  		
+
   		//treeObj.setting.view.fontCss["color"] = TREECOLOR ;
   		//treeObj.updateNode(nodeList[0]);
 		clsCd = "'"+nodeList[0].code+"'" ;
@@ -408,7 +427,7 @@ function findTreeNode(params) {
 	if(params.findType != undefined) {
 		findType = params.findType ;
 	}
-	
+
 	var familyNode ;
 	if (findType == "s") {		//자신만 찾기
 		fontCssChang(params.treeName, nodeList[0], TREECOLOR, findType) ;
@@ -424,7 +443,7 @@ function findTreeNode(params) {
 				treeObj.setting.view.fontCss["color"] = "" ;
 				return ;
 			}
-			
+
 			fontCssChang(params.treeName, familyNode, TREECOLOR, findType) ;
 		}
 		treeObj.setting.view.fontCss["color"] = "" ;
@@ -446,7 +465,7 @@ function findTreeNode(params) {
 
 //Find Next Node
 function findTreeNodeNext(treeName, nodeList, indx) {
-	
+
 	if(typeof(nodeList) == "undefined") {
 		gf_ToastMsg('설비를 찾으신후 작업 하십시요.', 'danger', 'N') ;
 		return ;
@@ -457,7 +476,7 @@ function findTreeNodeNext(treeName, nodeList, indx) {
   		//treeObj.setting.view.fontCss["color"] = TREECOLOR ;
 		//treeObj.updateNode(nodeList[findIndx]);
   		//treeObj.setting.view.fontCss["color"] = "" ;
-  		
+
 		fontCssChang(treeName, nodeList[findIndx], TREECOLOR) ;
 	}
 }

@@ -26,7 +26,6 @@
                     , 999999 EQ_PRCS
                     , '위치' EQ_NM
                     ,  '' TREE_PATH
-                 FROM DUAL
                UNION ALL
                SELECT EQ_NO
                     , EQ_PRCS
@@ -38,13 +37,13 @@
       CONNECT BY PRIOR EQ_NO = EQ_PRCS
         ORDER SIBLINGS BY EQ_PRCS, EQ_NO
     </select>
-    
+
     <select id="retrieveMenuFormTree" parameterType="map" resultType="map" >
         <![CDATA[ /* menuForm.retrieveMenuFormTree */ ]]>
-        SELECT 
+        SELECT
                MENU_ID AS CODE
              , HGR_MENU_ID AS HGR_COMM_CD
-             , MENU_NM||'['|| MENU_CD || ']' AS VALUE
+             , MENU_NM + '[' +  MENU_CD  +  ']' AS VALUE
              , MENU_NM AS REF_CD_1
              , '' AS REF_CD_2
              , '' AS REF_CD_3
@@ -55,6 +54,7 @@
              , MENU_ID
              , HGR_MENU_ID
              , MENU_NM
+             , MENU_SYS_DIV
           FROM SC_MENU
          WHERE SYS_CD = #{sysCdS}
          ORDER BY ARRAY_ORD ASC
@@ -77,6 +77,7 @@
              , MENU_URL
              , MENU_EXPL
              , HELP_URI
+             , MENU_SYS_DIV
              , FST_REG_DT
              , FST_REG_USER_ID
              , FNL_EDIT_DT
@@ -107,13 +108,14 @@
              , MENU_URL
              , MENU_EXPL
              , HELP_URI
+             , MENU_SYS_DIV
              , FST_REG_DT
              , FST_REG_USER_ID
              , FNL_EDIT_DT
              , FNL_EDIT_USER_ID
         )
         VALUES (
-               SC_MENU_SQ_01.nextval
+               NEXT VALUE FOR SC_MENU_SQ_01
              , #{hgrMenuId}
              , #{sysCd}
              , #{subSysCd}
@@ -128,9 +130,10 @@
              , #{menuUrl}
              , #{menuExpl}
              , #{helpUri}
-             , SYSDATE
+             , #{menuSysDiv}
+             , GETDATE()
              , #{fstRegUserId}
-             , SYSDATE
+             , GETDATE()
              , #{fnlEditUserId}
         )
     </insert>
@@ -138,7 +141,7 @@
     <update id="updateMenuForm" parameterType="map" >
         <![CDATA[ /* menuForm.updateMenuForm */ ]]>
         UPDATE SC_MENU
-           SET 
+           SET
                HGR_MENU_ID       = #{hgrMenuId}
              , MENU_NM           = #{menuNm}
              , MENU_CD           = #{menuCd}
@@ -151,7 +154,8 @@
              , MENU_URL          = #{menuUrl}
              , MENU_EXPL         = #{menuExpl}
              , HELP_URI          = #{helpUri}
-             , FNL_EDIT_DT       = SYSDATE
+             , MENU_SYS_DIV      = #{menuSysDiv}
+             , FNL_EDIT_DT       = GETDATE()
              , FNL_EDIT_USER_ID  = #{fnlEditUserId}
          WHERE MENU_ID = #{menuId}
            AND SYS_CD = #{sysCd}
@@ -160,16 +164,25 @@
 
     <delete id="deleteMenuForm" parameterType="map" >
         <![CDATA[ /* menuForm.deleteMenuForm */ ]]>
-        DELETE
-          FROM SC_MENU
-         WHERE SYS_CD = #{sysCd}
-           AND DUTY_SYS_CD = #{subSysCd}
-           AND MENU_ID IN (
-                SELECT MENU_ID
-                  FROM SC_MENU
-                 START WITH MENU_ID = #{menuId}
-               CONNECT BY PRIOR MENU_ID = HGR_MENU_ID
-               )
+            WITH MENU_CONN AS
+			(
+			       SELECT A.SYS_CD
+					   , A.MENU_ID
+					   , A.MENU_NM
+					   , A.MENU_LVL
+			       FROM SC_MENU A
+			       WHERE A.MENU_ID = #{menuId}
+			       UNION ALL
+			       SELECT M.SYS_CD
+					   , M.MENU_ID
+					   , M.MENU_NM
+					   , M.MENU_LVL
+			       FROM SC_MENU M
+				   INNER JOIN MENU_CONN N ON M.HGR_MENU_ID = N.MENU_ID
+			)
+			DELETE SC_MENU FROM MENU_CONN
+			 WHERE SC_MENU.MENU_ID = MENU_CONN.MENU_ID
+			   AND MENU_CONN.SYS_CD  = #{sysCd}
     </delete>
 
     <delete id="deleteSubMenuForm" parameterType="map" >

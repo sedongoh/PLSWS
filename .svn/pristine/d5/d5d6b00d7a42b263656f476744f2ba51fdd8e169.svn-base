@@ -1,0 +1,416 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--************************************************************************************
+* 프로그램 : LoginInfoSch
+* 설    명 : 로그인 정보 (사용자, 조직, 겸직정보 Interface)
+* 작 성 자 : BEQUS
+* 작성일자 :
+* SQL 목록
+***************************************************************************************
+* SQLID                 설명
+***************************************************************************************
+*************************************************************************************-->
+<mapper namespace="LoginInfoSch">
+    <insert id="createUser" parameterType="map">
+        <![CDATA[ /* LoginInfoSch.createUser */ ]]>
+        MERGE INTO SY_USER A
+             USING (SELECT TO_CHAR(TO_NUMBER(#{PERNR})) USER_ID) B
+                ON (A.USER_ID = B.USER_ID)
+        WHEN MATCHED THEN
+             UPDATE SET
+                   A.ORG_CD = #{ORGEH}
+                 , A.USER_KNM = #{ENAME}
+                 , A.EMAIL  = NULL
+                 , A.USE_YN = DECODE(#{STAT2}, '0', 'N', 'Y')
+                 , A.CT_CLS = #{MSS_YN}
+                 , A.ZRANK  = #{ZRANK}
+                 , A.ZMGK   = #{ZMGK}
+                 , A.ZPOS   = #{ZPOS}
+                 , A.ZDAT01 = #{ZDAT01}
+                 , A.ZDAT02 = #{ZDAT02}
+                 , A.ZDAT03 = #{ZDAT03}
+                 , A.ZDAT04 = #{ZDAT04}
+                 , A.ZDAT05 = #{ZDAT05}
+                 , A.ZDAT06 = #{ZDAT06}
+                 , A.RTEXT  = #{RTEXT}
+                 , A.MGTXT  = #{MGTXT}
+                 , A.ZSEOMU = #{ZSEOMU}
+                 , A.ZSMTEAMCD = #{ZSMTEAMCD}
+                 , A.DEPT_CODE = #{ZTEAMCD}
+                 , A.URI = #{URI}
+                 , A.ZAREA = #{ZAREA}
+                 , A.ZENDYEAR = DECODE(#{ZENDYEAR}, 'X', 'Y',#{ZENDYEAR})
+                 , A.ZSMTEAMCD2 = #{ZSMTEAMCD2}
+                 , A.PERNR  = TRIM(#{PERNR})
+                 , A.FNL_EDIT_DT = GETDATE()
+                 , A.FNL_EDIT_USER_ID = 'SAP'
+        WHEN NOT MATCHED THEN
+          INSERT (
+                   A.USER_TP_CD
+                 , A.USER_ID
+                 , A.ORG_CD
+                 , A.USER_KNM
+                 , A.EMAIL
+                 , A.PWD
+                 , A.USE_YN
+                 , A.CT_CLS
+                 , A.ZRANK
+                 , A.ZMGK
+                 , A.ZPOS
+                 , A.ZDAT01
+                 , A.ZDAT02
+                 , A.ZDAT03
+                 , A.ZDAT04
+                 , A.ZDAT05
+                 , A.ZDAT06
+                 , A.PERNR
+                 , A.RTEXT
+                 , A.MGTXT
+                 , A.ZSEOMU
+                 , A.ZSMTEAMCD
+                 , A.DEPT_CODE
+                 , A.URI
+                 , A.ZAREA
+                 , A.ZENDYEAR
+                 , A.ZSMTEAMCD2
+                 , A.FST_REG_DT
+                 , A.FST_REG_USER_ID
+                 , A.FNL_EDIT_DT
+                 , A.FNL_EDIT_USER_ID
+          )
+          VALUES (
+                   '01'
+                 , TO_CHAR(TO_NUMBER(#{PERNR}))
+                 , #{ORGEH}
+                 , #{ENAME}
+                 , NULL
+                 , #{pwd}
+                 , DECODE(#{STAT2}, '0', 'N', 'Y')
+                 , #{MSS_YN}
+                 , #{ZRANK}
+                 , #{ZMGK}
+                 , #{ZPOS}
+                 , #{ZDAT01}
+                 , #{ZDAT02}
+                 , #{ZDAT03}
+                 , #{ZDAT04}
+                 , #{ZDAT05}
+                 , #{ZDAT06}
+                 , TRIM(#{PERNR})
+                 , #{RTEXT}
+                 , #{MGTXT}
+                 , #{ZSEOMU}
+                 , #{ZSMTEAMCD}
+                 , #{ZTEAMCD}
+                 , #{URI}
+                 , #{ZAREA}
+                 , DECODE(#{ZENDYEAR}, 'X', 'Y',#{ZENDYEAR})
+                 , #{ZSMTEAMCD2}
+                 , GETDATE()
+                 , 'SAP'
+                 , GETDATE()
+                 , 'SAP'
+          )
+    </insert>
+    <update id="updatePrivClose" parameterType="map">
+        <![CDATA[ /* LoginInfoSch.updatePrivClose */ ]]>
+        UPDATE SY_USER_CTG_PRIV
+           SET PRIV_ED_YMD = TO_CHAR(GETDATE() - 1, 'YYYYMMDD')
+         WHERE PRIV_USER_ID IN (SELECT USER_ID FROM SY_USER WHERE USER_TP_CD = '01')
+           AND PRIV_CD NOT IN ('AUTH000001','AUTH_ADMIN')
+    </update>
+
+    <insert id="createPrivEss" parameterType="map">
+        <![CDATA[ /* LoginInfoSch.createPrivEss */ ]]>
+        MERGE INTO SY_USER_CTG_PRIV A
+             USING (SELECT TO_CHAR(TO_NUMBER(#{PERNR})) USER_ID, 'AUTH_ESS' PRIV_CD, #{ORGEH} SITE_CD) B
+                ON (A.PRIV_USER_ID = B.USER_ID AND A.PRIV_CD = B.PRIV_CD AND A.SITE_CD = B.SITE_CD)
+        WHEN MATCHED THEN
+            UPDATE
+               SET A.PRIV_ED_YMD = '29991231'
+        WHEN NOT MATCHED THEN
+            INSERT (
+                   A.SYS_CD, A.PRIV_USER_ID, A.PRIV_CD, A.PRIV_USER_CLS, A.SITE_CD
+                 , A.ARRAY_ORD, A.PRIV_ST_YMD, A.PRIV_ED_YMD
+                 , A.FST_REG_DT, A.FST_REG_USER_ID, A.FNL_EDIT_DT, A.FNL_EDIT_USER_ID
+            )
+            VALUES (
+                   'serp', TO_CHAR(TO_NUMBER(#{PERNR})),  'AUTH_ESS' , 'U', #{ORGEH}
+                 , 0 , TO_CHAR(GETDATE() - 1, 'YYYYMMDD'), '29991231'
+                 , GETDATE()  , 'SAP', GETDATE()  , 'SAP'
+            )
+    </insert>
+
+    <insert id="createPrivEss01" parameterType="map">
+        <![CDATA[ /* LoginInfoSch.createPrivEss01 */ ]]>
+        MERGE INTO SY_USER_CTG_PRIV A
+             USING (SELECT TO_CHAR(TO_NUMBER(#{PERNR})) USER_ID, 'AUTH_ESS01' PRIV_CD, #{ORGEH} SITE_CD) B
+                ON (A.PRIV_USER_ID = B.USER_ID AND A.PRIV_CD = B.PRIV_CD AND A.SITE_CD = B.SITE_CD)
+        WHEN MATCHED THEN
+            UPDATE
+               SET A.PRIV_ED_YMD = '29991231'
+        WHEN NOT MATCHED THEN
+            INSERT (
+                   A.SYS_CD, A.PRIV_USER_ID, A.PRIV_CD, A.PRIV_USER_CLS, A.SITE_CD
+                 , A.ARRAY_ORD, A.PRIV_ST_YMD, A.PRIV_ED_YMD
+                 , A.FST_REG_DT, A.FST_REG_USER_ID, A.FNL_EDIT_DT, A.FNL_EDIT_USER_ID
+            )
+            VALUES ('serp', TO_CHAR(TO_NUMBER(#{PERNR})),  'AUTH_ESS01' , 'U', #{ORGEH}
+                 , 0 , TO_CHAR(GETDATE() - 1, 'YYYYMMDD'), '29991231'
+                 , GETDATE()  , 'SAP', GETDATE()  , 'SAP'
+            )
+    </insert>
+
+    <insert id="createPrivEss02" parameterType="map">
+        <![CDATA[ /* LoginInfoSch.createPrivEss02 */ ]]>
+        MERGE INTO SY_USER_CTG_PRIV A
+             USING (SELECT TO_CHAR(TO_NUMBER(#{PERNR})) USER_ID, 'AUTH_ESS02' PRIV_CD, #{ORGEH} SITE_CD) B
+                ON (A.PRIV_USER_ID = B.USER_ID AND A.PRIV_CD = B.PRIV_CD AND A.SITE_CD = B.SITE_CD)
+        WHEN MATCHED THEN
+            UPDATE
+               SET A.PRIV_ED_YMD = '29991231'
+        WHEN NOT MATCHED THEN
+            INSERT (
+                   A.SYS_CD, A.PRIV_USER_ID, A.PRIV_CD, A.PRIV_USER_CLS, A.SITE_CD
+                 , A.ARRAY_ORD, A.PRIV_ST_YMD, A.PRIV_ED_YMD
+                 , A.FST_REG_DT, A.FST_REG_USER_ID, A.FNL_EDIT_DT, A.FNL_EDIT_USER_ID
+            )
+            VALUES (
+                   'serp', TO_CHAR(TO_NUMBER(#{PERNR})),  'AUTH_ESS02' , 'U', #{ORGEH}
+                   , 0 , TO_CHAR(GETDATE() - 1, 'YYYYMMDD'), '29991231'
+                   , GETDATE()  , 'SAP', GETDATE()  , 'SAP'
+            )
+    </insert>
+
+    <insert id="createPrivEss03" parameterType="map">
+        <![CDATA[ /* LoginInfoSch.createPrivEss03 */ ]]>
+        MERGE INTO SY_USER_CTG_PRIV A
+             USING (SELECT TO_CHAR(TO_NUMBER(#{PERNR})) USER_ID, 'AUTH_ESS03' PRIV_CD, #{ORGEH} SITE_CD) B
+                ON (A.PRIV_USER_ID = B.USER_ID AND A.PRIV_CD = B.PRIV_CD AND A.SITE_CD = B.SITE_CD)
+        WHEN MATCHED THEN
+            UPDATE
+               SET A.PRIV_ED_YMD = '29991231'
+        WHEN NOT MATCHED THEN
+            INSERT (
+                   A.SYS_CD, A.PRIV_USER_ID, A.PRIV_CD, A.PRIV_USER_CLS, A.SITE_CD
+                 , A.ARRAY_ORD, A.PRIV_ST_YMD, A.PRIV_ED_YMD
+                 , A.FST_REG_DT, A.FST_REG_USER_ID, A.FNL_EDIT_DT, A.FNL_EDIT_USER_ID
+            )
+            VALUES ('serp', TO_CHAR(TO_NUMBER(#{PERNR})),  'AUTH_ESS03' , 'U', #{ORGEH}
+                 , 0 , TO_CHAR(GETDATE() - 1, 'YYYYMMDD'), '29991231'
+                 , GETDATE()  , 'SAP', GETDATE()  , 'SAP'
+            )
+    </insert>
+
+    <insert id="createPrivEss04" parameterType="map">
+        <![CDATA[ /* LoginInfoSch.createPrivEss04 */ ]]>
+        MERGE INTO SY_USER_CTG_PRIV A
+             USING (SELECT TO_CHAR(TO_NUMBER(#{PERNR})) USER_ID, 'AUTH_ESS04' PRIV_CD, #{ORGEH} SITE_CD) B
+                ON (A.PRIV_USER_ID = B.USER_ID AND A.PRIV_CD = B.PRIV_CD AND A.SITE_CD = B.SITE_CD)
+        WHEN MATCHED THEN
+            UPDATE
+               SET A.PRIV_ED_YMD = '29991231'
+        WHEN NOT MATCHED THEN
+            INSERT (
+                    A.SYS_CD, A.PRIV_USER_ID, A.PRIV_CD, A.PRIV_USER_CLS, A.SITE_CD
+                  , A.ARRAY_ORD, A.PRIV_ST_YMD, A.PRIV_ED_YMD
+                  , A.FST_REG_DT, A.FST_REG_USER_ID, A.FNL_EDIT_DT, A.FNL_EDIT_USER_ID
+            )
+            VALUES (
+                    'serp', TO_CHAR(TO_NUMBER(#{PERNR})),  'AUTH_ESS04' , 'U', #{ORGEH}
+                  , 0 , TO_CHAR(GETDATE() - 1, 'YYYYMMDD'), '29991231'
+                  , GETDATE()  , 'SAP', GETDATE()  , 'SAP'
+            )
+    </insert>
+
+    <insert id="createPrivMss" parameterType="map">
+        <![CDATA[ /* LoginInfoSch.createPrivMss */ ]]>
+        MERGE INTO SY_USER_CTG_PRIV A
+             USING (SELECT TO_CHAR(TO_NUMBER(#{PERNR})) USER_ID, 'AUTH_MSS' PRIV_CD, #{ORGEH} SITE_CD) B
+                ON (A.PRIV_USER_ID = B.USER_ID AND A.PRIV_CD = B.PRIV_CD AND A.SITE_CD = B.SITE_CD)
+        WHEN MATCHED THEN
+            UPDATE
+               SET A.PRIV_ED_YMD = '29991231'
+        WHEN NOT MATCHED THEN
+            INSERT (
+                    A.SYS_CD, A.PRIV_USER_ID, A.PRIV_CD, A.PRIV_USER_CLS, A.SITE_CD
+                  , A.ARRAY_ORD, A.PRIV_ST_YMD, A.PRIV_ED_YMD
+                  , A.FST_REG_DT, A.FST_REG_USER_ID, A.FNL_EDIT_DT, A.FNL_EDIT_USER_ID
+            )
+            VALUES (
+                    'serp', TO_CHAR(TO_NUMBER(#{PERNR})),  'AUTH_MSS' , 'U', #{ORGEH}
+                  , 0 , TO_CHAR(GETDATE() - 1, 'YYYYMMDD'), '29991231'
+                  , GETDATE()  , 'SAP', GETDATE()  , 'SAP'
+            )
+    </insert>
+
+    <delete id="deleteOrg" parameterType="map">
+       <![CDATA[ /* LoginInfoSch.deleteOrg */ ]]>
+       DELETE FROM SY_ORG
+    </delete>
+
+    <insert id="createOrg" parameterType="map">
+        <![CDATA[ /* LoginInfoSch.createOrg */ ]]>
+        MERGE INTO SY_ORG A
+             USING (SELECT #{ORGEH} ORG_CD) B
+                ON (A.ORG_CD = B.ORG_CD)
+        WHEN MATCHED THEN
+            UPDATE
+               SET
+                   A.ORG_RNK = #{PRIOX}
+                 , A.HGR_ORG_CD = #{ORGEH_UP}
+                 , A.ORG_NM = #{ORGTX}
+                 , A.USE_YN = 'Y'
+                 , A.FNL_EDIT_DT = GETDATE()
+                 , A.FNL_EDIT_USER_ID = 'SAP'
+        WHEN NOT MATCHED THEN
+            INSERT (
+                   A.ORG_CD, A.ORG_RNK, A.HGR_ORG_CD, A.ORG_NM, A.USE_YN
+                 , A.FST_REG_DT, A.FST_REG_USER_ID, A.FNL_EDIT_DT, A.FNL_EDIT_USER_ID
+            )
+            VALUES (
+                   #{ORGEH}, #{PRIOX}, #{ORGEH_UP}, #{ORGTX}, 'Y'
+                 , GETDATE()  , 'SAP', GETDATE()  , 'SAP'
+            )
+    </insert>
+    <insert id="createAppt" parameterType="map">
+        <![CDATA[ /* LoginInfoSch.createAppt */ ]]>
+        MERGE INTO SY_APPT A
+             USING (SELECT TO_CHAR(TO_NUMBER(#{PERNR})) USER_ID, #{ORGEH} ORG_CD, #{BEGDA} APPT_ST_YMD) B
+                ON (A.USER_ID = B.USER_ID AND A.ORG_CD = B.ORG_CD AND A.APPT_ST_YMD = B.APPT_ST_YMD)
+        WHEN MATCHED THEN
+            UPDATE SET A.APPT_ED_YMD = #{ENDDA}
+        WHEN NOT MATCHED THEN
+            INSERT (
+                   A.USER_ID, A.APPT_SEQ, A.APPT_CLS, A.INPUT_CLS, A.ORG_CD
+                 , A.APPT_ST_YMD, A.APPT_ED_YMD
+                 , A.FST_REG_DT, A.FST_REG_USER_ID, A.FNL_EDIT_DT, A.FNL_EDIT_USER_ID
+            )
+            VALUES (
+                   TO_CHAR(TO_NUMBER(#{PERNR})), (SELECT ISNULL(MAX(ISNULL(APPT_SEQ,0)),0) + 1 FROM SY_APPT WHERE USER_ID = TO_CHAR(TO_NUMBER(#{PERNR}))),  '01' , 'A', #{ORGEH}
+                 , #{BEGDA}, #{ENDDA}
+                 , GETDATE()  , 'SAP', GETDATE()  , 'SAP'
+            )
+    </insert>
+
+    <insert id="createComGrpCd" parameterType="map">
+        <![CDATA[ /* LoginInfoSch.createComGrpCd */ ]]>
+        MERGE INTO SY_COMM_GRP_CD A
+             USING (SELECT #{COMFIELD} COMM_GRP_CD) B
+                ON (A.COMM_GRP_CD = B.COMM_GRP_CD)
+        WHEN MATCHED THEN
+            UPDATE
+               SET
+                    A.HGR_COMM_GRP_CD = #{UPCOMFIELD}
+                  , A.COMM_GRP_CD_NM = ISNULL(#{COMFITXT}, 'Non Name')
+                  , A.FNL_EDIT_DT = GETDATE()
+                  , A.FNL_EDIT_USER_ID = 'SAP'
+        WHEN NOT MATCHED THEN
+            INSERT (
+                    A.SYS_CD, A.COMM_GRP_CD, A.HGR_COMM_GRP_CD, A.DUTY_SYS_CD, A.COMM_GRP_CD_NM
+                 , A.COMM_GRP_CD_EXPL, A.USE_YN
+                 , A.FST_REG_DT, A.FST_REG_USER_ID, A.FNL_EDIT_DT, A.FNL_EDIT_USER_ID)
+            VALUES (
+                   'serp'   , #{COMFIELD}, #{UPCOMFIELD}, 'ES' ,ISNULL(#{COMFITXT}, 'Non Name')
+                 , #{COMFITXT}, 'Y'
+                 , GETDATE()  , 'SAP', GETDATE()  , 'SAP'
+            )
+    </insert>
+    <insert id="createComCd" parameterType="map">
+        <![CDATA[ /* LoginInfoSch.createComCd */ ]]>
+        MERGE INTO SY_COMM_CD A
+             USING (SELECT ISNULL(#{UPCOMCODE},'sap') CPR_CODE, #{COMFIELD} COMM_GRP_CD, #{COMCODE} COMM_CD) B
+                ON (A.CPR_CODE = B.CPR_CODE AND A.COMM_GRP_CD = B.COMM_GRP_CD AND A.COMM_CD = B.COMM_CD)
+        WHEN MATCHED THEN
+            UPDATE
+               SET
+                   A.HGR_COMM_GRP_CD = #{UPCOMFIELD}
+                 , A.HGR_COMM_CD = #{UPCOMCODE}
+                 , A.COMM_CD_NM = ISNULL(#{COMTEXT}, 'Non Name')
+                 , A.COMM_CD_EXPL = #{COMTEXT}
+                 , A.REF_CD_1 = #{BEGDA}
+                 , A.REF_CD_2 = #{ENDDA}
+                 , A.ARRAY_ORD = #{ARRAYORD}
+                 , A.FNL_EDIT_DT = GETDATE()
+                 , A.FNL_EDIT_USER_ID = 'SAP'
+        WHEN NOT MATCHED THEN
+            INSERT (
+                   A.SYS_CD, A.CPR_CODE, A.COMM_GRP_CD, A.COMM_CD, A.HGR_COMM_GRP_CD
+                 , A.HGR_COMM_CD, A.COMM_CD_NM, A.COMM_CD_EXPL, A.USE_YN, A.REF_CD_1, A.REF_CD_2, A.ARRAY_ORD
+                 , A.FST_REG_DT, A.FST_REG_USER_ID, A.FNL_EDIT_DT, A.FNL_EDIT_USER_ID)
+            VALUES (
+                   'serp'   , ISNULL(#{UPCOMCODE},'sap'), #{COMFIELD}, #{COMCODE}, #{UPCOMFIELD}
+                 , #{UPCOMCODE}, ISNULL(#{COMTEXT}, 'Non Name'), #{COMTEXT}, 'Y', #{BEGDA}, #{ENDDA},#{ARRAYORD}
+                 , GETDATE()  , 'SAP', GETDATE()  , 'SAP'
+            )
+    </insert>
+
+    <insert id="createCharge" parameterType="map">
+        <![CDATA[ /* LoginInfoSch.createCharge */ ]]>
+        MERGE INTO SY_CHARGE A
+             USING (SELECT #{NUM06} NUM06, #{PERNR} PERNR) B
+                ON (A.NUM06 = B.NUM06 AND A.PERNR = B.PERNR)
+        WHEN MATCHED THEN
+            UPDATE
+               SET
+                   A.SEQNR=#{SEQNR}
+                 , A.GUBUN_1=#{GUBUN_1}
+                 , A.GUBUN_TXT=#{GUBUN_TXT}
+                 , A.GUBUN_2=#{GUBUN_2}
+                 , A.GUBUN2_TXT=#{GUBUN2_TXT}
+                 , A.NUM01=#{NUM01}
+                 , A.ENAME=#{ENAME}
+                 , A.USRID=#{USRID}
+                 , A.ZOPTI=#{ZOPTI}
+                 , A.ZEXPT=#{ZEXPT}
+        WHEN NOT MATCHED THEN
+            INSERT (
+                   A.NUM06, A.PERNR, A.SEQNR, A.GUBUN_1, A.GUBUN_TXT
+                 , A.GUBUN_2, A.GUBUN2_TXT, A.NUM01, A.ENAME, A.USRID, A.ZOPTI, A.ZEXPT)
+            VALUES (
+                   #{NUM06}   , #{PERNR}, #{SEQNR}, #{GUBUN_1}, #{GUBUN_TXT}
+                 , #{GUBUN_2}, #{GUBUN2_TXT}, #{NUM01}, #{ENAME}, #{USRID}, #{ZOPTI}, #{ZEXPT}
+            )
+    </insert>
+
+    <delete id="deleteComGrpCd" parameterType="map">
+        <![CDATA[ /* LoginInfoSch.deleteComGrpCd */ ]]>
+        DELETE FROM SY_COMM_GRP_CD WHERE FST_REG_USER_ID = 'SAP'
+    </delete>
+
+    <delete id="deleteComCd" parameterType="map">
+        <![CDATA[ /* LoginInfoSch.deleteComCd */ ]]>
+        DELETE FROM SY_COMM_CD WHERE FST_REG_USER_ID = 'SAP'
+    </delete>
+
+    <delete id="deleteCharge" parameterType="map">
+        <![CDATA[ /* LoginInfoSch.deleteCharge */ ]]>
+        DELETE FROM SY_CHARGE
+    </delete>
+
+    <delete id="deleteAppt" parameterType="map">
+        <![CDATA[ /* LoginInfoSch.deleteAppt */ ]]>
+        DELETE FROM SY_APPT
+    </delete>
+
+
+    <select id="retrieveEssMenuObj" parameterType="map">
+        <![CDATA[ /* LoginInfoSch.retrieveEssMenuObj */ ]]>
+        SELECT MENU_CD
+             , MENU_NM
+             , USE_YN
+          FROM SY_MENU
+         WHERE DUTY_SYS_CD = 'ES'
+    </select>
+    <!-- ESS 메뉴별 사용유무 Update -->
+    <update id="updateEssMenu" parameterType="map">
+        <![CDATA[ /* LoginInfoSch.updateEssMenu */ ]]>
+        UPDATE SY_MENU
+           SET USE_YN           = #{ZEXPT}
+             , FNL_EDIT_DT      = GETDATE()
+             , FNL_EDIT_USER_ID = 'SAP'
+            WHERE MENU_CD       = #{NUM06}
+    </update>
+
+</mapper>
+

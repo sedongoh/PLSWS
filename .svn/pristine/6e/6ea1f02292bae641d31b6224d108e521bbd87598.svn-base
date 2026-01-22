@@ -1,0 +1,77 @@
+var v_CallbackName; 	//callback Function
+var v_FstLvlPop = true; //Popup Level
+var v_IsModal = false; 	//Modal Popup
+var v_Name;
+
+
+var ds_PT0701Detail = new DataSet(["stockCntCd", "stockCntNm", "stockCntPlanYmd", "stockCntSts", "stockCntUserNm", "stockCntReason"]);
+var ds_SaleSts = new DataSet(["code", "value"]); // 폐기상태
+
+$(function () {
+    cf_InitParam();
+    cf_SetComponents();
+    cf_SetEventListener();
+    cf_SetBinding();
+    cf_InitForm();
+    fn_MlangSet();
+});
+
+function cf_InitParam() {
+    v_CallbackFunc = gf_IsNull(datas.callbackFunc) ? "" : datas.callbackFunc;
+    v_FstLvlPop = gf_IsNull(datas.fstLvlPop) ? v_FstLvlPop : eval(datas.fstLvlPop);
+    v_IsModal = gf_IsNull(datas.isModal) ? v_IsModal : eval(datas.isModal);
+}
+
+function cf_SetComponents() {
+}
+
+function cf_SetBinding() {
+	ds_PT0701Detail.bind(pt0701Form);
+
+	ds_SaleSts.bind($("#stockCntSts")[0], {val: "code", text: "value"});
+}
+
+function cf_SetEventListener() {
+    $("#btnClose").on("click", function () {
+        self.close();
+    });
+}
+
+function cf_InitForm() {
+   cf_RetrievePT0701Detail();
+
+   gf_GetCommCds("SALE_STS",  ds_SaleSts,  function(){
+		ds_SaleSts.insert(0, {
+			code: "",
+			value : ""
+		});
+	});
+}
+
+
+function f_Callback(strSvcId, resultData) {
+
+    if (!gf_ChkTransaction(strSvcId, resultData, true)) {
+        return;
+    }
+
+    switch (strSvcId) {
+    	case "RETRIEVE_PT0701DETAIL":
+    		ds_PT0701Detail.setAllData(resultData.ds_PT0701List);
+
+    		break;
+        default :
+            break;
+    }
+}
+
+function cf_RetrievePT0701Detail(){
+	var params = {
+			stockCntNm : datas.dutyNo
+	};
+	var dataSets ={
+	};
+
+	gf_Transaction("RETRIEVE_PT0701DETAIL", "/pw/pt/retrievePT0701List.xpl", params, dataSets, "f_Callback", true);
+}
+
